@@ -83,7 +83,7 @@ Company (tenant root)
 | `evals/` | Deterministic eval harness for the AI receptionist |
 | `trader2/` | Separate Python side project (trading research and backtesting) kept in this monorepo |
 | `docker-compose*.yml`, `Caddyfile`, `prometheus/`, `grafana/` | Local and production container setup |
-| `.github/workflows/` | CI for backend, frontend and e2e, plus deploy workflows |
+| `ci-workflows/` | The GitHub Actions workflow files (backend, frontend and e2e CI, deploy, EAS build), stored here as `.yml.txt` copies because the publishing token could not write `.github/workflows/`. Move them back to `.github/workflows/` to enable CI. |
 
 ## Running locally
 
