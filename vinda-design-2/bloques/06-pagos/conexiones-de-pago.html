@@ -1,0 +1,723 @@
+<!--
+  BLOQUE 6 pagos · vinda-design-2 · 2026-05-17
+  conexiones-de-pago.html — HUB de conexiones de pago del dueño.
+  Composición: chasis Bloque 2 + 2 tabs (empresa / empleados) + cards MP/PayPal empresa + sección split + tabla profesionales universal (MP + PayPal por profesional) + modal cargar credenciales por profesional.
+  CEO 2026-05-17: este archivo nace porque (a) PayPal NO es el dueño del cobro dividido — aplica a TODOS los métodos. (b) El sidebar "Conexiones de pago" necesitaba una pantalla padre, no entrar directo a MP. (c) Separar conceptualmente "cuentas de empresa" vs "cuentas de empleados".
+  Tab "De empresa": atajos a conexion-mercadopago.html y conexion-paypal.html (las pantallas de detalle ya existen — solo presentamos status + acceso).
+  Tab "De empleados": toggle ON/OFF para activar cobro dividido + tabla con columnas Profesional / PayPal del profesional / MP del profesional / Estado / Acción. Universal a ambos métodos (CEO literal: "se tiene que poder para todos los metodos").
+  Modal cargar credenciales: selector método (PayPal/MP) + form dinámico.
+-->
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Bloque 06 · Conexiones de pago (hub)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+
+  <style>
+    body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-feature-settings: 'cv11', 'ss03', 'ss01'; height: 100vh; overflow: hidden; position: relative; }
+    body::before { content: ''; position: fixed; inset: 0; background: var(--bg-illum); pointer-events: none; z-index: 0; }
+    body::after { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse 100% 70% at 50% 50%, transparent 50%, rgba(0,0,0,0.35) 100%); pointer-events: none; z-index: 0; }
+    .app-root { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100vh; }
+
+    /* ══ Chasis navbar/topbar/sidebar — clonado de conexion-mercadopago.html (Bloque 2 estándar). ══ */
+    .vinda-navbar { height: 64px; background: var(--grad-topbar); backdrop-filter: blur(24px) saturate(140%); border-bottom: 1px solid var(--color-border); box-shadow: var(--inner-highlight); display: flex; align-items: center; padding: 0 16px; gap: 10px; position: sticky; top: 0; z-index: var(--z-sticky); }
+    .navbar-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .navbar-logo-svg { width: 40px; height: 40px; color: var(--color-text); filter: drop-shadow(0 0 10px rgba(14,165,233,0.5)); }
+    .navbar-logo-svg svg { width: 100%; height: 100%; }
+    .navbar-wordmark { font-size: 17px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text); }
+    .navbar-spacer { flex: 1; }
+    .btn-nuevo-turno { display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; height: 36px; background: var(--grad-accent); color: white; font-family: inherit; font-size: 13px; font-weight: 600; border: 0; border-radius: var(--radius-md); cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(14,165,233,0.35); }
+    .btn-nuevo-turno [data-lucide] { width: 15px; height: 15px; }
+    .navbar-sep { width: 1px; height: 20px; background: var(--color-border-strong); margin: 0 4px; }
+    .navbar-actions { display: flex; align-items: center; gap: 2px; }
+    .navbar-icon-btn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--radius-md); color: var(--color-text-muted); background: transparent; border: 0; cursor: pointer; position: relative; }
+    .navbar-icon-btn [data-lucide] { width: 18px; height: 18px; }
+    .navbar-icon-btn:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .badge-notif { position: absolute; top: 3px; right: 3px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 9999px; background: var(--color-accent); color: white; font-size: 9px; font-weight: 700; border: 2px solid #0c1a2d; display: flex; align-items: center; justify-content: center; }
+    .theme-slider { display: flex; align-items: center; background: rgba(255,255,255,0.05); border: 1px solid var(--color-border-strong); border-radius: 9999px; padding: 3px; gap: 1px; margin-left: 4px; }
+    .theme-btn { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9999px; border: 0; cursor: pointer; color: var(--color-text-muted); background: transparent; }
+    .theme-btn [data-lucide] { width: 14px; height: 14px; }
+    .theme-btn.is-active { background: var(--grad-accent); color: white; }
+    .navbar-profile-btn { display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 36px; border-radius: var(--radius-md); background: transparent; border: 0; cursor: pointer; }
+    .navbar-profile-avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%); font-size: 10.5px; font-weight: 700; color: white; display: grid; place-items: center; }
+    .navbar-profile-chevron [data-lucide] { width: 13px; height: 13px; color: var(--color-text-dim); }
+
+    .vinda-topbar-flow { height: 36px; background: var(--color-bg-overlay); backdrop-filter: blur(16px); border-bottom: 1px solid var(--color-border); display: flex; align-items: center; padding: 0 16px; gap: 12px; position: sticky; top: 0; z-index: calc(var(--z-sticky) - 1); }
+    .flow-breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-muted); flex: 1; }
+    .flow-breadcrumb-item { text-decoration: none; color: inherit; }
+    .flow-breadcrumb-item:hover { color: var(--color-text); }
+    .flow-breadcrumb-sep { color: var(--color-text-dim); font-size: 11px; }
+    .flow-breadcrumb-current { color: var(--color-text); font-weight: 600; }
+
+    .app-body { flex: 1; display: flex; overflow: hidden; }
+    .app-right { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Transición suavizada CEO 2026-05-28: width+padding 260ms cubic-bezier sync */
+    .sidebar { width: var(--sidebar-w); flex-shrink: 0; background: var(--grad-sidebar); border-right: 1px solid var(--color-border); display: flex; flex-direction: column; padding: 10px; position: relative; transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1), padding 260ms cubic-bezier(0.4, 0, 0.2, 1); }
+    .sidebar.is-collapsed { width: var(--sidebar-slim-w); align-items: center; padding: 10px 0 8px; }
+    .sidebar::after { content: ''; position: absolute; right: -1px; top: 20%; bottom: 20%; width: 1px; background: linear-gradient(to bottom, transparent, var(--color-accent-glow), transparent); opacity: 0.6; }
+    .sb-divider { width: 100%; height: 1px; margin: 4px 0; background: linear-gradient(to right, transparent, var(--color-border-strong), transparent); }
+    .sb-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; width: 100%; padding: 2px 0; }
+    .sb-nav::-webkit-scrollbar { display: none; }
+    .sb-item { width: 100%; height: 32px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 10px; padding: 0 10px; color: var(--color-text-muted); cursor: pointer; position: relative; background: transparent; border: 0; font-family: inherit; text-decoration: none; }
+    .sidebar.is-collapsed .sb-item { width: 36px; height: 36px; justify-content: center; padding: 0; gap: 0; }
+    .sb-item [data-lucide] { width: 17px; height: 17px; opacity: 0.9; }
+    .sb-item:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .sb-item.is-active { background: var(--grad-accent-soft); color: var(--color-accent-hover); box-shadow: var(--inner-highlight-strong), inset 0 0 0 1px rgba(14,165,233,0.22), 0 0 18px rgba(14,165,233,0.20); }
+    .sb-item.is-active [data-lucide] { opacity: 1; filter: drop-shadow(0 0 4px rgba(14,165,233,0.6)); }
+    .sb-item.is-active::before { content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%); width: 3px; height: 20px; background: linear-gradient(to bottom, var(--color-accent-hover), var(--color-accent)); border-radius: 0 2px 2px 0; box-shadow: 0 0 8px var(--color-accent-glow); }
+    .sb-label { font-size: 13px; font-weight: 500; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar.is-collapsed .sb-label { display: none; }
+    .sb-nav-spacer { flex: 1; min-height: 4px; }
+    .sb-toggle { width: 100%; height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 10px; color: var(--color-text-dim); cursor: pointer; background: transparent; border: 0; border-radius: var(--radius-md); font-family: inherit; }
+    .sb-toggle [data-lucide] { width: 15px; height: 15px; }
+    .sb-toggle-label { font-size: 12px; font-weight: 500; color: var(--color-text-dim); flex: 1; }
+    .sb-footer { margin-top: 8px; display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 4px 6px 4px 4px; border-radius: var(--radius-md); background: var(--grad-surface); border: 1px solid var(--color-border); box-shadow: var(--inner-highlight); cursor: pointer; }
+    .sb-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%); font-size: 11px; font-weight: 700; color: white; display: grid; place-items: center; }
+    .sb-user-info { flex: 1; display: flex; flex-direction: column; line-height: 1.2; }
+    .sb-user-name { font-size: 12.5px; font-weight: 600; color: var(--color-text); }
+    .sb-user-role { font-size: 10.5px; color: var(--color-text-dim); display: flex; align-items: center; gap: 4px; }
+    .sb-role-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--color-warm); }
+
+    .app-main { flex: 1; overflow-y: auto; }
+    .app-main::-webkit-scrollbar { width: 6px; }
+    .app-main::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 3px; }
+
+    /* ══ Contenido hub — específico ══ */
+    .os-body { padding: 24px 24px 32px; display: flex; flex-direction: column; gap: 18px; max-width: 1020px; }
+    .panel-title { font-size: var(--text-2xl); font-weight: 700; color: var(--color-text); letter-spacing: -0.02em; margin: 0; }
+    .panel-subtitle { font-size: 12px; color: var(--color-text-muted); margin-top: 4px; line-height: 1.55; max-width: 720px; }
+
+    /* Tabs principales empresa/empleados — patrón Bloque 5 (más grandes que sub-tabs porque definen flujos distintos). */
+    .hub-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--color-border); margin-top: 4px; }
+    .hub-tab { padding: 12px 18px; font-size: 13.5px; font-weight: 600; color: var(--color-text-muted); border: 0; background: transparent; cursor: pointer; font-family: inherit; position: relative; display: inline-flex; align-items: center; gap: 8px; }
+    .hub-tab [data-lucide] { width: 16px; height: 16px; opacity: 0.85; }
+    .hub-tab:hover { color: var(--color-text); }
+    .hub-tab.is-active { color: var(--color-accent-hover); }
+    .hub-tab.is-active [data-lucide] { opacity: 1; filter: drop-shadow(0 0 4px rgba(14,165,233,0.5)); }
+    .hub-tab.is-active::after { content: ''; position: absolute; bottom: -1px; left: 14px; right: 14px; height: 2px; background: linear-gradient(90deg, var(--color-accent), var(--color-accent-hover)); border-radius: 2px 2px 0 0; box-shadow: 0 0 8px var(--color-accent-glow); }
+    .hub-tab-counter { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 9999px; background: var(--color-bg-hover); color: var(--color-text-dim); font-size: 10px; font-weight: 700; }
+    .hub-tab.is-active .hub-tab-counter { background: var(--grad-accent-soft); color: var(--color-accent-hover); }
+
+    .tab-panel { display: none; flex-direction: column; gap: 18px; }
+    .tab-panel.is-active { display: flex; }
+
+    /* Caption inicial — explicación corta del tab. */
+    .tab-caption { padding: 12px 14px; background: var(--color-bg-elevated); border: 0.5px solid var(--color-border); border-radius: var(--radius-md); font-size: 12.5px; color: var(--color-text-muted); display: flex; gap: 10px; line-height: 1.55; }
+    .tab-caption [data-lucide] { width: 16px; height: 16px; color: var(--color-accent); flex-shrink: 0; margin-top: 2px; }
+    .tab-caption strong { color: var(--color-text); }
+
+    /* Card resumen MP / PayPal empresa — 1 fila por método. */
+    /* La card entera es el botón principal (CEO 2026-05-17): clickable + cursor pointer + :hover + :active en toda la superficie. "Ver detalle" pasa a CTA secundario tipo link. */
+    .method-card { display: grid; grid-template-columns: 56px 1fr auto; gap: 16px; align-items: center; padding: 18px 20px; background: var(--color-bg-elevated); border: 0.5px solid var(--color-border); border-radius: var(--radius-md); transition: border-color 220ms, box-shadow 220ms, transform 120ms ease; cursor: pointer; text-decoration: none; color: inherit; }
+    .method-card:hover { border-color: var(--color-border-strong); box-shadow: var(--inner-highlight), 0 6px 18px rgba(0, 0, 0, 0.18); transform: translateY(-2px); }
+    .method-card:active { transform: translateY(0) scale(0.985); box-shadow: var(--inner-highlight), inset 0 2px 6px rgba(0, 0, 0, 0.25); transition-duration: 60ms; }
+    .method-card:focus-visible { outline: none; border-color: var(--color-accent); box-shadow: var(--inner-highlight), 0 0 0 3px rgba(14, 165, 233, 0.32); }
+    .method-card.is-connected { border-color: var(--color-success-border); box-shadow: var(--inner-highlight), var(--glow-success); }
+    .method-card.is-connected:hover { border-color: var(--color-success); box-shadow: var(--inner-highlight), var(--glow-success), 0 6px 18px rgba(0, 0, 0, 0.18); }
+    /* Indicador secundario "Ver detalle": ahora es un visual refuerzo (chevron) no un CTA primario. La card entera ya es el botón. */
+    .method-card-chevron { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--radius-sm); color: var(--color-text-muted); font-size: 12px; font-weight: 500; pointer-events: none; transition: color 220ms, transform 220ms; }
+    .method-card-chevron [data-lucide] { width: 14px; height: 14px; }
+    .method-card:hover .method-card-chevron { color: var(--color-accent-hover); transform: translateX(2px); }
+    .method-logo { width: 56px; height: 56px; border-radius: var(--radius-md); display: grid; place-items: center; box-shadow: var(--shadow-md); }
+    .method-logo.is-mp { background: linear-gradient(135deg, #009ee3 0%, #00b1ea 100%); }
+    .method-logo.is-paypal { background: linear-gradient(135deg, #003087 0%, #001e5c 100%); border: 1px solid rgba(255, 209, 102, 0.42); }
+    .method-logo-text { font-weight: 800; font-size: 11px; letter-spacing: 0.04em; }
+    .method-logo.is-mp .method-logo-text { color: white; }
+    .method-logo.is-paypal .method-logo-text { color: #ffd166; }
+    .method-info { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .method-name { font-size: 15.5px; font-weight: 700; color: var(--color-text); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .method-meta { font-size: 11.5px; color: var(--color-text-muted); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .method-meta-row { display: inline-flex; align-items: center; gap: 5px; }
+    .method-meta-row [data-lucide] { width: 12px; height: 12px; color: var(--color-text-dim); }
+    .method-meta strong { color: var(--color-text); }
+    .method-meta .mono { font-family: var(--font-mono); font-size: 11px; }
+
+    /* Pill conectado / no conectado / pendiente. */
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 9999px; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .pill [data-lucide] { width: 11px; height: 11px; }
+    .pill.is-ok { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+    .pill.is-pending { background: var(--color-warning-bg); color: var(--color-warning); border: 1px solid var(--color-warning-border); }
+    .pill.is-off { background: var(--color-bg-hover); color: var(--color-text-dim); border: 1px solid var(--color-border-strong); }
+
+    .btn-primary { display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; height: 36px; background: var(--grad-accent); color: white; font-family: inherit; font-size: 13px; font-weight: 600; border: 0; border-radius: var(--radius-md); cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(14,165,233,0.35); white-space: nowrap; text-decoration: none; }
+    .btn-primary [data-lucide] { width: 14px; height: 14px; }
+    .btn-ghost { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; height: 36px; background: transparent; border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); color: var(--color-text-muted); font-family: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; text-decoration: none; }
+    .btn-ghost:hover { border-color: var(--color-accent); color: var(--color-accent-hover); }
+    .btn-ghost [data-lucide] { width: 13px; height: 13px; }
+    .btn-danger { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; height: 32px; background: transparent; border: 1px solid var(--color-danger-border); border-radius: var(--radius-md); color: var(--color-danger); font-family: inherit; font-size: 12px; cursor: pointer; }
+    .btn-danger:hover { background: var(--color-danger-bg); }
+
+    /* Sección split — destacada warm (modelo Laura). */
+    .split-feature {
+      background: linear-gradient(135deg, rgba(223, 186, 101, 0.10) 0%, rgba(8, 19, 35, 0.55) 100%);
+      border: 1px solid var(--color-warm-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--inner-highlight), var(--glow-warm);
+    }
+    .split-feature.is-off { background: var(--color-bg-elevated); border-color: var(--color-border); box-shadow: var(--inner-highlight); }
+    .split-feature.is-off .split-feature-pill { opacity: 0.55; }
+    .split-feature-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
+    .split-feature-info { flex: 1; min-width: 220px; }
+    .split-feature-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; background: var(--grad-warm); color: var(--color-text-inverse); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border-radius: 9999px; margin-bottom: 8px; }
+    .split-feature-pill [data-lucide] { width: 11px; height: 11px; }
+    .split-title { font-size: 16px; font-weight: 700; color: var(--color-text); margin: 0; display: flex; align-items: center; gap: 8px; }
+    .split-title [data-lucide] { width: 18px; height: 18px; color: var(--color-warm-bright); }
+    .split-feature.is-off .split-title [data-lucide] { color: var(--color-text-muted); }
+    .split-desc { font-size: 12.5px; color: var(--color-text-muted); margin: 6px 0 0; line-height: 1.55; }
+
+    /* Toggle switch grande — destacado para activar/desactivar cobro dividido. */
+    .switch-lg { position: relative; width: 54px; height: 30px; flex-shrink: 0; }
+    .switch-lg input { opacity: 0; width: 0; height: 0; }
+    .switch-lg-slider { position: absolute; cursor: pointer; inset: 0; background: var(--color-bg-hover); border: 1px solid var(--color-border-strong); border-radius: 9999px; transition: all var(--transition); }
+    .switch-lg-slider::before { content: ''; position: absolute; height: 22px; width: 22px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: transform var(--transition); box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+    .switch-lg input:checked + .switch-lg-slider { background: var(--grad-accent); border-color: rgba(14, 165, 233, 0.42); box-shadow: 0 0 14px rgba(14, 165, 233, 0.35); }
+    .switch-lg input:checked + .switch-lg-slider::before { transform: translateX(24px); }
+
+    .split-caption { padding: 12px 14px; background: var(--color-warm-soft); border: 1px solid var(--color-warm-soft); border-radius: var(--radius-sm); font-size: 12px; color: var(--color-warm-bright); display: flex; gap: 8px; margin-bottom: 16px; line-height: 1.55; }
+    .split-caption [data-lucide] { width: 14px; height: 14px; flex-shrink: 0; margin-top: 1px; }
+    .split-caption strong { color: var(--color-warm-bright); }
+
+    /* Tabla profesionales universal — 5 columnas: Profesional | PayPal | MP | Estado | Acciones. */
+    .prof-table-wrap { transition: opacity 220ms, filter 220ms; }
+    .prof-table-wrap.is-disabled { opacity: 0.45; filter: grayscale(0.5); pointer-events: none; }
+    .prof-table-head, .prof-row { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr 44px; gap: 12px; align-items: center; }
+    .prof-table-head { padding: 10px 14px; background: var(--color-bg-hover); border: 0.5px solid var(--color-border); border-bottom: 0; border-radius: var(--radius-md) var(--radius-md) 0 0; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-dim); }
+    .prof-row { padding: 12px 14px; border: 0.5px solid var(--color-border); border-top: 0; background: var(--color-bg-elevated); }
+    .prof-row:last-child { border-radius: 0 0 var(--radius-md) var(--radius-md); }
+    .prof-name { font-size: 13px; font-weight: 600; color: var(--color-text); display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .prof-avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%); font-size: 10.5px; font-weight: 700; color: white; display: grid; place-items: center; flex-shrink: 0; }
+    .prof-name-info { display: flex; flex-direction: column; min-width: 0; }
+    .prof-name-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .prof-name-email { font-size: 10.5px; color: var(--color-text-muted); font-family: var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .prof-method-cell { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+    .prof-method-cell .pill { font-size: 10px; padding: 2px 8px; }
+    /* CEO 2026-05-17: el botón Editar/Cargar/Conectar tenía estética malísima (link subrayado pelado). Lo subimos a un chip discreto con icono + texto, coherente con el design system. .is-load (Cargar/Conectar) usa acento, .is-edit (Editar) usa neutro. */
+    .prof-method-action {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px 3px 7px; height: 24px;
+      background: var(--color-bg-hover); border: 0.5px solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--color-text-muted); font-family: inherit; font-size: 11px; font-weight: 500;
+      cursor: pointer; transition: all 150ms ease;
+      text-decoration: none;
+    }
+    .prof-method-action [data-lucide] { width: 11px; height: 11px; opacity: 0.85; }
+    .prof-method-action:hover { background: var(--color-bg-active); border-color: var(--color-border-focus); color: var(--color-text); }
+    .prof-method-action:active { transform: scale(0.96); }
+    .prof-method-action.is-load { color: var(--color-accent-hover); border-color: rgba(14, 165, 233, 0.32); background: var(--grad-accent-soft); }
+    .prof-method-action.is-load:hover { background: var(--color-accent-soft); border-color: var(--color-accent); color: var(--color-accent-hover); box-shadow: 0 0 8px rgba(14, 165, 233, 0.22); }
+
+    /* Estado global del profesional — combina PayPal + MP. */
+    .prof-status-global { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 9999px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+    .prof-status-global.is-ready { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+    .prof-status-global.is-partial { background: var(--color-warning-bg); color: var(--color-warning); border: 1px solid var(--color-warning-border); }
+    .prof-status-global.is-empty { background: var(--color-bg-hover); color: var(--color-text-dim); border: 1px solid var(--color-border-strong); }
+    .prof-status-global [data-lucide] { width: 12px; height: 12px; }
+
+    /* Kebab menú acciones — pattern. */
+    .kebab-btn { width: 30px; height: 30px; display: grid; place-items: center; background: transparent; border: 0; border-radius: var(--radius-sm); color: var(--color-text-muted); cursor: pointer; }
+    .kebab-btn:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .kebab-btn [data-lucide] { width: 16px; height: 16px; }
+
+    /* Modal cargar credenciales por profesional. */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(8, 19, 35, 0.72); backdrop-filter: blur(8px); z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; padding: 16px; opacity: 0; pointer-events: none; transition: opacity 220ms ease; }
+    .modal-overlay.is-open { opacity: 1; pointer-events: auto; }
+    .modal-panel { width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto; background: linear-gradient(180deg, var(--color-bg-elevated), var(--color-bg)); border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); transform: translateY(8px); transition: transform 220ms ease; }
+    .modal-overlay.is-open .modal-panel { transform: translateY(0); }
+    .modal-head { padding: 18px 20px 14px; border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .modal-title { font-size: 16px; font-weight: 600; color: var(--color-text); margin: 0; }
+    .modal-subtitle { font-size: 12px; color: var(--color-text-muted); margin: 4px 0 0; line-height: 1.55; }
+    .modal-close { background: transparent; border: 0; color: var(--color-text-muted); cursor: pointer; }
+    .modal-close [data-lucide] { width: 18px; height: 18px; }
+    .modal-body { padding: 18px 20px; }
+    .modal-foot { padding: 12px 20px 18px; border-top: 1px solid var(--color-border); display: flex; justify-content: flex-end; gap: 8px; }
+
+    /* Selector método tipo segment — PayPal vs MP. */
+    .method-segment { display: flex; gap: 8px; margin-bottom: 18px; }
+    .method-segment-btn { flex: 1; padding: 14px 12px; background: var(--color-bg-input); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); color: var(--color-text-muted); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 180ms; }
+    .method-segment-btn [data-lucide] { width: 16px; height: 16px; }
+    .method-segment-btn:hover { border-color: var(--color-border-focus); }
+    .method-segment-btn.is-active { background: var(--grad-accent-soft); border-color: var(--color-accent); color: var(--color-accent-hover); box-shadow: 0 0 12px rgba(14, 165, 233, 0.25); }
+
+    /* Form fields. */
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field-label { font-size: 11.5px; font-weight: 600; color: var(--color-text); display: flex; align-items: center; gap: 5px; }
+    .field-hint { font-size: 11px; color: var(--color-text-dim); }
+    .field-link { font-size: 11px; color: var(--color-accent); text-decoration: none; }
+    .field-link:hover { text-decoration: underline; }
+    .input { width: 100%; padding: 0 12px; height: 36px; background: var(--color-bg-input); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); color: var(--color-text); font-family: inherit; font-size: 13px; box-sizing: border-box; }
+    .input:focus { outline: none; border-color: var(--color-border-focus); box-shadow: var(--shadow-focus); }
+    .input::placeholder { color: var(--color-text-dim); }
+    .input.is-mono { font-family: var(--font-mono); font-size: 12px; }
+    .select { width: 100%; padding: 0 12px; height: 36px; background: var(--color-bg-input); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); color: var(--color-text); font-family: inherit; font-size: 13px; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='%237a8694'%3E%3Cpath d='M3 4l3 3 3-3'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 14px; padding-right: 32px; }
+
+    .method-form { display: none; }
+    .method-form.is-active { display: block; }
+
+    /* CTA grande MP OAuth. */
+    .btn-mp-oauth { display: inline-flex; align-items: center; gap: 8px; padding: 0 20px; height: 44px; width: 100%; justify-content: center; background: linear-gradient(135deg, #009ee3 0%, #007eb8 100%); color: white; font-family: inherit; font-size: 14px; font-weight: 600; border: 0; border-radius: var(--radius-md); cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 4px 14px rgba(0, 158, 227, 0.35); }
+    .btn-mp-oauth [data-lucide] { width: 16px; height: 16px; }
+    .mp-oauth-note { font-size: 11.5px; color: var(--color-text-muted); margin-top: 10px; line-height: 1.5; text-align: center; }
+
+    /* Toggle OFF state — body greyed-out. */
+    .split-off-body { padding: 36px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .split-off-icon { width: 48px; height: 48px; border-radius: 50%; background: var(--color-bg-hover); display: grid; place-items: center; color: var(--color-text-muted); }
+    .split-off-icon [data-lucide] { width: 24px; height: 24px; }
+    .split-off-title { font-size: 14px; font-weight: 600; color: var(--color-text); }
+    .split-off-text { font-size: 12px; color: var(--color-text-muted); max-width: 380px; line-height: 1.55; }
+
+    @media (max-width: 820px) {
+      .prof-table-head, .prof-row { grid-template-columns: 1.4fr 0.9fr 0.9fr 44px; }
+      .prof-table-head > *:nth-child(4), .prof-row > *:nth-child(4) { display: none; }
+    }
+    @media (max-width: 640px) {
+      .method-card { grid-template-columns: 48px 1fr; }
+      .method-card > *:last-child { grid-column: 1 / -1; }
+      .prof-table-head, .prof-row { grid-template-columns: 1.3fr 1fr 44px; }
+      .prof-table-head > *:nth-child(3), .prof-row > *:nth-child(3) { display: none; }
+    }
+    @media (max-width: 480px) {
+      .os-body { padding: 16px 12px 24px; }
+      .sidebar { width: var(--sidebar-slim-w); }
+      .sidebar .sb-label, .sidebar .sb-user-info, .sidebar .sb-toggle-label { display: none; }
+      .sb-item { width: 36px; justify-content: center; padding: 0; }
+      .hub-tabs { overflow-x: auto; }
+      .hub-tab { white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-root">
+
+  <!-- ══ Navbar Bloque 2 estándar — clonado de conexion-mercadopago.html ══ -->
+  <nav class="vinda-navbar" role="navigation" aria-label="Barra principal">
+    <a class="navbar-brand" href="#" aria-label="VINDA — inicio">
+      <span class="navbar-logo-svg" aria-hidden="true">
+        <!-- SVG canónico V2 — logo-orbital.svg.html (anexos) — CEO-locked 2026-05-15
+             viewBox=-114 -114 1228 1228 · vAngle=60° · cy=430 · strokeV=36 · strokeOrbit=36 -->
+        <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+          <defs><clipPath id="clipFrontHub"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" clip-path="url(#clipFrontHub)"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" clip-path="url(#clipFrontHub)"/>
+        </svg>
+      </span>
+      <span class="navbar-wordmark">VINDA</span>
+    </a>
+    <div class="navbar-spacer"></div>
+    <button class="btn-nuevo-turno" type="button"><i data-lucide="plus"></i> Nuevo turno</button>
+    <div class="navbar-sep"></div>
+    <div class="navbar-actions">
+      <button class="navbar-icon-btn" type="button" aria-label="Mensajes"><i data-lucide="message-circle"></i></button>
+      <button class="navbar-icon-btn" type="button" aria-label="Avisos"><i data-lucide="bell"></i><span class="badge-notif">2</span></button>
+      <div class="theme-slider" role="group" aria-label="Tema visual">
+        <button class="theme-btn is-active" type="button" aria-label="Tema oscuro" onclick="setTheme('dark')"><i data-lucide="moon"></i></button>
+        <button class="theme-btn" type="button" aria-label="Tema claro" onclick="setTheme('light')"><i data-lucide="sun"></i></button>
+      </div>
+      <button class="navbar-profile-btn" type="button" aria-label="Mi cuenta">
+        <span class="navbar-profile-avatar">JP</span>
+        <span class="navbar-profile-chevron"><i data-lucide="chevron-down"></i></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="app-body">
+
+    <!-- ══ Sidebar Bloque 2 — item "Conexiones de pago" ACTIVO (estamos en el hub padre). ══ -->
+    <aside class="sidebar" id="sidebar" aria-label="Navegación del panel del dueño">
+      <div class="sb-divider"></div>
+      <nav class="sb-nav">
+        <a class="sb-item" href="../05-panel-dueno/dashboard-dueno.html"><i data-lucide="layout-dashboard"></i><span class="sb-label">Panel principal</span></a>
+        <!-- Item "Agenda" eliminado CEO 2026-05-28 (Q2/Q3) -->
+        <a class="sb-item" href="../05-panel-dueno/mi-equipo.html"><i data-lucide="users"></i><span class="sb-label">Mi equipo</span></a>
+        <a class="sb-item" href="../05-panel-dueno/servicios.html"><i data-lucide="scissors"></i><span class="sb-label">Servicios</span></a>
+        <a class="sb-item" href="../05-panel-dueno/sucursales.html"><i data-lucide="map-pin"></i><span class="sb-label">Sucursales</span></a>
+        <a class="sb-item" href="../05-panel-dueno/clientes.html"><i data-lucide="user-check"></i><span class="sb-label">Clientes</span></a>
+        <div class="sb-divider"></div>
+        <a class="sb-item" href="cobros-caja.html"><i data-lucide="banknote"></i><span class="sb-label">Cobros y caja</span></a>
+        <!-- Sidebar plano (no anidado): el hub absorbe la sub-jerarquía con tabs internos. -->
+        <a class="sb-item is-active" href="conexiones-de-pago.html" aria-current="page"><i data-lucide="link"></i><span class="sb-label">Conexiones de pago</span></a>
+        <a class="sb-item" href="multi-currency-config.html"><i data-lucide="globe"></i><span class="sb-label">Monedas</span></a>
+        <a class="sb-item" href="billing-plan-vinda.html"><i data-lucide="credit-card"></i><span class="sb-label">Plan y facturación</span></a>
+        <div class="sb-divider"></div>
+        <a class="sb-item" href="../05-panel-dueno/configuracion-empresa.html"><i data-lucide="settings"></i><span class="sb-label">Configuración</span></a>
+        <div class="sb-nav-spacer"></div>
+        <button class="sb-toggle" id="toggle-btn" type="button" aria-label="Colapsar menú" onclick="toggleSidebar()"><i data-lucide="chevrons-left"></i><span class="sb-toggle-label">Colapsar</span></button>
+      </nav>
+      <button class="sb-footer" type="button">
+        <span class="sb-avatar">JP</span>
+        <div class="sb-user-info"><span class="sb-user-name">Juan Páez</span><span class="sb-user-role"><span class="sb-role-dot"></span>Dueño · Salón VINDA</span></div>
+      </button>
+    </aside>
+
+    <div class="app-right">
+
+      <!-- ══ Topbar breadcrumb. ══ -->
+      <div class="vinda-topbar-flow">
+        <nav class="flow-breadcrumb">
+          <a class="flow-breadcrumb-item" href="../05-panel-dueno/dashboard-dueno.html">Salón VINDA</a>
+          <span class="flow-breadcrumb-sep">›</span>
+          <span class="flow-breadcrumb-current" aria-current="page">Conexiones de pago</span>
+        </nav>
+      </div>
+
+      <!-- ══ Main content ══ -->
+      <main class="app-main" role="main" aria-label="Hub de conexiones de pago">
+        <div class="os-body">
+
+          <div>
+            <h1 class="panel-title">Conexiones de pago</h1>
+            <div class="panel-subtitle">Gestioná las cuentas donde llegan los cobros de tu empresa y, opcionalmente, las cuentas individuales de cada profesional cuando usás cobro dividido.</div>
+          </div>
+
+          <!-- TABS HUB — empresa / empleados. CEO 2026-05-17: 2 categorías conceptualmente distintas. -->
+          <div class="hub-tabs" role="tablist">
+            <button class="hub-tab is-active" type="button" role="tab" aria-selected="true" data-tab="empresa" id="tab-empresa-btn"><i data-lucide="building-2"></i> De empresa <span class="hub-tab-counter">2</span></button>
+            <button class="hub-tab" type="button" role="tab" aria-selected="false" data-tab="empleados" id="tab-empleados-btn"><i data-lucide="users"></i> De empleados <span class="hub-tab-counter">4</span></button>
+          </div>
+
+          <!-- ══════════════════════ TAB EMPRESA ══════════════════════ -->
+          <section class="tab-panel is-active" id="panel-empresa" role="tabpanel" aria-labelledby="tab-empresa-btn">
+
+            <div class="tab-caption">
+              <i data-lucide="info" aria-hidden="true"></i>
+              <span>Estas son las cuentas a las que llegan los cobros generales de tu empresa. <strong>Las señas siempre van acá</strong>. Si tenés cobro dividido apagado, los cobros completos también caen en estas cuentas.</span>
+            </div>
+
+            <!-- Card Mercado Pago empresa — conectado. Toda la card es clickable (CEO 2026-05-17): :hover lift + :active scale, focus visible para a11y. -->
+            <a class="method-card is-connected" href="conexion-mercadopago.html" aria-label="Conexión Mercado Pago de empresa — ver detalle">
+              <div class="method-logo is-mp"><span class="method-logo-text">MP</span></div>
+              <div class="method-info">
+                <div class="method-name">Mercado Pago <span class="pill is-ok"><i data-lucide="check"></i> Conectado</span></div>
+                <div class="method-meta">
+                  <span class="method-meta-row"><i data-lucide="mail"></i> <strong>juan.paez@salonvinda.com.ar</strong></span>
+                  <span class="method-meta-row"><i data-lucide="map-pin"></i> Argentina</span>
+                  <span class="method-meta-row"><i data-lucide="dollar-sign"></i> ARS</span>
+                </div>
+              </div>
+              <span class="method-card-chevron" aria-hidden="true">Ver detalle <i data-lucide="arrow-right"></i></span>
+            </a>
+
+            <!-- Card PayPal empresa — conectado (LIVE únicamente, sin badge SANDBOX). Toda la card clickable, mismo patrón. -->
+            <a class="method-card is-connected" href="conexion-paypal.html" aria-label="Conexión PayPal de empresa — ver detalle">
+              <div class="method-logo is-paypal"><span class="method-logo-text">PayPal</span></div>
+              <div class="method-info">
+                <div class="method-name">PayPal <span class="pill is-ok"><i data-lucide="check"></i> Conectado</span></div>
+                <div class="method-meta">
+                  <span class="method-meta-row"><i data-lucide="hash"></i> Merchant ID <strong class="mono">UM27JX5LMTHGS</strong></span>
+                  <span class="method-meta-row"><i data-lucide="key"></i> Client ID <span class="mono">AeA1Q···abc123</span></span>
+                  <span class="method-meta-row"><i data-lucide="globe"></i> USD</span>
+                </div>
+              </div>
+              <span class="method-card-chevron" aria-hidden="true">Ver detalle <i data-lucide="arrow-right"></i></span>
+            </a>
+
+            <!-- Caption inferior — link a Monedas. -->
+            <div class="tab-caption" style="margin-top: 4px;">
+              <i data-lucide="lightbulb" aria-hidden="true"></i>
+              <span>¿Querés cambiar en qué monedas cobrás? Configurá las divisas habilitadas en <a class="field-link" href="multi-currency-config.html" style="font-size: 12.5px;">Monedas</a>.</span>
+            </div>
+
+          </section>
+
+          <!-- ══════════════════════ TAB EMPLEADOS ══════════════════════ -->
+          <section class="tab-panel" id="panel-empleados" role="tabpanel" aria-labelledby="tab-empleados-btn">
+
+            <!-- Caption explicativo cobro dividido. -->
+            <div class="tab-caption">
+              <i data-lucide="info" aria-hidden="true"></i>
+              <span>Activá el <strong>cobro dividido</strong> si querés que el saldo restante de cada turno vaya directo a la cuenta del profesional que atiende. La <strong>seña siempre va a tu cuenta de empresa</strong>. El profesional puede recibir su parte en PayPal, Mercado Pago o ambos — según cuál haya cargado.</span>
+            </div>
+
+            <!-- SECCIÓN SPLIT — toggle GRANDE para activar. -->
+            <section class="split-feature" id="split-feature-wrap" aria-label="Cobro dividido por profesional">
+
+              <div class="split-feature-head">
+                <div class="split-feature-info">
+                  <span class="split-feature-pill"><i data-lucide="sparkles"></i> Función premium</span>
+                  <h3 class="split-title"><i data-lucide="split"></i> Activar cobro dividido por profesional</h3>
+                  <p class="split-desc">Cuando un cliente reserva, la seña va a tu cuenta de empresa y el resto se acredita directo en la cuenta del profesional asignado. Si el profesional no cargó credenciales, el cobro completo cae en tu cuenta como respaldo.</p>
+                </div>
+                <label class="switch-lg" aria-label="Activar cobro dividido">
+                  <input type="checkbox" id="split-toggle" checked onchange="onSplitToggle(this)">
+                  <span class="switch-lg-slider"></span>
+                </label>
+              </div>
+
+              <!-- Cuando el toggle está ON, mostramos la tabla. Cuando OFF, mostramos el empty state. -->
+              <div id="split-on-content">
+
+                <div class="split-caption">
+                  <i data-lucide="info" aria-hidden="true"></i>
+                  <span><strong>Cómo funciona:</strong> la seña (porcentaje configurable por servicio) entra siempre a tu cuenta de empresa. El saldo restante se transfiere al profesional asignado al turno, usando la cuenta (PayPal o MP) que tenga cargada. Si tiene las dos, se usa la del método con el que pagó el cliente.</span>
+                </div>
+
+                <!-- Tabla profesionales con PayPal Y MP por persona. -->
+                <div class="prof-table-wrap" id="prof-table-wrap">
+                  <div class="prof-table-head" role="row">
+                    <span role="columnheader">Profesional</span>
+                    <span role="columnheader">PayPal</span>
+                    <span role="columnheader">Mercado Pago</span>
+                    <span role="columnheader">Estado</span>
+                    <span role="columnheader" aria-label="Acciones"></span>
+                  </div>
+
+                  <!-- Laura — PayPal OK, MP OK → listo para split. -->
+                  <div class="prof-row" role="row">
+                    <div class="prof-name">
+                      <span class="prof-avatar">LM</span>
+                      <span class="prof-name-info">
+                        <span class="prof-name-text">Laura Martín</span>
+                        <span class="prof-name-email">laura.martin@email.com</span>
+                      </span>
+                    </div>
+                    <div class="prof-method-cell">
+                      <span class="pill is-ok"><i data-lucide="check"></i> Cargado</span>
+                      <button class="prof-method-action" type="button" onclick="openProfModal('Laura Martín','LM','paypal')" aria-label="Editar PayPal de Laura Martín"><i data-lucide="pencil"></i> Editar</button>
+                    </div>
+                    <div class="prof-method-cell">
+                      <span class="pill is-ok"><i data-lucide="check"></i> Conectado</span>
+                      <button class="prof-method-action" type="button" onclick="openProfModal('Laura Martín','LM','mp')" aria-label="Editar Mercado Pago de Laura Martín"><i data-lucide="pencil"></i> Editar</button>
+                    </div>
+                    <span class="prof-status-global is-ready"><i data-lucide="check-check"></i> Listo para split</span>
+                    <button class="kebab-btn" type="button" aria-label="Más acciones para Laura"><i data-lucide="more-vertical"></i></button>
+                  </div>
+
+                  <!-- Daniela — PayPal pendiente, MP pendiente → faltan credenciales. -->
+                  <div class="prof-row" role="row">
+                    <div class="prof-name">
+                      <span class="prof-avatar" style="background: linear-gradient(135deg, #b85c5c, #8a3838);">DR</span>
+                      <span class="prof-name-info">
+                        <span class="prof-name-text">Daniela Ramírez</span>
+                        <span class="prof-name-email">daniela.ramirez@email.com</span>
+                      </span>
+                    </div>
+                    <div class="prof-method-cell">
+                      <span class="pill is-off"><i data-lucide="minus"></i> Sin cargar</span>
+                      <button class="prof-method-action is-load" type="button" onclick="openProfModal('Daniela Ramírez','DR','paypal')" aria-label="Cargar PayPal de Daniela Ramírez"><i data-lucide="plus"></i> Cargar</button>
+                    </div>
+                    <div class="prof-method-cell">
+                      <span class="pill is-off"><i data-lucide="minus"></i> Sin conectar</span>
+                      <button class="prof-method-action is-load" type="button" onclick="openProfModal('Daniela Ramírez','DR','mp')" aria-label="Conectar Mercado Pago de Daniela Ramírez"><i data-lucide="link"></i> Conectar</button>
+                    </div>
+                    <span class="prof-status-global is-empty"><i data-lucide="alert-circle"></i> Faltan credenciales</span>
+                    <button class="kebab-btn" type="button" aria-label="Más acciones para Daniela"><i data-lucide="more-vertical"></i></button>
+                  </div>
+
+                  <!-- Camila — solo PayPal cargado, MP pendiente → parcial. -->
+                  <div class="prof-row" role="row">
+                    <div class="prof-name">
+                      <span class="prof-avatar" style="background: linear-gradient(135deg, #2dd4bf, #14b8a6);">CR</span>
+                      <span class="prof-name-info">
+                        <span class="prof-name-text">Camila Ruiz</span>
+                        <span class="prof-name-email">camila.ruiz@email.com</span>
+                      </span>
+                    </div>
+                    <div class="prof-method-cell">
+                      <span class="pill is-ok"><i data-lucide="check"></i> Cargado</span>
+                      <button class="prof-method-action" type="button" onclick="openProfModal('Camila Ruiz','CR','paypal')" aria-label="Editar PayPal de Camila Ruiz"><i data-lucide="pencil"></i> Editar</button>
+                    </div>
+                    <div class="prof-method-cell">
+                      <span class="pill is-off"><i data-lucide="minus"></i> Sin conectar</span>
+                      <button class="prof-method-action is-load" type="button" onclick="openProfModal('Camila Ruiz','CR','mp')" aria-label="Conectar Mercado Pago de Camila Ruiz"><i data-lucide="link"></i> Conectar</button>
+                    </div>
+                    <!-- Status parcial: cubre cobros PayPal del cliente pero no MP. -->
+                    <span class="prof-status-global is-partial"><i data-lucide="alert-triangle"></i> Parcial (solo PayPal)</span>
+                    <button class="kebab-btn" type="button" aria-label="Más acciones para Camila"><i data-lucide="more-vertical"></i></button>
+                  </div>
+
+                  <!-- Lucas — solo MP cargado → parcial. -->
+                  <div class="prof-row" role="row">
+                    <div class="prof-name">
+                      <span class="prof-avatar" style="background: linear-gradient(135deg, #dfba65, #a87f1c);">LM</span>
+                      <span class="prof-name-info">
+                        <span class="prof-name-text">Lucas Méndez</span>
+                        <span class="prof-name-email">lucas.mendez@email.com</span>
+                      </span>
+                    </div>
+                    <div class="prof-method-cell">
+                      <span class="pill is-off"><i data-lucide="minus"></i> Sin cargar</span>
+                      <button class="prof-method-action is-load" type="button" onclick="openProfModal('Lucas Méndez','LM','paypal')" aria-label="Cargar PayPal de Lucas Méndez"><i data-lucide="plus"></i> Cargar</button>
+                    </div>
+                    <div class="prof-method-cell">
+                      <span class="pill is-ok"><i data-lucide="check"></i> Conectado</span>
+                      <button class="prof-method-action" type="button" onclick="openProfModal('Lucas Méndez','LM','mp')" aria-label="Editar Mercado Pago de Lucas Méndez"><i data-lucide="pencil"></i> Editar</button>
+                    </div>
+                    <span class="prof-status-global is-partial"><i data-lucide="alert-triangle"></i> Parcial (solo MP)</span>
+                    <button class="kebab-btn" type="button" aria-label="Más acciones para Lucas"><i data-lucide="more-vertical"></i></button>
+                  </div>
+
+                </div>
+
+              </div>
+
+              <!-- Estado OFF — body greyed-out con explicación. JS lo muestra cuando toggle OFF. -->
+              <div id="split-off-content" style="display: none;">
+                <div class="split-off-body">
+                  <div class="split-off-icon"><i data-lucide="power-off"></i></div>
+                  <div class="split-off-title">Cobro dividido apagado</div>
+                  <div class="split-off-text">Activá el cobro dividido para gestionar las cuentas de tus profesionales. Mientras esté apagado, todos los cobros caen en tus cuentas de empresa.</div>
+                </div>
+              </div>
+
+            </section>
+
+          </section>
+
+        </div>
+      </main>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL CARGAR/EDITAR CREDENCIALES DE PROFESIONAL ══ -->
+<!-- Universal: selector PayPal vs MP. Form dinámico según método. -->
+<div class="modal-overlay" id="modal-prof" role="dialog" aria-modal="true" aria-labelledby="prof-modal-title">
+  <div class="modal-panel">
+    <header class="modal-head">
+      <div>
+        <h2 class="modal-title" id="prof-modal-title">Credenciales de <span id="prof-name-target">Profesional</span></h2>
+        <p class="modal-subtitle">Estos datos los pedís al profesional. Quedan encriptados y solo se usan para acreditarle el saldo restante de cada turno.</p>
+      </div>
+      <button class="modal-close" type="button" aria-label="Cerrar" onclick="closeProfModal()"><i data-lucide="x"></i></button>
+    </header>
+    <div class="modal-body">
+
+      <!-- Selector método PayPal vs MP. -->
+      <div class="method-segment" role="tablist" aria-label="Método de pago">
+        <button class="method-segment-btn is-active" type="button" data-method="paypal" id="seg-paypal" onclick="selectMethod('paypal')"><i data-lucide="globe"></i> PayPal</button>
+        <button class="method-segment-btn" type="button" data-method="mp" id="seg-mp" onclick="selectMethod('mp')"><i data-lucide="credit-card"></i> Mercado Pago</button>
+      </div>
+
+      <!-- Form PayPal — credenciales pegadas (clientId/secret/webhook). -->
+      <div class="method-form is-active" id="form-paypal">
+        <div class="field">
+          <label class="field-label" for="pp-prof-client">Client ID del profesional <span class="field-hint">(unos 60 caracteres)</span></label>
+          <input class="input is-mono" type="text" id="pp-prof-client" placeholder="Aex···············abc">
+        </div>
+        <div class="field">
+          <label class="field-label" for="pp-prof-secret">Client Secret <span class="field-hint">(secreto — no compartir)</span></label>
+          <input class="input is-mono" type="password" id="pp-prof-secret" placeholder="EH··················">
+        </div>
+        <div class="field">
+          <label class="field-label" for="pp-prof-webhook">Webhook ID <span class="field-hint">(UUID)</span></label>
+          <input class="input is-mono" type="text" id="pp-prof-webhook" placeholder="8PT05···-····-····-····">
+        </div>
+        <p style="font-size: 11px; color: var(--color-text-dim); margin: 6px 0 0; line-height: 1.5;">
+          ¿Cómo se obtienen las credenciales PayPal? <a class="field-link" href="#">Ver guía paso a paso</a>.
+        </p>
+      </div>
+
+      <!-- Form MP — OAuth redirect (no credenciales pegadas, MP usa OAuth). -->
+      <div class="method-form" id="form-mp">
+        <p style="font-size: 12.5px; color: var(--color-text-muted); margin: 0 0 16px; line-height: 1.6;">
+          Mercado Pago se conecta con <strong>OAuth</strong> — al hacer click el profesional va a iniciar sesión en su cuenta MP y autorizar a VINDA. Es seguro y no compartís contraseñas.
+        </p>
+        <button class="btn-mp-oauth" type="button">
+          <i data-lucide="link"></i> Conectar Mercado Pago del profesional
+        </button>
+        <p class="mp-oauth-note">
+          Se abre una ventana de Mercado Pago. Al volver, la cuenta queda vinculada al profesional.
+        </p>
+      </div>
+
+    </div>
+    <footer class="modal-foot">
+      <button class="btn-ghost" type="button" onclick="closeProfModal()">Cancelar</button>
+      <button class="btn-primary" type="button" id="btn-save-prof"><i data-lucide="check"></i> Guardar credenciales</button>
+    </footer>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  /* Sidebar collapse — patrón estándar. */
+  function toggleSidebar() {
+    const s = document.getElementById('sidebar');
+    const b = document.getElementById('toggle-btn');
+    const isCollapsed = s.classList.toggle('is-collapsed');
+    const ic = b.querySelector('[data-lucide]');
+    if (ic) { ic.setAttribute('data-lucide', isCollapsed ? 'chevrons-right' : 'chevrons-left'); lucide.createIcons({ nodes: [ic] }); }
+    const lbl = b.querySelector('.sb-toggle-label');
+    if (lbl) lbl.textContent = isCollapsed ? 'Expandir' : 'Colapsar';
+  }
+
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('is-active'));
+    document.querySelector(`.theme-btn[aria-label="Tema ${t === 'dark' ? 'oscuro' : 'claro'}"]`).classList.add('is-active');
+  }
+
+  /* Tabs empresa/empleados — hash en URL persiste la selección. */
+  function setActiveTab(name) {
+    document.querySelectorAll('.hub-tab').forEach(t => {
+      const active = t.dataset.tab === name;
+      t.classList.toggle('is-active', active);
+      t.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    document.querySelectorAll('.tab-panel').forEach(p => {
+      p.classList.toggle('is-active', p.id === `panel-${name}`);
+    });
+    if (location.hash !== `#${name}`) history.replaceState(null, '', `#${name}`);
+  }
+  document.querySelectorAll('.hub-tab').forEach(t => t.addEventListener('click', () => setActiveTab(t.dataset.tab)));
+  // Hash inicial — si la URL trae #empresa o #empleados, abrimos ese tab.
+  if (location.hash === '#empleados') setActiveTab('empleados');
+  if (location.hash === '#empresa') setActiveTab('empresa');
+
+  /* Split toggle ON/OFF — muestra tabla o empty state. */
+  function onSplitToggle(input) {
+    const on = input.checked;
+    document.getElementById('split-on-content').style.display = on ? '' : 'none';
+    document.getElementById('split-off-content').style.display = on ? 'none' : '';
+    document.getElementById('split-feature-wrap').classList.toggle('is-off', !on);
+  }
+
+  /* Modal credenciales por profesional. */
+  function openProfModal(name, initials, method) {
+    document.getElementById('prof-name-target').textContent = name;
+    selectMethod(method || 'paypal');
+    document.getElementById('modal-prof').classList.add('is-open');
+  }
+  function closeProfModal() { document.getElementById('modal-prof').classList.remove('is-open'); }
+
+  /* Selector método dentro del modal — toggle PayPal vs MP. */
+  function selectMethod(m) {
+    document.querySelectorAll('.method-segment-btn').forEach(b => b.classList.toggle('is-active', b.dataset.method === m));
+    document.getElementById('form-paypal').classList.toggle('is-active', m === 'paypal');
+    document.getElementById('form-mp').classList.toggle('is-active', m === 'mp');
+    // El botón Guardar solo tiene sentido en PayPal (MP usa OAuth, no guarda nada acá).
+    document.getElementById('btn-save-prof').style.display = m === 'paypal' ? '' : 'none';
+  }
+
+  /* Cierre modal por click overlay o Escape. */
+  document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('is-open'); }));
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay').forEach(o => o.classList.remove('is-open')); });
+</script>
+
+</body>
+</html>

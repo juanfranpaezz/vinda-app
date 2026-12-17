@@ -1,0 +1,618 @@
+/* SelectAppointmentSlot.css — design tokens only, dark/light mode ready */
+
+.sas-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+.sas-page--narrow {
+  max-width: 480px;
+  text-align: center;
+  padding-top: var(--space-12);
+}
+
+/* ── Header ── */
+.sas-header {
+  margin-bottom: var(--space-8);
+}
+
+.sas-title {
+  font-size: var(--text-3xl);
+  font-weight: var(--font-bold);
+  color: var(--color-text);
+  margin-bottom: var(--space-2);
+  letter-spacing: var(--tracking-tight);
+}
+
+.sas-subtitle {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.sas-rebook-badge {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  border: 1px solid var(--color-success-border);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.sas-holiday-notice {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  font-weight: var(--font-semibold);
+  font-size: var(--text-sm);
+}
+
+.sas-holiday-notice--holiday {
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  color: var(--color-warning);
+}
+
+.sas-holiday-notice--closure {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+/* ── Scarcity badge ── */
+.sas-scarcity {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-full);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--color-warning);
+  font-weight: var(--font-semibold);
+  margin: var(--space-2) 0;
+}
+
+/* ── Calendar container ── */
+.sas-calendar-container {
+  height: 600px;
+  margin-top: var(--space-4);
+}
+
+/* ── Empty state ── */
+.sas-empty {
+  margin: var(--space-8) auto;
+  max-width: 420px;
+  padding: var(--space-8) var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.sas-empty__icon {
+  margin-bottom: var(--space-3);
+  color: var(--color-text-tertiary);
+}
+
+.sas-empty__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: var(--font-bold);
+  color: var(--color-text);
+}
+
+.sas-empty__text {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-normal);
+}
+
+.sas-empty__hint {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+.sas-empty__waitlist-label {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-1);
+}
+
+.sas-empty__waitlist-select {
+  width: 100%;
+  max-width: 280px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.sas-empty__actions {
+  margin-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.sas-btn-waitlist {
+  padding: var(--space-2) var(--space-5);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  border: 1.5px solid var(--color-success);
+  border-radius: var(--radius-md);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  cursor: pointer;
+  min-height: var(--min-touch-target);
+}
+
+.sas-btn-contact {
+  padding: var(--space-2) var(--space-5);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  border: 1.5px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  cursor: pointer;
+  min-height: var(--min-touch-target);
+}
+
+/* ── Selected slot panel ── */
+.sas-slot-panel {
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  margin-top: var(--space-8);
+  box-shadow: var(--shadow-md);
+}
+
+.sas-slot-panel__title {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-accent);
+  margin-bottom: var(--space-4);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.sas-slot-info {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  margin-bottom: var(--space-2);
+}
+
+/* ── Emergency notice ── */
+.sas-emergency {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+}
+
+.sas-emergency__title {
+  font-weight: var(--font-bold);
+  margin-bottom: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-warning);
+}
+
+.sas-emergency__text {
+  margin: 0 0 var(--space-2);
+  color: var(--color-warning);
+}
+
+/* ── Professional cards ── */
+.sas-prof-list {
+  margin-top: var(--space-6);
+}
+
+.sas-prof-list__label {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+  margin-bottom: var(--space-3);
+}
+
+.sas-prof-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  margin-bottom: var(--space-2);
+  transition: all var(--transition-fast);
+  min-height: var(--min-touch-target);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.sas-prof-card--selected {
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+  border-color: var(--color-accent);
+  box-shadow: 0 2px 8px rgba(14, 165, 233, 0.25);
+}
+
+.sas-prof-card__name {
+  font-weight: var(--font-semibold);
+  margin-bottom: var(--space-1);
+}
+
+.sas-prof-card__bio {
+  font-size: var(--text-xs);
+  opacity: 0.8;
+  color: inherit;
+}
+
+/* ── Space booking notice ── */
+.sas-space-notice {
+  margin-top: var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  color: var(--color-success);
+}
+
+/* ── Family member section ── */
+.sas-family-section {
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.sas-family-section__label {
+  display: block;
+  font-weight: var(--font-semibold);
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-2);
+  color: var(--color-text);
+}
+
+.sas-select {
+  width: 100%;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.sas-family-hint {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+/* ── Payment method section ── */
+.sas-payment-section {
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.sas-payment-section__label {
+  display: block;
+  font-weight: var(--font-semibold);
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-2);
+  color: var(--color-text);
+}
+
+.sas-payment-options {
+  display: flex;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.sas-radio-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+/* ── Fixed class section ── */
+.sas-fixed-class {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-success-bg);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-success-border);
+}
+
+.sas-fixed-class__title {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-success);
+  margin-bottom: var(--space-2);
+}
+
+.sas-fixed-class__desc {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-success);
+}
+
+.sas-btn-enroll {
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-success);
+  color: var(--color-text-inverse);
+  border: none;
+  border-radius: var(--radius-md);
+  font-weight: var(--font-semibold);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  min-height: var(--min-touch-target);
+}
+
+.sas-btn-enroll:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+/* ── Slot actions ── */
+.sas-slot-actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+/* ── Booking success screen ── */
+.sas-success-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-full);
+  background: var(--color-success-bg);
+  border: 2px solid var(--color-success-border);
+  margin-bottom: var(--space-5);
+  animation: booking-success-pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes booking-success-pop {
+  0%   { transform: scale(0.5); opacity: 0; }
+  60%  { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.sas-success__title {
+  font-size: var(--text-2xl);
+  font-weight: var(--font-bold);
+  color: var(--color-text);
+  margin-bottom: var(--space-2);
+}
+
+.sas-success__subtitle {
+  color: var(--color-text-secondary);
+  font-size: var(--text-base);
+  margin-bottom: var(--space-6);
+  line-height: var(--leading-relaxed);
+}
+
+.sas-credits-widget {
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-6);
+  text-align: left;
+}
+
+.sas-credits-widget__title {
+  font-weight: var(--font-bold);
+  font-size: var(--text-sm);
+  color: var(--color-success);
+  margin-bottom: var(--space-1);
+}
+
+.sas-credits-widget__row {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  margin-bottom: var(--space-1);
+}
+
+.sas-credits-widget__row strong {
+  font-weight: var(--font-bold);
+}
+
+.sas-credits-widget__total {
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-success);
+  font-weight: var(--font-semibold);
+}
+
+.sas-success__actions {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ── Deposit panel ── */
+.sas-deposit {
+  max-width: 480px;
+  margin: var(--space-8) auto;
+  padding: var(--space-8);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  text-align: center;
+  box-shadow: var(--shadow-md);
+}
+
+.sas-deposit__emoji {
+  font-size: var(--text-4xl);
+  margin-bottom: var(--space-4);
+}
+
+.sas-deposit__title {
+  font-weight: var(--font-bold);
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-2);
+  color: var(--color-text);
+}
+
+.sas-deposit__desc {
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-6);
+  line-height: var(--leading-relaxed);
+}
+
+.sas-deposit__amount-row {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin-bottom: var(--space-5);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sas-deposit__amount-label {
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+}
+
+.sas-deposit__amount-value {
+  font-weight: var(--font-bold);
+  font-size: var(--text-lg);
+  color: var(--color-accent);
+}
+
+.sas-deposit__hint {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-6);
+}
+
+.sas-deposit__actions {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: center;
+}
+
+/* F-01 hermano fix (2026-05-30) — variant PENDING manual confirm para panel seña.
+   Replica del pattern en BranchBookingModal/styles.css:1485 (.booking-confirmation--pending)
+   adaptado al namespace sas-. Border-top warning sutil señaliza "estás en flujo pendiente".
+   Padding-top reducido para compensar el border. */
+.sas-deposit--pending {
+  border-top: 2px solid var(--color-warning-border);
+}
+
+/* Ícono reloj/clock warning — replica de .deposit-pending-icon (styles.css:1460).
+   Mismo glyph "⏱" para consistencia visual con el hermano BookingConfirmation.
+   Si V1.1 trae iconos SVG del design system, reemplazar este pseudo-ícono por <Clock /> de lucide. */
+.sas-deposit-pending-icon {
+  font-size: var(--text-4xl);
+  margin: 0 auto var(--space-4) auto;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--color-warning-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-warning);
+}
+
+.sas-deposit-pending-icon::before {
+  /* Símbolo reloj minimalista — glyph universal Win/Mac/Android/iOS. Fallback "○" en SO viejo. */
+  content: "⏱";
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+/* Info coordinador en panel seña PENDING — mismo estilo que BookingSuccessTentative + el
+   hermano BookingConfirmation (.deposit-coordinator en styles.css:1493), adaptado al namespace
+   sas-. Texto alineado a la izquierda para legibilidad de info operativa (nombre + WA). */
+.sas-deposit-coordinator {
+  background: var(--color-info-bg);
+  border: 1px solid var(--color-info-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-5);
+  text-align: left;
+}
+
+.sas-deposit-coordinator__text {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  line-height: var(--leading-normal);
+  margin: 0;
+}
+
+.sas-deposit-coordinator__wa {
+  display: inline-block;
+  margin-top: var(--space-1);
+  font-weight: var(--font-semibold);
+  color: var(--color-info);
+}
+
+/* Misc utility classes for inline-style replacements */
+.sas-back-btn {
+  margin-bottom: var(--space-8) !important;
+}
+
+.sas-success-icon svg {
+  display: inline;
+}
+
+.sas-success__strong {
+  color: var(--color-text);
+}
+
+.sas-loading-slots {
+  padding: var(--space-8) 0;
+}
+
+.sas-waitlist-hint {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.sas-waitlist-select-wrapper {
+  width: 100%;
+  max-width: 280px;
+}
+
+.sas-emergency__text--bold {
+  font-weight: var(--font-semibold);
+}
+
+.sas-credits-loading {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}

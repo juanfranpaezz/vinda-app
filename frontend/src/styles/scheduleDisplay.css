@@ -1,0 +1,60 @@
+/**
+ * Variables CSS para visualización de horarios
+ * 
+ * Estas variables permiten ajuste responsive y theming sin modificar JavaScript.
+ * Se ajustan según el viewport usando media queries.
+ */
+
+:root {
+  /* Factor de conversión de minutos a rem (Desktop por defecto) */
+  --schedule-rem-per-minute: 0.06;
+
+  /* Altura mínima/máxima para slots */
+  --schedule-min-height: 0.5rem;
+  --schedule-max-height: 8rem;
+
+  /* Espaciado y padding */
+  --schedule-cell-padding: 0.5rem;
+  --schedule-gap: 1px;
+}
+
+/* Tablet: valores intermedios */
+@media (max-width: 1024px) {
+  :root {
+    --schedule-rem-per-minute: 0.05;
+    --schedule-min-height: 0.4rem;
+    --schedule-max-height: 6rem;
+    --schedule-cell-padding: 0.4rem;
+  }
+}
+
+/* Mobile: valores más compactos */
+@media (max-width: 768px) {
+  :root {
+    --schedule-rem-per-minute: 0.04;
+    --schedule-min-height: 0.3rem;
+    --schedule-max-height: 4rem;
+    --schedule-cell-padding: 0.3rem;
+  }
+}
+
+/**
+ * Utilidades para aplicar las variables
+ * 
+ * Ejemplo de uso en componentes:
+ * .slot {
+ *   min-height: calc(var(--slot-duration-minutes) * var(--schedule-rem-per-minute));
+ * }
+ */
+
+/* Clase helper para slots dinámicos */
+.schedule-slot {
+  min-height: var(--schedule-min-height);
+  max-height: var(--schedule-max-height);
+}
+
+/* Ajuste de padding responsivo */
+.schedule-cell {
+  padding: var(--schedule-cell-padding);
+}
+

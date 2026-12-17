@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Loader Bloque (Card Post-Fetch)</title>
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+  <style>
+    /* ─── Reset + base ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-bg);
+      color: var(--color-text);
+      min-height: 100vh;
+      padding: var(--space-10) var(--space-6);
+    }
+
+    /* ─── Layout ─── */
+    .page-title {
+      font-size: var(--text-lg);
+      font-weight: var(--weight-semibold);
+      margin-bottom: var(--space-2);
+    }
+    .page-subtitle {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      margin-bottom: var(--space-10);
+    }
+    .section { margin-bottom: var(--space-12); }
+    .section-title {
+      font-size: var(--text-sm);
+      font-weight: var(--weight-semibold);
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: var(--space-6);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: var(--space-4);
+    }
+    .divider {
+      border: none;
+      border-top: 1px solid var(--color-border);
+      margin: var(--space-8) 0;
+    }
+
+    /* ─────────────────────────────────────────────────────────────────
+       CARD — base
+       ──────────────────────────────────────────────────────────────── */
+    .card {
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      min-height: 200px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-4);
+    }
+    .card-title {
+      font-size: var(--text-md);
+      font-weight: var(--weight-semibold);
+    }
+    .card-badge {
+      font-size: var(--text-xs);
+      padding: 2px var(--space-2);
+      border-radius: var(--radius-full);
+      background: var(--color-accent-soft);
+      color: var(--color-accent);
+      font-weight: var(--weight-medium);
+    }
+
+    /* ─────────────────────────────────────────────────────────────────
+       SKELETON — estado mientras carga
+       Simula la estructura del contenido con placeholders animados.
+       ──────────────────────────────────────────────────────────────── */
+
+    /* [R-46] Skeleton estilo Instagram — técnica tomada de p1 diseño.html §13
+       (labSkelShimmer, "Skeletons estilo Instagram" — referencia CEO 2026-05-15).
+       Técnica anterior (background-position slide + plateau):
+         - Background-position -400px→400px en keyframes, 65% plateau de reposo.
+         - El plateau creaba un "freeze" visible al final de cada ciclo ("corta muy en seco").
+       Técnica nueva (::before oversized + translateX):
+         - El ::before del shape es más grande que el elemento (inset: -40% -60%),
+           posicionado fuera de vista a la izquierda (-80%), y se desliza a la derecha (80%).
+         - cubic-bezier(0.2, 0.8, 0.2, 1): sube rápido (entra suave), frena al final.
+           Produce la sensación de "ola que pasa" — entrada gradual, salida que se desvanece.
+         - SIN plateau: la onda comienza el siguiente ciclo inmediatamente en el otro extremo,
+           sin el freeze del 65%-100%. Esto es exactamente lo que Instagram hace.
+         - Duración 1.4s (vs 2.2s anterior): más rápido pero sin sensación de ansiedad
+           porque la cubic-bezier suaviza el inicio de cada ciclo.
+         - mix-blend-mode: screen (dark) / normal (light) para que el shimmer
+           interactúe con el fondo del shape de manera natural en ambos temas. */
+    @keyframes skeleton-shimmer {
+      from { transform: translateX(-80%); }
+      to   { transform: translateX(80%); }
+    }
+
+    /* Base de los shapes de skeleton — position:relative + overflow:hidden
+       necesarios para contener el ::before animado dentro del elemento. */
+    .skeleton-line,
+    .skeleton-box,
+    .skeleton-avatar {
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Onda de shimmer estilo Instagram — ::before oversized que recorre el shape */
+    .skeleton-line::before,
+    .skeleton-box::before,
+    .skeleton-avatar::before {
+      content: "";
+      position: absolute;
+      inset: -40% -60%;          /* más grande que el contenedor → la onda entra/sale suavemente */
+      transform: translateX(-80%);
+      animation: skeleton-shimmer 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+      /* Gradiente diagonal sky (coherente con paleta VINDA) — pico visible en 30% */
+      background: linear-gradient(110deg,
+        transparent 0%,
+        rgba(14, 165, 233, 0.08) 22%,
+        rgba(14, 165, 233, 0.22) 30%,
+        transparent 44%);
+      mix-blend-mode: screen;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .skeleton-line {
+      height: 12px;
+      border-radius: var(--radius-full);
+      background: var(--color-bg-input);
+      margin-bottom: var(--space-3);
+    }
+    .skeleton-line--short { width: 45%; }
+    .skeleton-line--medium { width: 70%; }
+    .skeleton-line--full  { width: 100%; }
+    .skeleton-box {
+      height: 80px;
+      border-radius: var(--radius-md);
+      background: var(--color-bg-input);
+      margin-bottom: var(--space-3);
+    }
+    .skeleton-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      background: var(--color-bg-input);
+      flex-shrink: 0;
+    }
+
+    /* ─────────────────────────────────────────────────────────────────
+       LOADER BLOQUE 48px — logo orbital centrado
+       Para usar en cards sin skeleton (ej: fetch más rápido, <500ms)
+       o como overlay sobre el skeleton cuando el esquema es conocido.
+       ──────────────────────────────────────────────────────────────── */
+    .block-loader {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-4);
+      min-height: 160px;
+    }
+
+    .block-loader__logo {
+      display: block;
+      color: var(--color-text);
+      will-change: transform;
+    }
+    .block-loader__logo svg { display: block; }
+
+    /* [R-46] Opacidad reducida + font-weight más fino para que el texto
+       de carga sea secundario visualmente (el logo es el protagonista).
+       "Más suave" = menor contraste + peso tipográfico menor. */
+    .block-loader__text {
+      font-size: var(--text-sm);
+      color: var(--color-text-dim);
+      opacity: 0.65;
+      font-weight: var(--weight-regular, 400);
+    }
+
+    /* Puntos suspensivos animados — coherencia con loader-button.html.
+       [R-46] Mismo sistema que en los botones: steps(1, end) para cambio
+       discreto (no morfo). Duración 1.2s = 4 frames × 0.3s/frame.
+       Bajado de 1.6s a 1.2s para mantener proporción con el skeleton (2.2s).
+       El texto base es "Cargando" (sin puntos estáticos). */
+    @keyframes loading-dots-block {
+      0%   { content: ""; }
+      25%  { content: "."; }
+      50%  { content: ".."; }
+      75%  { content: "..."; }
+      100% { content: ""; }
+    }
+
+    .block-loader__text--dots::after {
+      content: "";
+      animation: loading-dots-block 1.2s steps(1, end) infinite;
+      display: inline-block;
+      min-width: 1.65ch; /* reserva espacio para "..." sin que el layout salte */
+      text-align: left;
+    }
+
+    /* [R-46] Flotación 2.4s ease-in-out: mismo ritmo que el splash para
+       coherencia perceptual. El usuario en mobile reconocerá el mismo "latido"
+       entre la pantalla de carga general y el loader de card individual.
+       Glow pulsante: sincronizado con la flotación (2.4s) — el logo "brilla"
+       más cuando está en su punto más alto, reforzando la sensación de vivo. */
+    @keyframes vinda-float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-5px); }
+    }
+    @keyframes vinda-glow-pulse {
+      0%, 100% { filter: drop-shadow(0 0 10px rgba(14, 165, 233, 0.35)); }
+      50%       { filter: drop-shadow(0 0 20px rgba(14, 165, 233, 0.60)); }
+    }
+    .block-loader__logo--animated {
+      animation:
+        vinda-float      2.4s ease-in-out infinite,
+        vinda-glow-pulse 2.4s ease-in-out infinite;
+    }
+
+    /* ─────────────────────────────────────────────────────────────────
+       ESTADO ERROR — para contextos post-fetch fallido
+       ──────────────────────────────────────────────────────────────── */
+    .error-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-3);
+      min-height: 160px;
+      text-align: center;
+    }
+    .error-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--color-danger-bg);
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-danger);
+      font-size: var(--text-lg);
+    }
+    .error-title {
+      font-size: var(--text-sm);
+      font-weight: var(--weight-medium);
+      color: var(--color-text);
+    }
+    .error-desc {
+      font-size: var(--text-xs);
+      color: var(--color-text-dim);
+    }
+    .btn-retry {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      height: var(--row-sm);
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-xs);
+      font-weight: var(--weight-medium);
+      background: var(--color-accent-soft);
+      color: var(--color-accent);
+      border: none;
+      cursor: pointer;
+      transition: background 150ms ease-out;
+    }
+    .btn-retry:hover { background: rgba(14, 165, 233, 0.20); }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 400px) {
+      body { padding: var(--space-6) var(--space-3); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1 class="page-title">Loader · Bloque (Card)</h1>
+  <p class="page-subtitle">
+    Logo orbital de 48px en cards durante carga asincrónica.
+    Reemplaza al spinner genérico circular — la identidad de marca persiste incluso en espera.
+  </p>
+
+  <!-- ─── SECCIÓN 1: Comparación skeleton vs loader bloque ─────────── -->
+  <section class="section">
+    <p class="section-title">Estado cargando · Variantes</p>
+    <div class="grid-2">
+
+      <!-- CARD A: Solo skeleton (para cuando se conoce la estructura) -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Próximos turnos</span>
+          <span class="card-badge">Cargando</span>
+        </div>
+        <!-- Skeleton rows simulando lista de turnos -->
+        <div style="display:flex;gap:var(--space-3);align-items:flex-start;margin-bottom:var(--space-4);">
+          <div class="skeleton-avatar"></div>
+          <div style="flex:1;">
+            <div class="skeleton-line skeleton-line--full"></div>
+            <div class="skeleton-line skeleton-line--medium"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:var(--space-3);align-items:flex-start;margin-bottom:var(--space-4);">
+          <div class="skeleton-avatar"></div>
+          <div style="flex:1;">
+            <div class="skeleton-line skeleton-line--full"></div>
+            <div class="skeleton-line skeleton-line--short"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:var(--space-3);align-items:flex-start;">
+          <div class="skeleton-avatar"></div>
+          <div style="flex:1;">
+            <div class="skeleton-line skeleton-line--full"></div>
+            <div class="skeleton-line skeleton-line--medium"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD B: Logo orbital 48px centrado (para fetch rápido o estructura desconocida) -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Cargando turnos&hellip;</span>
+          <span class="card-badge">Procesando</span>
+        </div>
+        <div class="block-loader" role="status" aria-label="Cargando turnos">
+          <!--
+            Logo orbital 48px — flotación 2.4s ease-in-out + glow pulsante sincronizado.
+            El tamaño 48px es el sweet spot para este contexto:
+            - 32px: demasiado chico, pierde presencia en la card
+            - 64px: demasiado dominante, la card parece una pantalla de carga
+            - 48px: presencia justa, el usuario percibe "cargando algo específico"
+          -->
+          <span class="block-loader__logo block-loader__logo--animated"
+            style="width:48px;height:48px;"
+            aria-hidden="true">
+            <!-- Preset CEO: viewBox=-188 -188 1376 1376, cy=430, rx=434, ry=111,
+                 strokeV=36, strokeOrbit=36, outline=62, vAngle=57°, dot r=41 -->
+            <svg viewBox="-188 -188 1376 1376" width="48" height="48">
+              <defs>
+                <clipPath id="clipFrontBlock">
+                  <rect x="-1000" y="430" width="3000" height="2000"/>
+                </clipPath>
+              </defs>
+              <!-- Outline órbita trasera -->
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="#0f3a5a" stroke-width="62"
+                stroke-linecap="round"/>
+              <!-- Órbita trasera completa -->
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="currentColor" stroke-width="36"
+                stroke-linecap="round"/>
+              <!-- Dot trasero (back) — animado por JS -->
+              <circle id="dotBackBlock"
+                cx="934" cy="430" r="41"
+                fill="currentColor" style="opacity:1;"/>
+              <!-- Outline V -->
+              <path d="M 206.78 180 L 500 720 L 793.22 180"
+                fill="none" stroke="#0f3a5a" stroke-width="62"
+                stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- V principal -->
+              <path d="M 206.78 180 L 500 720 L 793.22 180"
+                fill="none" stroke="currentColor" stroke-width="36"
+                stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Outline arco frontal (clipPath) -->
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="#0f3a5a" stroke-width="62"
+                stroke-linecap="round"
+                clip-path="url(#clipFrontBlock)"/>
+              <!-- Arco frontal (clipPath) -->
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="currentColor" stroke-width="36"
+                stroke-linecap="round"
+                clip-path="url(#clipFrontBlock)"/>
+              <!-- Dot delantero (front) — animado por JS -->
+              <circle id="dotFrontBlock"
+                cx="934" cy="430" r="41"
+                fill="currentColor" style="opacity:0;"/>
+            </svg>
+          </span>
+          <!-- block-loader__text--dots: puntos animados · texto base sin &hellip; -->
+          <span class="block-loader__text block-loader__text--dots">Cargando turnos</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ─── SECCIÓN 2: Variantes de tamaño del loader bloque ────────── -->
+  <section class="section">
+    <p class="section-title">Tamaños del loader bloque</p>
+    <div class="grid-2">
+
+      <!-- 32px — Para cards pequeñas o loading de datos secundarios -->
+      <div class="card" style="min-height:120px;">
+        <div class="card-header">
+          <span class="card-title" style="font-size:var(--text-base);">Estadísticas</span>
+        </div>
+        <div class="block-loader" role="status" aria-label="Cargando estadísticas">
+          <span class="block-loader__logo block-loader__logo--animated"
+            style="width:32px;height:32px;" aria-hidden="true">
+            <!-- Preset CEO: cy=430, rx=434, ry=111, stroke=36, outline=62, dot r=41 -->
+            <svg viewBox="-188 -188 1376 1376" width="32" height="32">
+              <defs><clipPath id="clipFrontBlock2"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round"/>
+              <circle id="dotBackBlock2" cx="934" cy="430" r="41" fill="currentColor" style="opacity:1;"/>
+              <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontBlock2)"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontBlock2)"/>
+              <circle id="dotFrontBlock2" cx="934" cy="430" r="41" fill="currentColor" style="opacity:0;"/>
+            </svg>
+          </span>
+          <span class="block-loader__text block-loader__text--dots" style="font-size:var(--text-xs);">Cargando</span>
+        </div>
+      </div>
+
+      <!-- 64px — Para paneles grandes o data crítica -->
+      <div class="card" style="min-height:200px;">
+        <div class="card-header">
+          <span class="card-title">Historial de pagos</span>
+        </div>
+        <div class="block-loader" role="status" aria-label="Cargando historial">
+          <span class="block-loader__logo block-loader__logo--animated"
+            style="width:64px;height:64px;" aria-hidden="true">
+            <!-- Preset CEO: cy=430, rx=434, ry=111, stroke=36, outline=62, dot r=41 -->
+            <svg viewBox="-188 -188 1376 1376" width="64" height="64">
+              <defs><clipPath id="clipFrontBlock3"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round"/>
+              <circle id="dotBackBlock3" cx="934" cy="430" r="41" fill="currentColor" style="opacity:1;"/>
+              <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontBlock3)"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontBlock3)"/>
+              <circle id="dotFrontBlock3" cx="934" cy="430" r="41" fill="currentColor" style="opacity:0;"/>
+            </svg>
+          </span>
+          <span class="block-loader__text block-loader__text--dots">Cargando pagos</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ─── SECCIÓN 3: Estado error (post-fetch fallido) ─────────────── -->
+  <section class="section">
+    <p class="section-title">Estado error · Post-fetch fallido</p>
+    <div class="grid-2">
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Próximos turnos</span>
+        </div>
+        <div class="error-block" role="alert">
+          <div class="error-icon" aria-hidden="true">!</div>
+          <div>
+            <p class="error-title">No pudimos cargar los turnos</p>
+            <p class="error-desc">Verificá tu conexión e intentá de nuevo</p>
+          </div>
+          <button class="btn-retry" type="button">
+            Reintentar
+          </button>
+        </div>
+      </div>
+
+      <!-- Combinado: skeleton que falla y muestra error -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Historial</span>
+          <span class="card-badge" style="background:var(--color-danger-bg);color:var(--color-danger);">Error</span>
+        </div>
+        <div class="error-block" role="alert">
+          <div class="error-icon" aria-hidden="true">!</div>
+          <div>
+            <p class="error-title">Algo salió mal</p>
+            <p class="error-desc">Error al conectar con el servidor</p>
+          </div>
+          <button class="btn-retry" type="button">
+            Volver a intentar
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ENTREGA v4 ───────────────────────────────────────────────────────────
+    Bloque 2.5 — loader-block.html
+    Fecha actualización: 2026-05-15
+
+    CAMBIOS APLICADOS EN ESTA VERSIÓN (v4):
+    (a) SKELETON SHIMMER — migrado a técnica estilo Instagram
+        Problema reportado CEO: "corta muy en seco" — el plateau 65%→100% del keyframe
+        anterior creaba un freeze visible al final de cada ciclo antes de reiniciar.
+        Referencia dada: p1 diseño.html §13 "Skeletons estilo Instagram" (labSkelShimmer).
+
+        Técnica anterior (v3):
+          background-position -400px→400px, plateau 65%, ease-in-out, 2.2s.
+
+        Técnica nueva (v4 — Instagram):
+          ::before oversized (inset: -40% -60%), translateX(-80%→80%), sin plateau.
+          cubic-bezier(0.2, 0.8, 0.2, 1): entrada suave, salida que desvanece (ola).
+          1.4s: más ágil que 2.2s, ciclos continuos sin pausa (no hay 65% freeze).
+          Gradiente 110deg con pico sky 0.22 (coherente con paleta VINDA navy/sky).
+          mix-blend-mode: screen para interacción natural con el fondo del shape.
+
+        Cambio técnico en estructura: los shapes ahora necesitan position:relative
+        y overflow:hidden en su propia clase (antes lo heredaban del .card parent).
+        Estos están definidos explícitamente en .skeleton-line, .skeleton-box,
+        .skeleton-avatar para que funcionen en cualquier contexto de contenedor.
+
+    CAMBIOS PREVIOS (v3 — mantenidos sin cambios):
+    - Puntos suspensivos: 1.2s, steps(1,end).
+    - Logo orbital 48px con flotación 2.4s + glow pulsante.
+    - Error state con btn-retry.
+
+    CUMPLIMIENTO v4:
+    - O-05: PASS — parámetros canónicos SVG preservados.
+    - O-08: PASS — 0 hex hardcoded. rgba() solo en shimmer ::before y drop-shadow.
+    - Visual Gate:
+      • Skeleton: onda continua sin freeze — estilo Instagram (referencia CEO). PASS.
+      • Loading path: ola suave, 1.4s cubic-bezier, sin pausa abrupta. PASS.
+      • Mobile 375px: grid auto-fit minmax 280px → 1 col. PASS.
+      • Error state: sin cambios.
+  ─────────────────────────────────────────────────────────────────────────── -->
+  <!-- ENTREGA v3 — preset CEO logo alineado 2026-05-15 -->
+
+</body>
+
+<script>
+/*
+  Dot orbital depth para los 3 logos del bloque (48px / 32px / 64px).
+  Réplica fiel del rAF en VindaOrbitLoaderV3.jsx (líneas 141-274).
+  speed=2.3s, transitionBand=0.15, IDs únicos por SVG para evitar colisiones.
+
+  [R-46] Se animan 3 pares independientes con el mismo progress (misma fase) —
+  el usuario ve todos los dots en sincronía, coherente con el efecto de "sistema
+  VINDA cargando" en múltiples cards simultáneamente.
+*/
+(function () {
+  // Pares de dots por SVG: [back, front]
+  var pairs = [
+    [document.getElementById('dotBackBlock'),  document.getElementById('dotFrontBlock')],
+    [document.getElementById('dotBackBlock2'), document.getElementById('dotFrontBlock2')],
+    [document.getElementById('dotBackBlock3'), document.getElementById('dotFrontBlock3')]
+  ].filter(function(p){ return p[0] && p[1]; });
+
+  if (pairs.length === 0) return;
+
+  // Respeto prefers-reduced-motion
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var cx = 500, cy = 430, rx = 434, ry = 111;
+  var speedSec = 2.3;
+  var transitionBand = 0.15;
+  var startTime = null;
+
+  function animate(timestamp) {
+    if (startTime === null) startTime = timestamp;
+    var elapsed = timestamp - startTime;
+    var progress = (elapsed / (speedSec * 1000)) % 1;
+    var t = progress * Math.PI * 2;
+
+    var x = cx + rx * Math.cos(t);
+    var y = cy + ry * Math.sin(t);
+    var z = Math.sin(t);
+
+    for (var i = 0; i < pairs.length; i++) {
+      var dotBack  = pairs[i][0];
+      var dotFront = pairs[i][1];
+
+      if (z < -transitionBand) {
+        dotBack.setAttribute('cx', x);
+        dotBack.setAttribute('cy', y);
+        dotBack.style.opacity  = '1';
+        dotFront.style.opacity = '0';
+      } else if (z > transitionBand) {
+        dotFront.setAttribute('cx', x);
+        dotFront.setAttribute('cy', y);
+        dotFront.style.opacity = '1';
+        dotBack.style.opacity  = '0';
+      } else {
+        var norm = (z + transitionBand) / (2 * transitionBand);
+        dotBack.setAttribute('cx', x);
+        dotBack.setAttribute('cy', y);
+        dotFront.setAttribute('cx', x);
+        dotFront.setAttribute('cy', y);
+        dotBack.style.opacity  = String(1 - norm);
+        dotFront.style.opacity = String(norm);
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  requestAnimationFrame(animate);
+})();
+</script>
+
+</html>

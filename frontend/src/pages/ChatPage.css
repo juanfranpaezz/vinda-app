@@ -1,0 +1,80 @@
+.chat-page {
+  min-height: calc(100vh - 80px);
+  background-color: var(--color-surface-raised);
+  padding: 2rem;
+}
+
+.chat-container {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* ProfessionalChatPage — branch selector */
+.chat-container--loading {
+  min-height: 300px;
+}
+
+.chat-container--error {
+  color: var(--color-error);
+  padding: 2rem;
+}
+
+.chat-container--empty {
+  padding: 2rem;
+  color: var(--color-text-secondary);
+}
+
+.chat-branch-bar {
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.chat-branch-bar__label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.chat-branch-btn {
+  padding: 0.4rem 0.9rem;
+  border-radius: 20px;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 400;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.chat-branch-btn--active {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-weight: 600;
+}
+
+.chat-branch-btn__company {
+  font-size: 0.75rem;
+  opacity: 0.7;
+  margin-left: 0.3rem;
+}
+
+.chat-no-branch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  color: var(--color-text-tertiary);
+  font-size: 1rem;
+}
+
+@media (max-width: 768px) {
+  .chat-page {
+    padding: 0.5rem;
+  }
+}
+

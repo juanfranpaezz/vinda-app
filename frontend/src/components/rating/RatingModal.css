@@ -1,0 +1,177 @@
+/* RatingModal.css */
+
+.rm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-overlay);
+}
+
+.rm-panel {
+  background: var(--color-surface);
+  border-radius: 16px;
+  padding: 28px 32px;
+  max-width: 480px;
+  width: 95%;
+  box-shadow: var(--shadow-lg);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+/* ── Header ── */
+.rm-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.rm-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.rm-subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.rm-close-btn {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 22px;
+  color: var(--color-text-tertiary);
+  line-height: 1;
+}
+
+/* ── Appointment info ── */
+.rm-appt-info {
+  background: var(--color-surface-raised);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 24px;
+  font-size: 13px;
+  color: var(--color-text);
+}
+
+.rm-appt-info__row {
+  margin-top: 2px;
+}
+
+/* ── Dimension rows ── */
+.rm-dimension {
+  margin-bottom: 20px;
+}
+
+.rm-dimension__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.rm-dimension__emoji {
+  font-size: 18px;
+}
+
+.rm-dimension__label {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.rm-dimension__sublabel {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+}
+
+.rm-dimension__stars {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rm-dimension__score {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  min-width: 60px;
+}
+
+/* ── Comment area ── */
+.rm-comment-section {
+  margin-bottom: 24px;
+}
+
+.rm-comment-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--color-text);
+}
+
+.rm-comment-label__optional {
+  font-weight: 400;
+  color: var(--color-text-tertiary);
+}
+
+.rm-comment-textarea {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  resize: vertical;
+  font-family: inherit;
+  box-sizing: border-box;
+  outline: none;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.rm-comment-count {
+  text-align: right;
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  margin-top: 2px;
+}
+
+/* ── Actions ── */
+.rm-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.rm-btn-cancel {
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.rm-btn-submit {
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: none;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rm-btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

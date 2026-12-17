@@ -1,0 +1,171 @@
+/* ==========================================================================
+   PaymentReadinessCard — Widget "Tu negocio está N% listo para cobrar"
+   Bloque F2. Tokens canónicos; sin hex hardcodeados.
+   ========================================================================== */
+
+/* --- Contenedor exterior --- */
+/* max-height facilita la animación de salida (transition height no funciona en 'auto'). */
+.prc-wrapper {
+  max-height: 600px;        /* valor holgado; la transición colapsa desde aquí a 0 */
+  opacity: 1;
+  overflow: hidden;
+  transition:
+    max-height 600ms ease-in-out,
+    opacity    600ms ease-in-out;
+  margin-bottom: var(--space-4);
+}
+
+/* [UX-LOCK] Animación de salida P3=A — CEO aprobó ocultar con transición suave al 100%. */
+.prc-wrapper--exiting {
+  max-height: 0;
+  opacity: 0;
+}
+
+/* --- Card interna --- */
+.prc-card {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* --- Encabezado: porcentaje + título --- */
+.prc-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.prc-percent {
+  font-size: var(--text-3xl);
+  font-weight: var(--font-bold);
+  color: var(--color-accent);
+  line-height: var(--leading-tight);
+  /* Ancho mínimo para que no salte al wrappear el número */
+  min-width: 3.5rem;
+  text-align: center;
+}
+
+.prc-title {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+  margin: 0;
+  line-height: var(--leading-snug);
+  flex: 1;
+  min-width: 0; /* evita overflow en flex */
+}
+
+/* --- Barra de progreso --- */
+.prc-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-border);
+  overflow: hidden;
+}
+
+/* --prc-progress-width se inyecta inline desde el componente. */
+.prc-progress-fill {
+  height: 100%;
+  width: var(--prc-progress-width, 0%);
+  border-radius: var(--radius-full);
+  background-color: var(--color-accent);
+  transition: width var(--transition-slow);
+}
+
+/* --- Lista de items --- */
+.prc-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.prc-item {
+  /* sin estilos propios; el contenido está en __inner o __link */
+}
+
+.prc-item__link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--transition-fast);
+}
+
+.prc-item__link:hover {
+  background-color: var(--color-surface-hover);
+}
+
+.prc-item__link:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.prc-item__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-1);
+  min-height: var(--min-touch-target);
+}
+
+/* Ícono de estado */
+.prc-item__icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.prc-item__icon--done {
+  color: var(--color-success);
+}
+
+.prc-item__icon--pending {
+  color: var(--color-text-tertiary);
+}
+
+/* Etiqueta */
+.prc-item__label {
+  flex: 1;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  line-height: var(--leading-normal);
+}
+
+.prc-item__label--done {
+  color: var(--color-text-secondary);
+  /* Tachado sutil para indicar completado sin ser agresivo */
+  text-decoration: line-through;
+  text-decoration-color: var(--color-text-tertiary);
+}
+
+/* Flecha de navegación */
+.prc-item__chevron {
+  flex-shrink: 0;
+  color: var(--color-text-tertiary);
+}
+
+/* --- Responsive: mobile 375px --- */
+@media (max-width: 480px) {
+  .prc-card {
+    padding: var(--space-4);
+  }
+
+  .prc-percent {
+    font-size: var(--text-2xl);
+    min-width: 3rem;
+  }
+
+  .prc-title {
+    font-size: var(--text-base);
+  }
+
+  .prc-header {
+    gap: var(--space-3);
+  }
+}

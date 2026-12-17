@@ -1,0 +1,112 @@
+/**
+ * Resources View Styles
+ */
+
+.resources-view {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.resources-header {
+  display: grid;
+  grid-template-columns: 80px repeat(auto-fit, minmax(200px, 1fr));
+  border-bottom: 2px solid var(--color-border);
+  background-color: var(--color-surface);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+.time-column-header {
+  border-right: 1px solid var(--color-border);
+  padding: 0.75rem;
+}
+
+.resource-header {
+  padding: 0.75rem;
+  text-align: center;
+  border-right: 1px solid var(--color-border);
+}
+
+.resource-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.resource-branch {
+  font-size: 0.75rem;
+  color: var(--color-text-muted, var(--color-text-secondary));
+}
+
+.resources-body {
+  display: flex;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: auto;
+  position: relative;
+}
+
+.time-column {
+  width: 80px;
+  flex-shrink: 0;
+  position: relative;
+  border-right: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.time-label {
+  position: absolute;
+  right: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted, var(--color-text-secondary));
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.resources-container {
+  display: flex;
+  flex: 1;
+}
+
+.resource-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  border-right: 1px solid var(--color-border);
+}
+
+.resource-day-column {
+  position: relative;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.grid-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--color-border);
+  pointer-events: none;
+}
+
+/* Mobile styles */
+.resources-view.mobile .resources-header {
+  grid-template-columns: 60px 1fr;
+}
+
+.resources-view.mobile .resources-container {
+  flex-direction: column;
+}
+
+.resources-view.mobile .resource-column {
+  min-width: 100%;
+}
+
+.resources-view.mobile .time-column {
+  width: 60px;
+}
+

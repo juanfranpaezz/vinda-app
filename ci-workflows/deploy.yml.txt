@@ -1,0 +1,122 @@
+# Deploy por SSH al VPS tras push a main.
+# En el servidor: actualiza código con git (token del workflow) y reconstruye imágenes.
+# Secrets obligatorios: VPS_HOST, VPS_USER, VPS_SSH_KEY, VPS_REMOTE_PATH (ver DOCKER.md).
+# No corre en PR: solo push a la rama main.
+
+name: Deploy to VPS
+
+on:
+  # R6-B 2026-05-30: workflow_dispatch added to replace local-deploy.sh
+  # (broken on Windows Git-Bash per memory feedback_deploy_via_local_deploy_sh.md).
+  # Manual run path: GH Actions UI -> Deploy to VPS -> Run workflow -> pick branch/env.
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Component to deploy (mirrors local-deploy.sh argument)'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - backend
+          - frontend
+      ref:
+        description: 'Branch / tag / SHA to deploy (default: main)'
+        required: false
+        default: 'main'
+        type: string
+
+  push:
+    branches: [main]
+    # Solo deploy cuando cambia lo que alimenta el stack Docker en VPS (evita redeploy por trader2/docs).
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - 'docker-compose.yml'
+      - 'docker-compose.local.yml'
+      - 'Caddyfile'
+      - 'scripts/**'
+      - '.github/workflows/deploy.yml'
+
+concurrency:
+  group: vinda-deploy-vps
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: SSH — git pull + docker compose build
+    runs-on: ubuntu-latest
+    # R6-B 2026-05-30: allow both push-to-main (auto) and workflow_dispatch (manual).
+    # Push restricted to main; manual allowed from any branch CEO picks in UI.
+    if: |
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      github.event_name == 'workflow_dispatch'
+
+    steps:
+      # v5 corre en Node 24 nativo; v4 + FORCE_JAVASCRIPT… generaba warning "forced to Node 24".
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          # On manual dispatch, honor the ref input; on push, use the default ref.
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.ref }}
+
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          GIT_TOKEN: ${{ github.token }}
+          GIT_REPO: ${{ github.repository }}
+          # Forward the deploy target + ref for manual runs; defaults preserve push behaviour.
+          DEPLOY_TARGET: ${{ inputs.target || 'all' }}
+          DEPLOY_REF: ${{ inputs.ref || 'main' }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          command_timeout: 45m
+          script_stop: true
+          envs: GIT_TOKEN,GIT_REPO,DEPLOY_TARGET,DEPLOY_REF
+          script: |
+            set -euo pipefail
+            cd "${{ secrets.VPS_REMOTE_PATH }}"
+            git remote set-url origin "https://x-access-token:${GIT_TOKEN}@github.com/${GIT_REPO}.git"
+            git fetch origin
+            # On manual dispatch DEPLOY_REF can be any branch/tag/SHA; on push it stays "main".
+            git checkout "${DEPLOY_REF}"
+            git reset --hard "origin/${DEPLOY_REF}" 2>/dev/null || git reset --hard "${DEPLOY_REF}"
+            # Selective rebuild mirrors local-deploy.sh semantics: all | backend | frontend.
+            case "${DEPLOY_TARGET}" in
+              all)
+                docker compose up -d --build
+                ;;
+              backend)
+                docker compose up -d --build backend
+                ;;
+              frontend)
+                docker compose up -d --build frontend
+                ;;
+              *)
+                echo "ERROR: unknown DEPLOY_TARGET=${DEPLOY_TARGET}" >&2
+                exit 1
+                ;;
+            esac
+            # Caddy caches Docker container internal IPs (see verification.md §4.2).
+            # After rebuild, force Caddy reload to pick up new container IPs and avoid 502s.
+            docker compose restart caddy
+            # R-46 UF-2 Phase B 2026-05-08: health-gate post-deploy.
+            # Wait up to 90s for backend to become healthy before marking deploy success.
+            # Uses wget (available in VPS base image, same tool used by compose healthchecks).
+            echo "Waiting for backend health-check..."
+            for i in $(seq 1 18); do
+              if wget -q --spider https://vinda.app/actuator/health 2>/dev/null; then
+                echo "Backend healthy after $((i * 5))s"
+                break
+              fi
+              if [ "$i" -eq 18 ]; then
+                echo "ERROR: backend did not become healthy within 90s" >&2
+                exit 1
+              fi
+              sleep 5
+            done

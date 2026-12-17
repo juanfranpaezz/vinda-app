@@ -1,0 +1,690 @@
+<!--
+  BLOQUE 8 panel-profesional · vinda-design-2 · 2026-05-17
+  dashboard-profesional.html — Vista principal del profesional logueado
+  dentro de una empresa (backoffice interno, NO muro público).
+
+  Psicología del usuario:
+    Marcos Romero (profesional empleado del salón Daniela) abre el panel al
+    iniciar su jornada. Quiere ver INMEDIATAMENTE: ¿cuántos turnos tengo hoy?
+    ¿cuándo es el próximo? ¿hay avisos del dueño?
+    El dashboard responde esa pregunta en <3 segundos sin scroll.
+
+  Composición:
+    - Chasis: Navbar 64 + Topbar 36 + Sidebar profesional (clonado Bloque 3/5).
+    - 4 KPI pills: Turnos hoy / Próximo turno / Clientes atendidos / Horas trabajadas.
+    - Agenda compacta del día (card stream en mini-lista — no calendario completo).
+    - Notificaciones recientes (1 panel lateral o card).
+    - CTAs: "Ver agenda completa" / "Mi disponibilidad" / "Mi perfil".
+
+  Diferencias vs dashboard-dueno (Bloque 5):
+    - Sidebar = 3 ítems del PROFESIONAL (no 7 del dueño).
+    - Avatar esmeralda (rol profesional, coherente con Bloque 3).
+    - Sin botón "Nuevo turno" (el profesional no crea; solo atiende).
+    - KPIs del día = SUS turnos en ESTA empresa, no globales.
+    - CTA principal = "Ver agenda completa" (su calendario de trabajo).
+
+  Demo: Marcos Romero · Masajista / Terapeuta · "Bienestar Daniela" (empresa).
+  Fecha demo: sábado 17 mayo 2026.
+  Datos con caption "datos de ejemplo".
+-->
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Bloque 08 · Panel Profesional · Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+
+  <style>
+    /* ══════════════════════════════════════════════════════════════
+       DASHBOARD-PROFESIONAL.HTML · Bloque 8
+       Chasis clonado de dashboard-dueno.html (Bloque 5).
+       Avatar gradient esmeralda = rol profesional (coherente B3).
+       ══════════════════════════════════════════════════════════════ */
+
+    /* Gradient esmeralda para profesional (distinto de navy-blue del dueño) */
+    :root {
+      --pro-avatar-grad: linear-gradient(135deg, #059669 0%, #047857 100%);
+      --pro-accent-glow: rgba(5, 150, 105, 0.40);
+      --pro-role-dot: #10b981;
+    }
+
+    body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-feature-settings: 'cv11','ss03','ss01'; height: 100vh; overflow: hidden; position: relative; }
+    body::before { content: ''; position: fixed; inset: 0; background: var(--bg-illum); pointer-events: none; z-index: 0; }
+    body::after  { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse 100% 70% at 50% 50%, transparent 50%, rgba(0,0,0,0.35) 100%); pointer-events: none; z-index: 0; }
+    .app-root { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100vh; }
+
+    /* ══ NAVBAR 64px ══ */
+    .vinda-navbar { height: 64px; flex-shrink: 0; background: var(--grad-topbar); backdrop-filter: blur(24px) saturate(140%); -webkit-backdrop-filter: blur(24px) saturate(140%); border-bottom: 1px solid var(--color-border); box-shadow: var(--inner-highlight); display: flex; align-items: center; padding: 0 16px; gap: 10px; position: sticky; top: 0; z-index: var(--z-sticky); }
+    .navbar-brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; text-decoration: none; }
+    .navbar-logo-svg { width: 40px; height: 40px; color: var(--color-text); filter: drop-shadow(0 0 10px rgba(14,165,233,0.5)); display: block; flex-shrink: 0; }
+    .navbar-logo-svg svg { width: 100%; height: 100%; }
+    .navbar-wordmark { font-size: 17px; font-weight: var(--weight-bold); letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text); }
+    .navbar-spacer { flex: 1; }
+    .navbar-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .navbar-icon-btn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--radius-md); color: var(--color-text-muted); background: transparent; border: 0; cursor: pointer; position: relative; transition: background var(--transition-fast), color var(--transition-fast); }
+    .navbar-icon-btn [data-lucide] { width: 18px; height: 18px; }
+    .navbar-icon-btn:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .badge-notif { position: absolute; top: 3px; right: 3px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: var(--radius-full); background: var(--color-accent); color: white; font-size: 9px; font-weight: 700; border: 2px solid #0c1a2d; display: flex; align-items: center; justify-content: center; }
+    .theme-slider { display: flex; align-items: center; background: rgba(255,255,255,0.05); border: 1px solid var(--color-border-strong); border-radius: var(--radius-full); padding: 3px; gap: 1px; flex-shrink: 0; margin-left: 4px; }
+    .theme-btn { width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-full); border: 0; cursor: pointer; color: var(--color-text-muted); background: transparent; transition: background var(--transition-fast), color var(--transition-fast); }
+    .theme-btn [data-lucide] { width: 14px; height: 14px; }
+    .theme-btn.is-active { background: var(--grad-accent); color: white; box-shadow: var(--inner-highlight); }
+    .navbar-sep { width: 1px; height: 20px; background: var(--color-border-strong); flex-shrink: 0; margin: 0 4px; }
+    .navbar-profile-btn { display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 36px; border-radius: var(--radius-md); background: transparent; border: 0; cursor: pointer; transition: background var(--transition-fast); }
+    .navbar-profile-btn:hover { background: var(--color-bg-hover); }
+    .navbar-profile-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--pro-avatar-grad); font-size: 10.5px; font-weight: 700; color: white; display: grid; place-items: center; flex-shrink: 0; }
+    .navbar-profile-name { font-size: 13px; font-weight: var(--weight-semibold); color: var(--color-text); }
+    .navbar-profile-chevron [data-lucide] { width: 13px; height: 13px; color: var(--color-text-dim); }
+
+    /* ══ TOPBAR FLOW 36px ══ */
+    .vinda-topbar-flow { height: 36px; flex-shrink: 0; background: var(--color-bg-overlay); backdrop-filter: blur(16px) saturate(120%); border-bottom: 1px solid var(--color-border); display: flex; align-items: center; padding: 0 16px; gap: 12px; z-index: calc(var(--z-sticky) - 1); }
+    .flow-breadcrumb { display: flex; align-items: center; gap: 6px; font-size: var(--text-sm); color: var(--color-text-muted); flex: 1; min-width: 0; }
+    .flow-breadcrumb-item { white-space: nowrap; cursor: pointer; transition: color var(--transition-fast); }
+    .flow-breadcrumb-item:hover { color: var(--color-text); }
+    .flow-breadcrumb-sep { color: var(--color-text-dim); font-size: var(--text-xs); }
+    .flow-breadcrumb-current { color: var(--color-text); font-weight: var(--weight-semibold); }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .topbar-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: var(--radius-full); background: rgba(5,150,105,0.12); border: 1px solid rgba(5,150,105,0.28); font-size: 10.5px; font-weight: 600; color: #34d399; white-space: nowrap; }
+    .topbar-chip [data-lucide] { width: 11px; height: 11px; }
+
+    /* ══ BODY LAYOUT ══ */
+    .app-body { flex: 1; display: flex; overflow: hidden; }
+
+    /* ══ SIDEBAR PROFESIONAL 232px ══ */
+    /* Transición suavizada CEO 2026-05-28: width+padding 260ms sync (fix tirón cierre) */
+    .sidebar { width: var(--sidebar-w); flex-shrink: 0; background: var(--grad-sidebar); border-right: 1px solid var(--color-border); display: flex; flex-direction: column; padding: 10px; position: relative; overflow: visible; z-index: auto; transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1), padding 260ms cubic-bezier(0.4, 0, 0.2, 1); }
+    .sidebar.is-collapsed { width: var(--sidebar-slim-w); align-items: center; padding: 10px 0 8px; }
+    .sidebar::after { content: ''; position: absolute; right: -1px; top: 20%; bottom: 20%; width: 1px; background: linear-gradient(to bottom, transparent, var(--pro-accent-glow), transparent); opacity: 0.6; pointer-events: none; }
+    .sb-divider { width: 100%; height: 1px; flex-shrink: 0; margin: 4px 0; background: linear-gradient(to right, transparent, var(--color-border-strong), transparent); }
+    .sidebar.is-collapsed .sb-divider { width: 24px; }
+    .sb-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; min-height: 0; overflow-y: auto; overflow-x: visible; width: 100%; padding: 2px 0; }
+    .sb-nav::-webkit-scrollbar { display: none; }
+    .sb-item { width: 100%; height: 32px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 0 10px; color: var(--color-text-muted); cursor: pointer; position: relative; background: transparent; border: 0; font-family: inherit; text-align: left; transition: background var(--transition-fast), color var(--transition-fast); }
+    .sidebar.is-collapsed .sb-item { width: 36px; height: 36px; justify-content: center; padding: 0; gap: 0; }
+    .sb-item [data-lucide] { width: 17px; height: 17px; opacity: 0.9; flex-shrink: 0; }
+    .sb-item:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    /* Activo con glow esmeralda (profesional) */
+    .sb-item.is-active { background: rgba(5,150,105,0.12); color: #34d399; box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), inset 0 0 0 1px rgba(5,150,105,0.20), 0 0 18px rgba(5,150,105,0.12); }
+    .sb-item.is-active [data-lucide] { opacity: 1; filter: drop-shadow(0 0 4px rgba(5,150,105,0.6)); }
+    .sb-item.is-active::before { content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%); width: 3px; height: 20px; background: linear-gradient(to bottom, #34d399, #059669); border-radius: 0 2px 2px 0; box-shadow: 0 0 8px var(--pro-accent-glow); }
+    .sidebar.is-collapsed .sb-item.is-active::before { left: -8px; }
+    .sb-label { font-size: 13px; font-weight: 500; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar.is-collapsed .sb-label { display: none; }
+    .sb-nav-spacer { flex: 1; min-height: 4px; }
+    .sb-toggle { width: 100%; height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 10px; color: var(--color-text-dim); cursor: pointer; background: transparent; border: 0; border-radius: var(--radius-md); font-family: inherit; margin-top: auto; transition: background var(--transition-fast), color var(--transition-fast); flex-shrink: 0; }
+    .sb-toggle:hover { background: var(--color-bg-hover); color: var(--color-text-muted); }
+    .sb-toggle [data-lucide] { width: 15px; height: 15px; }
+    .sidebar.is-collapsed .sb-toggle { width: 36px; height: 36px; justify-content: center; padding: 0; gap: 0; }
+    .sb-toggle-label { font-size: 12px; font-weight: var(--weight-medium); color: var(--color-text-dim); flex: 1; }
+    .sidebar.is-collapsed .sb-toggle-label { display: none; }
+    .sb-footer { margin-top: 8px; flex-shrink: 0; display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 4px 6px 4px 4px; border-radius: var(--radius-md); background: var(--grad-surface); border: 1px solid var(--color-border); box-shadow: var(--inner-highlight); cursor: pointer; transition: all 220ms ease; position: relative; }
+    .sidebar.is-collapsed .sb-footer { width: 32px; height: 32px; padding: 0; border-radius: 50%; background: transparent; border: 0; box-shadow: none; }
+    .sb-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--pro-avatar-grad); font-size: 11px; font-weight: 700; color: white; display: grid; place-items: center; flex-shrink: 0; box-shadow: 0 0 0 1.5px rgba(255,255,255,0.06), var(--shadow-sm); }
+    .sb-user-info { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+    .sidebar.is-collapsed .sb-user-info { display: none; }
+    .sb-user-name { font-size: 12.5px; font-weight: var(--weight-semibold); color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sb-user-role { font-size: 10.5px; color: var(--color-text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+    .sb-role-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--pro-role-dot); flex-shrink: 0; }
+
+    /* ══ MAIN AREA ══ */
+    .app-right { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .app-main { flex: 1; overflow-y: auto; padding: 0; }
+    .app-main::-webkit-scrollbar { width: 6px; }
+    .app-main::-webkit-scrollbar-track { background: transparent; }
+    .app-main::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 3px; }
+
+    /* ══ DASHBOARD CONTENIDO ══ */
+    .os-body { padding: 24px 24px 32px; display: flex; flex-direction: column; gap: 18px; }
+
+    /* Header greeting */
+    .panel-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .panel-greeting { font-size: var(--text-2xl); font-weight: var(--weight-bold); color: var(--color-text); letter-spacing: -0.02em; margin: 0; }
+    .panel-greeting span { color: #34d399; }
+    .panel-meta { font-size: var(--text-sm); color: var(--color-text-muted); display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+    .panel-meta [data-lucide] { width: 13px; height: 13px; color: var(--color-accent); }
+    .panel-header-actions { display: flex; gap: 8px; }
+    .btn-header { display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; height: 34px; font-size: var(--text-sm); background: transparent; border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); color: var(--color-text-muted); cursor: pointer; font-family: inherit; transition: all var(--transition-fast); }
+    .btn-header:hover { border-color: var(--color-accent); color: var(--color-accent-hover); }
+    .btn-header [data-lucide] { width: 13px; height: 13px; }
+    .btn-header-primary { background: var(--grad-accent); color: white; border-color: transparent; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(14,165,233,0.30); }
+    .btn-header-primary:hover { transform: translateY(-1px); border-color: transparent; color: white; }
+
+    /* Caption datos de ejemplo */
+    .demo-caption { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-dim); padding: 3px 8px; border-radius: var(--radius-full); background: var(--color-bg-hover); border: 1px solid var(--color-border); }
+    .demo-caption [data-lucide] { width: 10px; height: 10px; }
+
+    /* ── 4 KPI pills ─────────────────────────────────────────── */
+    .kpi-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+    @media (max-width: 1024px) { .kpi-row { grid-template-columns: repeat(2,1fr); } }
+    @media (max-width: 540px)  { .kpi-row { grid-template-columns: 1fr; } }
+    .kpi { padding: 16px; background: var(--grad-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm), var(--inner-highlight); display: flex; flex-direction: column; gap: 8px; position: relative; overflow: hidden; transition: border-color var(--transition-fast), transform var(--transition-fast); }
+    .kpi:hover { border-color: var(--color-border-hover); transform: translateY(-1px); }
+    .kpi-icon { width: 30px; height: 30px; border-radius: var(--radius-md); display: grid; place-items: center; flex-shrink: 0; }
+    .kpi-icon [data-lucide] { width: 16px; height: 16px; }
+    .kpi-icon.green { background: rgba(5,150,105,0.15); color: #34d399; }
+    .kpi-icon.sky   { background: var(--color-accent-soft); color: var(--color-accent); }
+    .kpi-icon.warm  { background: rgba(223,186,101,0.14); color: var(--color-warm); }
+    .kpi-icon.purple{ background: rgba(139,92,246,0.14); color: #a78bfa; }
+    .kpi-value { font-size: 26px; font-weight: var(--weight-bold); color: var(--color-text); letter-spacing: -0.03em; line-height: 1; }
+    .kpi-label { font-size: var(--text-sm); color: var(--color-text-muted); }
+    .kpi-sub { font-size: var(--text-xs); color: var(--color-text-dim); }
+    /* Acento visual lateral en KPI destacado */
+    .kpi.is-highlight { border-color: rgba(5,150,105,0.30); }
+    .kpi.is-highlight::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 120% 80% at 10% 50%, rgba(5,150,105,0.07), transparent 65%); pointer-events: none; }
+
+    /* ── 2 columnas: agenda del día + panel lateral ──────────── */
+    .dashboard-grid { display: grid; grid-template-columns: 1fr 320px; gap: 18px; }
+    @media (max-width: 900px) { .dashboard-grid { grid-template-columns: 1fr; } }
+
+    /* Agenda del día */
+    .card { background: var(--grad-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm), var(--inner-highlight); overflow: hidden; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--color-border); }
+    .card-title { font-size: var(--text-base); font-weight: var(--weight-semibold); color: var(--color-text); display: flex; align-items: center; gap: 8px; }
+    .card-title [data-lucide] { width: 16px; height: 16px; color: var(--color-accent); }
+    .card-subtitle { font-size: var(--text-xs); color: var(--color-text-dim); }
+    .card-action { font-size: var(--text-sm); color: var(--color-accent); cursor: pointer; display: flex; align-items: center; gap: 4px; transition: color var(--transition-fast); border: 0; background: 0; font-family: inherit; padding: 0; }
+    .card-action:hover { color: var(--color-accent-hover); }
+    .card-action [data-lucide] { width: 13px; height: 13px; }
+    .card-body { padding: 12px 16px; }
+
+    /* Lista de turnos del día */
+    .turno-list { display: flex; flex-direction: column; gap: 8px; }
+    .turno-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--color-bg-hover); border: 1px solid var(--color-border); transition: all var(--transition-fast); cursor: pointer; }
+    .turno-item:hover { background: var(--color-bg-card-hover); border-color: var(--color-border-hover); }
+    .turno-item.is-current { border-color: rgba(5,150,105,0.40); background: rgba(5,150,105,0.07); }
+    .turno-item.is-past { opacity: 0.55; }
+    .turno-time { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-text); white-space: nowrap; min-width: 42px; }
+    .turno-cliente { flex: 1; min-width: 0; }
+    .turno-nombre { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .turno-servicio { font-size: var(--text-xs); color: var(--color-text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .turno-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-full); font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+    .turno-badge.completado { background: rgba(4,120,87,0.18); color: #34d399; border: 1px solid rgba(4,120,87,0.28); }
+    .turno-badge.confirmado { background: rgba(14,165,233,0.12); color: var(--color-accent-hover); border: 1px solid rgba(14,165,233,0.22); }
+    .turno-badge.actual { background: rgba(5,150,105,0.18); color: #34d399; border: 1px solid rgba(5,150,105,0.35); }
+    .turno-badge.pendiente { background: rgba(251,191,36,0.12); color: #fbbf24; border: 1px solid rgba(251,191,36,0.22); }
+    .turno-badge [data-lucide] { width: 10px; height: 10px; }
+    .turno-dur { font-size: var(--text-xs); color: var(--color-text-dim); white-space: nowrap; }
+    .turno-actions { display: flex; gap: 4px; }
+    .turno-btn { width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-md); background: transparent; border: 1px solid var(--color-border); color: var(--color-text-muted); cursor: pointer; transition: all var(--transition-fast); }
+    .turno-btn:hover { background: var(--color-bg-hover); color: var(--color-text); border-color: var(--color-border-hover); }
+    .turno-btn [data-lucide] { width: 13px; height: 13px; }
+
+    /* Panel lateral derecho */
+    .side-panel { display: flex; flex-direction: column; gap: 12px; }
+
+    /* Notificaciones */
+    .notif-list { display: flex; flex-direction: column; gap: 0; }
+    .notif-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--color-border); transition: background var(--transition-fast); cursor: pointer; }
+    .notif-item:last-child { border-bottom: 0; }
+    .notif-item:hover { background: var(--color-bg-hover); }
+    .notif-icon { width: 28px; height: 28px; border-radius: var(--radius-md); display: grid; place-items: center; flex-shrink: 0; margin-top: 1px; }
+    .notif-icon.sky { background: var(--color-accent-soft); color: var(--color-accent); }
+    .notif-icon.green { background: rgba(5,150,105,0.14); color: #34d399; }
+    .notif-icon.warm { background: rgba(223,186,101,0.12); color: var(--color-warm); }
+    .notif-icon [data-lucide] { width: 14px; height: 14px; }
+    .notif-content { flex: 1; min-width: 0; }
+    .notif-text { font-size: var(--text-sm); color: var(--color-text-muted); line-height: 1.4; }
+    .notif-text strong { color: var(--color-text); }
+    .notif-time { font-size: var(--text-xs); color: var(--color-text-dim); margin-top: 2px; }
+    .notif-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); flex-shrink: 0; margin-top: 5px; }
+    .notif-dot.read { opacity: 0; }
+
+    /* CTAs rápidos */
+    .cta-list { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; }
+    .cta-btn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius-md); background: transparent; border: 1px solid var(--color-border); color: var(--color-text-muted); cursor: pointer; font-family: inherit; font-size: var(--text-sm); text-align: left; transition: all var(--transition-fast); }
+    .cta-btn:hover { background: var(--color-bg-hover); border-color: var(--color-border-hover); color: var(--color-text); }
+    .cta-btn.primary { background: var(--grad-accent); border-color: transparent; color: white; box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 4px 14px rgba(14,165,233,0.28); }
+    .cta-btn.primary:hover { transform: translateY(-1px); }
+    .cta-btn [data-lucide] { width: 16px; height: 16px; flex-shrink: 0; }
+    .cta-btn-label { flex: 1; }
+    .cta-btn-label strong { display: block; font-weight: var(--weight-semibold); color: inherit; }
+    .cta-btn-label span { font-size: var(--text-xs); color: var(--color-text-dim); }
+    .cta-btn.primary .cta-btn-label span { color: rgba(255,255,255,0.7); }
+    .cta-arrow [data-lucide] { width: 14px; height: 14px; color: var(--color-text-dim); }
+    .cta-btn.primary .cta-arrow [data-lucide] { color: rgba(255,255,255,0.7); }
+
+    /* Now indicator strip */
+    .now-strip { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: var(--radius-md); background: rgba(5,150,105,0.08); border: 1px solid rgba(5,150,105,0.22); margin-bottom: 4px; }
+    .now-dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; animation: pulse-now 2s ease-in-out infinite; flex-shrink: 0; }
+    @keyframes pulse-now { 0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(52,211,153,0.5); } 50% { opacity: 0.8; box-shadow: 0 0 0 4px rgba(52,211,153,0); } }
+    .now-text { font-size: var(--text-xs); font-weight: 600; color: #34d399; }
+    .now-time { font-size: var(--text-xs); color: var(--color-text-dim); margin-left: auto; }
+
+    /* Section header label (fila "Completados" separador) */
+    .turno-separator { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+    .turno-sep-line { flex: 1; height: 1px; background: var(--color-border); }
+    .turno-sep-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-dim); white-space: nowrap; }
+
+    /* ── RESPONSIVE MOBILE 375px ── */
+    @media (max-width: 540px) {
+      .os-body { padding: 16px 12px 24px; gap: 14px; }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .panel-header { flex-direction: column; align-items: flex-start; }
+      .turno-actions { display: none; } /* simplify en mobile */
+    }
+  </style>
+</head>
+<body>
+<div class="app-root">
+
+  <!-- ═══ NAVBAR 64px ═══ -->
+  <nav class="vinda-navbar" role="navigation" aria-label="Barra principal">
+    <a class="navbar-brand" href="#" aria-label="Ir al inicio VINDA">
+      <div class="navbar-logo-svg">
+        <!-- SVG canónico V2 — logo-orbital.svg.html (anexos) — CEO-locked 2026-05-15
+             viewBox=-114 -114 1228 1228 · vAngle=60° · cy=430 · strokeV=36 · strokeOrbit=36 -->
+        <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+          <defs><clipPath id="clipFrontDashPro8"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" clip-path="url(#clipFrontDashPro8)"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" clip-path="url(#clipFrontDashPro8)"/>
+        </svg>
+      </div>
+      <span class="navbar-wordmark">VINDA</span>
+    </a>
+    <div class="navbar-spacer"></div>
+    <div class="navbar-actions">
+      <button class="navbar-icon-btn" aria-label="Buscar" title="Buscar">
+        <i data-lucide="search"></i>
+      </button>
+      <button class="navbar-icon-btn" aria-label="Notificaciones (2 nuevas)" title="Notificaciones">
+        <i data-lucide="bell"></i>
+        <span class="badge-notif" aria-hidden="true">2</span>
+      </button>
+      <div class="navbar-sep" aria-hidden="true"></div>
+      <div class="theme-slider" role="group" aria-label="Tema de color">
+        <button class="theme-btn is-active" aria-label="Tema oscuro" title="Oscuro">
+          <i data-lucide="moon"></i>
+        </button>
+        <button class="theme-btn" aria-label="Tema claro" title="Claro">
+          <i data-lucide="sun"></i>
+        </button>
+      </div>
+      <button class="navbar-profile-btn" aria-label="Menú de usuario — Marcos Romero" aria-haspopup="true">
+        <div class="navbar-profile-avatar" aria-hidden="true">MR</div>
+        <span class="navbar-profile-name">Marcos</span>
+        <span class="navbar-profile-chevron"><i data-lucide="chevron-down"></i></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ═══ TOPBAR FLOW 36px ═══ -->
+  <div class="vinda-topbar-flow" aria-label="Navegación secundaria">
+    <nav class="flow-breadcrumb" aria-label="Ubicación actual">
+      <span class="flow-breadcrumb-item" tabindex="0">Bienestar Daniela</span>
+      <span class="flow-breadcrumb-sep" aria-hidden="true">›</span>
+      <!-- Breadcrumb refleja el sb-item activo: "Resumen" (antes "Mi panel" — CEO 2026-05-29 tarde Q1=A). -->
+      <span class="flow-breadcrumb-current" aria-current="page">Resumen</span>
+    </nav>
+    <div class="topbar-right">
+      <span class="topbar-chip" title="Tu modo actual">
+        <i data-lucide="briefcase"></i>
+        Modo profesional
+      </span>
+    </div>
+  </div>
+
+  <!-- ═══ BODY: sidebar + main ═══ -->
+  <div class="app-body">
+
+    <!-- SIDEBAR PROFESIONAL — 3 ítems canónicos (CEO 2026-05-29 turno tarde, Q1=A + Q2=A):
+         "Resumen" (activo, esta pantalla = home) + "Mi agenda en la empresa" + "Mi perfil profesional".
+         Propagado desde chasis-completo-profesional.html (002-chasis).
+         R-46 naming: el sufijo "en la empresa" no es ornamental — el profesional puede trabajar en
+         N empresas (memory: reference_muro_empresa_vs_profesional_independiente) → cuando exista una
+         vista cross-empresa, este label deja claro que se refiere a la agenda DENTRO de esta empresa
+         (Bienestar Daniela en este chasis). Icons alineados con cliente (layout-dashboard / calendar-days
+         / user-round) para consistencia inter-rol del sb-nav.
+         Historial sidebar de este file:
+          · pre-2026-05-29 = 3 ítems con labels "Mi panel / Mi agenda / Mi perfil" + sb-divider intermedio.
+          · 2026-05-29 tarde (este fix) = 3 ítems con labels canónicos del chasis (sin divider intermedio). -->
+    <aside class="sidebar" id="sidebar-pro" aria-label="Menú lateral profesional">
+      <nav class="sb-nav" role="navigation">
+        <!-- Resumen · ACTIVO (esta pantalla es la home del rol — antes label "Mi panel").
+             Sin onclick: ya estoy en esta pantalla. -->
+        <button class="sb-item is-active" aria-current="page" title="Resumen">
+          <i data-lucide="layout-dashboard"></i>
+          <span class="sb-label">Resumen</span>
+        </button>
+        <!-- Mi agenda en la empresa · navega a la pantalla de agenda completa (antes label "Mi agenda").
+             Icon calendar-days alineado con chasis canónico (era "calendar"). -->
+        <button class="sb-item" title="Mi agenda en la empresa" onclick="window.location='mis-turnos-asignados.html'">
+          <i data-lucide="calendar-days"></i>
+          <span class="sb-label">Mi agenda en la empresa</span>
+        </button>
+        <!-- Item "Mi disponibilidad" eliminado CEO 2026-05-28 (Q4=B default): acceso movido al modal profesional / Bloque turnos, no como ítem fijo del sidebar -->
+        <!-- sb-divider intermedio eliminado 2026-05-29 tarde: el chasis canónico no separa los 3 ítems
+             con divider (todos forman un único grupo de navegación principal). -->
+        <!-- Mi perfil profesional (antes label "Mi perfil"). Icon user-round alineado con chasis. -->
+        <button class="sb-item" title="Mi perfil profesional" onclick="window.location='mi-perfil-profesional.html'">
+          <i data-lucide="user-round"></i>
+          <span class="sb-label">Mi perfil profesional</span>
+        </button>
+        <div class="sb-nav-spacer"></div>
+      </nav>
+
+      <button class="sb-toggle" onclick="document.getElementById('sidebar-pro').classList.toggle('is-collapsed')" aria-label="Contraer menú lateral">
+        <i data-lucide="panel-left-close"></i>
+        <span class="sb-toggle-label">Contraer</span>
+      </button>
+
+      <button class="sb-footer" aria-label="Menú de usuario — Marcos Romero · Terapeuta" aria-haspopup="true">
+        <div class="sb-avatar" aria-hidden="true">MR</div>
+        <div class="sb-user-info">
+          <span class="sb-user-name">Marcos Romero</span>
+          <span class="sb-user-role">
+            <span class="sb-role-dot" aria-hidden="true"></span>
+            Terapeuta
+          </span>
+        </div>
+        <i data-lucide="chevrons-up-down" style="width:14px;height:14px;color:var(--color-text-dim);flex-shrink:0;"></i>
+      </button>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <div class="app-right">
+      <main class="app-main" role="main" id="main-content">
+        <div class="os-body">
+
+          <!-- ── HEADER ────────────────────────────────────────── -->
+          <div class="panel-header">
+            <div>
+              <h1 class="panel-greeting">Buenos días, <span>Marcos</span> 👋</h1>
+              <div class="panel-meta">
+                <i data-lucide="calendar-days"></i>
+                Sábado 17 de mayo · Bienestar Daniela
+                <span class="demo-caption"><i data-lucide="flask-conical"></i>datos de ejemplo</span>
+              </div>
+            </div>
+            <div class="panel-header-actions">
+              <button class="btn-header" aria-label="Ir a mi perfil" onclick="window.location='mi-perfil-profesional.html'">
+                <i data-lucide="user-circle"></i>
+                Mi perfil
+              </button>
+              <button class="btn-header btn-header-primary" aria-label="Ver agenda completa" onclick="window.location='mis-turnos-asignados.html'">
+                <i data-lucide="calendar"></i>
+                Ver agenda completa
+              </button>
+            </div>
+          </div>
+
+          <!-- ── KPIs ───────────────────────────────────────────── -->
+          <div class="kpi-row" role="list" aria-label="Estadísticas del día">
+            <div class="kpi is-highlight" role="listitem">
+              <div class="kpi-icon green" aria-hidden="true"><i data-lucide="calendar-check-2"></i></div>
+              <div class="kpi-value">7</div>
+              <div class="kpi-label">Turnos hoy</div>
+              <div class="kpi-sub">2 completados · 1 en curso · 4 pendientes</div>
+            </div>
+            <div class="kpi" role="listitem">
+              <div class="kpi-icon sky" aria-hidden="true"><i data-lucide="clock-arrow-up"></i></div>
+              <div class="kpi-value">11:00</div>
+              <div class="kpi-label">Próximo turno</div>
+              <div class="kpi-sub">Valentina Torres · Masaje relajante (60 min)</div>
+            </div>
+            <div class="kpi" role="listitem">
+              <div class="kpi-icon warm" aria-hidden="true"><i data-lucide="users"></i></div>
+              <div class="kpi-value">3</div>
+              <div class="kpi-label">Clientes atendidos</div>
+              <div class="kpi-sub">De 7 previstos hoy</div>
+            </div>
+            <div class="kpi" role="listitem">
+              <div class="kpi-icon purple" aria-hidden="true"><i data-lucide="hourglass"></i></div>
+              <div class="kpi-value">2.5 h</div>
+              <div class="kpi-label">Horas trabajadas</div>
+              <div class="kpi-sub">De 7 h de jornada</div>
+            </div>
+          </div>
+
+          <!-- ── 2 COLUMNAS ──────────────────────────────────────── -->
+          <div class="dashboard-grid">
+
+            <!-- AGENDA DEL DÍA -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title"><i data-lucide="calendar-days"></i>Agenda del día</h2>
+                  <div class="card-subtitle">Sábado 17 mayo · 7 turnos</div>
+                </div>
+                <button class="card-action" aria-label="Ver agenda completa" onclick="window.location='mis-turnos-asignados.html'">
+                  Ver todo <i data-lucide="arrow-right"></i>
+                </button>
+              </div>
+              <div class="card-body">
+
+                <!-- Indicador "Ahora" -->
+                <div class="now-strip" aria-label="Turno en curso actualmente">
+                  <span class="now-dot" aria-hidden="true"></span>
+                  <span class="now-text">En curso ahora</span>
+                  <span class="now-time">10:30 – 11:30</span>
+                </div>
+
+                <div class="turno-list" role="list" aria-label="Turnos del día">
+
+                  <!-- Completados -->
+                  <div class="turno-separator" aria-hidden="true">
+                    <div class="turno-sep-line"></div>
+                    <span class="turno-sep-label">Completados</span>
+                    <div class="turno-sep-line"></div>
+                  </div>
+
+                  <div class="turno-item is-past" role="listitem">
+                    <span class="turno-time">09:00</span>
+                    <div class="turno-cliente">
+                      <div class="turno-nombre">Lucía Fernández</div>
+                      <div class="turno-servicio">Reflexología (45 min)</div>
+                    </div>
+                    <span class="turno-badge completado"><i data-lucide="check-circle-2"></i>Completado</span>
+                    <div class="turno-actions" aria-label="Acciones del turno">
+                      <button class="turno-btn" aria-label="Ver notas de Lucía Fernández" title="Ver notas"><i data-lucide="file-text"></i></button>
+                    </div>
+                  </div>
+
+                  <div class="turno-item is-past" role="listitem">
+                    <span class="turno-time">09:50</span>
+                    <div class="turno-cliente">
+                      <div class="turno-nombre">Rodrigo Ibáñez</div>
+                      <div class="turno-servicio">Masaje descontracturante (50 min)</div>
+                    </div>
+                    <span class="turno-badge completado"><i data-lucide="check-circle-2"></i>Completado</span>
+                    <div class="turno-actions" aria-label="Acciones del turno">
+                      <button class="turno-btn" aria-label="Ver notas de Rodrigo Ibáñez" title="Ver notas"><i data-lucide="file-text"></i></button>
+                    </div>
+                  </div>
+
+                  <!-- En curso -->
+                  <div class="turno-separator" aria-hidden="true">
+                    <div class="turno-sep-line"></div>
+                    <span class="turno-sep-label">En curso</span>
+                    <div class="turno-sep-line"></div>
+                  </div>
+
+                  <div class="turno-item is-current" role="listitem" aria-label="Turno actual — Ana Gutiérrez">
+                    <span class="turno-time">10:30</span>
+                    <div class="turno-cliente">
+                      <div class="turno-nombre">Ana Gutiérrez</div>
+                      <div class="turno-servicio">Masaje relajante (60 min)</div>
+                    </div>
+                    <span class="turno-badge actual"><i data-lucide="zap"></i>En curso</span>
+                    <div class="turno-actions" aria-label="Acciones del turno">
+                      <button class="turno-btn" aria-label="Marcar como completado" title="Completar"><i data-lucide="check"></i></button>
+                      <button class="turno-btn" aria-label="Ver notas" title="Notas"><i data-lucide="file-text"></i></button>
+                    </div>
+                  </div>
+
+                  <!-- Próximos -->
+                  <div class="turno-separator" aria-hidden="true">
+                    <div class="turno-sep-line"></div>
+                    <span class="turno-sep-label">Próximos</span>
+                    <div class="turno-sep-line"></div>
+                  </div>
+
+                  <div class="turno-item" role="listitem">
+                    <span class="turno-time">11:00</span>
+                    <div class="turno-cliente">
+                      <div class="turno-nombre">Valentina Torres</div>
+                      <div class="turno-servicio">Masaje relajante (60 min)</div>
+                    </div>
+                    <span class="turno-badge confirmado">Confirmado</span>
+                    <div class="turno-actions" aria-label="Acciones del turno">
+                      <button class="turno-btn" aria-label="Confirmar llegada de Valentina Torres" title="Llegó"><i data-lucide="user-check"></i></button>
+                      <button class="turno-btn" aria-label="Ver notas" title="Notas"><i data-lucide="file-text"></i></button>
+                    </div>
+                  </div>
+
+                  <div class="turno-item" role="listitem">
+                    <span class="turno-time">12:00</span>
+                    <div class="turno-cliente">
+                      <div class="turno-nombre">Carlos Pérez</div>
+                      <div class="turno-servicio">Reflexología + aromaterapia (75 min)</div>
+                    </div>
+                    <span class="turno-badge confirmado">Confirmado</span>
+                    <div class="turno-actions" aria-label="Acciones del turno">
+                      <button class="turno-btn" aria-label="Confirmar llegada de Carlos Pérez" title="Llegó"><i data-lucide="user-check"></i></button>
+                      <button class="turno-btn" aria-label="Ver notas" title="Notas"><i data-lucide="file-text"></i></button>
+                    </div>
+                  </div>
+
+                  <div class="turno-item" role="listitem">
+                    <span class="turno-time">13:30</span>
+                    <div class="turno-cliente">
+                      <div class="turno-nombre">Martina López</div>
+                      <div class="turno-servicio">Masaje descontracturante (50 min)</div>
+                    </div>
+                    <span class="turno-badge pendiente">Sin confirmar</span>
+                    <div class="turno-actions" aria-label="Acciones del turno">
+                      <button class="turno-btn" aria-label="Ver notas" title="Notas"><i data-lucide="file-text"></i></button>
+                    </div>
+                  </div>
+
+                  <div class="turno-item" role="listitem">
+                    <span class="turno-time">15:00</span>
+                    <div class="turno-cliente">
+                      <div class="turno-nombre">Javier Morales</div>
+                      <div class="turno-servicio">Sesión de reiki (45 min)</div>
+                    </div>
+                    <span class="turno-badge pendiente">Sin confirmar</span>
+                    <div class="turno-actions" aria-label="Acciones del turno">
+                      <button class="turno-btn" aria-label="Ver notas" title="Notas"><i data-lucide="file-text"></i></button>
+                    </div>
+                  </div>
+
+                </div><!-- /turno-list -->
+              </div>
+            </div>
+
+            <!-- PANEL LATERAL DERECHO -->
+            <div class="side-panel">
+
+              <!-- CTAs rápidos -->
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title"><i data-lucide="bolt"></i>Acciones rápidas</h2>
+                </div>
+                <div class="cta-list">
+                  <button class="cta-btn primary" aria-label="Ver agenda completa del día" onclick="window.location='mis-turnos-asignados.html'">
+                    <i data-lucide="calendar"></i>
+                    <div class="cta-btn-label">
+                      <strong>Ver agenda completa</strong>
+                      <span>Calendario con todos tus turnos</span>
+                    </div>
+                    <div class="cta-arrow"><i data-lucide="arrow-right"></i></div>
+                  </button>
+                  <button class="cta-btn" aria-label="Gestionar mi disponibilidad" onclick="window.location='mi-disponibilidad-profesional.html'">
+                    <i data-lucide="clock"></i>
+                    <div class="cta-btn-label">
+                      <strong>Mi disponibilidad</strong>
+                      <span>Configurar horarios y ausencias</span>
+                    </div>
+                    <div class="cta-arrow"><i data-lucide="arrow-right"></i></div>
+                  </button>
+                  <button class="cta-btn" aria-label="Editar mi perfil profesional" onclick="window.location='mi-perfil-profesional.html'">
+                    <i data-lucide="user-circle"></i>
+                    <div class="cta-btn-label">
+                      <strong>Mi perfil</strong>
+                      <span>Cómo te ven tus clientes</span>
+                    </div>
+                    <div class="cta-arrow"><i data-lucide="arrow-right"></i></div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Notificaciones -->
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title"><i data-lucide="bell"></i>Avisos recientes</h2>
+                  <button class="card-action" aria-label="Marcar todos los avisos como leídos">Marcar leídos</button>
+                </div>
+                <div class="notif-list" role="list" aria-label="Notificaciones recientes">
+                  <div class="notif-item" role="listitem" tabindex="0">
+                    <div class="notif-icon sky" aria-hidden="true"><i data-lucide="calendar-plus"></i></div>
+                    <div class="notif-content">
+                      <div class="notif-text"><strong>Nuevo turno</strong> asignado para hoy a las 15:00 — Javier Morales (Reiki)</div>
+                      <div class="notif-time">Hace 45 minutos</div>
+                    </div>
+                    <div class="notif-dot" aria-label="No leído"></div>
+                  </div>
+                  <div class="notif-item" role="listitem" tabindex="0">
+                    <div class="notif-icon green" aria-hidden="true"><i data-lucide="check-circle-2"></i></div>
+                    <div class="notif-content">
+                      <div class="notif-text"><strong>Valentina Torres</strong> confirmó su turno de las 11:00</div>
+                      <div class="notif-time">Hace 1 hora</div>
+                    </div>
+                    <div class="notif-dot" aria-label="No leído"></div>
+                  </div>
+                  <div class="notif-item" role="listitem" tabindex="0">
+                    <div class="notif-icon warm" aria-hidden="true"><i data-lucide="megaphone"></i></div>
+                    <div class="notif-content">
+                      <div class="notif-text"><strong>Daniela</strong> cambió el horario de cierre: ahora cerramos a las 19:00</div>
+                      <div class="notif-time">Ayer a las 18:30</div>
+                    </div>
+                    <div class="notif-dot read" aria-hidden="true"></div>
+                  </div>
+                </div>
+              </div>
+
+            </div><!-- /side-panel -->
+
+          </div><!-- /dashboard-grid -->
+        </div><!-- /os-body -->
+      </main>
+    </div><!-- /app-right -->
+  </div><!-- /app-body -->
+</div><!-- /app-root -->
+
+<script>
+  lucide.createIcons();
+
+  // Toggle sidebar collapse
+  const sidebar = document.getElementById('sidebar-pro');
+
+  // Theme toggle
+  document.querySelectorAll('.theme-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      const isDark = btn.querySelector('[data-lucide="moon"]') !== null;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    });
+  });
+</script>
+</body>
+</html>

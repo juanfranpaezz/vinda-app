@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA — Detalle Turno · Camila Suárez</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans); font-size: var(--text-sm);
+      color: var(--color-text); background: var(--color-bg);
+      line-height: var(--leading-normal);
+      transition: background var(--transition-slow), color var(--transition-slow);
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: var(--radius-full); }
+
+    .vinda-layout { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* NAVBAR */
+    .vinda-navbar {
+      position: sticky; top: 0; z-index: var(--z-sticky); height: 56px;
+      background: var(--color-bg-elevated); border-bottom: 1px solid var(--color-border);
+      display: flex; align-items: center; padding: 0 var(--space-6); gap: var(--space-4);
+    }
+    .vinda-navbar__brand { display: flex; align-items: center; gap: var(--space-3); flex-shrink: 0; }
+    .vinda-navbar__logo-placeholder {
+      width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+      background: var(--color-surface-raised); border: 2px dashed var(--color-border-strong);
+      border-radius: var(--radius-md); font-size: 7px; color: var(--color-text-tertiary);
+      font-family: var(--font-mono); text-align: center; flex-shrink: 0;
+    }
+    .vinda-navbar__wordmark {
+      font-size: var(--text-xl); font-weight: var(--font-bold); letter-spacing: 0.06em;
+      text-transform: uppercase; background: var(--gradient-text-brand);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; flex-shrink: 0;
+    }
+    .vinda-navbar__center { flex: 1; display: flex; justify-content: center; }
+    .vinda-btn--primary {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      padding: 0 var(--space-4); height: 36px;
+      background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
+      color: #fff; border: none; border-radius: var(--radius-md);
+      font-size: var(--text-sm); font-weight: var(--font-semibold); cursor: pointer;
+      transition: opacity var(--transition-fast); white-space: nowrap;
+    }
+    .vinda-btn--primary:hover { opacity: 0.88; }
+    .vinda-navbar__actions { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
+    .vinda-navbar__icon-btn {
+      position: relative; width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent; border: none; border-radius: var(--radius-md);
+      color: var(--color-text-secondary); cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .vinda-navbar__icon-btn:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-navbar__badge {
+      position: absolute; top: 4px; right: 4px; width: 16px; height: 16px;
+      background: var(--color-error); border-radius: var(--radius-full);
+      font-size: 10px; font-weight: var(--font-bold); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .vinda-navbar__divider { width: 1px; height: 24px; background: var(--color-border); margin: 0 var(--space-1); }
+    .vinda-theme-toggle {
+      width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+      background: transparent; border: 1px solid var(--color-border); border-radius: var(--radius-md);
+      color: var(--color-text-secondary); cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .vinda-theme-toggle:hover { background: var(--color-surface-hover); }
+    .vinda-navbar__avatar {
+      width: 32px; height: 32px; border-radius: var(--radius-full);
+      display: flex; align-items: center; justify-content: center;
+      background: var(--color-primary-light); font-size: var(--text-xs);
+      font-weight: var(--font-bold); color: var(--color-accent); cursor: pointer; border: none; flex-shrink: 0;
+    }
+
+    /* TOPBAR */
+    .vinda-topbar {
+      position: sticky; top: 56px; z-index: var(--z-raised); height: 48px;
+      background: var(--color-bg-elevated); border-bottom: 1px solid var(--color-border);
+      display: flex; align-items: center; padding: 0 var(--space-6); gap: var(--space-6);
+    }
+    .vinda-topbar__toggle {
+      display: flex; background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-full); padding: 3px; gap: 2px; flex-shrink: 0;
+    }
+    .vinda-topbar__toggle-btn {
+      padding: 4px 14px; border-radius: var(--radius-full); font-size: var(--text-xs);
+      font-weight: var(--font-medium); cursor: pointer; border: none; background: transparent;
+      color: var(--color-text-secondary);
+      transition: background var(--transition-fast), color var(--transition-fast); white-space: nowrap;
+    }
+    .vinda-topbar__toggle-btn--active { background: var(--color-accent); color: #fff; font-weight: var(--font-semibold); }
+    .vinda-topbar__breadcrumb { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); color: var(--color-text-tertiary); }
+    .vinda-topbar__breadcrumb a { color: var(--color-text-tertiary); text-decoration: none; }
+    .vinda-topbar__breadcrumb a:hover { color: var(--color-text); }
+    .vinda-topbar__breadcrumb-sep { color: var(--color-text-disabled); }
+    .vinda-topbar__breadcrumb-current { color: var(--color-text); font-weight: var(--font-medium); }
+
+    /* BODY */
+    .vinda-body { flex: 1; display: flex; }
+
+    /* SIDEBAR */
+    .vinda-sidebar {
+      width: 220px; flex-shrink: 0; background: var(--color-bg-elevated);
+      border-right: 1px solid var(--color-border);
+      display: flex; flex-direction: column; padding: var(--space-4) 0;
+      min-height: calc(100vh - 104px);
+    }
+    .vinda-sidebar__section-label { font-size: var(--text-xs); font-weight: var(--font-semibold); color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: var(--tracking-wider); padding: var(--space-3) var(--space-4) var(--space-2); margin-top: var(--space-2); }
+    .vinda-sidebar__item { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); color: var(--color-text-secondary); font-size: var(--text-sm); font-weight: var(--font-medium); cursor: pointer; text-decoration: none; transition: background var(--transition-fast), color var(--transition-fast); border-left: 3px solid transparent; margin: 1px 0; }
+    .vinda-sidebar__item:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-sidebar__item--active { background: var(--color-primary-light); color: var(--color-accent); border-left-color: var(--color-accent); font-weight: var(--font-semibold); }
+    .vinda-sidebar__item i { flex-shrink: 0; }
+    .vinda-sidebar__divider { height: 1px; background: var(--color-border); margin: var(--space-3) var(--space-4); }
+    .vinda-sidebar__badge { margin-left: auto; min-width: 18px; height: 18px; background: var(--color-accent); color: #fff; border-radius: var(--radius-full); font-size: 10px; font-weight: var(--font-bold); display: flex; align-items: center; justify-content: center; padding: 0 4px; flex-shrink: 0; }
+    .vinda-availability-badge { margin-left: auto; font-size: 10px; font-weight: var(--font-semibold); padding: 2px 6px; border-radius: var(--radius-full); flex-shrink: 0; }
+    .vinda-availability-badge--on { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+    .vinda-sidebar__user { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); margin-top: auto; border-top: 1px solid var(--color-border); cursor: pointer; transition: background var(--transition-fast); }
+    .vinda-sidebar__user:hover { background: var(--color-surface-hover); }
+    .vinda-sidebar__user-avatar { width: 32px; height: 32px; border-radius: var(--radius-full); background: var(--color-primary-light); display: flex; align-items: center; justify-content: center; font-size: var(--text-xs); font-weight: var(--font-bold); color: var(--color-accent); flex-shrink: 0; }
+    .vinda-sidebar__user-info { flex: 1; min-width: 0; }
+    .vinda-sidebar__user-name { font-size: var(--text-xs); font-weight: var(--font-semibold); color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vinda-sidebar__user-role { font-size: 11px; color: var(--color-text-tertiary); }
+
+    /* MAIN */
+    .vinda-main { flex: 1; padding: var(--space-8); display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+
+    /* BACK NAV */
+    .back-nav {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      font-size: var(--text-sm); color: var(--color-text-secondary);
+      text-decoration: none; cursor: pointer;
+      transition: color var(--transition-fast);
+    }
+    .back-nav:hover { color: var(--color-text); }
+
+    /* PAGE TITLE */
+    .page-title-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+    .page-title { font-size: var(--text-2xl); font-weight: var(--font-bold); color: var(--color-text); }
+
+    /* GRID DETALLE — 2 columnas asimétrico */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    /* CARDS */
+    .vinda-card { background: var(--color-bg-elevated); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
+    .vinda-card__header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-4) var(--space-6); border-bottom: 1px solid var(--color-border); }
+    .vinda-card__title { font-size: var(--text-base); font-weight: var(--font-semibold); color: var(--color-text); display: flex; align-items: center; gap: var(--space-2); }
+    .vinda-card__body { padding: var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-5); }
+
+    /* TURNO INFO */
+    .detail-row { display: flex; align-items: flex-start; gap: var(--space-4); }
+    .detail-icon { color: var(--color-text-tertiary); flex-shrink: 0; margin-top: 2px; }
+    .detail-label { font-size: var(--text-xs); color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: var(--tracking-wide); font-weight: var(--font-semibold); margin-bottom: 3px; }
+    .detail-value { font-size: var(--text-sm); color: var(--color-text); font-weight: var(--font-medium); }
+    .detail-value--accent { color: var(--color-accent); }
+
+    /* Virtual session card */
+    .virtual-session-card {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: var(--space-4); border-radius: var(--radius-md);
+      background: var(--color-info-bg); border: 1px solid var(--color-info-border);
+    }
+    .virtual-session-card__text { flex: 1; min-width: 0; }
+    .virtual-session-card__label { font-size: var(--text-xs); color: var(--color-info); font-weight: var(--font-semibold); text-transform: uppercase; letter-spacing: var(--tracking-wide); }
+    .virtual-session-card__link { font-size: var(--text-sm); color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vinda-btn--info {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      padding: 0 var(--space-3); height: 32px;
+      background: var(--color-info); color: #fff;
+      border: none; border-radius: var(--radius-md);
+      font-size: var(--text-xs); font-weight: var(--font-semibold);
+      cursor: pointer; transition: opacity var(--transition-fast); white-space: nowrap; flex-shrink: 0;
+    }
+    .vinda-btn--info:hover { opacity: 0.85; }
+
+    /* BADGES */
+    .vinda-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: var(--font-semibold); white-space: nowrap; }
+    .vinda-badge--confirmed { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+    .vinda-badge--virtual { background: var(--color-info-bg); color: var(--color-info); border: 1px solid var(--color-info-border); }
+
+    /* CLIENTE INFO */
+    .client-hero { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-2); }
+    .client-avatar {
+      width: 56px; height: 56px; border-radius: var(--radius-full);
+      background: var(--color-surface-raised); display: flex; align-items: center; justify-content: center;
+      font-size: var(--text-lg); font-weight: var(--font-bold); color: var(--color-text-secondary);
+      flex-shrink: 0;
+    }
+    .client-name { font-size: var(--text-lg); font-weight: var(--font-bold); color: var(--color-text); }
+    .client-meta { font-size: var(--text-xs); color: var(--color-text-tertiary); margin-top: 2px; }
+    .client-contact { display: flex; flex-direction: column; gap: var(--space-2); }
+    .client-contact-item { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-secondary); }
+    .client-contact-item a { color: var(--color-accent); text-decoration: none; }
+    .client-contact-item a:hover { text-decoration: underline; }
+
+    /* Historial label */
+    .history-chip {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      padding: var(--space-2) var(--space-3); border-radius: var(--radius-md);
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      font-size: var(--text-xs); color: var(--color-text-secondary);
+    }
+
+    /* NOTAS PRIVADAS */
+    /* R-46: notas privadas son SOLO visibles para el profesional, nunca para el cliente.
+       El copy "Solo vos podés ver esto" lo deja explícito en el UX sin necesidad de permisos en HTML estático. */
+    .private-notes-label {
+      display: flex; align-items: center; gap: var(--space-2);
+      font-size: var(--text-xs); color: var(--color-warning);
+      font-weight: var(--font-semibold); text-transform: uppercase;
+      letter-spacing: var(--tracking-wide); margin-bottom: var(--space-3);
+    }
+    .vinda-textarea {
+      width: 100%; min-height: 100px; padding: var(--space-3);
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); font-size: var(--text-sm);
+      color: var(--color-text); font-family: var(--font-sans);
+      line-height: var(--leading-relaxed); resize: vertical;
+      transition: border-color var(--transition-fast);
+      outline: none;
+    }
+    .vinda-textarea:focus { border-color: var(--color-border-focus); }
+    .vinda-textarea::placeholder { color: var(--color-text-tertiary); }
+    .notes-save-row { display: flex; justify-content: flex-end; margin-top: var(--space-2); }
+
+    /* ACCIONES */
+    .actions-panel { display: flex; flex-direction: column; gap: var(--space-3); }
+    .vinda-btn--secondary {
+      display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+      width: 100%; padding: 0 var(--space-4); height: 40px;
+      background: transparent; border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: var(--font-medium);
+      color: var(--color-text); cursor: pointer;
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+    }
+    .vinda-btn--secondary:hover { background: var(--color-surface-hover); border-color: var(--color-border-strong); }
+    .vinda-btn--danger {
+      display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+      width: 100%; padding: 0 var(--space-4); height: 40px;
+      background: transparent; border: 1px solid var(--color-error-border);
+      border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: var(--font-medium);
+      color: var(--color-error); cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .vinda-btn--danger:hover { background: var(--color-error-bg); }
+    .vinda-btn--success {
+      display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+      width: 100%; padding: 0 var(--space-4); height: 40px;
+      background: var(--color-success); border: none;
+      border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: var(--font-semibold);
+      color: #fff; cursor: pointer;
+      transition: opacity var(--transition-fast);
+    }
+    .vinda-btn--success:hover { opacity: 0.88; }
+
+    .actions-divider { height: 1px; background: var(--color-border); margin: var(--space-1) 0; }
+    .actions-section-label { font-size: var(--text-xs); color: var(--color-text-tertiary); font-weight: var(--font-semibold); text-transform: uppercase; letter-spacing: var(--tracking-wide); margin-bottom: var(--space-1); }
+  </style>
+</head>
+<body>
+<div class="vinda-layout">
+
+  <!-- NAVBAR -->
+  <header class="vinda-navbar" role="banner">
+    <div class="vinda-navbar__brand">
+      <div class="vinda-navbar__logo-placeholder" aria-hidden="true">V3</div>
+      <span class="vinda-navbar__wordmark">VINDA</span>
+    </div>
+    <div class="vinda-navbar__center">
+      <button class="vinda-btn--primary">
+        <i data-lucide="plus" width="16" height="16" aria-hidden="true"></i>
+        Nuevo turno
+      </button>
+    </div>
+    <div class="vinda-navbar__actions">
+      <button class="vinda-navbar__icon-btn" aria-label="Chats">
+        <i data-lucide="message-circle" width="20" height="20" aria-hidden="true"></i>
+      </button>
+      <button class="vinda-navbar__icon-btn" aria-label="Notificaciones — 3 sin leer">
+        <i data-lucide="bell" width="20" height="20" aria-hidden="true"></i>
+        <span class="vinda-navbar__badge" aria-hidden="true">3</span>
+      </button>
+      <div class="vinda-navbar__divider" aria-hidden="true"></div>
+      <button class="vinda-theme-toggle" id="themeToggle" aria-label="Cambiar tema">
+        <i data-lucide="sun" width="16" height="16" aria-hidden="true"></i>
+      </button>
+      <button class="vinda-navbar__avatar" aria-label="Perfil de Camila Ruiz">CR</button>
+    </div>
+  </header>
+
+  <!-- TOPBAR -->
+  <div class="vinda-topbar">
+    <div class="vinda-topbar__toggle" role="group" aria-label="Cambiar modo">
+      <button class="vinda-topbar__toggle-btn" aria-pressed="false">Personal</button>
+      <button class="vinda-topbar__toggle-btn vinda-topbar__toggle-btn--active" aria-pressed="true">Mi Negocio</button>
+    </div>
+    <nav class="vinda-topbar__breadcrumb" aria-label="Ruta de navegación">
+      <a href="dashboard-profesional.html">Panel profesional</a>
+      <span class="vinda-topbar__breadcrumb-sep" aria-hidden="true">/</span>
+      <a href="mis-turnos-asignados.html">Mis turnos</a>
+      <span class="vinda-topbar__breadcrumb-sep" aria-hidden="true">/</span>
+      <span class="vinda-topbar__breadcrumb-current">Camila Suárez · 15 may 09:00</span>
+    </nav>
+  </div>
+
+  <!-- BODY -->
+  <div class="vinda-body">
+
+    <!-- SIDEBAR -->
+    <nav class="vinda-sidebar" aria-label="Menú panel profesional">
+      <div class="vinda-sidebar__section-label" aria-hidden="true">Mi Actividad</div>
+      <a href="dashboard-profesional.html" class="vinda-sidebar__item">
+        <i data-lucide="layout-dashboard" width="16" height="16" aria-hidden="true"></i>
+        Dashboard
+      </a>
+      <a href="mis-turnos-asignados.html" class="vinda-sidebar__item vinda-sidebar__item--active" aria-current="page">
+        <i data-lucide="calendar-check" width="16" height="16" aria-hidden="true"></i>
+        Mis turnos asignados
+        <span class="vinda-sidebar__badge" aria-hidden="true">3</span>
+      </a>
+      <a href="mi-perfil-profesional.html" class="vinda-sidebar__item">
+        <i data-lucide="user-circle" width="16" height="16" aria-hidden="true"></i>
+        Mi perfil profesional
+      </a>
+      <a href="mi-disponibilidad.html" class="vinda-sidebar__item" aria-label="Disponibilidad — disponible">
+        <i data-lucide="clock" width="16" height="16" aria-hidden="true"></i>
+        Disponibilidad
+        <span class="vinda-availability-badge vinda-availability-badge--on" aria-hidden="true">ON</span>
+      </a>
+      <div class="vinda-sidebar__divider" role="separator"></div>
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="settings" width="16" height="16" aria-hidden="true"></i>
+        Configuración
+      </a>
+      <div class="vinda-sidebar__user" role="button" tabindex="0" aria-label="Cuenta de Camila Ruiz">
+        <div class="vinda-sidebar__user-avatar" aria-hidden="true">CR</div>
+        <div class="vinda-sidebar__user-info">
+          <div class="vinda-sidebar__user-name">Camila Ruiz</div>
+          <div class="vinda-sidebar__user-role">Profesional · Espacio Mente Plena</div>
+        </div>
+        <i data-lucide="chevron-right" width="14" height="14" style="color:var(--color-text-tertiary)" aria-hidden="true"></i>
+      </div>
+    </nav>
+
+    <!-- MAIN -->
+    <main class="vinda-main" id="main-content">
+
+      <!-- BACK + TÍTULO -->
+      <a href="mis-turnos-asignados.html" class="back-nav" aria-label="Volver a mis turnos asignados">
+        <i data-lucide="arrow-left" width="16" height="16" aria-hidden="true"></i>
+        Volver a mis turnos
+      </a>
+
+      <div class="page-title-row">
+        <h1 class="page-title">Detalle del turno</h1>
+        <div style="display:flex; gap: var(--space-2); flex-wrap: wrap;">
+          <span class="vinda-badge vinda-badge--virtual">
+            <i data-lucide="video" width="10" height="10" aria-hidden="true"></i>
+            Sesión virtual
+          </span>
+          <span class="vinda-badge vinda-badge--confirmed">
+            <i data-lucide="check-circle" width="10" height="10" aria-hidden="true"></i>
+            Confirmado
+          </span>
+        </div>
+      </div>
+
+      <!-- GRID PRINCIPAL -->
+      <div class="detail-grid">
+
+        <!-- COLUMNA IZQUIERDA: resumen turno + info cliente + notas privadas -->
+        <div style="display:flex; flex-direction:column; gap: var(--space-5);">
+
+          <!-- RESUMEN TURNO -->
+          <section aria-label="Resumen del turno">
+            <div class="vinda-card">
+              <div class="vinda-card__header">
+                <h2 class="vinda-card__title">
+                  <i data-lucide="calendar" width="16" height="16" aria-hidden="true"></i>
+                  Resumen del turno
+                </h2>
+              </div>
+              <div class="vinda-card__body">
+
+                <div class="detail-row">
+                  <i data-lucide="user" width="16" height="16" class="detail-icon" aria-hidden="true"></i>
+                  <div>
+                    <div class="detail-label">Cliente</div>
+                    <div class="detail-value">Camila Suárez</div>
+                  </div>
+                </div>
+
+                <div class="detail-row">
+                  <i data-lucide="briefcase" width="16" height="16" class="detail-icon" aria-hidden="true"></i>
+                  <div>
+                    <div class="detail-label">Servicio</div>
+                    <div class="detail-value">Sesión individual · 50 min</div>
+                  </div>
+                </div>
+
+                <div class="detail-row">
+                  <i data-lucide="calendar-days" width="16" height="16" class="detail-icon" aria-hidden="true"></i>
+                  <div>
+                    <div class="detail-label">Fecha y hora</div>
+                    <div class="detail-value">Jueves 15 de mayo de 2026 · 09:00 – 09:50</div>
+                  </div>
+                </div>
+
+                <div class="detail-row">
+                  <i data-lucide="building" width="16" height="16" class="detail-icon" aria-hidden="true"></i>
+                  <div>
+                    <div class="detail-label">Sucursal</div>
+                    <div class="detail-value">Sala Online · Espacio Mente Plena</div>
+                  </div>
+                </div>
+
+                <!-- Link sala virtual — flujos-criticos §7 -->
+                <!-- R-46: se muestra el VirtualSessionBadge con estado "URL presente" (ver componentes-core.md §1) -->
+                <div class="virtual-session-card" role="region" aria-label="Sala virtual">
+                  <i data-lucide="video" width="20" height="20" style="color:var(--color-info); flex-shrink:0;" aria-hidden="true"></i>
+                  <div class="virtual-session-card__text">
+                    <div class="virtual-session-card__label">Sala virtual</div>
+                    <div class="virtual-session-card__link" title="https://meet.google.com/espacio-mente-plena-online">
+                      meet.google.com/espacio-mente-plena-online
+                    </div>
+                  </div>
+                  <a href="#" class="vinda-btn--info" target="_blank" rel="noopener noreferrer" aria-label="Unirse a la sala virtual en nueva pestaña">
+                    <i data-lucide="external-link" width="12" height="12" aria-hidden="true"></i>
+                    Unirse
+                  </a>
+                </div>
+
+              </div>
+            </div>
+          </section>
+
+          <!-- INFO CLIENTE -->
+          <section aria-label="Información del cliente">
+            <div class="vinda-card">
+              <div class="vinda-card__header">
+                <h2 class="vinda-card__title">
+                  <i data-lucide="user-round" width="16" height="16" aria-hidden="true"></i>
+                  Información del cliente
+                </h2>
+                <a href="#" class="back-nav" style="font-size: var(--text-xs);" aria-label="Ver historial completo de Camila Suárez">Ver historial completo</a>
+              </div>
+              <div class="vinda-card__body">
+
+                <div class="client-hero">
+                  <div class="client-avatar" aria-hidden="true">CS</div>
+                  <div>
+                    <div class="client-name">Camila Suárez</div>
+                    <div class="client-meta">camila.suarez@example.com</div>
+                  </div>
+                </div>
+
+                <div class="client-contact">
+                  <div class="client-contact-item">
+                    <i data-lucide="mail" width="14" height="14" aria-hidden="true"></i>
+                    <a href="mailto:camila.suarez@example.com">camila.suarez@example.com</a>
+                  </div>
+                  <div class="client-contact-item">
+                    <i data-lucide="phone" width="14" height="14" aria-hidden="true"></i>
+                    <span>+54 11 5555-0001</span>
+                  </div>
+                </div>
+
+                <!-- Historial corto -->
+                <div class="history-chip" aria-label="3 sesiones previas, última hace 1 mes">
+                  <i data-lucide="history" width="14" height="14" aria-hidden="true"></i>
+                  <span>3 sesiones previas · Última hace 1 mes</span>
+                </div>
+
+              </div>
+            </div>
+          </section>
+
+          <!-- NOTAS PRIVADAS DEL PROFESIONAL -->
+          <!-- R-46: estas notas son EXCLUSIVAMENTE para el profesional — no visibles para el cliente ni para el dueño de la empresa -->
+          <section aria-label="Mis notas privadas sobre este turno">
+            <div class="vinda-card">
+              <div class="vinda-card__header">
+                <h2 class="vinda-card__title">
+                  <i data-lucide="lock" width="16" height="16" aria-hidden="true"></i>
+                  Mis notas privadas
+                </h2>
+              </div>
+              <div class="vinda-card__body">
+                <!-- R-46: "Solo vos podés ver esto" — copy explícito en UX para que el profesional entienda la privacidad sin leer documentación -->
+                <div class="private-notes-label" aria-hidden="true">
+                  <i data-lucide="eye-off" width="12" height="12" aria-hidden="true"></i>
+                  Solo vos podés ver esto — el cliente NO tiene acceso
+                </div>
+                <textarea
+                  class="vinda-textarea"
+                  aria-label="Notas privadas sobre el turno de Camila Suárez. Solo visible para vos."
+                  placeholder="Anotá lo que necesitás recordar sobre esta sesión: observaciones clínicas, temas a retomar, recordatorios...">Camila viene trabajando técnicas de respiración. Retomar ejercicio de "registro emocional" de la semana pasada. Confirmar si siguió las pautas de sueño.</textarea>
+                <div class="notes-save-row">
+                  <button class="vinda-btn--primary" style="height:32px; font-size:var(--text-xs);" aria-label="Guardar notas privadas">
+                    <i data-lucide="save" width="12" height="12" aria-hidden="true"></i>
+                    Guardar notas
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- COLUMNA DERECHA: acciones -->
+        <aside aria-label="Acciones del turno">
+          <div class="vinda-card">
+            <div class="vinda-card__header">
+              <h2 class="vinda-card__title">
+                <i data-lucide="zap" width="16" height="16" aria-hidden="true"></i>
+                Acciones
+              </h2>
+            </div>
+            <div class="vinda-card__body">
+              <div class="actions-panel">
+
+                <div class="actions-section-label">Asistencia</div>
+                <button class="vinda-btn--success" aria-label="Marcar que el cliente asistió a la sesión">
+                  <i data-lucide="check-circle" width="16" height="16" aria-hidden="true"></i>
+                  Marcar asistencia
+                </button>
+
+                <div class="actions-divider" aria-hidden="true"></div>
+
+                <div class="actions-section-label">Turno</div>
+                <button class="vinda-btn--secondary" aria-label="Reagendar este turno">
+                  <i data-lucide="calendar-clock" width="16" height="16" aria-hidden="true"></i>
+                  Reagendar
+                </button>
+
+                <a href="#" class="vinda-btn--secondary" style="text-decoration:none;" aria-label="Ver historial completo de Camila Suárez">
+                  <i data-lucide="history" width="16" height="16" aria-hidden="true"></i>
+                  Ver historial completo
+                </a>
+
+                <div class="actions-divider" aria-hidden="true"></div>
+
+                <button class="vinda-btn--danger" aria-label="Cancelar este turno — acción destructiva">
+                  <i data-lucide="x-circle" width="16" height="16" aria-hidden="true"></i>
+                  Cancelar turno
+                </button>
+
+              </div>
+            </div>
+          </div>
+        </aside>
+
+      </div><!-- /detail-grid -->
+
+    </main>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  const themeToggle = document.getElementById('themeToggle');
+  themeToggle.addEventListener('click', () => {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    const icon = themeToggle.querySelector('i');
+    icon.setAttribute('data-lucide', isDark ? 'moon' : 'sun');
+    lucide.createIcons();
+  });
+</script>
+
+<!-- ENTREGA
+[DECISIONES ESTÉTICAS FUERA DE TOKENS VINDA]
+- .vinda-btn--info — variante de botón que usa --color-info como fondo. No existía en Button.jsx estándar. Creado para el CTA "Unirse" de la sala virtual (contexto info/virtual, no primario). Reportado como componente nuevo.
+- .virtual-session-card — card de sala virtual con fondo info-bg. Basado en el componente VirtualSessionBadge.jsx (componentes-core.md §1). En HTML estático no se puede replicar el estado dinámico URL present/absent — se dibujó solo el estado "URL presente".
+
+[DATOS FICTICIOS USADOS]
+- Profesional: Camila Ruiz (CR) — guion §1
+- Cliente: Camila Suárez (CS) — guion §3, email ficticio
+- Servicio: Sesión individual 50 min — guion §1
+- Sala virtual: meet.google.com/espacio-mente-plena-online — Google Meet en lista blanca de MeetingUrlValidator.java (flujos §7)
+- Historial: "3 sesiones previas, última hace 1 mes" — ficticio coherente con cliente recurrente del guion
+- Notas privadas precompletadas: contenido clínico ficticio genérico, sin referencias a entidades reales
+
+[ASUNCIONES QUE TOMÉ]
+- Notas privadas son EXCLUSIVAMENTE del profesional: el copy "Solo vos podés ver esto — el cliente NO tiene acceso" se incluye como UX explícito para aclarar privacidad en la interfaz estática sin sistema de permisos real
+- La acción "Marcar asistencia" aparece en columna de acciones aunque el turno ya esté "Confirmado" — porque "Confirmado" = pago confirmado, y "Asistencia" = cliente efectivamente asistió (distinto estado)
+- El historial corto se muestra como chip resumen; "Ver historial completo" lleva a página separada (no dibujada en este bloque)
+- El turno mostrado es el primero de la lista del dashboard (Camila Suárez, 09:00, virtual)
+- Teléfono ficticio genérico "+54 11 5555-0001" — no corresponde a número real
+
+[COMPONENTES NUEVOS CREADOS]
+- .vinda-btn--info — CTA azul informativo (color info). Usar para acciones "Unirse a sesión virtual".
+- .virtual-session-card — card de sala virtual con icono + link + CTA "Unirse". Estado HTML estático solo muestra "URL presente" (VirtualSessionBadge estado 1).
+- .history-chip — chip compacto de historial resumido (ícono + texto).
+- .private-notes-label — label advertencia amarilla de privacidad para notas del profesional.
+- .client-hero — layout avatar grande + nombre + email para card de cliente.
+-->
+</body>
+</html>

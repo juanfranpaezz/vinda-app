@@ -1,0 +1,177 @@
+/* JoinWaitlistModal — design tokens */
+
+.jwm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.jwm-card {
+  background: var(--color-surface);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: var(--shadow-xl, 0 20px 60px rgba(0,0,0,0.25));
+  overflow: hidden;
+}
+
+.jwm-header {
+  background: var(--color-accent);
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.jwm-header-title {
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.jwm-header-sub {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.8rem;
+  margin-top: 2px;
+}
+
+.jwm-close-btn {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 1.5rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.jwm-body {
+  padding: 1.5rem;
+}
+
+.jwm-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.jwm-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.jwm-select,
+.jwm-date {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  outline: none;
+  cursor: pointer;
+}
+
+.jwm-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+/* Radio option — base */
+.jwm-radio-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+/* Active radio option — dynamic */
+.jwm-radio-option--active {
+  border-color: var(--color-accent);
+  background: var(--color-info-bg);
+}
+
+.jwm-radio-input {
+  margin-top: 3px;
+  accent-color: var(--color-accent);
+}
+
+.jwm-option-title {
+  font-weight: 600;
+  color: var(--color-text);
+  font-size: 0.9rem;
+}
+
+.jwm-option-desc {
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  margin-top: 2px;
+}
+
+.jwm-date-hint {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  margin-top: 0.35rem;
+}
+
+.jwm-hint-box {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  border: 1px solid #fcd34d;
+  border-radius: 8px;
+  padding: 0.7rem 1rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.jwm-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.jwm-btn-secondary {
+  flex: 1;
+  padding: 0.75rem;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.jwm-btn-primary {
+  flex: 1;
+  padding: 0.75rem;
+  background: var(--color-accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.jwm-btn-primary:disabled {
+  background: var(--color-border);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}

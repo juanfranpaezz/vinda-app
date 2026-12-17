@@ -1,0 +1,94 @@
+# SEGURIDAD: Los secrets E2E_TEST_* deben ser credenciales de usuarios de PRUEBA exclusivos,
+# nunca reutilizar credenciales de producción, admin real, o datos de clientes reales.
+
+name: E2E Tests — Playwright
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'URL del entorno a testear'
+        required: false
+        default: 'staging'
+        type: string
+      suite:
+        description: 'Suite de tests a correr'
+        required: false
+        default: 'golden'
+        type: choice
+        options:
+          - golden
+          - all
+          - notifications
+          - family
+          - waitlist
+
+  schedule:
+    - cron: '0 6 * * *'
+
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'e2e/**'
+      - 'frontend/src/**'
+
+jobs:
+  e2e-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        working-directory: e2e
+        run: npm ci
+
+      - name: Install Playwright browsers
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E Tests
+        working-directory: e2e
+        run: |
+          SUITE="${{ github.event.inputs.suite }}"
+          if [ "$SUITE" = "golden" ] || [ "${{ github.event_name }}" = "pull_request" ] || [ -z "$SUITE" ]; then
+            npx playwright test tests/smoke.spec.ts tests/auth.spec.ts tests/booking.spec.ts
+          elif [ "$SUITE" = "notifications" ]; then
+            npx playwright test tests/notifications.spec.ts
+          elif [ "$SUITE" = "family" ]; then
+            npx playwright test tests/family-members.spec.ts
+          elif [ "$SUITE" = "waitlist" ]; then
+            npx playwright test tests/waitlist.spec.ts
+          else
+            npx playwright test
+          fi
+        env:
+          E2E_BASE_URL: ${{ secrets.E2E_BASE_URL }}
+          E2E_API_URL: ${{ secrets.E2E_API_URL }}
+          E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
+          E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
+          E2E_OWNER_EMAIL: ${{ secrets.E2E_OWNER_EMAIL }}
+          E2E_OWNER_PASSWORD: ${{ secrets.E2E_OWNER_PASSWORD }}
+          E2E_PROF_EMAIL: ${{ secrets.E2E_PROF_EMAIL }}
+          E2E_PROF_PASSWORD: ${{ secrets.E2E_PROF_PASSWORD }}
+
+      - name: Upload E2E artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-artifacts-${{ github.run_id }}
+          path: artifacts/e2e/latest/**
+          retention-days: 30
+
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report-${{ github.run_id }}
+          path: artifacts/e2e/latest/playwright-report/**
+          retention-days: 30

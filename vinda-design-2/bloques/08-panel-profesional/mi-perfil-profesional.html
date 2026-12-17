@@ -1,0 +1,888 @@
+<!--
+  BLOQUE 8 panel-profesional · vinda-design-2 · REWORK 2026-05-17
+  mi-perfil-profesional.html — Perfil editable del profesional.
+
+  CEO directiva 2026-05-17 noche:
+    - REHACER con chasis Navbar + Subheader real (no sidebar).
+    - Si NO existe pantalla de "Mi perfil" en producción, UX simple:
+      card del perfil + botones edit + modal/inline edit por sección.
+    - Token esmeralda formal: var(--color-role-professional).
+    - Q2: NO sidebar inventado.
+
+  REWORK:
+    - Eliminado sidebar inventado (no existe en producción).
+    - Chasis real: Navbar horizontal + ProfessionalSubheader (tabs) + content.
+    - "Mi perfil" tab activo en subheader.
+    - UX: sección perfil card con campos inline-editables (nombre, teléfono, bio, foto).
+    - Sección "Mis empresas" listing compañías donde trabaja.
+    - Sección "Servicios que ofrezco" por empresa activa.
+    - NO inventar layout split 60/40 con sidebar de preview (no existe en producción).
+    - Token: var(--color-role-professional) — aprobado Q1 CEO 2026-05-17.
+    - ZERO hardcoded hex esmeralda.
+
+  Campos (de ProfessionalProfileModal.jsx + /professional/me API):
+    GLOBALES: avatarUrl · fullName · email · phone · bio.
+    POR-EMPRESA (activa): tagline · especialidades · servicios.
+    EXCLUIDOS: matrícula · bancarios · DNI · historial formación.
+
+  Demo: Marcos Romero · Bienestar Daniela.
+-->
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Bloque 08 · Mi Perfil Profesional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+
+  <style>
+    /* ══════════════════════════════════════════════════════════════
+       MI-PERFIL-PROFESIONAL.HTML REWORK · Bloque 8
+       Chasis real producción: Navbar + ProfessionalSubheader + content.
+       NO sidebar. Edit inline por sección.
+       [UX-LOCK] Acento esmeralda: var(--color-role-professional).
+         CEO aprobó Q1=ESMERALDA 2026-05-17 noche.
+       ══════════════════════════════════════════════════════════════ */
+
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+    }
+    .app-root {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ══ NAVBAR — clonado producción (Navbar.jsx) ══ */
+    .vinda-navbar {
+      height: 60px;
+      flex-shrink: 0;
+      background: var(--color-bg-elevated);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      padding: 0 1rem;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: var(--z-navbar);
+    }
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .navbar-logo {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+      border-radius: var(--radius-md);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: white;
+    }
+    .navbar-wordmark {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--color-text);
+    }
+    .navbar-spacer { flex: 1; }
+
+    /* Toggle Personal / Mi negocio */
+    .navbar-mode-toggle {
+      display: flex;
+      align-items: center;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: 3px;
+      gap: 2px;
+    }
+    .mode-btn {
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--radius-full);
+      border: none;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 150ms ease;
+      background: transparent;
+      color: var(--color-text-muted);
+    }
+    /* [UX-LOCK] "Mi negocio" activo en esmeralda = contexto empresa profesional.
+       CEO aprobó Q1=ESMERALDA 2026-05-17 para rol profesional. */
+    .mode-btn.is-active {
+      background: var(--color-role-professional);
+      color: white;
+    }
+    .navbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .navbar-icon-btn {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius-md);
+      color: var(--color-text-muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: background 150ms, color 150ms;
+    }
+    .navbar-icon-btn:hover {
+      background: var(--color-surface-hover);
+      color: var(--color-text);
+    }
+    .navbar-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      /* [UX-LOCK] Avatar esmeralda = identidad visual del rol profesional.
+         CEO aprobó Q1=ESMERALDA 2026-05-17. */
+      background: var(--color-role-professional);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    /* ══ SUBHEADER — clonado ProfessionalSubheader.jsx ══ */
+    .prof-subheader {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      flex-shrink: 0;
+    }
+    .subheader-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 36px;
+      flex-wrap: wrap;
+    }
+    /* Selector empresa */
+    .company-selector {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0.25rem 0.6rem;
+      background: var(--color-role-professional-bg);
+      border: 1px solid var(--color-role-professional-border);
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-role-professional);
+      cursor: pointer;
+      margin-right: 4px;
+      flex-shrink: 0;
+    }
+    .company-selector [data-lucide] { width: 12px; height: 12px; }
+
+    .subheader-link {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid transparent;
+      transition: all 200ms ease-in-out;
+      white-space: nowrap;
+      cursor: pointer;
+      background: transparent;
+      border-left: none;
+      border-right: none;
+      border-top: none;
+      font-family: inherit;
+    }
+    .subheader-link:hover {
+      background: var(--color-surface-hover);
+    }
+    /* [UX-LOCK] Tab activo = borde inferior esmeralda (color-role-professional).
+       CEO aprobó Q1=ESMERALDA 2026-05-17. Fix B-01: antes usaba --color-brand inexistente. */
+    .subheader-link.is-active {
+      color: var(--color-text);
+      border-bottom: 2px solid var(--color-role-professional);
+    }
+
+    /* ══ CONTENT ══ */
+    .app-main {
+      flex: 1;
+      overflow-y: auto;
+    }
+    .page-wrap {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+    }
+    .page-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--color-text);
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+    }
+    .page-subtitle {
+      font-size: 0.8125rem;
+      color: var(--color-text-muted);
+      margin-top: 2px;
+    }
+
+    /* ══ SECTION CARDS ══ */
+    .profile-section {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 1.25rem;
+      overflow: hidden;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .section-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title [data-lucide] {
+      width: 16px;
+      height: 16px;
+      /* [UX-LOCK] Ícono esmeralda = jerarquía visual sección profesional. */
+      color: var(--color-role-professional);
+    }
+    .edit-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0.35rem 0.875rem;
+      background: transparent;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      transition: all 150ms;
+      font-family: inherit;
+    }
+    .edit-btn:hover {
+      border-color: var(--color-role-professional);
+      color: var(--color-role-professional);
+      background: var(--color-role-professional-bg);
+    }
+    .edit-btn [data-lucide] { width: 13px; height: 13px; }
+
+    .section-body {
+      padding: 1.25rem;
+    }
+
+    /* ══ DATOS BÁSICOS: avatar + campos ══ */
+    .profile-identity {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.25rem;
+    }
+    .avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .avatar-circle {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      /* [UX-LOCK] Avatar esmeralda = identidad visual del profesional en su propio panel. */
+      background: var(--color-role-professional);
+      color: white;
+      font-size: 28px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      border: 3px solid var(--color-role-professional-border);
+    }
+    .avatar-change-btn {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--color-surface-raised);
+      border: 2px solid var(--color-bg);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      color: var(--color-text-muted);
+      transition: color 150ms;
+    }
+    .avatar-change-btn:hover { color: var(--color-text); }
+    .avatar-change-btn [data-lucide] { width: 13px; height: 13px; }
+
+    .identity-fields {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem 1rem;
+    }
+    @media (max-width: 500px) {
+      .identity-fields { grid-template-columns: 1fr; }
+      .profile-identity { flex-direction: column; }
+    }
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .field-row.full-width { grid-column: 1 / -1; }
+    .field-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-text-muted);
+    }
+    .field-value {
+      font-size: 0.875rem;
+      color: var(--color-text);
+      font-weight: 500;
+    }
+    .field-value.is-empty {
+      color: var(--color-text-muted);
+      font-style: italic;
+      font-weight: 400;
+    }
+    .field-email {
+      font-size: 0.8125rem;
+      color: var(--color-text-muted);
+    }
+
+    /* ══ BIO ══ */
+    .bio-text {
+      font-size: 0.875rem;
+      color: var(--color-text);
+      line-height: 1.6;
+    }
+    .bio-empty {
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+      font-style: italic;
+    }
+    .bio-char-count {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--color-text-muted);
+      text-align: right;
+    }
+
+    /* ══ EMPRESA ROW ══ */
+    .empresa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .empresa-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0.75rem;
+      background: var(--color-surface-raised);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      transition: border-color 150ms;
+    }
+    .empresa-row.is-active {
+      border-color: var(--color-role-professional-border);
+      background: var(--color-role-professional-bg);
+    }
+    .empresa-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      background: var(--color-primary);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+    .empresa-info { flex: 1; min-width: 0; }
+    .empresa-name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+    .empresa-tagline {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      margin-top: 1px;
+    }
+    .empresa-role-badge {
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-size: 10.5px;
+      font-weight: 600;
+      background: var(--color-role-professional-bg);
+      color: var(--color-role-professional);
+      border: 1px solid var(--color-role-professional-border);
+      flex-shrink: 0;
+    }
+    .empresa-current-tag {
+      font-size: 10px;
+      color: var(--color-role-professional);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* ══ SERVICIOS POR EMPRESA ══ */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 0.75rem;
+    }
+    .service-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0.625rem 0.875rem;
+      background: var(--color-surface-raised);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+    .service-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-role-professional);
+      flex-shrink: 0;
+    }
+    .service-name {
+      font-size: 0.8125rem;
+      color: var(--color-text);
+      font-weight: 500;
+    }
+    .service-duration {
+      font-size: 11px;
+      color: var(--color-text-muted);
+      margin-left: auto;
+    }
+
+    /* ══ ESPECIALIDADES ══ */
+    .spec-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .spec-tag {
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--color-role-professional-bg);
+      color: var(--color-role-professional);
+      border: 1px solid var(--color-role-professional-border);
+    }
+    .spec-add-btn {
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 500;
+      background: transparent;
+      color: var(--color-text-muted);
+      border: 1px dashed var(--color-border);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 150ms;
+    }
+    .spec-add-btn:hover {
+      border-color: var(--color-role-professional);
+      color: var(--color-role-professional);
+    }
+
+    /* ══ SAVE BUTTON ══ */
+    .save-bar {
+      position: sticky;
+      bottom: 0;
+      background: var(--color-surface);
+      border-top: 1px solid var(--color-border);
+      padding: 0.875rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+    .btn-cancel {
+      padding: 0.5rem 1.25rem;
+      background: transparent;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 150ms;
+    }
+    .btn-cancel:hover { border-color: var(--color-text-muted); color: var(--color-text); }
+    /* [UX-LOCK] Botón guardar esmeralda = acción primaria de perfil profesional. */
+    .btn-save {
+      padding: 0.5rem 1.5rem;
+      background: var(--color-role-professional);
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 150ms;
+    }
+    .btn-save:hover { background: var(--color-role-professional-hover); }
+    .btn-save [data-lucide] { width: 15px; height: 15px; }
+
+    /* ══ INLINE EDIT STATE (visual demo) ══ */
+    .field-input {
+      background: var(--color-bg);
+      border: 1px solid var(--color-role-professional);
+      border-radius: var(--radius-sm);
+      padding: 0.375rem 0.625rem;
+      font-size: 0.875rem;
+      font-family: inherit;
+      color: var(--color-text);
+      width: 100%;
+      box-sizing: border-box;
+      outline: none;
+      transition: box-shadow 150ms;
+    }
+    .field-input:focus {
+      box-shadow: 0 0 0 2px var(--color-role-professional-bg);
+    }
+    .field-textarea {
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      padding: 0.625rem 0.75rem;
+      font-size: 0.875rem;
+      font-family: inherit;
+      color: var(--color-text);
+      width: 100%;
+      box-sizing: border-box;
+      resize: vertical;
+      min-height: 80px;
+      outline: none;
+      line-height: 1.6;
+    }
+    .field-textarea:focus {
+      border-color: var(--color-role-professional);
+      box-shadow: 0 0 0 2px var(--color-role-professional-bg);
+    }
+
+    /* ══ RESPONSIVE 375px ══ */
+    @media (max-width: 480px) {
+      .page-wrap { padding: 1rem 0.75rem; }
+      .subheader-link { font-size: 0.75rem; padding: 0.35rem 0.5rem; letter-spacing: 0.3px; }
+      .services-grid { grid-template-columns: 1fr; }
+      .page-header { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-root">
+
+  <!-- ══ NAVBAR ══ -->
+  <nav class="vinda-navbar">
+    <a class="navbar-brand" href="#">
+      <div class="navbar-logo">V</div>
+      <span class="navbar-wordmark">VINDA</span>
+    </a>
+    <div class="navbar-spacer"></div>
+
+    <!-- Toggle Personal / Mi negocio -->
+    <div class="navbar-mode-toggle">
+      <button class="mode-btn">Personal</button>
+      <button class="mode-btn is-active">Mi negocio</button>
+    </div>
+
+    <div class="navbar-actions">
+      <button class="navbar-icon-btn" aria-label="Notificaciones">
+        <i data-lucide="bell"></i>
+      </button>
+      <!-- Avatar del profesional — esmeralda -->
+      <div class="navbar-avatar" title="Marcos Romero">M</div>
+    </div>
+  </nav>
+
+  <!-- ══ SUBHEADER — ProfessionalSubheader.jsx ══ -->
+  <div class="prof-subheader">
+    <div class="subheader-inner">
+
+      <!-- Selector empresa (CompanyRoleSelector) -->
+      <div class="company-selector">
+        <i data-lucide="building-2"></i>
+        Bienestar Daniela
+        <i data-lucide="chevron-down"></i>
+      </div>
+
+      <a class="subheader-link" href="#">Mi Calendario</a>
+      <a class="subheader-link" href="#">Mi horario</a>
+      <a class="subheader-link" href="#">Mis ausencias</a>
+      <a class="subheader-link" href="#">Mis Clientes</a>
+      <a class="subheader-link" href="#">Mensajes</a>
+      <a class="subheader-link" href="#">Solicitudes</a>
+      <a class="subheader-link" href="#">Estadísticas</a>
+      <a class="subheader-link" href="#">Mis cobros</a>
+      <!-- Tab activo: Mi perfil -->
+      <!-- [UX-LOCK] "Mi perfil" tab → /professional/profile. Ruta nueva pendiente de producción.
+           CEO 2026-05-17: mockup con chasis real. -->
+      <a class="subheader-link is-active" href="#">Mi perfil</a>
+      <a class="subheader-link" href="#">Configuración</a>
+
+    </div>
+  </div>
+
+  <!-- ══ MAIN CONTENT ══ -->
+  <main class="app-main">
+    <div class="page-wrap">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Mi perfil</h1>
+          <p class="page-subtitle">Tu información visible para clientes y empresas</p>
+        </div>
+      </div>
+
+      <!-- ══ SECCIÓN 1: Datos básicos ══ -->
+      <div class="profile-section">
+        <div class="section-head">
+          <span class="section-title">
+            <i data-lucide="user"></i>
+            Datos personales
+          </span>
+          <button class="edit-btn">
+            <i data-lucide="pencil"></i>
+            Editar
+          </button>
+        </div>
+        <div class="section-body">
+          <div class="profile-identity">
+            <!-- Avatar con botón cambiar foto -->
+            <div class="avatar-wrap">
+              <div class="avatar-circle">M</div>
+              <button class="avatar-change-btn" aria-label="Cambiar foto">
+                <i data-lucide="camera"></i>
+              </button>
+            </div>
+
+            <!-- Campos inline — estado "mostrando" (no edición) -->
+            <div class="identity-fields">
+              <div class="field-row">
+                <span class="field-label">Nombre</span>
+                <span class="field-value">Marcos</span>
+              </div>
+              <div class="field-row">
+                <span class="field-label">Apellido</span>
+                <span class="field-value">Romero</span>
+              </div>
+              <div class="field-row">
+                <span class="field-label">Email</span>
+                <span class="field-value field-email">marcos.romero@gmail.com</span>
+              </div>
+              <div class="field-row">
+                <span class="field-label">Teléfono</span>
+                <!-- Inline edit activo (demo del estado edición) -->
+                <input
+                  class="field-input"
+                  type="tel"
+                  value="+54 9 11 5555-1234"
+                  aria-label="Teléfono"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SECCIÓN 2: Bio / descripción ══ -->
+      <div class="profile-section">
+        <div class="section-head">
+          <span class="section-title">
+            <i data-lucide="align-left"></i>
+            Descripción
+          </span>
+          <button class="edit-btn">
+            <i data-lucide="pencil"></i>
+            Editar
+          </button>
+        </div>
+        <div class="section-body">
+          <!-- Estado: editando bio (textarea visible) -->
+          <textarea
+            class="field-textarea"
+            maxlength="300"
+            aria-label="Descripción profesional"
+          >Psicólogo con 8 años de experiencia en terapia cognitivo-conductual. Especializado en ansiedad, estrés y bienestar emocional. Atención presencial y virtual. Idiomas: español, inglés.</textarea>
+          <div class="bio-char-count">182 / 300 caracteres</div>
+        </div>
+      </div>
+
+      <!-- ══ SECCIÓN 3: Especialidades ══ -->
+      <div class="profile-section">
+        <div class="section-head">
+          <span class="section-title">
+            <i data-lucide="tag"></i>
+            Especialidades
+          </span>
+          <button class="edit-btn">
+            <i data-lucide="pencil"></i>
+            Editar
+          </button>
+        </div>
+        <div class="section-body">
+          <div class="spec-list">
+            <span class="spec-tag">Ansiedad</span>
+            <span class="spec-tag">Terapia cognitivo-conductual</span>
+            <span class="spec-tag">Bienestar emocional</span>
+            <span class="spec-tag">Estrés laboral</span>
+            <span class="spec-tag">Sesiones virtuales</span>
+            <button class="spec-add-btn">+ Agregar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SECCIÓN 4: Mis empresas ══ -->
+      <div class="profile-section">
+        <div class="section-head">
+          <span class="section-title">
+            <i data-lucide="building-2"></i>
+            Mis empresas
+          </span>
+        </div>
+        <div class="section-body">
+          <div class="empresa-list">
+            <!-- Empresa activa -->
+            <div class="empresa-row is-active">
+              <div class="empresa-logo">BD</div>
+              <div class="empresa-info">
+                <div class="empresa-name">Bienestar Daniela</div>
+                <div class="empresa-tagline">Psicología y bienestar · activa</div>
+              </div>
+              <div>
+                <span class="empresa-role-badge">Profesional</span>
+              </div>
+            </div>
+            <!-- Otra empresa -->
+            <div class="empresa-row">
+              <div class="empresa-logo" style="background: var(--color-accent);">MC</div>
+              <div class="empresa-info">
+                <div class="empresa-name">Mentoring Colectivo</div>
+                <div class="empresa-tagline">Coaching y desarrollo</div>
+              </div>
+              <div>
+                <span class="empresa-role-badge">Profesional</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SECCIÓN 5: Servicios que ofrezco (empresa activa) ══ -->
+      <div class="profile-section">
+        <div class="section-head">
+          <span class="section-title">
+            <i data-lucide="list-checks"></i>
+            Servicios — Bienestar Daniela
+          </span>
+        </div>
+        <div class="section-body">
+          <div class="services-grid">
+            <div class="service-chip">
+              <div class="service-dot"></div>
+              <span class="service-name">Consulta individual</span>
+              <span class="service-duration">50 min</span>
+            </div>
+            <div class="service-chip">
+              <div class="service-dot"></div>
+              <span class="service-name">Sesión de seguimiento</span>
+              <span class="service-duration">30 min</span>
+            </div>
+            <div class="service-chip">
+              <div class="service-dot"></div>
+              <span class="service-name">Evaluación inicial</span>
+              <span class="service-duration">60 min</span>
+            </div>
+            <div class="service-chip">
+              <div class="service-dot"></div>
+              <span class="service-name">Consulta virtual</span>
+              <span class="service-duration">50 min</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Espacio para que el save-bar no tape el último card -->
+      <div style="height: 4rem;"></div>
+
+    </div><!-- /page-wrap -->
+  </main>
+
+  <!-- ══ BARRA GUARDAR (sticky bottom) ══ -->
+  <div class="save-bar">
+    <button class="btn-cancel">Cancelar</button>
+    <!-- [UX-LOCK] Botón guardar esmeralda = CTA primario del perfil profesional. -->
+    <button class="btn-save">
+      <i data-lucide="check"></i>
+      Guardar cambios
+    </button>
+  </div>
+
+</div><!-- /app-root -->
+
+<script>
+  // Inicializar íconos Lucide
+  if (window.lucide) {
+    lucide.createIcons();
+  }
+</script>
+
+</body>
+</html>

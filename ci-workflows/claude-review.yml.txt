@@ -1,0 +1,300 @@
+name: Claude Code Review
+
+# Tres paths de activación:
+#
+# 1. pull_request (opened/synchronize/reopened) — review en el PR.
+#    Cost: ~$0.01 por review (haiku). Guard job-level evita que forks/bots quemen la key.
+#
+# 2. push a main (directo, sin PR) — el flujo habitual del CEO.
+#    El diff del commit se postea como comentario del commit via gh api.
+#    Dedup: si el push es un merge-commit de PR (message arranca con "Merge pull request"),
+#    el review ya corrió en el PR; se saltea via 'if' en el job.
+#
+# 3. workflow_dispatch — review manual con elección de modelo (haiku/sonnet/opus).
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+  push:
+    branches: [main]
+    # Excluimos pushes que solo tocan docs/config sin código ejecutable.
+    # Ajustá este filtro si querés review de más paths.
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - 'mobile/**'
+      - 'e2e/**'
+
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'PR number to review (solo para event=pull_request manual)'
+        required: false
+        type: number
+      model:
+        description: 'Model (haiku ~$0.01 / sonnet ~$0.05 / opus ~$0.25)'
+        required: true
+        default: 'haiku'
+        type: choice
+        options:
+          - haiku
+          - sonnet
+          - opus
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+permissions:
+  # read: checkout del código.
+  # write: necesario para postear commit comments via gh api (POST /commits/{sha}/comments).
+  contents: write
+  pull-requests: write
+
+jobs:
+  claude-review:
+    name: AI Code Review
+    runs-on: ubuntu-latest
+
+    # Guard: solo el dueño del repo puede disparar este workflow.
+    # - En pull_request: github.actor es quien abrió el PR. Para el CEO (juanfranpaezz) OK.
+    #   Si en el futuro alguien más abre un PR, el job se saltea (no quema la key).
+    # - En push: github.actor es quien hizo el push. También OK para el CEO.
+    # - En workflow_dispatch: solo el owner puede dispararlo via UI o API.
+    #
+    # Dedup push→PR: si el commit es un merge de PR, el review ya corrió en el PR trigger.
+    # github.event.head_commit.message arranca con "Merge pull request #" en merges de GitHub.
+    if: |
+      github.actor == 'juanfranpaezz' &&
+      !(github.event_name == 'push' &&
+        startsWith(github.event.head_commit.message, 'Merge pull request #'))
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # ─────────────────────────────────────────────────
+      # PASO 1: Obtener el diff según el tipo de evento
+      # ─────────────────────────────────────────────────
+
+      - name: Get diff (pull_request path)
+        id: diff_pr
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.event.inputs.pr_number != '')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # PR_NUMBER: en pull_request viene del evento; en workflow_dispatch viene del input.
+          # Los dos eventos son mutuamente excluyentes; usamos el que no esté vacío.
+          PR_FROM_EVENT="${{ github.event.pull_request.number }}"
+          PR_FROM_INPUT="${{ github.event.inputs.pr_number }}"
+          if [ -n "$PR_FROM_EVENT" ]; then
+            PR_NUMBER="$PR_FROM_EVENT"
+          elif [ -n "$PR_FROM_INPUT" ]; then
+            PR_NUMBER="$PR_FROM_INPUT"
+          else
+            echo "ERROR: no PR number disponible para este evento" >&2
+            exit 1
+          fi
+          echo "pr_number=${PR_NUMBER}" >> $GITHUB_OUTPUT
+          gh pr diff "$PR_NUMBER" > /tmp/pr-diff.txt
+
+      - name: Get diff (push path — diff del commit HEAD vs HEAD~1)
+        id: diff_push
+        if: github.event_name == 'push'
+        run: |
+          # Diff entre el commit recién pusheado y su padre.
+          # Si es el primer commit del repo (sin padre), usa diff vacío.
+          if git rev-parse HEAD^1 > /dev/null 2>&1; then
+            git diff HEAD^1 HEAD > /tmp/pr-diff.txt
+          else
+            echo "(primer commit del repositorio, nada que differenciar)" > /tmp/pr-diff.txt
+          fi
+          echo "commit_sha=${{ github.sha }}" >> $GITHUB_OUTPUT
+
+      - name: Get diff (workflow_dispatch sin PR number — diff HEAD vs HEAD~1)
+        id: diff_manual
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.pr_number == ''
+        run: |
+          if git rev-parse HEAD^1 > /dev/null 2>&1; then
+            git diff HEAD^1 HEAD > /tmp/pr-diff.txt
+          else
+            echo "(primer commit del repositorio)" > /tmp/pr-diff.txt
+          fi
+
+      # ─────────────────────────────────────────────────
+      # PASO 2: Truncar diffs grandes (costo + latencia)
+      # ─────────────────────────────────────────────────
+
+      - name: Truncate diff if too large
+        run: |
+          DIFF_SIZE=$(wc -c < /tmp/pr-diff.txt)
+          echo "Diff size: ${DIFF_SIZE} bytes"
+          if [ "$DIFF_SIZE" -gt 100000 ]; then
+            echo "⚠️ Diff demasiado grande (${DIFF_SIZE} bytes), truncando a 100KB"
+            head -c 100000 /tmp/pr-diff.txt > /tmp/pr-diff-trimmed.txt
+            mv /tmp/pr-diff-trimmed.txt /tmp/pr-diff.txt
+          fi
+          echo "diff_size=${DIFF_SIZE}" >> $GITHUB_OUTPUT
+
+      # ─────────────────────────────────────────────────
+      # PASO 3: Llamar a Claude y guardar el review
+      # ─────────────────────────────────────────────────
+
+      - name: Claude Code Review
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # INPUT_MODEL vacío en pull_request/push → el script defaultea a haiku
+          INPUT_MODEL: ${{ github.event.inputs.model }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          node -e "
+          const fs = require('fs');
+          const https = require('https');
+
+          // Mapa de alias cortos a IDs de modelo completos.
+          // Actualizar cuando Anthropic publique nuevas versiones.
+          const modelMap = {
+            haiku:  'claude-haiku-4-5-20251001',
+            sonnet: 'claude-sonnet-4-6',
+            opus:   'claude-opus-4-8'
+          };
+
+          const inputAlias = process.env.INPUT_MODEL || 'haiku';
+          const model = modelMap[inputAlias] || modelMap.haiku;
+          const modelLabel = inputAlias || 'haiku';
+
+          const diff = fs.readFileSync('/tmp/pr-diff.txt', 'utf8');
+          const eventName = process.env.EVENT_NAME || 'unknown';
+
+          // Header contextual: el orchestrator necesita saber qué evento disparó el review.
+          const contextLine = eventName === 'push'
+            ? '**Evento**: push directo a main (sin PR)'
+            : eventName === 'pull_request'
+              ? '**Evento**: pull_request'
+              : '**Evento**: manual (workflow_dispatch)';
+
+          const prompt = [
+            'Eres un code reviewer para VINDA — app SaaS B2B2C de turnos (Spring Boot 3.4 / Java 17 / React 18 / multi-tenant).',
+            'Revisá el diff que sigue. Reportá SOLO problemas reales. Ignorá estilo, naming, formatting.',
+            '',
+            '**Criterios de review (por prioridad):**',
+            '1. CRÍTICO — Multi-tenant: cualquier query o endpoint que liste/modifique datos sin filtrar por companyId. Esto es un bug de fuga de datos entre tenants.',
+            '2. CRÍTICO — Seguridad: endpoints sensibles sin @PreAuthorize, inyecciones, exposición de secrets, IDOR.',
+            '3. ALTO — Lógica: null handling faltante, transiciones de estado incorrectas (ej: appointment status), race conditions visibles.',
+            '4. MEDIO — Contrato backend↔frontend: DTO renombrado sin actualizar el frontend, URL cambiada.',
+            '5. BAJO — Performance obvia: N+1 queries, carga sin paginación en colecciones grandes.',
+            '',
+            'Formato de respuesta:',
+            '- Si hay problemas: lista numerada con nivel [CRÍTICO/ALTO/MEDIO/BAJO], archivo:línea si aplica, descripción concreta.',
+            '- Si no hay problemas: "✅ Sin problemas detectados."',
+            '- Máximo 20 items. Sé conciso.',
+            '',
+            'Diff:',
+            '```',
+            diff,
+            '```'
+          ].join('\n');
+
+          const body = JSON.stringify({
+            model,
+            max_tokens: 2048,
+            messages: [{ role: 'user', content: prompt }]
+          });
+
+          const req = https.request({
+            hostname: 'api.anthropic.com',
+            path: '/v1/messages',
+            method: 'POST',
+            headers: {
+              'content-type': 'application/json',
+              'x-api-key': process.env.ANTHROPIC_API_KEY,
+              'anthropic-version': '2023-06-01',
+              'content-length': Buffer.byteLength(body)
+            }
+          }, (res) => {
+            let data = '';
+            res.on('data', c => data += c);
+            res.on('end', () => {
+              try {
+                const parsed = JSON.parse(data);
+                if (parsed.error) {
+                  console.error('API error:', JSON.stringify(parsed.error));
+                  process.exit(1);
+                }
+                const reviewText = parsed.content?.[0]?.text || 'Error: respuesta inesperada de la API';
+                // Formato del comentario — legible por el orchestrator.
+                const comment = [
+                  '## Claude Code Review',
+                  '',
+                  contextLine,
+                  '**Modelo**: ' + model,
+                  '',
+                  reviewText,
+                  '',
+                  '---',
+                  '*Review automático — consumir via orchestrator, no requiere lectura CEO.*'
+                ].join('\n');
+                fs.writeFileSync('/tmp/review.md', comment);
+                console.log('[review generado — ' + reviewText.split('\n').length + ' líneas]');
+              } catch(e) {
+                console.error('Parse error:', e.message);
+                console.error('Raw response:', data.substring(0, 500));
+                process.exit(1);
+              }
+            });
+          });
+          req.on('error', e => { console.error('Request error:', e.message); process.exit(1); });
+          req.write(body);
+          req.end();
+          "
+
+      # ─────────────────────────────────────────────────
+      # PASO 4: Postear el review en el lugar correcto
+      # ─────────────────────────────────────────────────
+
+      - name: Post review on PR comment
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.event.inputs.pr_number != '')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PR_FROM_EVENT="${{ github.event.pull_request.number }}"
+          PR_FROM_INPUT="${{ github.event.inputs.pr_number }}"
+          if [ -n "$PR_FROM_EVENT" ]; then
+            PR_NUMBER="$PR_FROM_EVENT"
+          else
+            PR_NUMBER="$PR_FROM_INPUT"
+          fi
+          gh pr comment "$PR_NUMBER" --body "$(cat /tmp/review.md)"
+
+      - name: Post review on commit comment (push directo a main)
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          # Postea el review como comentario del commit via GitHub REST API.
+          # El orchestrator puede consultarlo con: gh api repos/REPO/commits/SHA/comments
+          BODY=$(cat /tmp/review.md)
+          # gh api acepta --field para JSON fields; body es texto multiline.
+          gh api \
+            --method POST \
+            -H "Accept: application/vnd.github+json" \
+            "repos/${REPO}/commits/${SHA}/comments" \
+            --field body="${BODY}"
+
+      - name: Post review on workflow_dispatch (sin PR — comentario en commit HEAD)
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.pr_number == ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          SHA=$(git rev-parse HEAD)
+          BODY=$(cat /tmp/review.md)
+          gh api \
+            --method POST \
+            -H "Accept: application/vnd.github+json" \
+            "repos/${REPO}/commits/${SHA}/comments" \
+            --field body="${BODY}"

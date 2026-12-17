@@ -1,0 +1,175 @@
+/* AgendaView.css — client calendar page */
+
+/* ── Loading overlay (initial load) ── */
+.av-loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.85);
+  border-radius: 8px;
+}
+
+/* ── Family member banner ── */
+.av-family-banner {
+  padding: 10px 16px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+}
+
+.av-family-banner--dependent {
+  background-color: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  color: #065f46;
+}
+
+.av-family-banner--private {
+  background-color: #f5f3ff;
+  border: 1px solid #c4b5fd;
+  color: #5b21b6;
+}
+
+.av-family-banner--readonly {
+  background-color: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+}
+
+.av-family-banner__back-btn {
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  background-color: var(--color-surface-raised);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ── Professional legend ── */
+.av-pro-legend {
+  padding: 12px 16px;
+  background-color: var(--color-surface-raised);
+  border-radius: 8px;
+  margin-bottom: 16px;
+  display: flex;
+  gap: 24px;
+  font-size: 13px;
+  border: 1px solid var(--color-border);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.av-pro-legend__title {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.av-pro-legend__item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.av-pro-legend__swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.av-pro-legend__swatch--work {
+  background-color: #94a3b8;
+  opacity: 0.2;
+}
+
+.av-pro-legend__swatch--booking {
+  background-color: var(--color-primary);
+}
+
+/* ── Empty state ── */
+.av-empty-state {
+  padding: 24px 20px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f0f7ff 0%, #e8f4ff 100%);
+  border: 1px solid #bfdbfe;
+  text-align: center;
+}
+
+.av-empty-state__icon {
+  font-size: 2.5rem;
+  margin-bottom: 8px;
+}
+
+.av-empty-state__title {
+  margin: 0 0 6px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.av-empty-state__text {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+}
+
+.av-empty-state__cta {
+  display: inline-block;
+  padding: 10px 24px;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: opacity 150ms;
+}
+
+.av-empty-state__cta:hover {
+  opacity: 0.85;
+}
+
+/* ── Personal event actions bar ── */
+.av-personal-actions {
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.av-personal-actions__btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: none;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.av-personal-actions__hint {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+/* ── Calendar container (flex grow) ── */
+.av-calendar-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}

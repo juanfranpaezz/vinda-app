@@ -1,0 +1,614 @@
+/* ============================================================
+   VINDA AI — FAB + Chat Modal + Cards + Chips
+   Colors: navy var(--color-primary), white var(--color-surface), light gray var(--color-surface-raised)
+   ============================================================ */
+
+/* ---------- FAB ---------- */
+
+.vindaai-fab {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 10000;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(15, 58, 90, 0.35);
+  transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+
+.vindaai-fab:hover {
+  transform: scale(1.08);
+  box-shadow: 0 6px 24px rgba(15, 58, 90, 0.45);
+}
+
+.vindaai-fab:active {
+  transform: scale(0.95);
+}
+
+/* Pulse animation for first 3 visits */
+.vindaai-fab--pulse {
+  animation: vindaai-pulse 2s infinite;
+}
+
+@keyframes vindaai-pulse {
+  0% {
+    box-shadow: 0 4px 16px rgba(15, 58, 90, 0.35);
+  }
+  50% {
+    box-shadow: 0 4px 16px rgba(15, 58, 90, 0.35),
+                0 0 0 12px rgba(15, 58, 90, 0.15);
+  }
+  100% {
+    box-shadow: 0 4px 16px rgba(15, 58, 90, 0.35),
+                0 0 0 24px rgba(15, 58, 90, 0);
+  }
+}
+
+/* ---------- BACKDROP ---------- */
+
+.vindaai-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  background: var(--color-overlay);
+  animation: vindaai-fade-in 0.2s ease-out;
+}
+
+@keyframes vindaai-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ---------- MODAL / PANEL ---------- */
+
+.vindaai-modal {
+  position: fixed;
+  z-index: 10002;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  animation: vindaai-slide-up 0.3s ease-out;
+}
+
+/* Mobile: full screen */
+@media (max-width: 639px) {
+  .vindaai-modal {
+    inset: 0;
+    border-radius: 0;
+  }
+}
+
+/* Desktop: side panel */
+@media (min-width: 640px) {
+  .vindaai-modal {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 400px;
+    border-radius: 16px 0 0 16px;
+    box-shadow: -4px 0 24px rgba(0, 0, 0, 0.15);
+    animation: vindaai-slide-in-right 0.3s ease-out;
+  }
+}
+
+@keyframes vindaai-slide-up {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+@keyframes vindaai-slide-in-right {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
+}
+
+/* ---------- HEADER ---------- */
+
+.vindaai-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .vindaai-header {
+    border-radius: 16px 0 0 0;
+  }
+}
+
+.vindaai-header__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vindaai-header__icon {
+  font-size: 1.25rem;
+}
+
+.vindaai-header__close {
+  background: none;
+  border: none;
+  color: var(--color-surface);
+  font-size: 1.25rem;
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+
+.vindaai-header__close:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ---------- MESSAGES ---------- */
+
+.vindaai-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--color-bg-elevated);
+}
+
+.vindaai-message {
+  display: flex;
+  flex-direction: column;
+  max-width: 85%;
+}
+
+.vindaai-message--ai {
+  align-self: flex-start;
+}
+
+.vindaai-message--user {
+  align-self: flex-end;
+}
+
+.vindaai-message__bubble {
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.vindaai-message--ai .vindaai-message__bubble {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  border-bottom-left-radius: 4px;
+}
+
+.vindaai-message--user .vindaai-message__bubble {
+  background: var(--color-primary);
+  color: var(--color-surface);
+  border-bottom-right-radius: 4px;
+}
+
+.vindaai-message__time {
+  font-size: 0.6875rem;
+  color: var(--color-text-tertiary);
+  margin-top: 4px;
+  padding: 0 4px;
+}
+
+.vindaai-message--user .vindaai-message__time {
+  text-align: right;
+}
+
+/* ---------- TYPING INDICATOR ---------- */
+
+.vindaai-typing {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 18px !important;
+}
+
+.vindaai-typing__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-text-tertiary);
+  animation: vindaai-typing-bounce 1.4s infinite ease-in-out;
+}
+
+.vindaai-typing__dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.vindaai-typing__dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes vindaai-typing-bounce {
+  0%, 80%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+
+/* ---------- QUICK REPLY CHIPS ---------- */
+
+.vindaai-chips {
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px;
+  overflow-x: auto;
+  flex-shrink: 0;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Hide scrollbar but allow scrolling */
+.vindaai-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.vindaai-chips {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.vindaai-chips__chip {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--color-primary);
+  background: transparent;
+  color: var(--color-primary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+
+.vindaai-chips__chip:hover:not(:disabled) {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.vindaai-chips__chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- INPUT AREA ---------- */
+
+.vindaai-input-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  flex-shrink: 0;
+}
+
+/* Safe area for iPhone notch */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .vindaai-input-area {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+}
+
+.vindaai-input-area__input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 24px;
+  font-size: 0.9375rem;
+  outline: none;
+  transition: border-color 0.15s;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+.vindaai-input-area__input:focus {
+  border-color: var(--color-primary);
+}
+
+.vindaai-input-area__input::placeholder {
+  color: var(--color-text-disabled);
+}
+
+.vindaai-input-area__send,
+.vindaai-input-area__mic {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s, opacity 0.15s;
+}
+
+.vindaai-input-area__send {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.vindaai-input-area__send:hover:not(:disabled) {
+  background: var(--color-primary-active);
+}
+
+.vindaai-input-area__send:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.vindaai-input-area__mic {
+  background: transparent;
+  color: var(--color-text-disabled);
+}
+
+.vindaai-input-area__mic:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------- APPOINTMENT CARD ---------- */
+
+.vindaai-appointment-card {
+  margin-top: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.vindaai-appointment-card__header {
+  padding: 8px 14px;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.vindaai-appointment-card__body {
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vindaai-appointment-card__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8125rem;
+}
+
+.vindaai-appointment-card__label {
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.vindaai-appointment-card__value {
+  color: var(--color-text);
+  font-weight: 600;
+  text-align: right;
+}
+
+.vindaai-appointment-card__price {
+  color: var(--color-primary);
+  font-size: 0.9375rem;
+}
+
+.vindaai-appointment-card__actions {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.vindaai-appointment-card__btn {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  min-height: 44px;
+}
+
+.vindaai-appointment-card__btn--confirm {
+  background: var(--color-primary);
+  color: var(--color-surface);
+  border: none;
+}
+
+.vindaai-appointment-card__btn--confirm:hover {
+  background: var(--color-primary-active);
+}
+
+.vindaai-appointment-card__btn--change {
+  background: transparent;
+  color: var(--color-primary);
+  border: 1.5px solid var(--color-primary);
+}
+
+.vindaai-appointment-card__btn--change:hover {
+  background: var(--color-surface-raised);
+}
+
+/* ---------- ACTION BUTTONS (inline in AI message) ---------- */
+
+.vindaai-action-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.vindaai-action-buttons__btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  min-height: 44px;
+  border: 1.5px solid var(--color-primary);
+  background: transparent;
+  color: var(--color-primary);
+}
+
+.vindaai-action-buttons__btn:hover:not(:disabled) {
+  background: var(--color-surface-raised);
+}
+
+.vindaai-action-buttons__btn--primary {
+  background: var(--color-primary);
+  color: var(--color-surface);
+  border-color: var(--color-primary);
+}
+
+.vindaai-action-buttons__btn--primary:hover:not(:disabled) {
+  background: var(--color-primary-active);
+}
+
+.vindaai-action-buttons__btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- REGISTRATION CARD (inline in chat) ---------- */
+
+.vindaai-registration-card {
+  margin-top: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.vindaai-registration-card__header {
+  padding: 10px 14px;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.vindaai-registration-card__body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vindaai-registration-card__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vindaai-registration-card__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.vindaai-registration-card__input {
+  padding: 10px 12px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.15s;
+  min-height: 44px;
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--color-text);
+}
+
+.vindaai-registration-card__input:focus {
+  border-color: var(--color-primary);
+}
+
+.vindaai-registration-card__input--error {
+  border-color: var(--color-error);
+}
+
+.vindaai-registration-card__input:disabled {
+  background: var(--color-bg-elevated);
+  opacity: 0.7;
+}
+
+.vindaai-registration-card__input::placeholder {
+  color: var(--color-text-disabled);
+}
+
+.vindaai-registration-card__error {
+  font-size: 0.75rem;
+  color: var(--color-error);
+  font-weight: 500;
+}
+
+.vindaai-registration-card__server-error {
+  padding: 8px 12px;
+  background: var(--color-error-bg);
+  border: 1px solid var(--color-error-border);
+  border-radius: 8px;
+  color: var(--color-error);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.vindaai-registration-card__submit {
+  padding: 10px 16px;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  border: none;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+  min-height: 44px;
+  margin-top: 4px;
+}
+
+.vindaai-registration-card__submit:hover:not(:disabled) {
+  background: var(--color-primary-active);
+}
+
+.vindaai-registration-card__submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

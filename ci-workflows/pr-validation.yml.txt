@@ -1,0 +1,96 @@
+name: PR Validation
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  pr-checks:
+    name: PR Quality Checks
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Full history for better diff analysis
+
+      - name: 🔍 Check PR title
+        uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            docs
+            style
+            refactor
+            perf
+            test
+            chore
+            ci
+          requireScope: false
+        continue-on-error: true
+
+      - name: 📝 Check PR size
+        run: |
+          FILES_CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...${{ github.head_ref }} | wc -l)
+          LINES_CHANGED=$(git diff --shortstat origin/${{ github.base_ref }}...${{ github.head_ref }} | grep -oE '[0-9]+ insertion|[0-9]+ deletion' | awk '{sum+=$1} END {print sum}')
+          
+          echo "📊 PR Statistics:"
+          echo "- Files changed: $FILES_CHANGED"
+          echo "- Lines changed: $LINES_CHANGED"
+          
+          if [ $FILES_CHANGED -gt 50 ]; then
+            echo "⚠️ Warning: Large PR with $FILES_CHANGED files changed"
+            echo "Consider splitting into smaller PRs for easier review"
+          fi
+          
+          if [ $LINES_CHANGED -gt 1000 ]; then
+            echo "⚠️ Warning: Large PR with $LINES_CHANGED lines changed"
+          fi
+
+      - name: 🔍 Check for sensitive data
+        run: |
+          echo "🔒 Scanning for sensitive data patterns..."
+          
+          # Check for hardcoded passwords, tokens, keys
+          if git diff origin/${{ github.base_ref }}...${{ github.head_ref }} | grep -iE '(password|secret|api[_-]?key|token|private[_-]?key)\s*=\s*["\047][^"\047]{8,}'; then
+            echo "❌ Potential sensitive data found in diff!"
+            echo "Please review and remove any hardcoded secrets"
+            exit 1
+          fi
+          
+          echo "✅ No obvious sensitive data patterns found"
+
+      - name: 📋 Check for TODOs
+        run: |
+          TODO_COUNT=$(git diff origin/${{ github.base_ref }}...${{ github.head_ref }} | grep -c "TODO" || true)
+          FIXME_COUNT=$(git diff origin/${{ github.base_ref }}...${{ github.head_ref }} | grep -c "FIXME" || true)
+          
+          if [ $TODO_COUNT -gt 0 ] || [ $FIXME_COUNT -gt 0 ]; then
+            echo "📝 Found $TODO_COUNT TODO(s) and $FIXME_COUNT FIXME(s) in this PR"
+            echo "Consider creating issues for these items"
+          fi
+
+      - name: ✅ PR validation complete
+        run: |
+          echo "✅ All PR quality checks completed"
+          echo "Ready for review! 🚀"
+
+  dependency-review:
+    name: Dependency Review
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🔍 Dependency Review
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+          allow-licenses: MIT, Apache-2.0, BSD-3-Clause, BSD-2-Clause, ISC
+

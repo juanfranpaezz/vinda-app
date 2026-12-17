@@ -1,0 +1,54 @@
+/* ==================== FAVORITE STAR BUTTON ==================== */
+
+.favorite-star-btn {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  background: rgba(255, 255, 255, 0.85);
+  border: none;
+  border-radius: 50%;
+  width: 2rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 2;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  padding: 0;
+  line-height: 1;
+}
+
+.favorite-star-btn:hover {
+  background: rgba(255, 255, 255, 1);
+  transform: scale(1.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.favorite-star-btn:active {
+  transform: scale(0.95);
+}
+
+.favorite-star-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.favorite-star-icon {
+  font-size: 1.1rem;
+  color: #adb5bd;
+  display: block;
+  line-height: 1;
+  transition: color 0.2s ease;
+}
+
+.favorite-star-btn--active .favorite-star-icon {
+  color: #f59e0b; /* amber-400 */
+}
+
+.favorite-star-btn:hover .favorite-star-icon {
+  color: #f59e0b;
+}
+

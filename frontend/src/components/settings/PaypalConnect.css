@@ -1,0 +1,486 @@
+/* =============================================================================
+   PaypalConnect.css — Estilos del componente de conexión PayPal
+   Tokens canónicos de frontend/src/styles/tokens.css — sin hex hardcodeados.
+   Excepción documentada: colores de estado LIVE/SANDBOX con var() equivalentes.
+   ============================================================================= */
+
+/* ── Tarjeta de estado (análoga a .mpc-card) ──────────────────────────────── */
+
+.ppc-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  background: var(--color-surface-raised);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.ppc-card--connected {
+  border-color: var(--color-success-border);
+  background: var(--color-success-bg);
+}
+
+/* ── Ícono ────────────────────────────────────────────────────────────────── */
+
+.ppc-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  /* [UX-LOCK] PayPal brand color #003087 — PP brand guidelines requieren este azul
+     en modo desconectado. Sem equivalente en tokens.css ya que es identidad de tercero. */
+  background: #003087;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ppc-icon--connected {
+  background: var(--color-success);
+}
+
+.ppc-icon-text {
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.9rem;
+  letter-spacing: 0.5px;
+}
+
+/* ── Info ─────────────────────────────────────────────────────────────────── */
+
+.ppc-info {
+  flex: 1;
+  min-width: 200px;
+}
+
+.ppc-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--color-text);
+  margin-bottom: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.ppc-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.ppc-badge--connected {
+  color: var(--color-success);
+  background: var(--color-surface);
+  border: 1px solid var(--color-success-border);
+}
+
+/* [UX-LOCK] Colores de estado LIVE/SANDBOX — CEO 2026-05-10: distinción visual clara
+   para que Laura vea de un vistazo si está operando con plata real o no. */
+.ppc-badge--live {
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+}
+
+.ppc-badge--sandbox {
+  color: var(--color-info);
+  background: var(--color-info-bg);
+  border: 1px solid var(--color-info-border);
+}
+
+.ppc-desc {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  line-height: 1.45;
+  margin-bottom: 0.25rem;
+}
+
+.ppc-account-detail {
+  font-size: 0.75rem;
+  color: var(--color-text-tertiary);
+  margin-top: 0.25rem;
+}
+
+.ppc-account-detail code {
+  font-family: monospace;
+  background: var(--color-surface);
+  padding: 0.1rem 0.3rem;
+  border-radius: var(--radius-sm);
+}
+
+.ppc-warning {
+  font-size: 0.75rem;
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.75rem;
+  margin-top: 0.5rem;
+}
+
+/* ── Bloque de resumen de cuenta PayPal (account-info feature 2026-05-12) ─── */
+
+.ppc-account-info {
+  margin-top: 0.75rem;
+  width: 100%;
+}
+
+.ppc-account-info-skeleton {
+  padding: 0.75rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.ppc-account-info-error {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.75rem;
+  /* Dashed para distinguirlo del warning amarillo — es informativo, no crítico */
+}
+
+.ppc-account-info-grid {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+}
+
+.ppc-account-info-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.6rem;
+}
+
+.ppc-account-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ppc-account-info-row:last-child {
+  border-bottom: none;
+}
+
+.ppc-account-info-label {
+  font-size: 0.74rem;
+  color: var(--color-text-tertiary);
+  flex-shrink: 0;
+}
+
+.ppc-account-info-value {
+  font-family: monospace;
+  font-size: 0.8rem;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  padding: 0.1rem 0.35rem;
+  border-radius: var(--radius-sm);
+  /* min-width: 0 permite que el texto largo se trunque en mobile sin romper el layout */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 200px;
+}
+
+.ppc-account-info-pending {
+  font-size: 0.74rem;
+  color: var(--color-text-tertiary);
+  font-style: italic;
+}
+
+/* Responsive: en mobile el row se apila para evitar overflow con valores largos */
+@media (max-width: 480px) {
+  .ppc-account-info-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+  }
+
+  .ppc-account-info-value {
+    max-width: 100%;
+  }
+}
+
+/* ── Botones de la tarjeta de estado ─────────────────────────────────────── */
+
+.ppc-action {
+  flex-shrink: 0;
+}
+
+.ppc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: opacity var(--transition-fast), background var(--transition-fast);
+  min-height: var(--min-touch-target);
+  white-space: nowrap;
+  font-family: inherit;
+}
+
+.ppc-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ppc-btn--connect {
+  /* [UX-LOCK] PayPal brand button color #0070ba — PP brand guidelines */
+  background: #0070ba;
+  color: #fff;
+  border: none;
+}
+
+.ppc-btn--connect:hover:not(:disabled) {
+  background: #005ea6;
+}
+
+.ppc-btn--tutorial {
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+}
+
+.ppc-btn--tutorial:hover:not(:disabled) {
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+
+.ppc-btn--disconnect {
+  background: var(--color-surface);
+  color: var(--color-error);
+  border: 1px solid var(--color-border);
+}
+
+.ppc-btn--disconnect:hover:not(:disabled) {
+  border-color: var(--color-error-border);
+  background: var(--color-error-bg);
+}
+
+/* ── Tarjeta del formulario ───────────────────────────────────────────────── */
+
+.ppc-form-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  background: var(--color-surface-raised);
+}
+
+.ppc-form-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0 0 0.35rem 0;
+}
+
+.ppc-form-hint {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  margin: 0 0 1.25rem 0;
+  line-height: 1.45;
+}
+
+/* Error de formulario (distinto de ErrorMessage global — va inline arriba del form) */
+.ppc-form-error {
+  font-size: 0.82rem;
+  color: var(--color-error);
+  background: var(--color-error-bg);
+  border: 1px solid var(--color-error-border);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.9rem;
+  margin-bottom: 1rem;
+  line-height: 1.45;
+}
+
+/* ── Grid de campos ───────────────────────────────────────────────────────── */
+
+.ppc-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.1rem;
+}
+
+@media (min-width: 600px) {
+  .ppc-form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* El selector de modo ocupa las dos columnas */
+  .ppc-form-group--mode {
+    grid-column: 1 / -1;
+  }
+}
+
+.ppc-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ppc-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.ppc-required {
+  color: var(--color-error);
+  margin-left: 0.15rem;
+}
+
+.ppc-optional {
+  color: var(--color-text-tertiary);
+  font-weight: 400;
+  font-size: 0.78rem;
+}
+
+.ppc-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.875rem;
+  font-family: inherit;
+  transition: border-color var(--transition-fast);
+  min-height: var(--min-touch-target);
+}
+
+.ppc-input:focus {
+  outline: none;
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 2px var(--color-info-bg);
+}
+
+.ppc-field-hint {
+  font-size: 0.74rem;
+  color: var(--color-text-tertiary);
+  line-height: 1.4;
+}
+
+/* ── Selector LIVE/SANDBOX ────────────────────────────────────────────────── */
+
+.ppc-mode-fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ppc-mode-options {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 0.5rem 0;
+}
+
+.ppc-mode-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  flex: 1;
+  min-width: 140px;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.ppc-mode-option:has(input:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-info-bg);
+}
+
+.ppc-mode-option input[type="radio"] {
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+  accent-color: var(--color-accent);
+}
+
+.ppc-mode-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.ppc-mode-label strong {
+  font-size: 0.85rem;
+  color: var(--color-text);
+}
+
+.ppc-mode-desc {
+  font-size: 0.74rem;
+  color: var(--color-text-tertiary);
+}
+
+.ppc-mode-note {
+  font-size: 0.76rem;
+  color: var(--color-text-secondary);
+  margin: 0.5rem 0 0 0;
+  line-height: 1.45;
+}
+
+/* ── Acciones del formulario ──────────────────────────────────────────────── */
+
+.ppc-form-actions {
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ── Responsive 375px ─────────────────────────────────────────────────────── */
+
+@media (max-width: 480px) {
+  .ppc-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ppc-action {
+    width: 100%;
+  }
+
+  .ppc-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .ppc-form-card {
+    padding: 1rem;
+  }
+
+  .ppc-mode-options {
+    flex-direction: column;
+  }
+
+  .ppc-mode-option {
+    min-width: unset;
+  }
+
+  .ppc-form-actions {
+    justify-content: stretch;
+  }
+}

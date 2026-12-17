@@ -1,0 +1,53 @@
+/* BranchSelectorModal — design tokens */
+
+.bsm-loading {
+  display: flex;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.bsm-error {
+  color: var(--color-error);
+  margin-bottom: 1rem;
+}
+
+.bsm-empty {
+  color: var(--color-text-secondary);
+}
+
+.bsm-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.bsm-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  cursor: pointer;
+  font-size: 0.9375rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  color: var(--color-text);
+}
+
+.bsm-btn:hover {
+  border-color: var(--color-text);
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.08));
+}
+
+.bsm-btn__name {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.bsm-btn__address {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  margin-top: 0.25rem;
+}

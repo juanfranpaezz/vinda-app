@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA — La plataforma que facilita la gestión de tu agenda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: var(--leading-normal, 1.5);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── TOPBAR ── */
+    .lp-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 60px;
+      background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      padding: 0 40px;
+      gap: 16px;
+    }
+
+    .lp-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--color-text);
+      flex-shrink: 0;
+    }
+    .lp-brand__orbit {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      background: var(--color-primary-light, rgba(15,58,90,0.18));
+      border: 1px solid var(--color-border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; color: var(--color-text-tertiary);
+    }
+    .lp-brand__name {
+      font-size: var(--text-sm);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--gradient-text-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .lp-topbar__spacer { flex: 1; }
+
+    .lp-topbar-theme {
+      display: inline-flex; align-items: center; gap: 6px;
+      cursor: pointer;
+    }
+    .lp-topbar-theme input { display: none; }
+    .lp-topbar-theme__track {
+      width: 40px; height: 22px;
+      border-radius: 999px;
+      background: var(--color-border-strong);
+      position: relative;
+      transition: background 200ms;
+    }
+    .lp-topbar-theme__track::after {
+      content: "";
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: var(--color-bg-elevated, #141414);
+      position: absolute;
+      top: 3px; left: 3px;
+      transition: transform 200ms;
+    }
+    .lp-topbar-theme input:checked + .lp-topbar-theme__track { background: var(--color-accent); }
+    .lp-topbar-theme input:checked + .lp-topbar-theme__track::after { transform: translateX(18px); }
+
+    /* Botones base */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 40px; padding: 0 18px;
+      border: none; border-radius: var(--radius-md);
+      font-family: var(--font-sans); font-size: var(--text-sm); font-weight: 500;
+      cursor: pointer; text-decoration: none; white-space: nowrap;
+      transition: all 150ms;
+    }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .btn--primary {
+      background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+      color: #fff;
+      box-shadow: 0 1px 3px rgba(14,165,233,0.25);
+    }
+    .btn--primary:hover { background: linear-gradient(135deg, #38bdf8 0%, #1a4f7a 100%); }
+    .btn--secondary {
+      background: transparent;
+      color: var(--color-text-secondary);
+      border: 1px solid var(--color-border);
+    }
+    .btn--secondary:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .btn--lg { height: 52px; padding: 0 28px; font-size: var(--text-base); border-radius: 14px; }
+    .btn--ghost {
+      background: transparent; color: var(--color-text-secondary); border: none;
+    }
+    .btn--ghost:hover { color: var(--color-text); }
+
+    /* ── HERO ── */
+    .lp-hero {
+      min-height: 600px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center;
+      padding: 100px 40px 80px;
+      background-image: var(--gradient-hero-spotlight);
+      position: relative;
+    }
+
+    .lp-hero__eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: 4px 14px;
+      font-size: var(--text-xs);
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+    }
+    .lp-hero__eyebrow svg { width: 12px; height: 12px; color: var(--color-accent); }
+
+    /* [UX-LOCK] Tagline exacta CEO 2026-04-08 — LandingPage.jsx:445-446 */
+    .lp-hero__tagline {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--color-text);
+      max-width: 800px;
+      margin-bottom: 20px;
+    }
+
+    .lp-hero__subtitle {
+      font-size: var(--text-lg);
+      color: var(--color-text-secondary);
+      max-width: 560px;
+      margin-bottom: 40px;
+      line-height: 1.6;
+    }
+
+    .lp-hero__actions {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 48px;
+    }
+
+    /* [UX-LOCK] Stats no-numéricas — LandingPage.jsx:315-319 */
+    .lp-hero__stats {
+      display: flex; align-items: center; gap: 0;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 0;
+      overflow: hidden;
+    }
+    .lp-hero__stat {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 24px;
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+      white-space: nowrap;
+    }
+    .lp-hero__stat + .lp-hero__stat {
+      border-left: 1px solid var(--color-border);
+    }
+    .lp-hero__stat svg { width: 16px; height: 16px; color: var(--color-accent); flex-shrink: 0; }
+
+    /* ── SECTION CÓMO FUNCIONA ── */
+    .lp-section {
+      padding: 96px 40px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .lp-section--alt {
+      background-image: var(--gradient-section-navy);
+      max-width: none;
+      padding: 96px 0;
+    }
+    .lp-section--alt .lp-section__inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+
+    .lp-section__label {
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-accent);
+      margin-bottom: 12px;
+    }
+    .lp-section__title {
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--color-text);
+      margin-bottom: 16px;
+    }
+    .lp-section__desc {
+      font-size: var(--text-base);
+      color: var(--color-text-secondary);
+      max-width: 560px;
+      margin-bottom: 64px;
+      line-height: 1.65;
+    }
+
+    .lp-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+    }
+    .lp-step {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      position: relative;
+    }
+    .lp-step__num {
+      font-size: var(--text-xs);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--color-accent);
+      margin-bottom: 12px;
+    }
+    .lp-step__icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      background: var(--color-primary-light, rgba(15,58,90,0.18));
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px;
+      color: var(--color-accent);
+    }
+    .lp-step__icon svg { width: 24px; height: 24px; }
+    .lp-step__title {
+      font-size: var(--text-base);
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: 8px;
+    }
+    .lp-step__desc {
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ── FEATURES BENTO ── */
+    .lp-bento {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .lp-bento-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+    }
+    .lp-bento-card--large {
+      grid-column: span 2;
+    }
+    .lp-bento-card__icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      background: var(--color-primary-light, rgba(15,58,90,0.18));
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px;
+      color: var(--color-accent);
+    }
+    .lp-bento-card__icon svg { width: 22px; height: 22px; }
+    .lp-bento-card__title {
+      font-size: var(--text-base);
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: 8px;
+    }
+    .lp-bento-card__desc {
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ── TESTIMONIALES ── */
+    .lp-testimonials {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .lp-testimonial {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+    }
+    .lp-testimonial__stars {
+      display: flex; gap: 4px; margin-bottom: 16px;
+      color: #dfba65;
+    }
+    .lp-testimonial__stars svg { width: 16px; height: 16px; fill: currentColor; }
+    .lp-testimonial__text {
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+      line-height: 1.65;
+      margin-bottom: 20px;
+    }
+    .lp-testimonial__author {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .lp-testimonial__avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0ea5e9, #0f3a5a);
+      display: flex; align-items: center; justify-content: center;
+      font-size: var(--text-xs); font-weight: 700; color: #fff;
+      flex-shrink: 0;
+    }
+    .lp-testimonial__name {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--color-text);
+    }
+    .lp-testimonial__role {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+    }
+
+    /* ── PRICING ── */
+    .lp-pricing {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .lp-plan {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+    }
+    .lp-plan--featured {
+      border-color: var(--color-accent);
+      position: relative;
+    }
+    .lp-plan--featured::before {
+      content: "Más popular";
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--color-accent);
+      color: #fff;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      padding: 3px 12px;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+    }
+    .lp-plan__name {
+      font-size: var(--text-lg);
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 4px;
+    }
+    .lp-plan__tagline {
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+      margin-bottom: 24px;
+    }
+    .lp-plan__price {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--color-text);
+      margin-bottom: 4px;
+    }
+    .lp-plan__price span {
+      font-size: var(--text-sm);
+      font-weight: 400;
+      color: var(--color-text-secondary);
+    }
+    .lp-plan__features {
+      list-style: none;
+      margin: 24px 0 28px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .lp-plan__feature {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+    }
+    .lp-plan__feature svg {
+      width: 16px; height: 16px;
+      color: var(--color-success);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ── CTA FINAL ── */
+    .lp-cta-final {
+      background-image: var(--gradient-cta-glow);
+      text-align: center;
+      padding: 96px 40px;
+    }
+    .lp-cta-final__title {
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--color-text);
+      margin-bottom: 16px;
+    }
+    .lp-cta-final__desc {
+      font-size: var(--text-lg);
+      color: var(--color-text-secondary);
+      margin-bottom: 36px;
+    }
+    .lp-cta-final__actions {
+      display: flex; align-items: center; gap: 12px; justify-content: center; flex-wrap: wrap;
+    }
+
+    /* ── FOOTER ── */
+    .lp-footer {
+      background: var(--color-bg-footer);
+      border-top: 1px solid var(--color-border);
+      padding: 48px 40px 32px;
+    }
+    .lp-footer__inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 48px;
+    }
+    .lp-footer__brand-name {
+      font-size: var(--text-base);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-text);
+      margin-bottom: 8px;
+    }
+    .lp-footer__tagline {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      line-height: 1.6;
+    }
+    .lp-footer__col-title {
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-text-secondary);
+      margin-bottom: 16px;
+    }
+    .lp-footer__links {
+      list-style: none;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .lp-footer__link {
+      font-size: var(--text-sm);
+      color: var(--color-text-tertiary);
+      text-decoration: none;
+      transition: color 150ms;
+    }
+    .lp-footer__link:hover { color: var(--color-text); }
+    .lp-footer__bottom {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding-top: 24px;
+      border-top: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .lp-footer__legal {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+    }
+    .lp-footer__legal-links {
+      display: flex; gap: 20px;
+    }
+    .lp-footer__legal-links a {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      text-decoration: none;
+      transition: color 150ms;
+    }
+    .lp-footer__legal-links a:hover { color: var(--color-text); }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR GLOBAL -->
+  <header class="lp-topbar">
+    <a href="#" class="lp-brand">
+      <div class="lp-brand__orbit">[V]</div>
+      <span class="lp-brand__name">VINDA</span>
+    </a>
+    <!-- [VindaOrbitLoaderV3 — preset VINDA LOGO, 32px] placeholder arriba -->
+
+    <div class="lp-topbar__spacer"></div>
+
+    <!-- Toggle dark/light integrado en topbar -->
+    <label class="lp-topbar-theme" aria-label="Cambiar tema">
+      <input type="checkbox" id="themeToggle">
+      <div class="lp-topbar-theme__track"></div>
+    </label>
+
+    <a href="#" class="btn btn--ghost" style="font-size: var(--text-sm);">Iniciar sesión</a>
+    <!-- [UX-LOCK] CTA único: "Registrate gratis" — LandingPage.jsx:429 -->
+    <a href="#" class="btn btn--primary">Registrate gratis</a>
+  </header>
+
+  <!-- HERO -->
+  <section class="lp-hero">
+    <div class="lp-hero__eyebrow">
+      <i data-lucide="sparkles"></i>
+      Para profesionales y empresas
+    </div>
+
+    <!-- [UX-LOCK] Tagline exacta CEO 2026-04-08, LandingPage.jsx:445-446. NO modificar. -->
+    <h1 class="lp-hero__tagline">La plataforma que facilita<br>la gestión de tu agenda</h1>
+
+    <p class="lp-hero__subtitle">
+      Recepcionista AI por WhatsApp que confirma turnos, responde preguntas y reduce ausencias.
+      Simple, rápido, para tu negocio.
+    </p>
+
+    <div class="lp-hero__actions">
+      <!-- [UX-LOCK] CTA único "Registrate gratis" — LandingPage.jsx:465 -->
+      <a href="#" class="btn btn--primary btn--lg">
+        Registrate gratis
+        <i data-lucide="arrow-right"></i>
+      </a>
+      <a href="#" class="btn btn--secondary btn--lg">
+        <i data-lucide="message-circle"></i>
+        Contactanos
+      </a>
+    </div>
+
+    <!-- [UX-LOCK] Stats no-numéricas, honest claims — LandingPage.jsx:315-319. NO inventar números. -->
+    <div class="lp-hero__stats">
+      <div class="lp-hero__stat">
+        <i data-lucide="message-circle"></i>
+        Recepcionista AI por WhatsApp (Claude)
+      </div>
+      <div class="lp-hero__stat">
+        <i data-lucide="globe"></i>
+        Reservas online las 24 hs
+      </div>
+      <div class="lp-hero__stat">
+        <i data-lucide="clock"></i>
+        Configurá tu agenda en minutos
+      </div>
+    </div>
+  </section>
+
+  <!-- CÓMO FUNCIONA -->
+  <section style="background-image: var(--gradient-section-navy); padding: 96px 0;">
+    <div class="lp-section" style="padding-top: 0; padding-bottom: 0;">
+      <div class="lp-section__label">Cómo funciona</div>
+      <h2 class="lp-section__title">Del registro al primer turno en minutos</h2>
+      <p class="lp-section__desc">
+        Sin complicaciones. Configurás tu negocio, compartís tu muro público y tus clientes reservan solos.
+      </p>
+
+      <div class="lp-steps">
+        <div class="lp-step">
+          <div class="lp-step__num">01</div>
+          <div class="lp-step__icon"><i data-lucide="user-plus"></i></div>
+          <div class="lp-step__title">Registrá tu negocio</div>
+          <p class="lp-step__desc">Creá tu cuenta en minutos. Configurás servicios, horarios y profesionales desde el panel de administración.</p>
+        </div>
+        <div class="lp-step">
+          <div class="lp-step__num">02</div>
+          <div class="lp-step__icon"><i data-lucide="calendar"></i></div>
+          <div class="lp-step__title">Configurá tu agenda</div>
+          <p class="lp-step__desc">Personalizás los turnos disponibles, la duración de cada servicio y las reglas de cancelación.</p>
+        </div>
+        <div class="lp-step">
+          <div class="lp-step__num">03</div>
+          <div class="lp-step__icon"><i data-lucide="share-2"></i></div>
+          <div class="lp-step__title">Compartí tu muro</div>
+          <p class="lp-step__desc">Tu negocio tiene un muro público donde los clientes te encuentran y reservan en tiempo real, las 24 hs.</p>
+        </div>
+        <div class="lp-step">
+          <div class="lp-step__num">04</div>
+          <div class="lp-step__icon"><i data-lucide="credit-card"></i></div>
+          <div class="lp-step__title">Cobrás online</div>
+          <p class="lp-step__desc">Conectá Mercado Pago o PayPal y recibís el pago al momento de la reserva. Multi-currency incluido.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES BENTO -->
+  <section class="lp-section">
+    <div class="lp-section__label">Todo en uno</div>
+    <h2 class="lp-section__title">Herramientas diseñadas para profesionales reales</h2>
+    <p class="lp-section__desc">
+      Desde la agenda hasta el cobro, VINDA cubre el flujo completo de tu práctica.
+    </p>
+
+    <div class="lp-bento">
+      <div class="lp-bento-card lp-bento-card--large">
+        <div class="lp-bento-card__icon"><i data-lucide="bot"></i></div>
+        <div class="lp-bento-card__title">Recepcionista AI por WhatsApp</div>
+        <p class="lp-bento-card__desc">
+          Un asistente conversacional impulsado por Claude AI que responde preguntas frecuentes, confirma turnos
+          y reduce ausencias automáticamente — sin que tengas que contestar a las 23 hs.
+        </p>
+      </div>
+      <div class="lp-bento-card">
+        <div class="lp-bento-card__icon"><i data-lucide="bell"></i></div>
+        <div class="lp-bento-card__title">Recordatorios automáticos</div>
+        <p class="lp-bento-card__desc">Enviá recordatorios por email y WhatsApp antes del turno. Menos ausencias, más ingresos.</p>
+      </div>
+      <div class="lp-bento-card">
+        <div class="lp-bento-card__icon"><i data-lucide="users"></i></div>
+        <div class="lp-bento-card__title">Gestión de equipo</div>
+        <p class="lp-bento-card__desc">Sumá profesionales y supervisores. Cada uno ve solo lo que necesita según su rol.</p>
+      </div>
+      <div class="lp-bento-card lp-bento-card--large">
+        <div class="lp-bento-card__icon"><i data-lucide="globe"></i></div>
+        <div class="lp-bento-card__title">Reservas online 24/7</div>
+        <p class="lp-bento-card__desc">
+          Tus clientes reservan cuando quieren — desde el celular, sin llamarte, sin importar la hora.
+          Tu muro público está siempre activo con disponibilidad en tiempo real.
+        </p>
+      </div>
+      <div class="lp-bento-card">
+        <div class="lp-bento-card__icon"><i data-lucide="video"></i></div>
+        <div class="lp-bento-card__title">Sesiones virtuales</div>
+        <p class="lp-bento-card__desc">Configurá salas virtuales (Zoom, Meet, Teams) y el link se entrega automáticamente al cliente al reservar.</p>
+      </div>
+      <div class="lp-bento-card">
+        <div class="lp-bento-card__icon"><i data-lucide="map-pin"></i></div>
+        <div class="lp-bento-card__title">Múltiples sucursales</div>
+        <p class="lp-bento-card__desc">Administrás todas tus ubicaciones desde un mismo panel. Cada sucursal con su propia agenda y equipo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALES -->
+  <section style="background-image: var(--gradient-section-navy); padding: 96px 0;">
+    <div class="lp-section" style="padding-top: 0; padding-bottom: 0;">
+      <div class="lp-section__label">Lo que dicen</div>
+      <h2 class="lp-section__title">Profesionales que ya usan VINDA</h2>
+      <p class="lp-section__desc">Experiencias de profesionales de salud, bienestar y educación. <em style="font-style:italic;color:var(--color-text-tertiary);font-size:var(--text-xs);">(datos de ejemplo)</em></p>
+
+      <div class="lp-testimonials">
+        <div class="lp-testimonial">
+          <div class="lp-testimonial__stars">
+            <i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i>
+          </div>
+          <p class="lp-testimonial__text">"Desde que empecé a usar VINDA, dejé de perder turnos por olvidos. El asistente de WhatsApp es increíble — mis clientes lo aman."</p>
+          <div class="lp-testimonial__author">
+            <div class="lp-testimonial__avatar">S</div>
+            <div>
+              <div class="lp-testimonial__name">S. Robles</div>
+              <div class="lp-testimonial__role">Psicóloga clínica · CABA</div>
+            </div>
+          </div>
+        </div>
+        <div class="lp-testimonial">
+          <div class="lp-testimonial__stars">
+            <i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i>
+          </div>
+          <p class="lp-testimonial__text">"Tengo clientes en Argentina y en el exterior. VINDA me permite cobrar en pesos y en dólares sin dramas. No imagino volver a coordinar turnos por WhatsApp manual."</p>
+          <div class="lp-testimonial__author">
+            <div class="lp-testimonial__avatar">D</div>
+            <div>
+              <div class="lp-testimonial__name">D. Ruiz</div>
+              <div class="lp-testimonial__role">Profesor de inglés · Online</div>
+            </div>
+          </div>
+        </div>
+        <div class="lp-testimonial">
+          <div class="lp-testimonial__stars">
+            <i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i>
+          </div>
+          <p class="lp-testimonial__text">"Manejo 3 sucursales y 4 profesionales. Antes era un caos. Con VINDA cada uno ve su agenda, yo veo todo. El cobro online redujo el efectivo un 80%."</p>
+          <div class="lp-testimonial__author">
+            <div class="lp-testimonial__avatar">M</div>
+            <div>
+              <div class="lp-testimonial__name">M. Coordinadora</div>
+              <div class="lp-testimonial__role">Centro de bienestar · GBA</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="lp-section" id="pricing">
+    <div class="lp-section__label">Planes</div>
+    <h2 class="lp-section__title">Empezá gratis, crecé sin límites</h2>
+    <p class="lp-section__desc">30 días de prueba sin tarjeta. Después elegís el plan que mejor se adapta a tu negocio.</p>
+
+    <div class="lp-pricing">
+      <!-- Plan Basic -->
+      <div class="lp-plan">
+        <div class="lp-plan__name">Basic</div>
+        <div class="lp-plan__tagline">Para profesionales independientes</div>
+        <div class="lp-plan__price">$0 <span>/ 30 días trial</span></div>
+        <ul class="lp-plan__features">
+          <li class="lp-plan__feature"><i data-lucide="check"></i> 1 sucursal o sala virtual</li>
+          <li class="lp-plan__feature"><i data-lucide="check"></i> 1 profesional</li>
+          <li class="lp-plan__feature"><i data-lucide="check"></i> Reservas online ilimitadas</li>
+          <li class="lp-plan__feature"><i data-lucide="check"></i> Muro público propio</li>
+          <li class="lp-plan__feature"><i data-lucide="check"></i> Cobros MP / PayPal</li>
+        </ul>
+        <a href="#" class="btn btn--secondary" style="width:100%; justify-content:center;">
+          Registrate gratis
+        </a>
+      </div>
+
+      <!-- Plan Pro (featured) -->
+      <div class="lp-plan lp-plan--featured">
+        <div class="lp-plan__name">Pro</div>
+        <div class="lp-plan__tagline">Para equipos en crecimiento</div>
+        <div class="lp-plan__price">$ <span>/ mes · Contactanos</span></div>
+        <ul class="lp-plan__features">
+          <li class="lp-plan__feature"><i data-lucide="check"></i> Hasta 3 sucursales</li>
+          <li class="lp-plan__feature"><i data-lucide="check"></i> Hasta 5 profesionales</li>
+          <li class="lp-plan__feature"><i data-lucide="check"></i> Recepcionista AI WhatsApp</li>
+          <li class="lp-plan__feature"><i data-lucide="check"></i> Recordatorios automáticos</li>
+          <li class="lp-plan__feature"><i data-lucide="check"></i> Multi-currency ARS + USD</li>
+          <li class="lp-plan__feature"><i data-lucide="check"></i> Panel dueño completo</li>
+        </ul>
+        <a href="#" class="btn btn--primary" style="width:100%; justify-content:center;">
+          Registrate gratis
+          <i data-lucide="arrow-right"></i>
+        </a>
+      </div>
+
+      <!-- Plan Premium -->
+      <div class="lp-plan">
+        <div class="lp-plan__name">Premium</div>
+        <div class="lp-plan__tagline">Para clínicas y negocios con escala</div>
+        <div class="lp-plan__price">$ <span>/ mes · Contactanos</span></div>
+        <ul class="lp-plan__features">
+          <li class="lp-plan__feature"><i data-lucide="check"></i> Sucursales ilimitadas</li>
+          <li class="lp-plan__feature"><i data-lucide="check"></i> Profesionales ilimitados</li>
+          <li class="lp-plan__feature"><i data-lucide="check"></i> Todo lo de Pro</li>
+          <li class="lp-plan__feature"><i data-lucide="check"></i> Soporte prioritario</li>
+          <li class="lp-plan__feature"><i data-lucide="check"></i> Integraciones avanzadas</li>
+          <li class="lp-plan__feature"><i data-lucide="check"></i> Onboarding personalizado</li>
+        </ul>
+        <a href="#" class="btn btn--secondary" style="width:100%; justify-content:center;">
+          Contactanos
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA FINAL -->
+  <section class="lp-cta-final">
+    <div class="lp-section__label">Empezá hoy</div>
+    <h2 class="lp-cta-final__title">Sumá tu negocio a VINDA</h2>
+    <p class="lp-cta-final__desc">30 días gratis, sin tarjeta de crédito. Cancelás cuando querés.</p>
+    <div class="lp-cta-final__actions">
+      <!-- [UX-LOCK] CTA único "Registrate gratis" — LandingPage.jsx:844 -->
+      <a href="#" class="btn btn--primary btn--lg">
+        Registrate gratis
+        <i data-lucide="arrow-right"></i>
+      </a>
+      <a href="#" class="btn btn--secondary btn--lg" style="color: #25D366; border-color: rgba(37,211,102,0.3);">
+        <!-- [UX-LOCK] WhatsApp green exactamente #25D366 — componentes-core.md -->
+        <i data-lucide="message-circle"></i>
+        Hablar por WhatsApp
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="lp-footer">
+    <div class="lp-footer__inner">
+      <div>
+        <div class="lp-footer__brand-name">VINDA</div>
+        <!-- [VindaOrbitLoaderV3 — preset VINDA LOGO, 32px] -->
+        <p class="lp-footer__tagline">
+          Hecho en Argentina 🇦🇷<br>
+          Powered by Claude AI (Anthropic)
+        </p>
+      </div>
+      <div>
+        <div class="lp-footer__col-title">Producto</div>
+        <ul class="lp-footer__links">
+          <li><a href="#" class="lp-footer__link">Cómo funciona</a></li>
+          <li><a href="#pricing" class="lp-footer__link">Precios</a></li>
+          <li><a href="#" class="lp-footer__link">Buscar profesionales</a></li>
+          <li><a href="#" class="lp-footer__link">Para empresas</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="lp-footer__col-title">Empresa</div>
+        <ul class="lp-footer__links">
+          <li><a href="#" class="lp-footer__link">Sobre VINDA</a></li>
+          <li><a href="#" class="lp-footer__link">Contacto</a></li>
+          <li><a href="#" class="lp-footer__link">Soporte</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="lp-footer__col-title">Legal</div>
+        <ul class="lp-footer__links">
+          <li><a href="#" class="lp-footer__link">Privacidad</a></li>
+          <li><a href="#" class="lp-footer__link">Términos y condiciones</a></li>
+          <li><a href="#" class="lp-footer__link">Cookies</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="lp-footer__bottom">
+      <!-- Datos fiscales DEMO del guion §8 — NO son reales -->
+      <div class="lp-footer__legal">
+        Espacio Mente Plena DEMO S.A.S. · CUIT: 30-71456789-3 · Av. Santa Fe 9999, 5° Piso, CABA · IVA: Responsable Inscripto
+      </div>
+      <div class="lp-footer__legal-links">
+        <a href="#">Privacidad</a>
+        <a href="#">Términos</a>
+        <a href="#">Cookies</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Inicializar íconos Lucide
+    lucide.createIcons();
+
+    // Toggle dark/light theme
+    const toggle = document.getElementById('themeToggle');
+    const html = document.documentElement;
+
+    // Dark es default
+    toggle.checked = false;
+
+    toggle.addEventListener('change', () => {
+      html.setAttribute('data-theme', toggle.checked ? 'light' : 'dark');
+    });
+
+    // Llenar estrellas de rating con fill
+    document.querySelectorAll('.lp-testimonial__stars svg').forEach(svg => {
+      svg.style.fill = 'currentColor';
+    });
+  </script>
+
+<!-- ENTREGA
+[DECISIONES ESTÉTICAS FUERA DE TOKENS VINDA]
+- Tokens gold para rating (--gold-light: #dfba65) usados en estrellas testimoniales — aprobados en guion-ficticio.md §9.
+- Precios de planes Pro y Premium muestran "$ / mes · Contactanos" sin número fijo — las caps reales no están documentadas en flujos-criticos.md así que no se inventan números. CEO decide antes de integrar.
+- Sección CTA final: botón WhatsApp con border-color rgba(37,211,102,0.3) — decisión estética nueva (borde verde tenue). Reportado para CEO review.
+- lp-hero__stats: diseño como pill horizontal dividida en 3 secciones con bordes internos — NO existía en componentes-core, creado como componente nuevo .lp-hero__stats.
+
+[DATOS FICTICIOS USADOS]
+- Empresa: Espacio Mente Plena DEMO S.A.S. (datos fiscales del guion §8)
+- Testimoniales: S. Robles (psicóloga), D. Ruiz (profesor inglés), M. Coordinadora (genérico)
+- Footer datos fiscales: CUIT 30-71456789-3 (checksum intencionalmente erróneo — guion §8)
+
+[ASUNCIONES QUE TOMÉ]
+- El hero tiene subtítulo "Recepcionista AI por WhatsApp..." tomado textualmente de LandingPage.jsx:455-456 real.
+- Botón "Contactanos" secundario en hero — LandingPage.jsx:471-474 confirma este botón existe en el real.
+- La sección features bento usa 6 cards en layout 3x2 con 2 large (grid-column:span 2) — decisión visual propia.
+- Pricing: Basic sin precio, Pro y Premium sin precio explícito (caps no documentadas) → "Contactanos". UX-LOCK dice no inventar datos.
+- Trial 30 días sin tarjeta: flujos-criticos.md §1.2 confirma TRIAL_DAYS=30 sin tarjeta obligatoria.
+- Testimoniales: placeholders genéricos del guion (no fotos reales, nombres abreviados).
+- CTA secundario final color WhatsApp #25D366: UX-LOCK confirmado componentes-core.md WhatsAppShareButton.
+
+[COMPONENTES NUEVOS CREADOS]
+- .lp-topbar — navbar pública landing (similar a .vinda-navbar pero sin panel logueado)
+- .lp-hero__stats — pills de honest claims horizontales unidas
+- .lp-steps — grid de pasos numéricos cómo funciona
+- .lp-bento + .lp-bento-card — grid de features tipo bento
+- .lp-testimonials + .lp-testimonial — cards de testimoniales
+- .lp-pricing + .lp-plan — cards de pricing con featured variant
+- .lp-cta-final — sección CTA final con glow
+-->
+</body>
+</html>

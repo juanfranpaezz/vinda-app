@@ -1,0 +1,121 @@
+.client-clases-fijas-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.client-clases-fijas-page .page-loading {
+  display: flex;
+  justify-content: center;
+  padding: 3rem;
+}
+
+.client-clases-fijas-page .page-header {
+  margin-bottom: 1.5rem;
+}
+
+.client-clases-fijas-page .page-header h1 {
+  margin: 0 0 0.25rem 0;
+  font-size: 1.5rem;
+}
+
+.client-clases-fijas-page .subtitle {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+}
+
+.client-clases-fijas-page .section {
+  margin-bottom: 2rem;
+}
+
+.client-clases-fijas-page .section h2 {
+  margin: 0 0 0.75rem 0;
+  font-size: 1.1rem;
+  color: var(--color-text);
+}
+
+.client-clases-fijas-page .empty-msg,
+.client-clases-fijas-page .hint {
+  margin: 0 0 0.75rem 0;
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+}
+
+.client-clases-fijas-page .card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.client-clases-fijas-page .enrollment-card,
+.client-clases-fijas-page .waitlist-card,
+.client-clases-fijas-page .offer-card {
+  padding: 1rem 1.25rem;
+}
+
+.client-clases-fijas-page .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.client-clases-fijas-page .status {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}
+
+.client-clases-fijas-page .meta {
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+}
+
+.client-clases-fijas-page .price {
+  margin: 0.5rem 0;
+  font-weight: 600;
+}
+
+.client-clases-fijas-page .inline-form {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.client-clases-fijas-page .inline-form input {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  width: 120px;
+}
+
+.client-clases-fijas-page .available-list .offer-card .pro {
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+
+.client-clases-fijas-page .link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+  color: var(--color-primary);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.client-clases-fijas-page .link-button:hover {
+  color: var(--color-primary);
+}
+
+.client-clases-fijas-page .hint a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.client-clases-fijas-page .hint a:hover {
+  text-decoration: underline;
+}

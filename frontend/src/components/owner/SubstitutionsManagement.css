@@ -1,0 +1,11 @@
+.substitutions-management { padding: 1rem; max-width: 900px; }
+.substitutions-management.loading { padding: 2rem; text-align: center; }
+.substitutions-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+.substitutions-header h2 { margin: 0; font-size: 1.35rem; }
+.substitutions-list-card h3 { margin-top: 0; margin-bottom: 0.75rem; font-size: 1rem; }
+.substitutions-list { list-style: none; padding: 0; margin: 0; }
+.substitutions-list li { padding: 0.5rem 0; border-bottom: 1px solid var(--color-border); display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.substitutions-management .empty { color: var(--color-text-secondary); margin: 0.5rem 0; }
+.substitutions-form label { display: block; margin-top: 0.75rem; font-weight: 600; font-size: 0.9rem; }
+.substitutions-form input { width: 100%; padding: 0.4rem; margin-top: 0.25rem; }
+.substitutions-form .form-actions { margin-top: 1.25rem; display: flex; gap: 0.75rem; justify-content: flex-end; }

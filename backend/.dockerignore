@@ -1,0 +1,23 @@
+target/
+.git/
+.gitignore
+.idea/
+*.iml
+.vscode/
+*.log
+.mvn/wrapper/maven-wrapper.jar
+
+# WAVE-C4 fix CAT09-P-026 (audit 2026-04-25): exclude items that bloat build context.
+# Without these, `docker build` ships everything to the daemon — including IDE caches and
+# old build artifacts that get layered into intermediate images. On 2GB VPS each MB of
+# build context costs deploy time + temporary disk pressure.
+**/*.bak
+**/*.tmp
+.classpath
+.project
+.settings/
+.factorypath
+HELP.md
+README.md
+docker-compose*.yml
+Dockerfile*

@@ -1,0 +1,192 @@
+.professional-appointments-view {
+  padding: 20px;
+}
+
+.appointments-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.appointments-header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--color-surface);
+}
+
+.filter-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: var(--color-text-secondary);
+}
+
+.no-appointments {
+  text-align: center;
+  padding: 40px;
+  color: var(--color-text-secondary);
+  font-size: 16px;
+}
+
+.appointments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.appointment-item {
+  display: grid;
+  grid-template-columns: 120px 140px 1fr auto auto auto;
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
+  background: var(--color-bg-elevated);
+  border-radius: 8px;
+  border-left: 4px solid var(--color-primary);
+  transition: all 0.2s ease;
+}
+
+.appointment-item:hover {
+  background: var(--color-surface-raised);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.appointment-date {
+  font-weight: 600;
+  color: var(--color-surface);
+  text-transform: capitalize;
+}
+
+.appointment-time {
+  font-family: var(--font-mono); /* WAVE-C2 fix CAT05-V031 (audit 2026-04-25): use design token */
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.appointment-location {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.appointment-location .branch {
+  font-weight: 600;
+  color: var(--color-surface);
+}
+
+.appointment-location .room {
+  color: var(--color-text-secondary);
+}
+
+.appointment-client {
+  color: var(--color-surface);
+  font-weight: 500;
+}
+
+.appointment-service {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-style: italic;
+}
+
+.appointment-capacity {
+  font-family: var(--font-mono); /* WAVE-C2 fix CAT05-V031 (audit 2026-04-25): use design token */
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  padding: 4px 8px;
+  background: var(--color-border);
+  border-radius: 4px;
+}
+
+.appointment-status {
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.badge-available {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.badge-confirmed {
+  background: var(--color-info-bg);
+  color: var(--color-accent);
+}
+
+.badge-pending {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.badge-approval {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.badge-progress {
+  background: var(--color-info-border);
+  color: var(--color-accent);
+}
+
+.badge-completed {
+  background: var(--color-success-border);
+  color: var(--color-success);
+}
+
+.badge-cancelled {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+.pagination span {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .appointment-item {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  
+  .appointment-date,
+  .appointment-time {
+    display: inline-block;
+    margin-right: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .appointments-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .filter-buttons {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+

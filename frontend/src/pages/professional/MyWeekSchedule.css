@@ -1,0 +1,89 @@
+/* MyWeekSchedule — design tokens */
+
+.mws-page {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+.mws-title {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--color-text);
+  margin: 0 0 0.25rem;
+}
+
+.mws-subtitle {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  margin: 0 0 1.5rem;
+}
+
+.mws-empty {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--color-text-disabled);
+  background: var(--color-surface-raised);
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+}
+
+.mws-empty__icon {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.mws-empty__title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+.mws-empty__sub {
+  font-size: 0.82rem;
+  color: var(--color-text-secondary);
+}
+
+.mws-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.mws-day-card {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  background: var(--color-surface);
+}
+
+.mws-day-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  margin-bottom: 0.35rem;
+}
+
+.mws-block {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.3rem 0;
+  /* border-top set inline — conditional on index */
+}
+
+.mws-block-time {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.mws-block-set {
+  font-size: 0.72rem;
+  color: var(--color-accent);
+  background: var(--color-info-bg);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+}

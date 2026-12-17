@@ -1,0 +1,152 @@
+.bulk-delete-modal {
+  max-width: 650px;
+}
+
+.warning-text {
+  padding: 1rem;
+  background: var(--color-error-bg);
+  border: 1px solid var(--color-error-border);
+  border-radius: 4px;
+  color: var(--color-error);
+  font-size: 0.875rem;
+  margin-bottom: 1.5rem;
+}
+
+.criteria-selector {
+  margin-bottom: 1.5rem;
+}
+
+.criteria-selector h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-inverse);
+  margin: 0 0 1rem 0;
+}
+
+.criteria-option {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.criteria-option label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  margin-bottom: 0.75rem;
+}
+
+.criteria-option label input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.criteria-option label strong {
+  font-size: 0.875rem;
+}
+
+.criteria-content {
+  margin-top: 1rem;
+  padding-left: 2rem;
+}
+
+.criteria-content .select-input {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  font-size: 0.875rem;
+}
+
+.criteria-content.date-range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.weekdays-selector {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.weekday-button {
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.weekday-button:hover {
+  border-color: var(--color-text-inverse);
+}
+
+.weekday-button.selected {
+  border-color: var(--color-error);
+  background: var(--color-error);
+  color: var(--color-surface);
+}
+
+.help-text {
+  font-size: 0.75rem;
+  color: var(--color-text-muted, var(--color-text-secondary));
+  margin-top: 0.5rem;
+}
+
+/* Preview Box */
+.preview-box.danger {
+  padding: 1.5rem;
+  background: var(--color-error-bg);
+  border: 2px solid var(--color-error);
+  border-radius: 8px;
+  margin-top: 1.5rem;
+}
+
+.preview-box h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-error);
+  margin: 0 0 1rem 0;
+}
+
+.preview-content {
+  margin-bottom: 1rem;
+}
+
+.preview-count {
+  font-size: 1rem;
+  color: var(--color-error);
+  margin: 0.5rem 0;
+}
+
+.preview-count strong {
+  font-size: 1.125rem;
+}
+
+.preview-description {
+  font-size: 0.875rem;
+  color: var(--color-error);
+  margin: 0.5rem 0;
+}
+
+.warning-note {
+  font-size: 0.75rem;
+  color: var(--color-error);
+  background: var(--color-error-bg);
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  margin-top: 1rem;
+}
+
+.warning-note strong {
+  font-weight: 600;
+}
+

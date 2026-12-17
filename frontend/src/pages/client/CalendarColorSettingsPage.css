@@ -1,0 +1,136 @@
+.cal-colors-page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.cal-colors-head {
+  margin-bottom: 1.25rem;
+}
+
+.cal-colors-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  color: var(--color-brand, var(--color-primary));
+  text-decoration: none;
+  margin-bottom: 0.75rem;
+}
+
+.cal-colors-back:hover {
+  text-decoration: underline;
+}
+
+.cal-colors-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+  color: var(--color-gray-900, var(--color-text));
+}
+
+.cal-colors-sub {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-gray-600, var(--color-text-secondary));
+  line-height: 1.45;
+}
+
+.cal-colors-muted {
+  color: var(--color-gray-500, var(--color-text-disabled));
+  margin: 0;
+}
+
+.cal-colors-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  margin-bottom: 1.25rem;
+  cursor: pointer;
+}
+
+.cal-colors-check input {
+  margin-top: 0.2rem;
+}
+
+.cal-colors-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.cal-colors-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.cal-colors-row--disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.cal-colors-row-label {
+  flex: 1;
+  min-width: 140px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.cal-colors-input {
+  width: 48px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--color-gray-200, var(--color-border));
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.cal-colors-hex {
+  font-size: 0.75rem;
+  color: var(--color-gray-500, var(--color-text-secondary));
+}
+
+.cal-colors-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-gray-100, var(--color-surface-raised));
+}
+
+.cal-colors-presets-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-gray-500, var(--color-text-disabled));
+  width: 100%;
+  margin-bottom: 0.25rem;
+}
+
+.cal-colors-preset-btn {
+  font-size: 0.8125rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-gray-200, var(--color-border));
+  background: var(--color-white, var(--color-surface));
+  cursor: pointer;
+}
+
+.cal-colors-preset-btn:hover {
+  background: var(--color-gray-50, var(--color-bg-elevated));
+}
+
+.cal-colors-actions {
+  display: flex;
+  justify-content: flex-end;
+}

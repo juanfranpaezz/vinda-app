@@ -1,0 +1,157 @@
+/**
+ * Day View Styles
+ */
+
+.day-view {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.day-header {
+  padding: 1rem;
+  border-bottom: 2px solid var(--color-border);
+  background-color: var(--color-surface);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.day-date {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text-inverse);
+  text-transform: capitalize;
+}
+
+.today-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  background-color: var(--color-text-inverse);
+  color: var(--color-surface);
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 4px;
+}
+
+.day-header--blocked-day {
+  background: linear-gradient(90deg, var(--color-warning-bg), var(--color-warning-bg));
+}
+
+.day-view-calendar-badge {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.day-view-calendar-badge--holiday {
+  color: var(--color-warning);
+}
+
+.day-view-calendar-badge--closure {
+  color: var(--color-text-secondary);
+}
+
+.event-column--blocked {
+  cursor: not-allowed;
+  background: repeating-linear-gradient(
+    135deg,
+    rgba(254, 243, 199, 0.35) 0px,
+    rgba(254, 243, 199, 0.35) 6px,
+    transparent 6px,
+    transparent 14px
+  );
+}
+
+.day-event-count {
+  font-size: 0.875rem;
+  color: var(--color-text-muted, var(--color-text-secondary));
+}
+
+.day-timeline {
+  display: flex;
+  flex: 1;
+  overflow-y: auto; /* ✅ Scroll solo aquí para vista de día */
+  position: relative;
+  /* ✅ FIX: Estilos de scrollbar más limpios */
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+/* ✅ FIX: Estilos de scrollbar para WebKit (Chrome, Safari) */
+.day-timeline::-webkit-scrollbar {
+  width: 8px;
+}
+
+.day-timeline::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.day-timeline::-webkit-scrollbar-thumb {
+  background-color: var(--color-border);
+  border-radius: 4px;
+}
+
+.day-timeline::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-text-disabled);
+}
+
+.time-column {
+  width: 80px;
+  flex-shrink: 0;
+  position: relative;
+  border-right: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.time-label {
+  position: absolute;
+  right: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted, var(--color-text-secondary));
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.event-column {
+  flex: 1;
+  position: relative;
+  cursor: pointer;
+}
+
+.grid-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--color-border);
+  pointer-events: none;
+}
+
+.availability-block {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background-color: var(--color-surface-hover);
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Mobile styles */
+.day-view.mobile .time-column {
+  width: 60px;
+}
+
+.day-view.mobile .day-header {
+  padding: 0.75rem;
+}
+
+.day-view.mobile .day-date {
+  font-size: 1rem;
+}
+

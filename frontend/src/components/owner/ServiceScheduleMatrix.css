@@ -1,0 +1,403 @@
+/* ServiceScheduleMatrix — configuración granular de horarios por servicio
+   V1.0-Laura. Responsive 375px. Design tokens only — no hardcoded hex.
+   R-52 compliant: empty/loading/error states, tokens, responsive, a11y. */
+
+/* ── Wrapper ────────────────────────────────────────────────────────────── */
+
+.ssm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+
+.ssm__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+}
+
+.ssm__subtitle {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ssm__edit-btn {
+  font-size: 0.75rem;
+  color: var(--color-accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  transition: background var(--transition-fast);
+}
+
+.ssm__edit-btn:hover {
+  background: var(--color-info-bg);
+}
+
+/* ── Empty state ─────────────────────────────────────────────────────────── */
+
+.ssm-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+.ssm-empty__icon {
+  color: var(--color-text-tertiary);
+}
+
+.ssm-empty__title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.ssm-empty__desc {
+  font-size: 0.8rem;
+  color: var(--color-text-tertiary);
+  margin: 0;
+  max-width: 280px;
+}
+
+/* ── Loading state ───────────────────────────────────────────────────────── */
+
+.ssm-loading {
+  padding: 0.5rem 0;
+}
+
+/* ── Lista de servicios ──────────────────────────────────────────────────── */
+
+.ssm__services {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* ── Servicio individual (acordeón) ──────────────────────────────────────── */
+
+.ssm__service {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  transition: border-color var(--transition-fast);
+}
+
+.ssm__service--expanded {
+  border-color: var(--color-border-strong);
+}
+
+.ssm__service-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  background: var(--color-surface);
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--transition-fast);
+  gap: 0.5rem;
+}
+
+.ssm__service-header:hover {
+  background: var(--color-surface-hover);
+}
+
+.ssm__service-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.ssm__service-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+}
+
+.ssm__service-duration {
+  font-size: 0.75rem;
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+
+.ssm__service-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.ssm__rule-count {
+  font-size: 0.7rem;
+  color: var(--color-text-tertiary);
+}
+
+.ssm__chevron {
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+
+/* ── Cuerpo del acordeón ─────────────────────────────────────────────────── */
+
+.ssm__service-body {
+  padding: 0.75rem;
+  background: var(--color-bg-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.ssm__no-rules {
+  font-size: 0.8rem;
+  color: var(--color-text-tertiary);
+  margin: 0;
+  font-style: italic;
+}
+
+/* ── Regla individual ────────────────────────────────────────────────────── */
+
+.ssm__rule {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.ssm__rule--error {
+  border: 1px solid var(--color-error-border);
+  border-radius: var(--radius-sm);
+  padding: 0.25rem;
+}
+
+/* Modo visualización */
+.ssm__rule-view {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0;
+}
+
+.ssm__rule-icon {
+  color: var(--color-text-tertiary);
+  flex-shrink: 0;
+}
+
+.ssm__rule-day {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  min-width: 72px;
+}
+
+.ssm__rule-time {
+  font-size: 0.8rem;
+  color: var(--color-text);
+}
+
+/* Modo edición */
+.ssm__rule-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0;
+}
+
+.ssm__select,
+.ssm__time-input {
+  height: 32px;
+  padding: 0 0.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+}
+
+.ssm__select:focus,
+.ssm__time-input:focus {
+  outline: none;
+  border-color: var(--color-border-focus);
+}
+
+.ssm__select {
+  min-width: 100px;
+}
+
+.ssm__time-input {
+  min-width: 90px;
+}
+
+.ssm__time-sep {
+  font-size: 0.8rem;
+  color: var(--color-text-tertiary);
+}
+
+.ssm__remove-rule-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: var(--color-error-bg);
+  color: var(--color-error);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.ssm__remove-rule-btn:hover {
+  background: var(--color-error-border);
+}
+
+.ssm__rule-error {
+  width: 100%;
+  font-size: 0.75rem;
+  color: var(--color-error);
+  margin: 0.125rem 0 0;
+}
+
+/* ── Botón agregar regla ─────────────────────────────────────────────────── */
+
+.ssm__add-rule-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.625rem;
+  background: none;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  cursor: pointer;
+  width: 100%;
+  justify-content: center;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.ssm__add-rule-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* ── Footer (acciones de edición) ────────────────────────────────────────── */
+
+.ssm__footer {
+  padding-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ssm__save-error {
+  font-size: 0.8rem;
+  color: var(--color-error);
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  background: var(--color-error-bg);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-error-border);
+}
+
+.ssm__footer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.ssm__cancel-btn {
+  padding: 0.5rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  min-height: 36px; /* min touch target */
+}
+
+.ssm__cancel-btn:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}
+
+.ssm__cancel-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ssm__save-btn {
+  padding: 0.5rem 1rem;
+  background: var(--color-primary);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-inverse);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  min-height: 36px; /* min touch target */
+}
+
+.ssm__save-btn:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.ssm__save-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Responsive 375px ────────────────────────────────────────────────────── */
+
+@media (max-width: 400px) {
+  .ssm__service-name {
+    max-width: 120px;
+  }
+
+  .ssm__rule-edit {
+    gap: 0.25rem;
+  }
+
+  .ssm__select {
+    min-width: 85px;
+    font-size: 0.75rem;
+  }
+
+  .ssm__time-input {
+    min-width: 78px;
+    font-size: 0.75rem;
+  }
+
+  .ssm__footer-actions {
+    flex-direction: column;
+  }
+
+  .ssm__cancel-btn,
+  .ssm__save-btn {
+    width: 100%;
+    text-align: center;
+  }
+}

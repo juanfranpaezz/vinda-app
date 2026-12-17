@@ -1,0 +1,3574 @@
+<!DOCTYPE html>
+<!-- Bloque 4 / Vinda Design 2 — onboarding-business.html — fiel a chequeo 1/vinda-onboarding-v07.html (5 steps: Bienvenida → Capacidad → Plan → Tarjeta → AI). Logo orbital preset CEO 2026-05-15 estático. -->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VINDA · Onboarding empresa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root {
+  /* Brand · v38.2 paleta navy + sky */
+  --color-primary:          #0f3a5a;
+  --color-primary-hover:    #1a4f7a;
+  --color-primary-active:   #0a2d47;
+  --color-accent:           #0ea5e9;
+  --color-accent-hover:     #38bdf8;
+  --color-accent-active:    #0284c7;
+
+  /* Sky ramp */
+  --sky-100: #e0f2fe;
+  --sky-200: #bae6fd;
+  --sky-300: #7dd3fc;
+  --sky-400: #38bdf8;
+  --sky-500: #0ea5e9;
+  --sky-600: #0284c7;
+
+  /* Navy ramp */
+  --navy-50:  #eef4f8;
+  --navy-700: #1a4f7a;
+  --navy-800: #0f3a5a;
+  --navy-950: #0a2d47;
+
+  /* Surfaces · navy-tinted */
+  --color-bg:               #081323;
+  --color-bg-elevated:      #0d1a2c;
+  --color-surface:          #122035;
+  --color-surface-hover:    #182840;
+  --color-surface-raised:   #1f304b;
+
+  --color-border:           #1c293c;
+  --color-border-strong:    #2b3d57;
+
+  --color-text:             #e7ecf4;
+  --color-text-secondary:   #8f9eb8;
+  --color-text-muted:       #8f9eb8;
+  --color-text-tertiary:    #5f6e87;
+
+  --color-success:          #22c55e;
+  --color-success-fg:       #4ade80;
+  --color-warning:          #f59e0b;
+  --color-warning-fg:       #fbbf24;
+  --color-danger:           #ef4444;
+  --color-error-fg:         #f87171;
+
+  /* R-46 FIX-BUG-1: gold ramp — REQUERIDO por .wz-pl-badge (Más popular), .wz-pl.is-plan-featured glow y .wz-ai-collapse-icon. Sin estas vars, los `background: var(--gold-mid)` quedan sin valor → badge invisible. Valores idénticos a plan-selection.html líneas 49-51 (decisión PO 2026-05-16: estética consistente entre los 2 archivos). */
+  --gold-light: #dfba65;
+  --gold-mid: #c8992a;
+  --gold-dark: #a87f1c;
+
+  /* R-46 FIX-BUG-1: alias para texto secundario usado en .wz-ai-collapse-sub/chev — antes caía a "inherit" del padre porque no estaba definido. Apuntamos al text-secondary existente. */
+  --color-text-soft: var(--color-text-secondary);
+
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px;  --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  --max-w: 1180px;
+  --header-h: 64px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  background: var(--color-bg);
+  color: var(--color-text);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(14, 165, 233, 0.08), transparent 55%),
+    radial-gradient(ellipse 50% 30% at 80% 20%, rgba(14, 165, 233, 0.04), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, select, textarea { font: inherit; color: inherit; }
+::selection { background: rgba(14, 165, 233, 0.3); color: var(--sky-200); }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(14, 165, 233, 0.16); border-radius: var(--radius-full); }
+
+.page { position: relative; z-index: 1; min-height: 100vh; }
+
+/* Surface raised reutilizable · v38.2 navy */
+.surface-raised {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-strong);
+}
+
+/* HEADER minimal · onboarding · sin nav */
+.wz-header {
+  height: var(--header-h);
+  border-bottom: 1px solid var(--color-border);
+  background: rgba(8, 19, 35, 0.85);
+  backdrop-filter: blur(20px);
+}
+.wz-header-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 var(--space-6);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.wz-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.wz-brand svg { width: 26px; height: 26px; color: var(--color-accent); }
+.wz-header-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+.wz-header-action:hover { color: var(--color-text); background: rgba(255,255,255,0.04); }
+.wz-header-action svg { width: 13px; height: 13px; }
+
+/* MAIN */
+.wz-main {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6);
+}
+
+/* STEPPER */
+.wz-stepper {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  margin-bottom: var(--space-8);
+  background: rgba(15, 28, 48, 0.5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  position: relative;
+}
+.wz-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  position: relative;
+}
+.wz-step:hover { background: rgba(255,255,255,0.03); }
+.wz-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 8px;
+  height: 1px;
+  background: var(--color-border);
+}
+.wz-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--color-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+  transition: all var(--transition);
+}
+.wz-step-info { min-width: 0; }
+.wz-step-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  line-height: 1.2;
+}
+.wz-step-sub {
+  font-size: 10px;
+  color: var(--color-text-tertiary);
+  margin-top: 2px;
+}
+.wz-step.is-current .wz-step-num {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  border-color: var(--color-accent);
+  color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.12), inset 0 1px 0 rgba(255,255,255,0.5);
+}
+.wz-step.is-current .wz-step-label { color: var(--sky-200); font-weight: 600; }
+.wz-step.is-current .wz-step-sub { color: var(--color-text-secondary); }
+.wz-step.is-done .wz-step-num {
+  background: color-mix(in srgb, var(--color-success) 22%, transparent);
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+.wz-step.is-done .wz-step-num svg { width: 14px; height: 14px; }
+.wz-step.is-done .wz-step-label { color: var(--color-text); }
+
+/* LAYOUT 2-col */
+.wz-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: var(--space-6);
+  align-items: start;
+}
+@media (max-width: 980px) { .wz-layout { grid-template-columns: 1fr; } }
+
+/* CONTENT */
+.wz-content {
+  background: rgba(15, 28, 48, 0.5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-8);
+  min-height: 480px;
+  position: relative;
+}
+.wz-step-pane { display: none; }
+.wz-step-pane.is-active { display: block; animation: fadeIn 0.25s ease-out; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.wz-eyebrow {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.wz-eyebrow svg { width: 12px; height: 12px; }
+.wz-title {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--color-text);
+  margin-bottom: 8px;
+  line-height: 1.2;
+}
+.wz-title .accent { color: var(--sky-200); }
+.wz-subtitle {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-6);
+  max-width: 520px;
+}
+
+/* FORM */
+.wz-field { margin-bottom: var(--space-5); }
+.wz-field-label {
+  display: block;
+  font-size: 11.5px;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  margin-bottom: 6px;
+  letter-spacing: 0.02em;
+}
+.wz-field-required { color: var(--color-danger); font-weight: 700; }
+.wz-input {
+  width: 100%;
+  padding: 11px 14px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: 14px;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+.wz-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  background: rgba(15, 28, 48, 0.85);
+}
+.wz-input::placeholder { color: var(--color-text-tertiary); }
+.wz-field-hint {
+  font-size: 11.5px;
+  color: var(--color-text-tertiary);
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.wz-field-hint svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+/* STEPPER NUM (Capacidad: 3 cards numéricos) */
+.wz-capacity-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+@media (max-width: 980px) { .wz-capacity-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 540px) { .wz-capacity-grid { grid-template-columns: 1fr; } }
+.wz-cap-card {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wz-cap-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wz-cap-card-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.wz-cap-card-icon svg { width: 16px; height: 16px; }
+.wz-cap-card-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+.wz-cap-card-sub {
+  font-size: 10.5px;
+  color: var(--color-text-tertiary);
+  margin-top: 2px;
+}
+.wz-cap-card-controls {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-top: 4px;
+}
+.wz-cap-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 16px;
+  transition: all var(--transition-fast);
+}
+.wz-cap-btn:hover { background: rgba(255,255,255,0.07); border-color: var(--color-border-strong); }
+.wz-cap-btn:active { transform: scale(0.94); }
+.wz-cap-btn:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.wz-cap-btn:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.wz-cap-value {
+  flex: 1;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--sky-200);
+  padding: 4px 8px;
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  font-variant-numeric: tabular-nums;
+  min-width: 60px;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* CARD STEP */
+.wz-trial-info {
+  background: color-mix(in srgb, var(--color-success) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-success) 28%, transparent);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  gap: 12px;
+  margin-bottom: var(--space-5);
+}
+.wz-trial-info-icon { color: var(--color-success); flex-shrink: 0; margin-top: 2px; }
+.wz-trial-info-icon svg { width: 18px; height: 18px; }
+.wz-trial-info-title { font-size: 13px; font-weight: 600; color: var(--color-text); }
+.wz-trial-info-text { font-size: 12px; color: var(--color-text-secondary); margin-top: 4px; line-height: 1.55; }
+.wz-trial-info-text strong { color: var(--color-text); font-weight: 500; }
+
+.wz-card-form {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+}
+.wz-card-form-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wz-card-form-title-icon {
+  width: 28px;
+  height: 18px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #00b1ea, #0086c9);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  font-weight: 700;
+  color: white;
+  letter-spacing: 0.06em;
+}
+.wz-card-form-sub {
+  font-size: 11.5px;
+  color: var(--color-text-muted);
+  margin-bottom: 16px;
+}
+.wz-card-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.wz-card-form-grid-full { grid-column: 1 / -1; }
+
+/* SUCCESS */
+.wz-success {
+  text-align: center;
+  padding: 20px 0;
+}
+.wz-success-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 24px rgba(15,58,90,0.30);
+  position: relative;
+}
+.wz-success-icon::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(14,165,233,0.40), transparent);
+  z-index: -1;
+  filter: blur(8px);
+}
+.wz-success-icon svg { width: 36px; height: 36px; stroke-width: 2.5; }
+.wz-success-title {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--color-text);
+  margin-bottom: 8px;
+}
+.wz-success-title .accent { color: var(--sky-200); }
+.wz-success-sub {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  max-width: 460px;
+  margin: 0 auto var(--space-6);
+}
+.wz-success-next {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 18px 22px;
+  margin: var(--space-5) auto;
+  max-width: 500px;
+  text-align: left;
+}
+.wz-success-next-head {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.wz-success-next-head svg { width: 13px; height: 13px; color: var(--color-accent); }
+.wz-success-next-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wz-success-next-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+  border-bottom: 1px dashed var(--color-border);
+}
+.wz-success-next-item:last-child { border-bottom: none; }
+.wz-success-next-item-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.wz-success-next-item-icon svg { width: 13px; height: 13px; }
+.wz-success-next-item strong { color: var(--color-text); font-weight: 500; }
+.wz-success-next-item-arrow {
+  color: var(--color-text-tertiary);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.wz-success-next-item-arrow svg { width: 14px; height: 14px; }
+
+/* FOOTER · navegación */
+.wz-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+.wz-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 22px;
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  border: 1px solid transparent;
+}
+.wz-btn svg { width: 14px; height: 14px; }
+.wz-btn-primary {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(15,58,90,0.28);
+}
+.wz-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(15,58,90,0.36); }
+.wz-btn-primary:active { transform: translateY(0) scale(0.98); }
+.wz-btn-ghost {
+  background: rgba(255,255,255,0.03);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+.wz-btn-ghost:hover { background: rgba(255,255,255,0.07); }
+.wz-btn-ghost:active { transform: scale(0.98); }
+.wz-btn-text {
+  background: transparent;
+  color: var(--color-text-muted);
+  padding: 11px 14px;
+}
+.wz-btn-text:hover { color: var(--color-text); }
+
+/* STICKY SUMMARY */
+.wz-summary {
+  position: sticky;
+  top: calc(var(--header-h) + var(--space-5));
+  background: rgba(15, 28, 48, 0.7);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  overflow: hidden;
+}
+.wz-summary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #0ea5e9 0%, #38bdf8 50%, #0f3a5a 100%);
+}
+.wz-summary-head {
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  font-weight: 600;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.wz-summary-head svg { width: 12px; height: 12px; }
+.wz-summary-block { margin-bottom: 14px; }
+.wz-summary-block:last-of-type { margin-bottom: 0; }
+.wz-summary-block-label {
+  font-size: 10px;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.wz-summary-block-value {
+  font-size: 13.5px;
+  color: var(--color-text);
+  font-weight: 500;
+}
+.wz-summary-block-value.is-empty { color: var(--color-text-tertiary); font-weight: 400; font-style: italic; }
+.wz-summary-block-value.is-large {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--sky-200);
+  letter-spacing: -0.01em;
+}
+.wz-summary-block-sub { font-size: 10.5px; color: var(--color-text-muted); margin-top: 2px; }
+.wz-summary-divider {
+  height: 1px;
+  background: var(--color-border);
+  margin: 16px 0;
+}
+.wz-summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--color-text-secondary);
+  padding: 4px 0;
+}
+.wz-summary-row strong { color: var(--color-text); font-weight: 500; }
+.wz-summary-trial {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-top: 14px;
+  background: color-mix(in srgb, var(--color-success) 8%, transparent);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+.wz-summary-trial svg { width: 13px; height: 13px; color: var(--color-success); flex-shrink: 0; margin-top: 2px; }
+.wz-summary-trial strong { color: var(--color-success); font-weight: 600; }
+
+/* MODAL */
+.wz-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(6px);
+  z-index: 9000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+.wz-modal-backdrop.is-open { display: flex; animation: fadeIn 0.2s ease-out; }
+.wz-modal {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  max-width: 920px;
+  width: 100%;
+  max-height: 88vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+}
+.wz-modal-small { max-width: 540px; }
+.wz-modal-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.wz-modal-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-text);
+  letter-spacing: -0.01em;
+}
+.wz-modal-close {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  transition: all var(--transition-fast);
+}
+.wz-modal-close:hover { background: rgba(255,255,255,0.05); color: var(--color-text); }
+.wz-modal-close svg { width: 16px; height: 16px; }
+.wz-modal-body {
+  padding: 22px 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+.wz-modal-footer {
+  padding: 14px 24px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* COMPARE PLANS table */
+.wz-compare {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(4, 1fr);
+  gap: 0;
+}
+.wz-compare-h {
+  padding: 14px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  text-align: center;
+  border-bottom: 1px solid var(--color-border-strong);
+}
+.wz-compare-h.is-recommended {
+  background: linear-gradient(180deg, rgba(14,165,233,0.12), transparent);
+  color: var(--sky-200);
+  position: relative;
+}
+.wz-compare-h.is-recommended::after {
+  content: 'RECOMENDADO';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  color: #ffffff;
+  letter-spacing: 0.1em;
+}
+.wz-compare-h-tier {
+  font-size: 14px;
+  color: var(--color-text);
+  margin-top: 4px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.wz-compare-h-price {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--sky-200);
+  margin-top: 6px;
+  letter-spacing: -0.02em;
+}
+.wz-compare-h-price small { font-size: 10px; color: var(--color-text-muted); font-weight: 400; }
+.wz-compare-cell {
+  padding: 11px 12px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  border-bottom: 0.5px dashed var(--color-border);
+  text-align: center;
+}
+.wz-compare-cell:first-child {
+  text-align: left;
+  color: var(--color-text);
+  font-weight: 500;
+}
+.wz-compare-cell.is-recommended { background: rgba(14,165,233,0.04); }
+.wz-compare-cell.is-yes svg { color: var(--color-success); }
+.wz-compare-cell.is-no svg { color: var(--color-text-tertiary); }
+.wz-compare-cell svg { width: 16px; height: 16px; }
+.wz-compare-cell strong { color: var(--sky-200); font-weight: 600; }
+
+/* WARNING OVERESTIMATE modal */
+.wz-warn-modal-body {
+  text-align: center;
+  padding: 8px 12px;
+}
+.wz-warn-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-warning) 16%, transparent);
+  color: var(--color-warning);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.wz-warn-icon svg { width: 28px; height: 28px; }
+.wz-warn-text {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  margin-bottom: 16px;
+  line-height: 1.55;
+}
+.wz-warn-text strong { color: var(--color-text); font-weight: 500; }
+.wz-warn-tips {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  text-align: left;
+  margin-top: 14px;
+}
+.wz-warn-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--color-text-secondary);
+  padding: 5px 0;
+}
+.wz-warn-tip svg { width: 12px; height: 12px; color: var(--color-accent); flex-shrink: 0; margin-top: 3px; }
+
+/* ENTERPRISE modal body */
+.wz-enterprise-hero {
+  background: linear-gradient(135deg, rgba(14,165,233,0.10), rgba(15,58,90,0.06));
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  margin-bottom: 18px;
+  position: relative;
+}
+.wz-enterprise-hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #0ea5e9 0%, #38bdf8 50%, #0f3a5a 100%);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+.wz-enterprise-title { font-size: 18px; font-weight: 600; color: var(--sky-200); }
+.wz-enterprise-sub { font-size: 12.5px; color: var(--color-text-muted); margin-top: 6px; }
+.wz-enterprise-features {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 16px 0;
+}
+.wz-enterprise-feature {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.wz-enterprise-feature svg { width: 14px; height: 14px; color: var(--sky-200); flex-shrink: 0; }
+
+/* TOAST */
+.wz-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  z-index: 9500;
+  opacity: 0;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: opacity 0.2s, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wz-toast svg { width: 16px; height: 16px; color: var(--color-success); }
+/* ═══════════════════════════════════════════════════════════════════════
+   CHAT AI · setup conversacional · step 5
+═══════════════════════════════════════════════════════════════════════ */
+.wz-chat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  background: color-mix(in srgb, var(--color-success) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-success) 32%, transparent);
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--color-success);
+  margin-bottom: 14px;
+}
+.wz-chat-badge svg { width: 12px; height: 12px; }
+.wz-chat-intro-title {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  margin-bottom: 6px;
+  line-height: 1.25;
+}
+.wz-chat-intro-title .accent { color: var(--sky-200); }
+.wz-chat-intro-sub {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  margin-bottom: 18px;
+}
+
+.wz-chat {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: 540px;
+}
+.wz-chat-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.wz-chat-turn {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 10px;
+  max-width: 88%;
+  animation: fadeIn 0.25s ease-out;
+}
+.wz-chat-turn-user {
+  grid-template-columns: 1fr 28px;
+  margin-left: auto;
+}
+.wz-chat-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.wz-chat-avatar-ai {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.5);
+}
+.wz-chat-avatar-ai svg { width: 14px; height: 14px; }
+.wz-chat-avatar-user {
+  background: linear-gradient(135deg, #1a2f4a, #0d1c30);
+  color: var(--sky-200);
+}
+.wz-chat-bubble {
+  background: rgba(15, 28, 48, 0.7);
+  border: 1px solid var(--color-border);
+  border-radius: 12px 12px 12px 4px;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--color-text);
+}
+.wz-chat-turn-user .wz-chat-bubble {
+  background: linear-gradient(135deg, rgba(14,165,233,0.18), rgba(15,58,90,0.12));
+  border-color: var(--color-border-strong);
+  border-radius: 12px 12px 4px 12px;
+  color: var(--color-text);
+}
+.wz-chat-bubble strong { color: var(--sky-200); font-weight: 500; }
+.wz-chat-bubble p { margin: 6px 0; }
+.wz-chat-bubble p:first-child { margin-top: 0; }
+.wz-chat-bubble p:last-child { margin-bottom: 0; }
+.wz-chat-bubble code {
+  background: rgba(255,255,255,0.05);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-family: ui-monospace, monospace;
+  font-size: 11.5px;
+}
+.wz-chat-name {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 3px;
+}
+.wz-chat-turn-user .wz-chat-name { text-align: right; }
+
+.wz-chat-system {
+  background: color-mix(in srgb, var(--color-success) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-success) 22%, transparent);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin: 4px auto;
+  max-width: 90%;
+}
+.wz-chat-system svg { width: 14px; height: 14px; color: var(--color-success); flex-shrink: 0; }
+.wz-chat-system strong { color: var(--color-success); font-weight: 600; }
+
+.wz-chat-cards {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wz-chat-card-mini {
+  background: rgba(0,0,0,0.22);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 11.5px;
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wz-chat-card-mini svg { width: 13px; height: 13px; color: var(--color-accent); flex-shrink: 0; }
+.wz-chat-card-mini strong { color: var(--color-text); font-weight: 500; }
+.wz-chat-card-mini-price {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--sky-200);
+}
+
+.wz-chat-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.wz-chat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-family: inherit;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.wz-chat-chip:hover {
+  background: rgba(14,165,233,0.10);
+  border-color: var(--color-border-strong);
+  color: var(--sky-200);
+  transform: translateY(-1px);
+}
+.wz-chat-chip:active { transform: translateY(0) scale(0.97); }
+.wz-chat-chip svg { width: 11px; height: 11px; }
+
+.wz-chat-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 14px;
+  background: rgba(15, 28, 48, 0.7);
+  border: 1px solid var(--color-border);
+  border-radius: 12px 12px 12px 4px;
+}
+.wz-chat-typing-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  animation: typing-bounce 1.4s infinite ease-in-out;
+}
+.wz-chat-typing-dot:nth-child(2) { animation-delay: 0.16s; }
+.wz-chat-typing-dot:nth-child(3) { animation-delay: 0.32s; }
+@keyframes typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-5px); opacity: 1; }
+}
+
+.wz-chat-input-area {
+  border-top: 1px solid var(--color-border);
+  background: rgba(0,0,0,0.20);
+  padding: 12px 16px;
+}
+.wz-chat-input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.wz-chat-input {
+  flex: 1;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--color-text);
+  resize: none;
+  font-family: inherit;
+  line-height: 1.5;
+  min-height: 38px;
+  max-height: 100px;
+}
+.wz-chat-input:focus { outline: none; border-color: var(--color-accent); }
+.wz-chat-input::placeholder { color: var(--color-text-tertiary); }
+.wz-chat-send {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+  box-shadow: 0 2px 6px rgba(15,58,90,0.28);
+}
+.wz-chat-send:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15,58,90,0.40); }
+.wz-chat-send:active { transform: translateY(0) scale(0.94); }
+.wz-chat-send svg { width: 15px; height: 15px; }
+
+.wz-chat-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 11.5px;
+  color: var(--color-text-tertiary);
+}
+.wz-chat-skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+.wz-chat-skip:hover { background: rgba(255,255,255,0.04); color: var(--color-text); }
+.wz-chat-skip svg { width: 12px; height: 12px; }
+
+/* Setup progress en sticky summary (step 5) */
+.wz-setup-progress { display: flex; flex-direction: column; gap: 8px; }
+.wz-setup-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  padding: 6px 0;
+}
+.wz-setup-item-check {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.wz-setup-item.is-done .wz-setup-item-check {
+  background: color-mix(in srgb, var(--color-success) 22%, transparent);
+  color: var(--color-success);
+}
+.wz-setup-item.is-doing .wz-setup-item-check {
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  color: var(--color-accent);
+}
+.wz-setup-item.is-pending .wz-setup-item-check {
+  background: rgba(255,255,255,0.04);
+  border: 1px dashed var(--color-border);
+  color: var(--color-text-tertiary);
+}
+.wz-setup-item-check svg { width: 11px; height: 11px; }
+.wz-setup-item-label { color: var(--color-text); font-weight: 500; }
+.wz-setup-item.is-pending .wz-setup-item-label { color: var(--color-text-muted); font-weight: 400; }
+.wz-setup-item-spinner {
+  width: 14px; height: 14px;
+  border: 1.5px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.wz-plan-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+  flex-wrap: wrap;
+}
+.wz-plan-toggle {
+  display: inline-flex;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  padding: 4px;
+}
+.wz-plan-toggle-btn {
+  padding: 7px 18px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-full);
+  transition: all var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.wz-plan-toggle-btn:hover { color: var(--color-text); }
+.wz-plan-toggle-btn.is-active {
+  background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
+  color: white;
+  box-shadow: 0 2px 6px rgba(15, 58, 90, 0.22);
+}
+.wz-plan-toggle-discount {
+  display: inline-flex;
+  align-items: center;
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 9999px;
+  background: rgba(74, 222, 128, 0.22);
+  color: var(--color-success-fg);
+  letter-spacing: 0.04em;
+}
+.wz-plan-link {
+  font-size: 12.5px;
+  color: var(--color-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color var(--transition-fast);
+}
+.wz-plan-link:hover { color: var(--color-accent-hover); text-decoration: underline; }
+.wz-plan-link svg { width: 13px; height: 13px; }
+
+
+/* Saltear card · debajo del chat */
+.wz-skip-card {
+  margin-top: 18px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.wz-skip-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(14, 165, 233, 0.12);
+  color: var(--color-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.wz-skip-card-icon svg { width: 20px; height: 20px; }
+.wz-skip-card-info { flex: 1; min-width: 200px; }
+.wz-skip-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 2px;
+}
+.wz-skip-card-sub {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+.wz-skip-card-btn {
+  padding: 10px 18px;
+  background: transparent;
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.wz-skip-card-btn:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.wz-skip-card-btn:active { transform: scale(0.97); }
+.wz-skip-card-btn svg { width: 14px; height: 14px; }
+
+/* ─── A02 SELECT · funcional con búsqueda (v38) ─── */
+.wz-select { position: relative; width: 100%; max-width: 460px; }
+.wz-select-trigger {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  letter-spacing: 0.01em;
+}
+.wz-select-trigger:hover {
+  border-color: var(--color-text-tertiary);
+  background: var(--color-surface-hover);
+}
+.wz-select-trigger[aria-expanded="true"] {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+}
+.wz-select-chev {
+  width: 16px; height: 16px;
+  color: var(--color-text-tertiary);
+  transition: transform var(--transition-fast);
+}
+.wz-select-trigger[aria-expanded="true"] .wz-select-chev { transform: rotate(180deg); color: var(--color-accent); }
+
+.wz-select-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  padding: 6px;
+  z-index: 50;
+  max-height: 360px;
+  overflow-y: auto;
+  animation: fadeIn 0.16s ease-out;
+}
+
+.wz-select-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: 4px;
+}
+.wz-select-search-wrap svg {
+  width: 14px; height: 14px;
+  color: var(--color-text-tertiary);
+  flex-shrink: 0;
+}
+.wz-select-search {
+  flex: 1;
+  height: 30px;
+  background: transparent;
+  border: none;
+  color: var(--color-text);
+  font-size: 13.5px;
+  font-family: inherit;
+  outline: none;
+}
+.wz-select-search::placeholder { color: var(--color-text-tertiary); }
+
+.wz-select-options { display: flex; flex-direction: column; gap: 2px; }
+
+.wz-select-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  font-size: 13px;
+  color: var(--color-text);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+.wz-select-option:hover { background: var(--color-surface-hover); }
+.wz-select-option[aria-selected="true"] {
+  background: rgba(14, 165, 233, 0.10);
+  color: var(--color-accent-hover);
+}
+.wz-select-option-icon {
+  width: 28px; height: 28px;
+  border-radius: var(--radius-sm);
+  background: rgba(14, 165, 233, 0.10);
+  color: var(--color-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.wz-select-option-icon svg { width: 14px; height: 14px; }
+.wz-select-option[aria-selected="true"] .wz-select-option-icon {
+  background: rgba(14, 165, 233, 0.20);
+}
+.wz-select-option-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.wz-select-option-name { font-size: 13px; font-weight: 500; color: var(--color-text); }
+.wz-select-option-tip { font-size: 11px; color: var(--color-text-secondary); }
+.wz-select-option[aria-selected="true"] .wz-select-option-name { color: var(--color-accent-hover); }
+
+.wz-select-option-check {
+  width: 16px; height: 16px;
+  color: var(--color-accent);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+  flex-shrink: 0;
+}
+.wz-select-option[aria-selected="true"] .wz-select-option-check { opacity: 1; }
+/* R-46 FIX-BUG-2-COLATERAL: mismo issue que .wz-industry-other — `display: flex` arriba pisa el attr [hidden] usado por JS filterOptions cuando el user busca un rubro. Sin este !important, el filtro de búsqueda no oculta opciones. */
+.wz-select-option[hidden] { display: none !important; }
+
+.wz-select-empty {
+  padding: 18px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--color-text-tertiary);
+}
+
+.wz-industry-other {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 460px;
+  animation: fadeIn 0.2s ease-out;
+}
+/* R-46 FIX-BUG-2: el atributo HTML5 `hidden` tiene la misma especificidad que `.wz-industry-other` (ambos 0,1,0), y como el UA stylesheet (`[hidden]{display:none}`) carga ANTES que este <style>, la clase ganaba y el input "Otro" se veía SIEMPRE. Esta regla explícita con [hidden] + !important garantiza que cuando JS setea otherWrap.hidden=true el input se oculta. Bug verificado 2026-05-16 con CEO en hard refresh + incógnito. */
+.wz-industry-other[hidden] { display: none !important; }
+
+/* ─── BACK BUTTON header ─── */
+.wz-header-back {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-strong);
+  background: rgba(255,255,255,0.02);
+  transition: all var(--transition-fast);
+  margin-right: 12px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.wz-header-back:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+  border-color: var(--color-accent);
+}
+.wz-header-back:active { transform: scale(0.92); }
+.wz-header-back svg { width: 16px; height: 16px; }
+.wz-header-left { display: flex; align-items: center; }
+
+/* ─── PRICING WRAP: featured + others ─── */
+.wz-pricing-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* FEATURED · plan seleccionado · grande · v2 estética premium */
+.wz-pricing-featured {
+  background:
+    radial-gradient(ellipse 60% 80% at 100% 0%, rgba(14, 165, 233, 0.10), transparent 60%),
+    var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  padding: 26px 28px;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.1fr 1px 1.3fr;
+  gap: 28px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+}
+.wz-pricing-featured-divider {
+  background: var(--color-border);
+  width: 1px;
+  align-self: stretch;
+}
+@media (max-width: 800px) {
+  .wz-pricing-featured { grid-template-columns: 1fr; gap: 18px; padding: 22px; }
+  .wz-pricing-featured-divider { display: none; }
+}
+
+.wz-pricing-featured-left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+.wz-pricing-featured-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.wz-pricing-featured-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: var(--radius-full);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.wz-pricing-featured-badge svg { width: 10px; height: 10px; }
+.wz-pricing-featured-badge-recommended {
+  background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
+  color: white;
+  box-shadow: 0 2px 8px rgba(14, 165, 233, 0.32);
+}
+.wz-pricing-featured-badge-selected {
+  background: rgba(74, 222, 128, 0.16);
+  color: var(--color-success-fg);
+  border: 1px solid rgba(74, 222, 128, 0.32);
+}
+.wz-pricing-featured-name {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-top: 2px;
+}
+.wz-pricing-featured-tagline {
+  font-size: 13.5px;
+  color: var(--color-text-secondary);
+  line-height: 1.55;
+  margin-bottom: 6px;
+}
+.wz-pricing-featured-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.wz-pricing-featured-price {
+  font-size: 46px;
+  font-weight: 700;
+  color: var(--sky-200);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.wz-pricing-featured-unit {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+.wz-pricing-featured-cta {
+  margin-top: 14px;
+  padding: 13px 24px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
+  border: none;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.32);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  align-self: flex-start;
+}
+.wz-pricing-featured-cta:hover {
+  background: linear-gradient(135deg, var(--color-accent-hover), var(--navy-700));
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(14, 165, 233, 0.42);
+}
+.wz-pricing-featured-cta:active { transform: translateY(0) scale(0.98); }
+.wz-pricing-featured-cta svg { width: 14px; height: 14px; }
+.wz-pricing-featured-cta.is-selected {
+  background: rgba(74, 222, 128, 0.14);
+  color: var(--color-success-fg);
+  box-shadow: none;
+  border: 1px solid rgba(74, 222, 128, 0.36);
+}
+.wz-pricing-featured-cta.is-selected:hover {
+  background: rgba(74, 222, 128, 0.22);
+  transform: translateY(-1px);
+}
+
+.wz-pricing-featured-right {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: relative;
+  z-index: 1;
+}
+.wz-pricing-featured-block-label {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+  font-weight: 700;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.wz-pricing-featured-block-label svg { width: 11px; height: 11px; color: var(--color-accent); }
+.wz-pricing-featured-limits {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+}
+.wz-pricing-featured-limits li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  line-height: 1.45;
+}
+.wz-pricing-featured-limits li svg {
+  width: 14px; height: 14px;
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+.wz-pricing-featured-limits li strong { color: var(--color-text); font-weight: 600; }
+
+.wz-pricing-featured-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wz-pricing-featured-features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+.wz-pricing-featured-features li svg {
+  width: 13px; height: 13px;
+  color: var(--color-success-fg);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.wz-pricing-featured-features li strong { color: var(--color-text); font-weight: 500; }
+
+/* OTHERS · selectores compactos */
+.wz-pricing-others-label {
+  font-size: 11px;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+  font-weight: 600;
+}
+.wz-pricing-others {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+@media (max-width: 720px) { .wz-pricing-others { grid-template-columns: 1fr; } }
+
+.wz-pricing-other {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  cursor: pointer;
+  font-family: inherit;
+  color: inherit;
+  text-align: left;
+  transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+}
+.wz-pricing-other:hover {
+  border-color: var(--color-accent);
+  background: var(--color-surface-hover);
+  transform: translateY(-1px);
+}
+.wz-pricing-other-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.wz-pricing-other-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.wz-pricing-other-price {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--sky-200);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.wz-pricing-other-unit {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+.wz-pricing-other-meta {
+  font-size: 10.5px;
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+}
+.wz-pricing-other-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 8.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.wz-pricing-other-badge svg { width: 9px; height: 9px; }
+
+/* ─── BOTONES gradient · arreglo degradé hasta el borde ─── */
+.wz-btn { border: none !important; background-clip: border-box; }
+.wz-btn-secondary { border: 1px solid var(--color-border-strong) !important; }
+.wz-btn-ghost { border: 1px solid var(--color-border) !important; }
+
+/* ─── PRICING GRID v38 · lab-success-card aesthetic ─── */
+/* R-46: dos zonas — top (seleccionado HERO full-width) + rest (otros 3, grid 3 cols). El render JS distribuye en .wz-pricing-top y .wz-pricing-rest. */
+.wz-pricing-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 8px;
+}
+.wz-pricing-top {
+  /* Hero card del plan seleccionado · full width single column */
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.wz-pricing-rest {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+@media (max-width: 900px) {
+  .wz-pricing-rest { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  .wz-pricing-rest { grid-template-columns: 1fr; }
+}
+
+/* Hero card · plan seleccionado · layout horizontal con más aire */
+/* R-46: la card seleccionada gana protagonismo (CEO 2026-05-16 — "quedar el seleccionado como tarjeta más grande arriba"). Mantiene .wz-pl para no duplicar el sistema de glow + border, solo cambia layout interno. */
+.wz-pl.is-hero .wz-pl-content {
+  padding: 26px 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.wz-pl.is-hero .wz-pl-list {
+  margin-top: 0;
+}
+.wz-pl.is-hero .wz-pl-price-amount { font-size: 36px; }
+.wz-pl.is-hero .wz-pl-title { font-size: 18px; }
+.wz-pl.is-hero .wz-pl-tagline { font-size: 12.5px; }
+.wz-pl.is-hero .wz-pl-divider { display: none; }
+.wz-pl.is-hero .wz-pl-btn { max-width: 260px; }
+@media (max-width: 720px) {
+  .wz-pl.is-hero .wz-pl-content {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .wz-pl.is-hero .wz-pl-btn { max-width: none; }
+}
+
+/* Mini cards · planes alternativos (3 abajo) · compactos */
+.wz-pl.is-mini .wz-pl-content { padding: 18px 16px; gap: 10px; }
+.wz-pl.is-mini .wz-pl-title { font-size: 14px; }
+.wz-pl.is-mini .wz-pl-tagline { font-size: 10.5px; }
+.wz-pl.is-mini .wz-pl-price-amount { font-size: 22px; }
+.wz-pl.is-mini .wz-pl-text { font-size: 11px; }
+.wz-pl.is-mini .wz-pl-btn { font-size: 11.5px; padding: 8px 12px; }
+
+.wz-pl {
+  --primary: var(--color-accent);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  width: 100%;
+  border-radius: var(--radius-md);
+  box-shadow: 0 -16px 24px 0 rgba(255, 255, 255, 0.16) inset;
+  /* Background variant a · sky/navy multi-radial */
+  background: hsl(213, 60%, 9%);
+  background-image:
+    radial-gradient(at 88% 40%, hsl(213, 60%, 9%) 0px, transparent 85%),
+    radial-gradient(at 49% 30%, hsl(213, 60%, 9%) 0px, transparent 85%),
+    radial-gradient(at 14% 26%, hsl(213, 60%, 9%) 0px, transparent 85%),
+    radial-gradient(at 0% 64%, hsl(199, 95%, 26%) 0px, transparent 85%),
+    radial-gradient(at 41% 94%, hsl(199, 95%, 36%) 0px, transparent 85%),
+    radial-gradient(at 100% 99%, hsl(199, 80%, 13%) 0px, transparent 85%);
+  isolation: isolate;
+  /* R-46 FIX-BUG-3: margin-top reserva espacio para el badge `wz-pl-badge` que se posiciona top:-12px. Sin esto el badge sobresale arriba y puede taparse con el contenido superior (idéntico a .ps-plan en plan-selection.html línea 248). */
+  margin-top: 16px;
+}
+
+/* Rotating glow border */
+.wz-pl-border {
+  pointer-events: none;
+  position: absolute;
+  inset: -1px;
+  z-index: 0;
+  background-image: linear-gradient(0deg, hsl(0, 0%, 100%) -50%, hsl(0, 0%, 40%) 100%);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.wz-pl-border::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: 200;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transform-origin: left;
+  width: 200%;
+  height: 8rem;
+  background-image: linear-gradient(0deg, transparent 0%, var(--primary) 40%, var(--primary) 60%, transparent 100%);
+  animation: wzPlRotate 8s linear infinite;
+}
+@keyframes wzPlRotate {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wz-pl-border::before { animation: none; }
+}
+
+.wz-pl-content {
+  position: relative;
+  z-index: 1;
+  background: inherit;
+  border-radius: var(--radius-md);
+  padding: 22px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+}
+
+/* Badge "Más popular" gold */
+.wz-pl-badge {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--gold-mid);
+  color: #1a1106;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  z-index: 10;
+  box-shadow:
+    0 2px 8px rgba(168, 127, 28, 0.40),
+    0 1px 0 rgba(255, 255, 255, 0.20) inset;
+  white-space: nowrap;
+}
+
+/* Featured plan · gold rotating glow + gold ring */
+.wz-pl.is-plan-featured .wz-pl-border {
+  background-image: linear-gradient(0deg, var(--gold-light) -50%, var(--gold-mid) 100%);
+}
+.wz-pl.is-plan-featured {
+  box-shadow:
+    0 0 0 1px rgba(168, 127, 28, 0.45),
+    0 4px 20px rgba(168, 127, 28, 0.22),
+    0 -16px 24px 0 rgba(255, 255, 255, 0.16) inset;
+}
+.wz-pl.is-plan-featured .wz-pl-border::before {
+  background-image: linear-gradient(0deg, transparent 0%, var(--gold-light) 40%, var(--gold-mid) 60%, transparent 100%);
+}
+
+/* Title + tagline */
+.wz-pl-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+.wz-pl-tagline {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.75);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+/* Precio */
+.wz-pl-price {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.wz-pl-price-amount {
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.wz-pl-price-period {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* Divider line */
+.wz-pl-divider {
+  width: 100%;
+  height: 0.5px;
+  background: rgba(255, 255, 255, 0.10);
+  border: none;
+  margin: 0;
+}
+
+/* Lista features */
+.wz-pl-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.wz-pl-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.wz-pl-check {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary);
+  color: #000;
+  flex-shrink: 0;
+}
+.wz-pl-check svg { width: 11px; height: 11px; }
+.wz-pl-text { font-size: 11.5px; color: #fff; line-height: 1.4; }
+
+/* Botón CTA · variant a · sky→navy */
+.wz-pl-btn {
+  cursor: pointer;
+  padding: 10px 14px;
+  width: 100%;
+  border: 0;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #fff;
+  font-family: inherit;
+  background-image: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -2px 25px -4px rgba(255, 255, 255, 0.20),
+    0 2px 8px rgba(14, 165, 233, 0.22);
+  transition: filter 200ms cubic-bezier(0.16, 1, 0.3, 1), transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wz-pl-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 4px 14px rgba(14, 165, 233, 0.30);
+}
+.wz-pl-btn:active { transform: translateY(0) scale(0.98); }
+
+/* Featured CTA · gold gradient */
+.wz-pl.is-plan-featured .wz-pl-btn {
+  background-image: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-mid) 60%, var(--gold-dark) 100%);
+  color: #2d1a08;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    0 2px 8px rgba(168, 127, 28, 0.30);
+}
+
+/* Selected state */
+.wz-pl.is-selected .wz-pl-btn {
+  background-image: none;
+  background: rgba(255, 255, 255, 0.10);
+  color: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.20);
+  cursor: default;
+}
+.wz-pl.is-selected .wz-pl-btn:hover { transform: none; filter: none; }
+
+/* ─── AI Chat Collapsible · step 5 ─── */
+/* R-46: chat AI es OPCIONAL (CEO 2026-05-16: "me sale re caro que lo usen los negocios"). Default closed para que el flujo principal sea el "Terminar setup" sin uso de tokens AI. */
+.wz-ai-collapse {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.06) 0%, rgba(168, 127, 28, 0.05) 100%);
+  overflow: hidden;
+  transition: border-color 200ms ease;
+}
+.wz-ai-collapse.is-open { border-color: rgba(168, 127, 28, 0.40); }
+
+.wz-ai-collapse-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  transition: background 150ms ease;
+}
+.wz-ai-collapse-trigger:hover { background: rgba(14, 165, 233, 0.04); }
+
+.wz-ai-collapse-icon {
+  width: 40px; height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-mid) 100%);
+  color: #2d1a08;
+}
+.wz-ai-collapse-icon svg { width: 20px; height: 20px; }
+
+.wz-ai-collapse-text { flex: 1; min-width: 0; }
+.wz-ai-collapse-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wz-ai-collapse-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-mid) 100%);
+  color: #2d1a08;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.wz-ai-collapse-sub {
+  font-size: 12px;
+  color: var(--color-text-soft);
+  margin-top: 3px;
+  line-height: 1.4;
+}
+
+.wz-ai-collapse-chev {
+  width: 22px; height: 22px;
+  flex-shrink: 0;
+  color: var(--color-text-soft);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wz-ai-collapse.is-open .wz-ai-collapse-chev { transform: rotate(180deg); }
+
+/* Panel del chat (oculto por default) */
+.wz-ai-collapse-panel {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 350ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wz-ai-collapse.is-open .wz-ai-collapse-panel {
+  /* max-height generoso suficiente para chat completo · animación se ve fluida hasta este tope */
+  max-height: 2400px;
+}
+.wz-ai-collapse-panel-inner {
+  padding: 0 18px 18px 18px;
+  border-top: 1px solid var(--color-border);
+}
+
+/* CTA "Terminar setup" prominente · step 5 default (sin chat abierto) */
+/* R-46: este es el botón primario del step 5 cuando el chat está cerrado. Existe siempre (chat abierto o no) para que el user nunca quede stuck. */
+.wz-step5-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+.wz-step5-actions .wz-btn { flex: 1; min-width: 200px; }
+
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- HEADER · onboarding · minimal -->
+  <header class="wz-header">
+    <div class="wz-header-inner">
+      <div class="wz-header-left">
+        <button class="wz-header-back" data-action="header-back" aria-label="Volver">
+          <i data-lucide="arrow-left"></i>
+        </button>
+        <div class="wz-brand">
+          <!-- SVG canónico V2 — logo-orbital.svg.html (anexos) — CEO-locked 2026-05-15
+               viewBox=-114 -114 1228 1228 · vAngle=60° · cy=430 · strokeV=36 · strokeOrbit=36 -->
+          <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+            <defs>
+              <clipPath id="clipFrontOnbBusiness">
+                <rect x="-1000" y="430" width="3000" height="2000"/>
+              </clipPath>
+            </defs>
+            <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+            <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontOnbBusiness)"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontOnbBusiness)"/>
+          </svg>
+          <span>vinda · creá tu negocio</span>
+        </div>
+      </div>
+      <button class="wz-header-action" data-action="save-exit"><i data-lucide="bookmark"></i> Guardar y salir</button>
+    </div>
+  </header>
+
+  <main class="wz-main">
+
+    <!-- STEPPER -->
+    <nav class="wz-stepper" id="stepper">
+      <button class="wz-step is-current" data-goto="1">
+        <span class="wz-step-num">1</span>
+        <div class="wz-step-info">
+          <div class="wz-step-label">Bienvenida</div>
+          <div class="wz-step-sub">Nombre del negocio</div>
+        </div>
+      </button>
+      <button class="wz-step" data-goto="2">
+        <span class="wz-step-num">2</span>
+        <div class="wz-step-info">
+          <div class="wz-step-label">Capacidad</div>
+          <div class="wz-step-sub">Sucursales · salas · profesionales</div>
+        </div>
+      </button>
+      <button class="wz-step" data-goto="3">
+        <span class="wz-step-num">3</span>
+        <div class="wz-step-info">
+          <div class="wz-step-label">Tu plan</div>
+          <div class="wz-step-sub">Recomendado según tamaño</div>
+        </div>
+      </button>
+      <button class="wz-step" data-goto="4">
+        <span class="wz-step-num">4</span>
+        <div class="wz-step-info">
+          <div class="wz-step-label">Tarjeta</div>
+          <div class="wz-step-sub">Opcional · 30 días gratis</div>
+        </div>
+      </button>
+      <button class="wz-step" data-goto="5">
+        <span class="wz-step-num">5</span>
+        <div class="wz-step-info">
+          <div class="wz-step-label">Configurá</div>
+          <div class="wz-step-sub">Setup conversacional con AI</div>
+        </div>
+      </button>
+    </nav>
+
+    <!-- LAYOUT 2-col -->
+    <div class="wz-layout">
+
+      <!-- CONTENT pane -->
+      <div class="wz-content">
+
+        <!-- ────────── STEP 1: Welcome ────────── -->
+        <div class="wz-step-pane is-active" id="pane-1">
+          <span class="wz-eyebrow"><i data-lucide="sparkles"></i> Paso 1 de 5</span>
+          <h1 class="wz-title">Bienvenido a Vinda.<br><span class="accent">Empecemos por el nombre.</span></h1>
+          <p class="wz-subtitle">Vamos a configurar tu negocio en 5 pasos rápidos. Podés volver y editar cualquier dato después desde tu panel.</p>
+
+          <div class="wz-field">
+            <label class="wz-field-label">Nombre del negocio <span class="wz-field-required">*</span></label>
+            <input type="text" class="wz-input" id="input-name" placeholder="ej: Estudio Laura M. · Pilates" value="Estudio Laura M.">
+            <div class="wz-field-hint"><i data-lucide="info"></i> Lo vas a poder cambiar más adelante. Tus clientes lo verán al reservar.</div>
+          </div>
+
+          <div class="wz-field">
+            <label class="wz-field-label">Tu rubro</label>
+            <div class="wz-select" id="select-industry">
+              <button class="wz-select-trigger" type="button" aria-expanded="false" aria-haspopup="listbox" data-select-trigger>
+                <span data-select-label>Pilates / Yoga</span>
+                <svg class="wz-select-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+              </button>
+              <div class="wz-select-panel" role="listbox" data-select-panel hidden>
+                <div class="wz-select-search-wrap">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>
+                  <input class="wz-select-search" placeholder="Buscar tu rubro..." data-select-search />
+                </div>
+                <div class="wz-select-options" data-select-options>
+                  <div class="wz-select-option" role="option" aria-selected="true" data-value="pilates" data-name="Pilates / Yoga">
+                    <span class="wz-select-option-icon"><i data-lucide="flower-2"></i></span>
+                    <div class="wz-select-option-info">
+                      <span class="wz-select-option-name">Pilates / Yoga</span>
+                      <span class="wz-select-option-tip">Clases recurrentes con cupos limitados</span>
+                    </div>
+                    <svg class="wz-select-option-check" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg>
+                  </div>
+                  <div class="wz-select-option" role="option" aria-selected="false" data-value="peluqueria" data-name="Peluquerías">
+                    <span class="wz-select-option-icon"><i data-lucide="scissors"></i></span>
+                    <div class="wz-select-option-info">
+                      <span class="wz-select-option-name">Peluquerías</span>
+                      <span class="wz-select-option-tip">Atendé WhatsApp 24/7 sin contratar a nadie</span>
+                    </div>
+                    <svg class="wz-select-option-check" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg>
+                  </div>
+                  <div class="wz-select-option" role="option" aria-selected="false" data-value="kinesio" data-name="Kinesiología">
+                    <span class="wz-select-option-icon"><i data-lucide="heart-pulse"></i></span>
+                    <div class="wz-select-option-info">
+                      <span class="wz-select-option-name">Kinesiología</span>
+                      <span class="wz-select-option-tip">Confirmaciones automáticas que reducen ausencias</span>
+                    </div>
+                    <svg class="wz-select-option-check" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg>
+                  </div>
+                  <div class="wz-select-option" role="option" aria-selected="false" data-value="gimnasio" data-name="Gimnasios">
+                    <span class="wz-select-option-icon"><i data-lucide="dumbbell"></i></span>
+                    <div class="wz-select-option-info">
+                      <span class="wz-select-option-name">Gimnasios</span>
+                      <span class="wz-select-option-tip">Cobranza recurrente integrada con MercadoPago</span>
+                    </div>
+                    <svg class="wz-select-option-check" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg>
+                  </div>
+                  <div class="wz-select-option" role="option" aria-selected="false" data-value="medico" data-name="Consultorios médicos">
+                    <span class="wz-select-option-icon"><i data-lucide="stethoscope"></i></span>
+                    <div class="wz-select-option-info">
+                      <span class="wz-select-option-name">Consultorios médicos</span>
+                      <span class="wz-select-option-tip">Recordatorios automáticos sin que el médico tipee</span>
+                    </div>
+                    <svg class="wz-select-option-check" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg>
+                  </div>
+                  <div class="wz-select-option" role="option" aria-selected="false" data-value="barberia" data-name="Barberías">
+                    <span class="wz-select-option-icon"><i data-lucide="user-round"></i></span>
+                    <div class="wz-select-option-info">
+                      <span class="wz-select-option-name">Barberías</span>
+                      <span class="wz-select-option-tip">Reservá por WhatsApp en 30 segundos</span>
+                    </div>
+                    <svg class="wz-select-option-check" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg>
+                  </div>
+                  <div class="wz-select-option" role="option" aria-selected="false" data-value="psico" data-name="Psicología / Coaching">
+                    <span class="wz-select-option-icon"><i data-lucide="brain"></i></span>
+                    <div class="wz-select-option-info">
+                      <span class="wz-select-option-name">Psicología / Coaching</span>
+                      <span class="wz-select-option-tip">Sesiones online o presenciales · privacidad total</span>
+                    </div>
+                    <svg class="wz-select-option-check" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg>
+                  </div>
+                  <div class="wz-select-option" role="option" aria-selected="false" data-value="estetica" data-name="Estética / Spa">
+                    <span class="wz-select-option-icon"><i data-lucide="sparkles"></i></span>
+                    <div class="wz-select-option-info">
+                      <span class="wz-select-option-name">Estética / Spa</span>
+                      <span class="wz-select-option-tip">Servicios premium con seña y multi-profesional</span>
+                    </div>
+                    <svg class="wz-select-option-check" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg>
+                  </div>
+                  <div class="wz-select-option" role="option" aria-selected="false" data-value="otro" data-name="Otro">
+                    <span class="wz-select-option-icon"><i data-lucide="plus-circle"></i></span>
+                    <div class="wz-select-option-info">
+                      <span class="wz-select-option-name">Otro</span>
+                      <span class="wz-select-option-tip">Cualquier negocio que agenda turnos</span>
+                    </div>
+                    <svg class="wz-select-option-check" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg>
+                  </div>
+                </div>
+                <div class="wz-select-empty" data-select-empty hidden>Sin resultados · probá con otra palabra</div>
+              </div>
+            </div>
+            <!-- Input texto para "Otro" · visible cuando data-value="otro" -->
+            <div class="wz-industry-other" id="industry-other-wrap" hidden>
+              <input type="text" class="wz-input" id="industry-other-input" placeholder="Ej: Estudio de tatuajes · Tutorías · Veterinaria...">
+              <div class="wz-field-hint"><i data-lucide="edit-3"></i> Contanos cuál es tu rubro para que podamos sugerirte mejor.</div>
+            </div>
+            <div class="wz-field-hint" id="industry-default-hint"><i data-lucide="info"></i> Usamos tu rubro para sugerirte servicios y configuraciones típicas.</div>
+          </div>
+        </div>
+
+        <!-- ────────── STEP 2: Capacity ────────── -->
+        <div class="wz-step-pane" id="pane-2">
+          <span class="wz-eyebrow"><i data-lucide="layers"></i> Paso 2 de 5</span>
+          <h1 class="wz-title">¿Qué tan grande es tu negocio <span class="accent">hoy</span>?</h1>
+          <p class="wz-subtitle">Esto define qué plan te queda mejor. Si tenés dudas, dejá los valores que mejor representen tu situación actual — siempre podés escalar más adelante.</p>
+
+          <div class="wz-capacity-grid">
+            <div class="wz-cap-card">
+              <div class="wz-cap-card-head">
+                <div class="wz-cap-card-icon"><i data-lucide="store"></i></div>
+                <div>
+                  <div class="wz-cap-card-label">Sucursales</div>
+                  <div class="wz-cap-card-sub">Locales físicos o virtuales</div>
+                </div>
+              </div>
+              <div class="wz-cap-card-controls">
+                <button class="wz-cap-btn" data-cap="branches" data-delta="-1" aria-label="Restar">−</button>
+                <span class="wz-cap-value" id="cap-branches">1</span>
+                <button class="wz-cap-btn" data-cap="branches" data-delta="1" aria-label="Sumar">+</button>
+              </div>
+            </div>
+
+            <div class="wz-cap-card">
+              <div class="wz-cap-card-head">
+                <div class="wz-cap-card-icon"><i data-lucide="door-open"></i></div>
+                <div>
+                  <div class="wz-cap-card-label">Salas</div>
+                  <div class="wz-cap-card-sub">Por sucursal en promedio</div>
+                </div>
+              </div>
+              <div class="wz-cap-card-controls">
+                <button class="wz-cap-btn" data-cap="rooms" data-delta="-1" aria-label="Restar">−</button>
+                <span class="wz-cap-value" id="cap-rooms">2</span>
+                <button class="wz-cap-btn" data-cap="rooms" data-delta="1" aria-label="Sumar">+</button>
+              </div>
+            </div>
+
+            <div class="wz-cap-card">
+              <div class="wz-cap-card-head">
+                <div class="wz-cap-card-icon"><i data-lucide="users"></i></div>
+                <div>
+                  <div class="wz-cap-card-label">Profesionales</div>
+                  <div class="wz-cap-card-sub">Que atienden clientes</div>
+                </div>
+              </div>
+              <div class="wz-cap-card-controls">
+                <button class="wz-cap-btn" data-cap="pros" data-delta="-1" aria-label="Restar">−</button>
+                <span class="wz-cap-value" id="cap-pros">1</span>
+                <button class="wz-cap-btn" data-cap="pros" data-delta="1" aria-label="Sumar">+</button>
+              </div>
+            </div>
+
+            <div class="wz-cap-card">
+              <div class="wz-cap-card-head">
+                <div class="wz-cap-card-icon"><i data-lucide="user-round-check"></i></div>
+                <div>
+                  <div class="wz-cap-card-label">Clientes por turno</div>
+                  <div class="wz-cap-card-sub">Máximo (individual o grupal)</div>
+                </div>
+              </div>
+              <div class="wz-cap-card-controls">
+                <button class="wz-cap-btn" data-cap="maxSlot" data-delta="-1" aria-label="Restar">−</button>
+                <span class="wz-cap-value" id="cap-maxSlot">1</span>
+                <button class="wz-cap-btn" data-cap="maxSlot" data-delta="1" aria-label="Sumar">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="wz-field-hint" style="margin-top: 16px;">
+            <i data-lucide="lightbulb"></i> <strong>Tip:</strong> "Clientes por turno" es el máximo del servicio más grande que ofrecés. Ej: Pilates individual = 1 · Pilates grupal Reformer = 6 · Clase de Yoga grande = 15 · Crossfit = 25.
+          </div>
+        </div>
+
+        <!-- ────────── STEP 3: Plan ────────── -->
+        <div class="wz-step-pane" id="pane-3">
+          <span class="wz-eyebrow"><i data-lucide="trophy"></i> Paso 3 de 5</span>
+          <h1 class="wz-title">Elegí tu plan.<br><span class="accent">Te recomendamos <span id="recommended-tier-title">Esencial</span></span> según tu tamaño.</h1>
+          <p class="wz-subtitle">Calculado a partir de: <strong id="capacity-summary" style="color: var(--color-text);">1 sucursal · 2 salas · 1 profesional · 1 cliente/turno</strong>. Podés cambiar de plan cuando quieras desde tu panel.</p>
+
+          <div class="wz-plan-toolbar">
+            <div class="wz-plan-toggle">
+              <button class="wz-plan-toggle-btn is-active" data-billing="monthly">Mensual</button>
+              <button class="wz-plan-toggle-btn" data-billing="annual">
+                Anual
+                <span class="wz-plan-toggle-discount">2 meses gratis</span>
+              </button>
+            </div>
+            <a href="#" class="wz-plan-link" data-action="open-compare"><i data-lucide="table-2"></i> Ver tabla comparativa completa</a>
+          </div>
+
+          <div class="wz-pricing-grid" id="pricing-grid">
+            <!-- Render via JS -->
+          </div>
+        </div>
+
+        <!-- ────────── STEP 4: Card opcional ────────── -->
+        <div class="wz-step-pane" id="pane-4">
+          <span class="wz-eyebrow"><i data-lucide="credit-card"></i> Paso 4 de 5</span>
+          <h1 class="wz-title">Empezás con <span class="accent">30 días gratis</span>.<br>La tarjeta es opcional.</h1>
+          <p class="wz-subtitle">No te cobramos nada todavía. Si querés cobro automático al final del trial, podés guardar tu tarjeta ahora — sino, decidís al día 30.</p>
+
+          <div class="wz-trial-info">
+            <div class="wz-trial-info-icon"><i data-lucide="gift"></i></div>
+            <div>
+              <div class="wz-trial-info-title">Trial gratuito de 30 días</div>
+              <div class="wz-trial-info-text">Acceso completo al <strong>Plan Esencial</strong> hasta el <strong>10 de junio de 2026</strong>. Si no guardás tarjeta, tu negocio queda suspendido hasta que decidas continuar (no perdés datos).</div>
+            </div>
+          </div>
+
+          <div class="wz-card-form">
+            <h3 class="wz-card-form-title">
+              <span class="wz-card-form-title-icon">MP</span>
+              MercadoPago · método de pago
+            </h3>
+            <p class="wz-card-form-sub">Procesado por MercadoPago. Vinda no almacena los datos de tu tarjeta.</p>
+            <div class="wz-card-form-grid">
+              <div class="wz-field wz-card-form-grid-full" style="margin-bottom: 0;">
+                <label class="wz-field-label">Número de tarjeta</label>
+                <input type="text" class="wz-input" placeholder="•••• •••• •••• ••••">
+              </div>
+              <div class="wz-field" style="margin-bottom: 0;">
+                <label class="wz-field-label">Vencimiento</label>
+                <input type="text" class="wz-input" placeholder="MM / AA">
+              </div>
+              <div class="wz-field" style="margin-bottom: 0;">
+                <label class="wz-field-label">CVV</label>
+                <input type="text" class="wz-input" placeholder="•••">
+              </div>
+              <div class="wz-field wz-card-form-grid-full" style="margin-bottom: 0;">
+                <label class="wz-field-label">Nombre como aparece en la tarjeta</label>
+                <input type="text" class="wz-input" placeholder="LAURA MENDEZ">
+              </div>
+            </div>
+          </div>
+
+          <div class="wz-field-hint" style="margin-top: 16px;">
+            <i data-lucide="lock"></i> Tus datos viajan cifrados. Podés cancelar la suscripción en cualquier momento durante el trial sin cargo.
+          </div>
+        </div>
+
+        <!-- ────────── STEP 5: Setup AI Chat ────────── -->
+        <div class="wz-step-pane" id="pane-5">
+          <span class="wz-chat-badge"><i data-lucide="check-circle-2"></i> <span id="created-name">Estudio Laura M.</span> creado · ya podés empezar</span>
+          <h1 class="wz-chat-intro-title">Listo. <span class="accent">Empezá a usar Vinda.</span></h1>
+          <p class="wz-chat-intro-sub">Podés terminar de cargar sucursal, servicios y profesionales desde el panel cuando quieras. Si preferís hacerlo ahora con ayuda, abrí el asistente AI abajo (opcional).</p>
+
+          <!-- AI Chat colapsable · default cerrado · R-46: feature premium opcional, no flujo principal -->
+          <div class="wz-ai-collapse" id="ai-collapse">
+            <button type="button" class="wz-ai-collapse-trigger" data-action="toggle-ai-chat" aria-expanded="false" aria-controls="ai-collapse-panel">
+              <span class="wz-ai-collapse-icon"><i data-lucide="sparkles"></i></span>
+              <span class="wz-ai-collapse-text">
+                <span class="wz-ai-collapse-title">
+                  Configurá tu negocio con asistente AI
+                  <span class="wz-ai-collapse-tag">Opcional</span>
+                </span>
+                <span class="wz-ai-collapse-sub">Claude te guía con preguntas cortas y carga sucursal, servicios y profesionales por vos. Más rápido que llenar formularios.</span>
+              </span>
+              <svg class="wz-ai-collapse-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+            </button>
+
+            <div class="wz-ai-collapse-panel" id="ai-collapse-panel">
+              <div class="wz-ai-collapse-panel-inner">
+
+          <div class="wz-chat">
+            <div class="wz-chat-body" id="chat-body">
+
+              <!-- Turn 1: AI saludo + chips -->
+              <div class="wz-chat-turn">
+                <span class="wz-chat-avatar wz-chat-avatar-ai"><i data-lucide="sparkles"></i></span>
+                <div>
+                  <div class="wz-chat-name">Claude · asistente Vinda</div>
+                  <div class="wz-chat-bubble">
+                    <p>¡Hola Laura! Vamos a tener <strong>Estudio Laura M.</strong> operativo en pocos minutos. Te voy a hacer preguntas cortas y voy configurando todo por vos. Empecemos por la sucursal:</p>
+                    <p>¿Dónde atendés a tus clientes?</p>
+                    <div class="wz-chat-chips">
+                      <button class="wz-chat-chip" data-action="chat-chip" data-target="Tengo un local fijo"><i data-lucide="store"></i> Local fijo</button>
+                      <button class="wz-chat-chip" data-action="chat-chip" data-target="Es 100% online"><i data-lucide="video"></i> Online</button>
+                      <button class="wz-chat-chip" data-action="chat-chip" data-target="Mix de local y online"><i data-lucide="layers"></i> Mix</button>
+                      <button class="wz-chat-chip" data-action="chat-chip" data-target="Voy a domicilio"><i data-lucide="map-pin"></i> A domicilio</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Turn 2: User responde local fijo -->
+              <div class="wz-chat-turn wz-chat-turn-user">
+                <div>
+                  <div class="wz-chat-name">Laura</div>
+                  <div class="wz-chat-bubble">Tengo un local fijo.</div>
+                </div>
+                <span class="wz-chat-avatar wz-chat-avatar-user">LM</span>
+              </div>
+
+              <!-- Turn 3: AI pide dirección -->
+              <div class="wz-chat-turn">
+                <span class="wz-chat-avatar wz-chat-avatar-ai"><i data-lucide="sparkles"></i></span>
+                <div>
+                  <div class="wz-chat-name">Claude</div>
+                  <div class="wz-chat-bubble">
+                    <p>Genial. Pasame la <strong>dirección</strong> y los <strong>horarios de atención</strong>. Algo tipo: <code>Gurruchaga 1280, Palermo. Lun-Vie 8-21, Sáb 9-13</code>.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Turn 4: User dirección -->
+              <div class="wz-chat-turn wz-chat-turn-user">
+                <div>
+                  <div class="wz-chat-name">Laura</div>
+                  <div class="wz-chat-bubble">Gurruchaga 1280, Palermo CABA. Lun a Vie 8 a 21, Sábados 9 a 13.</div>
+                </div>
+                <span class="wz-chat-avatar wz-chat-avatar-user">LM</span>
+              </div>
+
+              <!-- System: sucursal creada -->
+              <div class="wz-chat-system">
+                <i data-lucide="check-circle-2"></i>
+                <span><strong>Sucursal Palermo</strong> creada · Gurruchaga 1280 · Lun-Vie 8-21 · Sáb 9-13</span>
+              </div>
+
+              <!-- Turn 5: AI pide servicios -->
+              <div class="wz-chat-turn">
+                <span class="wz-chat-avatar wz-chat-avatar-ai"><i data-lucide="sparkles"></i></span>
+                <div>
+                  <div class="wz-chat-name">Claude</div>
+                  <div class="wz-chat-bubble">
+                    <p>Perfecto. Ahora los <strong>servicios</strong>. Sos rubro Pilates · Yoga · fitness, así que te puedo sugerir ofertas típicas, o me los tirás vos.</p>
+                    <p>¿Cómo querés hacerlo?</p>
+                    <div class="wz-chat-chips">
+                      <button class="wz-chat-chip" data-action="chat-chip" data-target="Sugerime los típicos de mi rubro"><i data-lucide="wand-2"></i> Sugerime los típicos</button>
+                      <button class="wz-chat-chip" data-action="chat-chip" data-target="Te tiro mi lista"><i data-lucide="edit-3"></i> Te tiro mi lista</button>
+                      <button class="wz-chat-chip" data-action="chat-chip" data-target="Subir un PDF con mi oferta"><i data-lucide="file-up"></i> Subir PDF</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Turn 6: User tira su lista -->
+              <div class="wz-chat-turn wz-chat-turn-user">
+                <div>
+                  <div class="wz-chat-name">Laura</div>
+                  <div class="wz-chat-bubble">Pilates Reformer 60min $12.500 · Pilates Mat 60min $10.000 · Yoga Vinyasa 60min $10.500</div>
+                </div>
+                <span class="wz-chat-avatar wz-chat-avatar-user">LM</span>
+              </div>
+
+              <!-- Turn 7: AI confirma con cards -->
+              <div class="wz-chat-turn">
+                <span class="wz-chat-avatar wz-chat-avatar-ai"><i data-lucide="sparkles"></i></span>
+                <div>
+                  <div class="wz-chat-name">Claude</div>
+                  <div class="wz-chat-bubble">
+                    <p>Anoté <strong>3 servicios</strong>:</p>
+                    <div class="wz-chat-cards">
+                      <div class="wz-chat-card-mini"><i data-lucide="dumbbell"></i> <strong>Pilates Reformer</strong> · 60 min <span class="wz-chat-card-mini-price">$ 12.500</span></div>
+                      <div class="wz-chat-card-mini"><i data-lucide="dumbbell"></i> <strong>Pilates Mat</strong> · 60 min <span class="wz-chat-card-mini-price">$ 10.000</span></div>
+                      <div class="wz-chat-card-mini"><i data-lucide="leaf"></i> <strong>Yoga Vinyasa</strong> · 60 min <span class="wz-chat-card-mini-price">$ 10.500</span></div>
+                    </div>
+                    <p style="margin-top: 10px;">Después podés sumar variaciones (duraciones, grupales, etc.) desde el panel.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- System: servicios creados -->
+              <div class="wz-chat-system">
+                <i data-lucide="check-circle-2"></i>
+                <span><strong>3 servicios creados</strong> · ya disponibles para reservar</span>
+              </div>
+
+              <!-- Turn 8: AI pide profesionales -->
+              <div class="wz-chat-turn">
+                <span class="wz-chat-avatar wz-chat-avatar-ai"><i data-lucide="sparkles"></i></span>
+                <div>
+                  <div class="wz-chat-name">Claude</div>
+                  <div class="wz-chat-bubble">
+                    <p>Ahora los <strong>profesionales</strong>. ¿Trabajás sola o tenés equipo?</p>
+                    <div class="wz-chat-chips">
+                      <button class="wz-chat-chip" data-action="chat-chip" data-target="Trabajo sola"><i data-lucide="user"></i> Trabajo sola</button>
+                      <button class="wz-chat-chip" data-action="chat-chip" data-target="Tengo equipo, quiero invitarlos"><i data-lucide="users"></i> Tengo equipo</button>
+                      <button class="wz-chat-chip" data-action="chat-chip" data-target="Más adelante invito a mi equipo"><i data-lucide="clock"></i> Después</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Typing indicator (esperando respuesta del owner) -->
+              <div class="wz-chat-turn" id="typing-indicator" style="display: none;">
+                <span class="wz-chat-avatar wz-chat-avatar-ai"><i data-lucide="sparkles"></i></span>
+                <div>
+                  <div class="wz-chat-typing">
+                    <span class="wz-chat-typing-dot"></span>
+                    <span class="wz-chat-typing-dot"></span>
+                    <span class="wz-chat-typing-dot"></span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="wz-chat-input-area">
+              <div class="wz-chat-input-row">
+                <textarea class="wz-chat-input" id="chat-input" placeholder="Escribí tu respuesta o tocá una opción..." rows="1"></textarea>
+                <button class="wz-chat-send" data-action="chat-send" aria-label="Enviar"><i data-lucide="send"></i></button>
+              </div>
+            </div>
+          </div>
+
+              </div>
+            </div>
+          </div>
+          <!-- /AI Chat colapsable -->
+
+          <!-- CTAs prominentes step 5 · R-46: el "Ir al panel" es el primary porque el chat ya quedó como opcional. -->
+          <div class="wz-step5-actions">
+            <button class="wz-btn wz-btn-primary" data-action="chat-skip">
+              <i data-lucide="arrow-right"></i>
+              Ir a mi panel
+            </button>
+          </div>
+
+          <div class="wz-chat-actions">
+            <span><i data-lucide="lock" style="width: 11px; height: 11px; vertical-align: -1px;"></i> Si usás el asistente AI, tus respuestas son privadas · solo se usan para configurar tu negocio</span>
+          </div>
+        </div>
+
+        <!-- FOOTER · navegación -->
+        <div class="wz-footer" id="footer">
+          <button class="wz-btn wz-btn-text" id="btn-back" style="visibility: hidden;"><i data-lucide="chevron-left"></i> Atrás</button>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <button class="wz-btn wz-btn-text" id="btn-skip" style="display: none;" data-action="skip-card">Saltar por ahora — decido al final del trial</button>
+            <button class="wz-btn wz-btn-primary" id="btn-next">
+              <span id="btn-next-label">Empezar</span>
+              <i data-lucide="arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- STICKY SUMMARY (steps 1-4) -->
+      <aside class="wz-summary" id="summary-business">
+        <div class="wz-summary-head"><i data-lucide="clipboard-list"></i> Tu negocio</div>
+
+        <div class="wz-summary-block">
+          <div class="wz-summary-block-label">Nombre</div>
+          <div class="wz-summary-block-value" id="sum-name">Estudio Laura M.</div>
+          <div class="wz-summary-block-sub" id="sum-industry">Pilates · Yoga · Estudio fitness</div>
+        </div>
+
+        <div class="wz-summary-divider"></div>
+
+        <div class="wz-summary-block">
+          <div class="wz-summary-block-label">Tamaño</div>
+          <div class="wz-summary-row"><span>Sucursales</span><strong id="sum-branches">1</strong></div>
+          <div class="wz-summary-row"><span>Salas</span><strong id="sum-rooms">2</strong></div>
+          <div class="wz-summary-row"><span>Profesionales</span><strong id="sum-pros">1</strong></div>
+          <div class="wz-summary-row"><span>Clientes/turno</span><strong id="sum-maxSlot">1</strong></div>
+        </div>
+
+        <div class="wz-summary-divider"></div>
+
+        <div class="wz-summary-block">
+          <div class="wz-summary-block-label">Plan recomendado</div>
+          <div class="wz-summary-block-value is-large" id="sum-plan">Esencial</div>
+          <div class="wz-summary-block-sub" id="sum-price">$ 14.900 / mes</div>
+        </div>
+
+        <div class="wz-summary-trial">
+          <i data-lucide="gift"></i>
+          <span><strong>30 días gratis</strong> · sin tarjeta · cancelás cuando quieras durante el trial.</span>
+        </div>
+      </aside>
+
+      <!-- STICKY SETUP PROGRESS (step 5) -->
+      <aside class="wz-summary" id="summary-setup" style="display: none;">
+        <div class="wz-summary-head"><i data-lucide="list-checks"></i> Configurando</div>
+
+        <div class="wz-setup-progress">
+          <div class="wz-setup-item is-done">
+            <span class="wz-setup-item-check"><i data-lucide="check"></i></span>
+            <span class="wz-setup-item-label">Empresa creada</span>
+          </div>
+          <div class="wz-setup-item is-done">
+            <span class="wz-setup-item-check"><i data-lucide="check"></i></span>
+            <span class="wz-setup-item-label">Sucursal Palermo</span>
+          </div>
+          <div class="wz-setup-item is-done">
+            <span class="wz-setup-item-check"><i data-lucide="check"></i></span>
+            <span class="wz-setup-item-label">3 servicios cargados</span>
+          </div>
+          <div class="wz-setup-item is-doing">
+            <span class="wz-setup-item-check"><div class="wz-setup-item-spinner"></div></span>
+            <span class="wz-setup-item-label">Profesionales</span>
+          </div>
+          <div class="wz-setup-item is-pending">
+            <span class="wz-setup-item-check"><i data-lucide="clock"></i></span>
+            <span class="wz-setup-item-label">Horarios y disponibilidad</span>
+          </div>
+          <div class="wz-setup-item is-pending">
+            <span class="wz-setup-item-check"><i data-lucide="clock"></i></span>
+            <span class="wz-setup-item-label">Recepcionista AI · WhatsApp</span>
+          </div>
+          <div class="wz-setup-item is-pending">
+            <span class="wz-setup-item-check"><i data-lucide="clock"></i></span>
+            <span class="wz-setup-item-label">MercadoPago</span>
+          </div>
+        </div>
+
+        <div class="wz-summary-divider"></div>
+
+        <div class="wz-summary-row"><span>Progreso</span><strong>3 de 7</strong></div>
+        <div style="height: 6px; background: rgba(255,255,255,0.04); border-radius: 9999px; overflow: hidden; margin-top: 6px;">
+          <div style="height: 100%; width: 43%; background: linear-gradient(90deg, #0ea5e9, #0f3a5a); border-radius: 9999px;"></div>
+        </div>
+
+        <div class="wz-summary-trial">
+          <i data-lucide="zap"></i>
+          <span><strong>Tiempo estimado:</strong> 3 min · podés saltar y configurar después.</span>
+        </div>
+      </aside>
+
+    </div>
+
+  </main>
+
+</div>
+
+<!-- ═════════════ MODALES ═════════════ -->
+
+<!-- ComparePlans -->
+<div class="wz-modal-backdrop" id="modal-compare">
+  <div class="wz-modal">
+    <div class="wz-modal-header">
+      <h2 class="wz-modal-title">Comparar planes</h2>
+      <button class="wz-modal-close" data-close-modal aria-label="Cerrar"><i data-lucide="x"></i></button>
+    </div>
+    <div class="wz-modal-body">
+      <div class="wz-compare">
+        <div class="wz-compare-h">Característica</div>
+        <div class="wz-compare-h">
+          <div class="wz-compare-h-tier">Esencial</div>
+          <div class="wz-compare-h-price">$ 14.900<small> / mes</small></div>
+        </div>
+        <div class="wz-compare-h is-recommended">
+          <div class="wz-compare-h-tier">Profesional</div>
+          <div class="wz-compare-h-price">$ 29.900<small> / mes</small></div>
+        </div>
+        <div class="wz-compare-h">
+          <div class="wz-compare-h-tier">Premium</div>
+          <div class="wz-compare-h-price">$ 59.900<small> / mes</small></div>
+        </div>
+        <div class="wz-compare-h">
+          <div class="wz-compare-h-tier">Enterprise</div>
+          <div class="wz-compare-h-price">A medida</div>
+        </div>
+
+        <div class="wz-compare-cell">Sucursales</div>
+        <div class="wz-compare-cell">2</div>
+        <div class="wz-compare-cell is-recommended"><strong>5</strong></div>
+        <div class="wz-compare-cell">15</div>
+        <div class="wz-compare-cell">Ilimitadas</div>
+
+        <div class="wz-compare-cell">Profesionales</div>
+        <div class="wz-compare-cell">3</div>
+        <div class="wz-compare-cell is-recommended"><strong>10</strong></div>
+        <div class="wz-compare-cell">30</div>
+        <div class="wz-compare-cell">Ilimitados</div>
+
+        <div class="wz-compare-cell">Servicios</div>
+        <div class="wz-compare-cell">Ilimitados</div>
+        <div class="wz-compare-cell is-recommended">Ilimitados</div>
+        <div class="wz-compare-cell">Ilimitados</div>
+        <div class="wz-compare-cell">Ilimitados</div>
+
+        <div class="wz-compare-cell">Mensajes AI / mes</div>
+        <div class="wz-compare-cell">1.000</div>
+        <div class="wz-compare-cell is-recommended"><strong>Ilimitados</strong></div>
+        <div class="wz-compare-cell">Ilimitados</div>
+        <div class="wz-compare-cell">Ilimitados</div>
+
+        <div class="wz-compare-cell">MercadoPago integrado</div>
+        <div class="wz-compare-cell is-yes"><i data-lucide="check-circle-2"></i></div>
+        <div class="wz-compare-cell is-recommended is-yes"><i data-lucide="check-circle-2"></i></div>
+        <div class="wz-compare-cell is-yes"><i data-lucide="check-circle-2"></i></div>
+        <div class="wz-compare-cell is-yes"><i data-lucide="check-circle-2"></i></div>
+
+        <div class="wz-compare-cell">Multi-moneda (ARS + USD)</div>
+        <div class="wz-compare-cell is-no"><i data-lucide="minus-circle"></i></div>
+        <div class="wz-compare-cell is-recommended is-yes"><i data-lucide="check-circle-2"></i></div>
+        <div class="wz-compare-cell is-yes"><i data-lucide="check-circle-2"></i></div>
+        <div class="wz-compare-cell is-yes"><i data-lucide="check-circle-2"></i></div>
+
+        <div class="wz-compare-cell">PayPal (USD internacional)</div>
+        <div class="wz-compare-cell is-no"><i data-lucide="minus-circle"></i></div>
+        <div class="wz-compare-cell is-recommended is-yes"><i data-lucide="check-circle-2"></i></div>
+        <div class="wz-compare-cell is-yes"><i data-lucide="check-circle-2"></i></div>
+        <div class="wz-compare-cell is-yes"><i data-lucide="check-circle-2"></i></div>
+
+        <div class="wz-compare-cell">Sucursales virtuales</div>
+        <div class="wz-compare-cell is-yes"><i data-lucide="check-circle-2"></i></div>
+        <div class="wz-compare-cell is-recommended is-yes"><i data-lucide="check-circle-2"></i></div>
+        <div class="wz-compare-cell is-yes"><i data-lucide="check-circle-2"></i></div>
+        <div class="wz-compare-cell is-yes"><i data-lucide="check-circle-2"></i></div>
+
+        <div class="wz-compare-cell">Recordatorios + lista de espera</div>
+        <div class="wz-compare-cell is-yes"><i data-lucide="check-circle-2"></i></div>
+        <div class="wz-compare-cell is-recommended is-yes"><i data-lucide="check-circle-2"></i></div>
+        <div class="wz-compare-cell is-yes"><i data-lucide="check-circle-2"></i></div>
+        <div class="wz-compare-cell is-yes"><i data-lucide="check-circle-2"></i></div>
+
+        <div class="wz-compare-cell">Membresías + clases fijas</div>
+        <div class="wz-compare-cell is-no"><i data-lucide="minus-circle"></i></div>
+        <div class="wz-compare-cell is-recommended is-yes"><i data-lucide="check-circle-2"></i></div>
+        <div class="wz-compare-cell is-yes"><i data-lucide="check-circle-2"></i></div>
+        <div class="wz-compare-cell is-yes"><i data-lucide="check-circle-2"></i></div>
+
+        <div class="wz-compare-cell">Estadísticas avanzadas + cohort</div>
+        <div class="wz-compare-cell">Básicas</div>
+        <div class="wz-compare-cell is-recommended"><strong>Completas</strong></div>
+        <div class="wz-compare-cell">Completas + AI</div>
+        <div class="wz-compare-cell">Completas + AI</div>
+
+        <div class="wz-compare-cell">Dominio personalizado</div>
+        <div class="wz-compare-cell is-no"><i data-lucide="minus-circle"></i></div>
+        <div class="wz-compare-cell is-recommended">Addon $ 6.500</div>
+        <div class="wz-compare-cell is-yes"><i data-lucide="check-circle-2"></i></div>
+        <div class="wz-compare-cell is-yes"><i data-lucide="check-circle-2"></i></div>
+
+        <div class="wz-compare-cell">Soporte</div>
+        <div class="wz-compare-cell">Mail</div>
+        <div class="wz-compare-cell is-recommended"><strong>WhatsApp prioritario</strong></div>
+        <div class="wz-compare-cell">WhatsApp + onboarding</div>
+        <div class="wz-compare-cell">CSM dedicado</div>
+
+        <div class="wz-compare-cell">Soporte de equipo dedicado</div>
+        <div class="wz-compare-cell is-no"><i data-lucide="minus-circle"></i></div>
+        <div class="wz-compare-cell is-recommended is-no"><i data-lucide="minus-circle"></i></div>
+        <div class="wz-compare-cell is-no"><i data-lucide="minus-circle"></i></div>
+        <div class="wz-compare-cell is-yes"><i data-lucide="check-circle-2"></i></div>
+      </div>
+    </div>
+    <div class="wz-modal-footer">
+      <button class="wz-btn wz-btn-ghost" data-close-modal>Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Enterprise -->
+<div class="wz-modal-backdrop" id="modal-enterprise">
+  <div class="wz-modal wz-modal-small">
+    <div class="wz-modal-header">
+      <h2 class="wz-modal-title">Plan Enterprise</h2>
+      <button class="wz-modal-close" data-close-modal aria-label="Cerrar"><i data-lucide="x"></i></button>
+    </div>
+    <div class="wz-modal-body">
+      <div class="wz-enterprise-hero">
+        <div class="wz-enterprise-title">A medida · para cadenas</div>
+        <div class="wz-enterprise-sub">Cuando tu operación necesita más de 15 sucursales o tenés requisitos puntuales de seguridad, contratos o integraciones.</div>
+      </div>
+
+      <div class="wz-enterprise-features">
+        <div class="wz-enterprise-feature"><i data-lucide="check-circle-2"></i> Sucursales ilimitadas</div>
+        <div class="wz-enterprise-feature"><i data-lucide="check-circle-2"></i> SSO + SAML</div>
+        <div class="wz-enterprise-feature"><i data-lucide="check-circle-2"></i> SLA con tiempos garantizados</div>
+        <div class="wz-enterprise-feature"><i data-lucide="check-circle-2"></i> CSM dedicado</div>
+        <div class="wz-enterprise-feature"><i data-lucide="check-circle-2"></i> Integraciones a medida</div>
+        <div class="wz-enterprise-feature"><i data-lucide="check-circle-2"></i> Contrato anual con descuento</div>
+      </div>
+
+      <div class="wz-field" style="margin-top: 16px;">
+        <label class="wz-field-label">Email de contacto</label>
+        <input type="email" class="wz-input" placeholder="laura@estudio.com">
+      </div>
+      <div class="wz-field">
+        <label class="wz-field-label">Contanos brevemente qué necesitás</label>
+        <textarea class="wz-input" rows="3" placeholder="Cadena de 20 estudios en CABA y GBA, necesitamos integración con nuestro ERP..." style="resize: vertical;"></textarea>
+      </div>
+      <div class="wz-field-hint"><i data-lucide="info"></i> Te respondemos en menos de 24hs hábiles con propuesta y demo personalizada.</div>
+    </div>
+    <div class="wz-modal-footer">
+      <button class="wz-btn wz-btn-ghost" data-close-modal>Cancelar</button>
+      <button class="wz-btn wz-btn-primary" data-action="send-enterprise" data-target="lead Enterprise"><i data-lucide="send"></i> Enviar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Warning Overestimate -->
+<div class="wz-modal-backdrop" id="modal-warn">
+  <div class="wz-modal wz-modal-small">
+    <div class="wz-modal-header">
+      <h2 class="wz-modal-title">Antes de continuar</h2>
+      <button class="wz-modal-close" data-close-modal aria-label="Cerrar"><i data-lucide="x"></i></button>
+    </div>
+    <div class="wz-modal-body wz-warn-modal-body">
+      <div class="wz-warn-icon"><i data-lucide="alert-triangle"></i></div>
+      <p class="wz-warn-text">Estás eligiendo un plan más grande que lo que parece tu negocio actual. <strong>No tiene problema</strong>, pero te avisamos:</p>
+      <div class="wz-warn-tips">
+        <div class="wz-warn-tip"><i data-lucide="check"></i> Vas a pagar más por features que tal vez no uses todavía.</div>
+        <div class="wz-warn-tip"><i data-lucide="check"></i> Podés empezar con un plan menor y escalar cuando lo necesites — el cambio es inmediato.</div>
+        <div class="wz-warn-tip"><i data-lucide="check"></i> Tu Plan recomendado actual ya incluye lo esencial para arrancar.</div>
+      </div>
+    </div>
+    <div class="wz-modal-footer">
+      <button class="wz-btn wz-btn-ghost" data-action="revert-to-recommended">Volver al recomendado</button>
+      <button class="wz-btn wz-btn-primary" data-action="confirm-overestimate">Continuar igual</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  if (typeof lucide !== 'undefined') lucide.createIcons({ attrs: { 'stroke-width': 1.7 } });
+
+  // Datos de planes (single source of truth)
+  const PLANS = [
+    {
+      name: 'Esencial',
+      monthly: 14900,
+      level: 1,
+      tagline: 'Para arrancar solo o con un mínimo de estructura.',
+      limits: [
+        { icon: 'store', text: 'Hasta', strong: '2 sucursales' },
+        { icon: 'users', text: 'Hasta', strong: '3 profesionales' },
+        { icon: 'user-round-check', text: 'Hasta', strong: '6 clientes/turno' },
+        { icon: 'message-circle', text: '', strong: '1.000 mensajes AI / mes' },
+      ],
+      features: [
+        'MercadoPago integrado',
+        'Recordatorios + lista de espera',
+        'Estadísticas básicas',
+        'Soporte por mail',
+      ],
+      ctaCompact: 'Esencial',
+    },
+    {
+      name: 'Profesional',
+      monthly: 29900,
+      level: 2,
+      tagline: 'Multi-sucursal con equipo, membresías y multi-moneda.',
+      limits: [
+        { icon: 'store', text: 'Hasta', strong: '5 sucursales' },
+        { icon: 'users', text: 'Hasta', strong: '10 profesionales' },
+        { icon: 'user-round-check', text: 'Hasta', strong: '12 clientes/turno' },
+        { icon: 'message-circle', text: '', strong: 'Mensajes AI ilimitados' },
+      ],
+      features: [
+        'Multi-moneda (ARS + USD)',
+        'PayPal internacional',
+        'Membresías + clases fijas',
+        'Estadísticas completas + cohort',
+        'Soporte WhatsApp prioritario',
+      ],
+      ctaCompact: 'Profesional',
+    },
+    {
+      name: 'Premium',
+      monthly: 59900,
+      level: 3,
+      tagline: 'Operaciones medianas · cadenas regionales con API y AI avanzada.',
+      limits: [
+        { icon: 'store', text: 'Hasta', strong: '15 sucursales' },
+        { icon: 'users', text: 'Hasta', strong: '30 profesionales' },
+        { icon: 'user-round-check', text: 'Hasta', strong: '30 clientes/turno' },
+        { icon: 'message-circle', text: '', strong: 'Mensajes AI ilimitados' },
+      ],
+      features: [
+        'Todo lo de Profesional incluido',
+        'Dominio personalizado incluido',
+        'Estadísticas + AI (cohort, LTV, predicciones)',
+        'Onboarding asistido por un humano',
+        'API + webhooks para integrar tu stack',
+      ],
+      ctaCompact: 'Premium',
+    },
+    {
+      name: 'Enterprise',
+      monthly: 0,
+      level: 4,
+      tagline: 'Cadenas grandes · integraciones a medida · contrato anual.',
+      limits: [
+        { icon: 'store', text: 'Sucursales', strong: 'ilimitadas' },
+        { icon: 'users', text: 'Profesionales', strong: 'ilimitados' },
+        { icon: 'user-round-check', text: 'Clientes/turno', strong: 'sin límite' },
+        { icon: 'message-circle', text: '', strong: 'Mensajes AI ilimitados' },
+      ],
+      features: [
+        'SSO + SAML',
+        'SLA con tiempos garantizados',
+        'CSM dedicado',
+        'Integraciones a medida',
+        'Contrato anual con descuento por volumen',
+      ],
+      ctaCompact: 'Enterprise',
+    },
+  ];
+
+  // Estado del wizard
+  const state = {
+    step: 1,
+    name: 'Estudio Laura M.',
+    industry: 'Pilates / Yoga',
+    industryKey: 'pilates',
+    branches: 1,
+    rooms: 2,
+    pros: 1,
+    maxSlot: 1,
+    billing: 'monthly',
+    recommendedPlan: 'Esencial',
+    selectedPlan: 'Esencial',
+    price: 14900,
+    _userSelectedManually: false,
+    _pendingPlan: null,
+  };
+
+  // Lógica de plan según capacidad (incluye maxSlot)
+  function calcPlan() {
+    const { branches, rooms, pros, maxSlot } = state;
+    if (branches > 15 || pros > 30 || maxSlot > 30) return { tier: 'Enterprise', price: 0, level: 4 };
+    if (branches > 5 || pros > 10 || maxSlot > 12) return { tier: 'Premium', price: 59900, level: 3 };
+    if (branches > 2 || pros > 3 || maxSlot > 6) return { tier: 'Profesional', price: 29900, level: 2 };
+    return { tier: 'Esencial', price: 14900, level: 1 };
+  }
+
+  function tierLevel(tier) {
+    return PLANS.find(p => p.name === tier)?.level || 1;
+  }
+  function planPrice(tier) {
+    return PLANS.find(p => p.name === tier)?.monthly || 14900;
+  }
+  function getPlan(tier) {
+    return PLANS.find(p => p.name === tier);
+  }
+
+  function fmtPrice(p, billing) {
+    if (p === 0) return 'A medida';
+    if (billing === 'annual') {
+      const annual = p * 10;
+      return `$ ${annual.toLocaleString('es-AR')}`;
+    }
+    return `$ ${p.toLocaleString('es-AR')}`;
+  }
+
+  function renderPricingGrid() {
+    const grid = document.getElementById('pricing-grid');
+    if (!grid) return;
+
+    // R-46: helper que arma el HTML de UNA card. `mode` decide layout (hero|mini). Hero muestra todas las features; mini muestra limits + 2 features para mantener altura compacta.
+    function cardHtml(plan, mode) {
+      const isSel = plan.name === state.selectedPlan;
+      const isEnt = plan.name === 'Enterprise';
+      // "Más popular" es decisión de marketing fija — siempre en Profesional (CEO 2026-05-16). NO atado al recommendedPlan dinámico.
+      const isPopular = plan.name === 'Profesional';
+      // El glow gold "is-plan-featured" marca al SELECCIONADO (no al popular). Coincide con la card hero arriba.
+      const featuredClass = isSel ? 'is-plan-featured' : '';
+      const modeClass = mode === 'hero' ? 'is-hero' : 'is-mini';
+
+      const priceHtml = isEnt
+        ? `<span class="wz-pl-price-amount">A medida</span>`
+        : `<span class="wz-pl-price-amount">${fmtPrice(plan.monthly, state.billing)}</span><span class="wz-pl-price-period">${state.billing === 'annual' ? '/año' : '/mes'}</span>`;
+
+      const badge = isPopular ? `<span class="wz-pl-badge">Más popular</span>` : '';
+
+      // Hero muestra más features (mayor jerarquía); mini muestra solo lo esencial.
+      const featureCount = mode === 'hero' ? 4 : 2;
+      const items = [
+        ...plan.limits.map(l => `${l.text ? l.text + ' ' : ''}${l.strong}`),
+        ...plan.features.slice(0, featureCount),
+      ];
+
+      const itemsHtml = items.map(text => `
+        <li class="wz-pl-item">
+          <span class="wz-pl-check"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+          <span class="wz-pl-text">${text}</span>
+        </li>
+      `).join('');
+
+      const ctaText = isSel ? '✓ Plan elegido' : (isEnt ? 'Contactar a ventas' : 'Elegir este plan');
+      const ctaAction = isEnt ? 'data-action="open-enterprise"' : `data-action="select-plan" data-target="${plan.name}"`;
+
+      // R-46: el hero layout tiene 2 columnas (info izquierda · features derecha); por eso envolvemos en dos contenedores .wz-pl-hero-left / .wz-pl-hero-right cuando mode==='hero'. En mini el layout es vertical (sin wrappers extra).
+      if (mode === 'hero') {
+        return `
+          <div class="wz-pl ${modeClass} ${featuredClass} ${isSel ? 'is-selected' : ''}">
+            <div class="wz-pl-border"></div>
+            ${badge}
+            <div class="wz-pl-content">
+              <div class="wz-pl-hero-left">
+                <span class="wz-pl-title">${plan.name}</span>
+                <p class="wz-pl-tagline">${plan.tagline}</p>
+                <div class="wz-pl-price" style="margin-top: 14px;">${priceHtml}</div>
+                <button class="wz-pl-btn ${isSel ? 'is-selected' : ''}" ${ctaAction} style="margin-top: 16px;">${ctaText}</button>
+              </div>
+              <div class="wz-pl-hero-right">
+                <ul class="wz-pl-list">${itemsHtml}</ul>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="wz-pl ${modeClass} ${featuredClass} ${isSel ? 'is-selected' : ''}">
+          <div class="wz-pl-border"></div>
+          ${badge}
+          <div class="wz-pl-content">
+            <div>
+              <span class="wz-pl-title">${plan.name}</span>
+              <p class="wz-pl-tagline">${plan.tagline}</p>
+            </div>
+            <div class="wz-pl-price">${priceHtml}</div>
+            <hr class="wz-pl-divider">
+            <ul class="wz-pl-list">${itemsHtml}</ul>
+            <button class="wz-pl-btn ${isSel ? 'is-selected' : ''}" ${ctaAction}>${ctaText}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // R-46: hero = el plan seleccionado; rest = los otros 3 en orden original de PLANS. Cuando user cambia plan, re-render: el nuevo seleccionado sube al hero, el viejo baja al rest grid.
+    const selected = PLANS.find(p => p.name === state.selectedPlan) || PLANS[0];
+    const rest = PLANS.filter(p => p.name !== selected.name);
+
+    const heroHtml = `<div class="wz-pricing-top">${cardHtml(selected, 'hero')}</div>`;
+    const restHtml = `<div class="wz-pricing-rest">${rest.map(p => cardHtml(p, 'mini')).join('')}</div>`;
+
+    grid.innerHTML = heroHtml + restHtml;
+  }
+
+  function updateAll() {
+    const plan = calcPlan();
+    state.recommendedPlan = plan.tier;
+
+    if (!state._userSelectedManually) {
+      state.selectedPlan = plan.tier;
+    }
+    state.price = planPrice(state.selectedPlan);
+
+    // Summary
+    document.getElementById('sum-name').textContent = state.name || '—';
+    document.getElementById('sum-industry').textContent = state.industry || '';
+    document.getElementById('sum-branches').textContent = state.branches;
+    document.getElementById('sum-rooms').textContent = state.rooms;
+    document.getElementById('sum-pros').textContent = state.pros;
+    document.getElementById('sum-maxSlot').textContent = state.maxSlot;
+    document.getElementById('sum-plan').textContent = state.selectedPlan;
+    document.getElementById('sum-price').textContent = state.price === 0
+      ? 'A medida'
+      : `${fmtPrice(state.price, state.billing)} / ${state.billing === 'annual' ? 'año' : 'mes'}`;
+
+    document.getElementById('recommended-tier-title').textContent = plan.tier;
+    document.getElementById('capacity-summary').textContent =
+      `${state.branches} ${state.branches === 1 ? 'sucursal' : 'sucursales'} · ` +
+      `${state.rooms} ${state.rooms === 1 ? 'sala' : 'salas'} · ` +
+      `${state.pros} ${state.pros === 1 ? 'profesional' : 'profesionales'} · ` +
+      `${state.maxSlot} ${state.maxSlot === 1 ? 'cliente/turno' : 'clientes/turno'}`;
+
+    renderPricingGrid();
+
+    if (window.lucide) lucide.createIcons({ attrs: { 'stroke-width': 1.7 } });
+  }
+
+  // Stepper navigation
+  function goToStep(n) {
+    if (n < 1 || n > 5) return;
+    state.step = n;
+
+    // Panes
+    document.querySelectorAll('.wz-step-pane').forEach(p => p.classList.remove('is-active'));
+    document.getElementById(`pane-${n}`).classList.add('is-active');
+
+    // Stepper visuals
+    document.querySelectorAll('.wz-step').forEach((s, i) => {
+      s.classList.remove('is-current', 'is-done');
+      const numEl = s.querySelector('.wz-step-num');
+      const step = i + 1;
+      if (step < n) {
+        s.classList.add('is-done');
+        numEl.innerHTML = '<i data-lucide="check"></i>';
+      } else if (step === n) {
+        s.classList.add('is-current');
+        numEl.textContent = step;
+      } else {
+        numEl.textContent = step;
+      }
+    });
+
+    // Footer · ocultar en step 5 (flujo conversacional con AI)
+    const footer = document.getElementById('footer');
+    const btnBack = document.getElementById('btn-back');
+    const btnSkip = document.getElementById('btn-skip');
+    const nextLabel = document.getElementById('btn-next-label');
+
+    // Toggle sticky summary entre business y setup-progress
+    const summaryBusiness = document.getElementById('summary-business');
+    const summarySetup = document.getElementById('summary-setup');
+    if (n === 5) {
+      footer.style.display = 'none';
+      summaryBusiness.style.display = 'none';
+      summarySetup.style.display = 'block';
+      document.getElementById('created-name').textContent = state.name || 'Tu negocio';
+    } else {
+      footer.style.display = 'flex';
+      summaryBusiness.style.display = 'block';
+      summarySetup.style.display = 'none';
+      btnBack.style.visibility = n === 1 ? 'hidden' : 'visible';
+      btnSkip.style.display = n === 4 ? 'inline-flex' : 'none';
+      if (n === 1) nextLabel.textContent = 'Empezar';
+      else if (n === 2) nextLabel.textContent = 'Ver mi plan';
+      else if (n === 3) nextLabel.textContent = 'Continuar';
+      // R-46: copy CEO 2026-05-16 — "Crear empresa" sin "Guardar tarjeta y" porque la tarjeta es opcional (step 4 ya lo explicita) y el botón principal debe expresar el outcome, no el medio.
+      else if (n === 4) nextLabel.textContent = 'Crear empresa';
+    }
+
+    if (window.lucide) lucide.createIcons({ attrs: { 'stroke-width': 1.7 } });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Listeners
+  document.getElementById('input-name').addEventListener('input', (e) => { state.name = e.target.value; updateAll(); });
+
+  // A02 Select funcional · industry · con búsqueda + opción "Otro" con input
+  (function initIndustrySelect() {
+    const root = document.getElementById('select-industry');
+    if (!root) return;
+    const trigger = root.querySelector('[data-select-trigger]');
+    const panel   = root.querySelector('[data-select-panel]');
+    const search  = root.querySelector('[data-select-search]');
+    const options = root.querySelectorAll('[data-select-options] .wz-select-option');
+    const empty   = root.querySelector('[data-select-empty]');
+    const label   = root.querySelector('[data-select-label]');
+    const otherWrap = document.getElementById('industry-other-wrap');
+    const otherInput = document.getElementById('industry-other-input');
+    const defaultHint = document.getElementById('industry-default-hint');
+
+    const filterOptions = (q) => {
+      const norm = q.trim().toLowerCase();
+      let visible = 0;
+      options.forEach(opt => {
+        const text = opt.textContent.toLowerCase();
+        const match = !norm || text.includes(norm);
+        opt.hidden = !match;
+        if (match) visible++;
+      });
+      empty.hidden = visible > 0;
+    };
+
+    const setOpen = (open) => {
+      trigger.setAttribute('aria-expanded', String(open));
+      if (open) {
+        panel.hidden = false;
+        requestAnimationFrame(() => search.focus());
+      } else {
+        panel.hidden = true;
+        search.value = '';
+        filterOptions('');
+      }
+    };
+
+    const toggleOtherInput = (isOther, customName) => {
+      if (isOther) {
+        otherWrap.hidden = false;
+        defaultHint.style.display = 'none';
+        // Si ya hay texto en el input, lo usamos
+        const customText = otherInput.value.trim();
+        state.industry = customText || customName || 'Otro';
+      } else {
+        // R-46: vaciar el input al salir de "Otro" evita ver texto stale si el user vuelve a tildar "Otro" después.
+        // El input es state owned por la opción "Otro"; si la opción ya no está seleccionada, su contenido pierde sentido.
+        otherInput.value = '';
+        otherWrap.hidden = true;
+        defaultHint.style.display = '';
+      }
+    };
+
+    const selectOption = (opt) => {
+      options.forEach(o => o.setAttribute('aria-selected', 'false'));
+      opt.setAttribute('aria-selected', 'true');
+      const name = opt.dataset.name;
+      const key = opt.dataset.value;
+      label.textContent = name;
+      state.industry = name;
+      state.industryKey = key;
+      toggleOtherInput(key === 'otro', name);
+      setOpen(false);
+      updateAll();
+    };
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+      setOpen(!isOpen);
+    });
+
+    search.addEventListener('input', (e) => filterOptions(e.target.value));
+    search.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { setOpen(false); trigger.focus(); }
+    });
+
+    options.forEach(opt => {
+      opt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectOption(opt);
+      });
+    });
+
+    // Input "Otro" · actualiza state.industry en vivo cuando tipea
+    otherInput.addEventListener('input', (e) => {
+      const txt = e.target.value.trim();
+      state.industry = txt || 'Otro';
+      label.textContent = txt ? `Otro · ${txt}` : 'Otro';
+      updateAll();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!root.contains(e.target)) setOpen(false);
+    });
+  })();
+
+  document.querySelectorAll('[data-cap]').forEach(b => {
+    b.addEventListener('click', () => {
+      const cap = b.dataset.cap;
+      const delta = parseInt(b.dataset.delta, 10);
+      state[cap] = Math.max(1, state[cap] + delta);
+      document.getElementById(`cap-${cap}`).textContent = state[cap];
+      // Si cambia capacidad, resetear flag manual de plan para resync con recomendado
+      state._userSelectedManually = false;
+      updateAll();
+    });
+  });
+
+  document.querySelectorAll('[data-billing]').forEach(b => {
+    b.addEventListener('click', () => {
+      state.billing = b.dataset.billing;
+      document.querySelectorAll('[data-billing]').forEach(x => x.classList.remove('is-active'));
+      b.classList.add('is-active');
+      updateAll();
+    });
+  });
+
+  document.querySelectorAll('[data-goto]').forEach(b => {
+    b.addEventListener('click', () => goToStep(parseInt(b.dataset.goto, 10)));
+  });
+
+  document.getElementById('btn-back').addEventListener('click', () => goToStep(state.step - 1));
+  document.getElementById('btn-next').addEventListener('click', () => {
+    if (state.step === 5) { showToast('Redirigiendo al dashboard...'); return; }
+    if (state.step === 4) showToast('Empresa creada · trial 30 días activo');
+    goToStep(state.step + 1);
+  });
+
+  // Modal logic
+  function openModal(id) {
+    document.getElementById(id).classList.add('is-open');
+    if (window.lucide) lucide.createIcons({ attrs: { 'stroke-width': 1.7 } });
+  }
+  function closeModal() {
+    document.querySelectorAll('.wz-modal-backdrop').forEach(m => m.classList.remove('is-open'));
+  }
+  document.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', closeModal));
+  document.querySelectorAll('.wz-modal-backdrop').forEach(m => {
+    m.addEventListener('click', (e) => { if (e.target === m) closeModal(); });
+  });
+
+  // Toast
+  const toast = document.createElement('div');
+  toast.className = 'wz-toast';
+  toast.innerHTML = '<i data-lucide="check-circle-2"></i><span class="wz-toast-msg"></span>';
+  document.body.appendChild(toast);
+  let toastTimer;
+  function showToast(msg) {
+    toast.querySelector('.wz-toast-msg').textContent = msg;
+    if (window.lucide) lucide.createIcons({ attrs: { 'stroke-width': 2 } });
+    toast.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('is-show'), 2400);
+  }
+
+  // Generic data-action handler
+  const actionMessages = {
+    'open-compare': () => openModal('modal-compare'),
+    'open-enterprise': () => openModal('modal-enterprise'),
+    'send-enterprise': () => { closeModal(); showToast('Solicitud enviada · te contactamos en 24hs'); },
+    'skip-card': () => { showToast('Empresa creada · trial 30 días sin tarjeta'); goToStep(5); },
+    'save-exit': () => showToast('Borrador guardado · podés volver a continuar'),
+    'header-back': () => {
+      if (state.step > 1) {
+        goToStep(state.step - 1);
+      } else {
+        // Step 1: salir del wizard → login (Bloque 4 / Vinda Design 2)
+        window.location.href = 'login.html';
+      }
+    },
+    'select-plan': (target) => {
+      // Enterprise abre modal de contacto en lugar de seleccionar directo
+      if (target === 'Enterprise') {
+        openModal('modal-enterprise');
+        return;
+      }
+      // Si elige plan superior al recomendado, mostrar warning
+      const selectedLevel = tierLevel(target);
+      const recommendedLevel = tierLevel(state.recommendedPlan);
+      if (selectedLevel > recommendedLevel) {
+        // Guardo pending selection y abro warning
+        state._pendingPlan = target;
+        openModal('modal-warn');
+        return;
+      }
+      // Aplicar selección directa
+      state.selectedPlan = target;
+      state._userSelectedManually = target !== state.recommendedPlan;
+      updateAll();
+      showToast(`Plan ${target} seleccionado`);
+    },
+    'confirm-overestimate': () => {
+      // Confirma plan superior al recomendado
+      if (state._pendingPlan) {
+        state.selectedPlan = state._pendingPlan;
+        state._userSelectedManually = true;
+        state._pendingPlan = null;
+        updateAll();
+      }
+      closeModal();
+      showToast(`Plan ${state.selectedPlan} seleccionado`);
+    },
+    'revert-to-recommended': () => {
+      state.selectedPlan = state.recommendedPlan;
+      state._userSelectedManually = false;
+      state._pendingPlan = null;
+      updateAll();
+      closeModal();
+      showToast(`Volviste al plan recomendado · ${state.recommendedPlan}`);
+    },
+    'chat-chip': (target) => {
+      showToast(`Respuesta: ${target}`);
+    },
+    'chat-send': () => {
+      const input = document.getElementById('chat-input');
+      if (input && input.value.trim()) {
+        showToast(`Mensaje enviado: ${input.value.trim().slice(0, 40)}...`);
+        input.value = '';
+      } else {
+        showToast('Escribí algo o tocá una opción');
+      }
+    },
+    'chat-skip': () => showToast('Saltando setup · llevándote al dashboard...'),
+    // R-46: chat AI default cerrado · toggle por user click. aria-expanded sync para a11y. Scroll al body solo si abre (no si cierra).
+    'toggle-ai-chat': () => {
+      const wrap = document.getElementById('ai-collapse');
+      if (!wrap) return;
+      const trigger = wrap.querySelector('.wz-ai-collapse-trigger');
+      const willOpen = !wrap.classList.contains('is-open');
+      wrap.classList.toggle('is-open', willOpen);
+      if (trigger) trigger.setAttribute('aria-expanded', String(willOpen));
+      if (willOpen) {
+        // Scroll suave después del expand para que el chat quede a la vista
+        setTimeout(() => {
+          const body = document.getElementById('chat-body');
+          if (body) body.scrollTop = body.scrollHeight;
+          wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 350);
+      }
+    },
+  };
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+    if (actionMessages[action]) {
+      e.preventDefault();
+      const target = btn.dataset.target || '';
+      actionMessages[action](target);
+    }
+  });
+
+  // Auto-scroll chat to bottom when in step 5
+  function scrollChatToBottom() {
+    const body = document.getElementById('chat-body');
+    if (body) body.scrollTop = body.scrollHeight;
+  }
+  setTimeout(scrollChatToBottom, 100);
+
+  // Chat input · enter para enviar (shift+enter = nueva línea)
+  const chatInput = document.getElementById('chat-input');
+  if (chatInput) {
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        actionMessages['chat-send']();
+      }
+    });
+  }
+
+  // Init
+  updateAll();
+</script>
+
+</body>
+</html>

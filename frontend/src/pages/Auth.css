@@ -1,0 +1,472 @@
+/* ── Páginas de autenticación (Login / Registro) ─────────────────────────
+ * Paleta: brand (var(--color-primary)), grises, blanco. Sin decoración genérica.
+ */
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background: var(--color-bg);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 2.5rem 2rem;
+  transition: box-shadow var(--transition-base);
+}
+
+.auth-card:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+.auth-card--wide {
+  max-width: 480px;
+}
+
+/* Marca VINDA arriba del título: isotipo + wordmark */
+.auth-brand {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.auth-brand__logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+.auth-brand__logo svg {
+  display: block;
+}
+
+.auth-brand__wordmark {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  /* [UX-LOCK] VINDA wordmark always navy var(--color-primary) — CEO brand decision. In dark mode use var(--color-accent) for readability. */
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+[data-theme="dark"] .auth-brand__wordmark {
+  /* [UX-LOCK] Lighter navy in dark mode so text is readable against dark bg */
+  color: var(--color-accent);
+}
+
+.auth-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--color-text);
+  text-align: center;
+  margin-bottom: 0.5rem;
+  letter-spacing: 0.5px;
+}
+
+.auth-subtitle {
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+  margin-bottom: 1.75rem;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.auth-form .auth-submit-wrap {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.auth-form .auth-submit-wrap button {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  min-height: var(--min-touch-target);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  letter-spacing: 0.5px;
+  text-transform: none;
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+  border: none;
+  cursor: pointer;
+  transition: background var(--transition-base), box-shadow var(--transition-base);
+}
+
+.auth-form .auth-submit-wrap button:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+.auth-form .auth-submit-wrap button:active:not(:disabled) {
+  background: var(--color-accent-active);
+}
+
+.auth-form .auth-submit-wrap button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Mensaje de error */
+.auth-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-error-bg);
+  border: 1px solid var(--color-error-border);
+  color: var(--color-error);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  margin-bottom: 0.25rem;
+}
+
+.auth-error svg {
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+/* Pie: enlace a la otra pantalla */
+.auth-footer {
+  text-align: center;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.auth-footer p {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.auth-link {
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.auth-link:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+.auth-link--small {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* ── Divider "o" entre Google OAuth y formulario ──── */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0 0.5rem;
+  color: var(--color-text-tertiary);
+  font-size: 0.8125rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.auth-forgot-wrap {
+  margin-top: -0.25rem;
+  margin-bottom: 0.25rem;
+  text-align: right;
+}
+
+/* ── VerifyEmail specific ──────────────────────── */
+.ve-loading {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 0;
+}
+
+.ve-icon-row {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.ve-cta {
+  margin-top: 1.5rem;
+}
+
+.ve-cta-link {
+  display: block;
+  text-align: center;
+  padding: 0.875rem 1rem;
+  background: var(--color-text);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.ve-error-message {
+  color: var(--color-error);
+  margin-bottom: 0.5rem;
+}
+
+.ve-error-hint {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.ve-resend-form {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ve-resend-label {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.ve-resend-input {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.ve-resend-btn {
+  padding: 0.875rem 1rem;
+  background: var(--color-text);
+  color: var(--color-text-inverse);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.ve-resend-btn:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.ve-footer-mt {
+  margin-top: 1.5rem;
+}
+
+/* ── InviteLandingPage specific ──────────────── */
+.ilp-card-center {
+  text-align: center;
+  padding: 2rem;
+}
+
+.ilp-brand {
+  justify-content: center;
+}
+
+.ilp-title-center {
+  text-align: center;
+}
+
+.ilp-subtitle-center {
+  text-align: center;
+}
+
+.ilp-cta-wrap {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ilp-btn-primary {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+  border: none;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.ilp-btn-primary:hover {
+  background: var(--color-accent-hover);
+}
+
+.ilp-footnote {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  text-align: center;
+  margin: 0;
+}
+
+.ilp-accept-wrap {
+  margin-top: 1.5rem;
+}
+
+.ilp-invalid-cta {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+/* ── Responsive auth ──────────────────────────── */
+@media (max-width: 480px) {
+  .auth-page {
+    padding: 1rem 0.75rem;
+    align-items: flex-start;
+    padding-top: 1.5rem;
+  }
+
+  .auth-card {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .auth-card--wide {
+    max-width: 100%;
+  }
+
+  .auth-form .auth-submit-wrap button {
+    min-height: 48px;
+  }
+}
+
+/* ── Register: verify screen extras ── */
+.reg-verify-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.reg-webmail-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1rem;
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+}
+
+.reg-email-hint {
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.reg-resend-btn {
+  background: none;
+  border: none;
+  color: var(--color-accent);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  padding: 0.25rem;
+  cursor: pointer;
+}
+
+.reg-resend-btn:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.auth-error--mb {
+  margin-bottom: 1rem;
+}
+
+.auth-footer--mt {
+  margin-top: 1.5rem;
+}
+
+.auth-footer__mt-sm {
+  margin-top: 0.5rem;
+}
+
+.auth-link--bold {
+  color: inherit;
+  font-weight: 700;
+}
+
+/* Login — verify email section */
+.login-verify-actions {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.login-resend-btn {
+  background: none;
+  border: none;
+  color: var(--color-accent);
+  cursor: pointer;
+  font-size: 0.875rem;
+  text-decoration: underline;
+}
+
+.login-resend-btn:disabled {
+  cursor: wait;
+}
+
+.login-back-btn {
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font-size: 0.8125rem;
+}
+
+.login-back-link-wrap {
+  margin-bottom: 0.75rem;
+}
+
+.login-back-link {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+/* Inline-style replacements — ResetPassword */
+.auth-field-error {
+  color: var(--color-error);
+  font-size: 0.875rem;
+  margin: 0.5rem 0;
+}
+
+.auth-form--col {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}

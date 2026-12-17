@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA — Modal Invitar Miembro (standalone)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: var(--leading-normal);
+      /* Fondo oscuro simulando el backdrop del modal */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: var(--space-6);
+    }
+
+    /* ── BACKDROP ── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+      z-index: var(--z-modal);
+    }
+
+    /* ── MODAL CONTAINER ── */
+    .vinda-modal {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xl);
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .vinda-modal__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-5) var(--space-6) var(--space-4);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .vinda-modal__title {
+      font-size: var(--text-base);
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+    }
+
+    .vinda-modal__close {
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent; border: none;
+      border-radius: var(--radius-md);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .vinda-modal__close:hover {
+      background: var(--color-surface-hover);
+      color: var(--color-text);
+    }
+
+    .vinda-modal__body {
+      padding: var(--space-5) var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+    }
+
+    .vinda-modal__footer {
+      padding: var(--space-4) var(--space-6) var(--space-5);
+      border-top: 1px solid var(--color-border);
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-3);
+    }
+
+    /* ── CAMPO FORMULARIO ── */
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .form-field__label {
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      color: var(--color-text);
+    }
+
+    .form-field__label--required::after {
+      content: ' *';
+      color: var(--color-error);
+    }
+
+    .vinda-input {
+      width: 100%;
+      padding: 10px var(--space-4);
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+      outline: none;
+      resize: none;
+    }
+    .vinda-input::placeholder { color: var(--color-text-tertiary); }
+    .vinda-input:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent);
+    }
+    .vinda-input--error { border-color: var(--color-error); }
+
+    .vinda-input__helper {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+    }
+    .vinda-input__error-msg {
+      font-size: var(--text-xs);
+      color: var(--color-error);
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+
+    /* ── SECCIÓN ROL (checkboxes) ── */
+    .rol-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .rol-section__label {
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      color: var(--color-text);
+    }
+
+    .rol-section__hint {
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      margin-top: calc(-1 * var(--space-1));
+    }
+
+    .rol-option {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: border-color var(--transition-fast), background var(--transition-fast);
+    }
+    .rol-option:hover { border-color: var(--color-border-strong); background: var(--color-surface-hover); }
+    .rol-option--selected {
+      border-color: var(--color-primary);
+      background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    }
+
+    /* R-46: checkbox personalizado sin dependencia de librería */
+    .rol-option__checkbox {
+      width: 18px; height: 18px;
+      border: 2px solid var(--color-border-strong);
+      border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: border-color var(--transition-fast), background var(--transition-fast);
+    }
+    .rol-option--selected .rol-option__checkbox {
+      border-color: var(--color-primary);
+      background: var(--color-primary);
+    }
+    .rol-option__check-icon { display: none; color: #fff; }
+    .rol-option--selected .rol-option__check-icon { display: block; }
+
+    .rol-option__content { flex: 1; }
+    .rol-option__name {
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      color: var(--color-text);
+    }
+    .rol-option__desc {
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      margin-top: 2px;
+      line-height: var(--leading-snug);
+    }
+
+    /* Error de selección de rol */
+    .rol-error {
+      font-size: var(--text-xs);
+      color: var(--color-error);
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      display: none; /* hidden by default — JS muestra si submit sin rol */
+    }
+    .rol-error--visible { display: flex; }
+
+    /* ── BOTONES ── */
+    .vinda-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: var(--space-2); padding: 10px var(--space-5);
+      border-radius: var(--radius-md); border: none;
+      font-family: var(--font-sans); font-size: var(--text-sm);
+      font-weight: var(--font-semibold); cursor: pointer;
+      transition: opacity var(--transition-fast), background var(--transition-fast);
+      text-decoration: none; white-space: nowrap;
+    }
+    .vinda-btn--primary {
+      background: var(--gradient-primary);
+      color: #fff;
+    }
+    .vinda-btn--primary:hover:not(:disabled) { opacity: 0.88; }
+    .vinda-btn--primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .vinda-btn--secondary {
+      background: transparent;
+      border: 1px solid var(--color-border-strong);
+      color: var(--color-text-secondary);
+    }
+    .vinda-btn--secondary:hover { background: var(--color-surface-hover); color: var(--color-text); }
+
+    /* ── DIVIDER MODAL ── */
+    .modal-divider {
+      border: none;
+      border-top: 1px solid var(--color-border);
+      margin: 0;
+    }
+
+    /* ── DEMO: tabs de vista (OWNER vs SUPERVISOR) ── */
+    .demo-bar {
+      position: fixed;
+      bottom: var(--space-4);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      background: var(--color-bg-elevated);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-1) var(--space-2);
+      z-index: calc(var(--z-modal) + 10);
+      box-shadow: var(--shadow-lg);
+    }
+    .demo-bar__label {
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      padding: 0 var(--space-2);
+    }
+    .demo-tab {
+      padding: 5px 14px;
+      border-radius: var(--radius-full);
+      border: none; background: transparent;
+      font-size: var(--text-xs); font-weight: var(--font-medium);
+      color: var(--color-text-secondary); cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .demo-tab--active {
+      background: var(--color-primary);
+      color: #fff;
+    }
+
+    /* ── INDICADOR DE MODO ACTIVO ── */
+    .mode-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      background: color-mix(in srgb, var(--color-primary) 15%, transparent);
+      border: 1px solid color-mix(in srgb, var(--color-primary) 40%, transparent);
+      border-radius: var(--radius-full);
+      font-size: 10px;
+      font-weight: var(--font-semibold);
+      color: var(--color-primary);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+
+<!-- BACKDROP + MODAL -->
+<div class="modal-backdrop">
+  <div class="vinda-modal" id="invite-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+
+    <!-- HEADER -->
+    <div class="vinda-modal__header">
+      <div style="display: flex; align-items: center; gap: var(--space-3);">
+        <h2 class="vinda-modal__title" id="modal-title">Invitar miembro al equipo</h2>
+        <span class="mode-badge" id="mode-badge">Dueño</span>
+      </div>
+      <button class="vinda-modal__close" aria-label="Cerrar modal" onclick="closeModal()">
+        <i data-lucide="x" style="width:16px;height:16px;"></i>
+      </button>
+    </div>
+
+    <!-- BODY -->
+    <div class="vinda-modal__body">
+
+      <!-- Email -->
+      <div class="form-field">
+        <label class="form-field__label form-field__label--required" for="invite-email">
+          Email del profesional
+        </label>
+        <input
+          type="email"
+          id="invite-email"
+          class="vinda-input"
+          placeholder="profesional@ejemplo.com"
+          autocomplete="off"
+        >
+      </div>
+
+      <!-- Mensaje personalizado -->
+      <div class="form-field">
+        <label class="form-field__label" for="invite-msg">
+          Mensaje personalizado <span style="color: var(--color-text-tertiary); font-weight: var(--font-normal);">(opcional)</span>
+        </label>
+        <textarea
+          id="invite-msg"
+          class="vinda-input"
+          rows="3"
+          placeholder="Escribí un mensaje personalizado para el profesional..."
+        ></textarea>
+      </div>
+
+      <!-- SECCIÓN ROL — visible solo para OWNER -->
+      <div class="rol-section" id="rol-section">
+        <div style="display: flex; align-items: center; gap: var(--space-2);">
+          <span class="rol-section__label">¿Qué rol tendrá esta persona?</span>
+        </div>
+        <p class="rol-section__hint">Podés seleccionar uno o ambos.</p>
+
+        <!-- Opción Profesional -->
+        <div class="rol-option" id="opt-profesional" onclick="toggleRol('profesional')">
+          <div class="rol-option__checkbox" id="cb-profesional">
+            <i data-lucide="check" class="rol-option__check-icon" style="width:12px;height:12px;"></i>
+          </div>
+          <div class="rol-option__content">
+            <div class="rol-option__name">Profesional</div>
+            <div class="rol-option__desc">Puede recibir turnos de clientes y gestionar su agenda.</div>
+          </div>
+        </div>
+
+        <!-- Opción Supervisor -->
+        <div class="rol-option" id="opt-supervisor" onclick="toggleRol('supervisor')">
+          <div class="rol-option__checkbox" id="cb-supervisor">
+            <i data-lucide="check" class="rol-option__check-icon" style="width:12px;height:12px;"></i>
+          </div>
+          <div class="rol-option__content">
+            <div class="rol-option__name">Supervisor</div>
+            <div class="rol-option__desc">
+              Ayuda a gestionar el negocio sin atender clientes de forma obligatoria.
+              Solo el dueño puede crear supervisores.
+            </div>
+          </div>
+        </div>
+
+        <!-- Error si ningún rol elegido -->
+        <div class="rol-error" id="rol-error" role="alert">
+          <i data-lucide="alert-circle" style="width:12px;height:12px; flex-shrink:0;"></i>
+          Seleccioná al menos un rol.
+        </div>
+      </div>
+
+    </div><!-- /.vinda-modal__body -->
+
+    <!-- FOOTER -->
+    <div class="vinda-modal__footer">
+      <button class="vinda-btn vinda-btn--secondary" onclick="closeModal()">Cancelar</button>
+      <button class="vinda-btn vinda-btn--primary" id="submit-btn" onclick="submitInvite()" disabled>
+        <i data-lucide="send" style="width:14px;height:14px;"></i>
+        Enviar Invitación
+      </button>
+    </div>
+
+  </div><!-- /.vinda-modal -->
+</div><!-- /.modal-backdrop -->
+
+<!-- BARRA DE DEMO: toggle Owner vs Supervisor -->
+<div class="demo-bar">
+  <span class="demo-bar__label">Vista:</span>
+  <button class="demo-tab demo-tab--active" onclick="setMode('owner')">Dueño (ve roles)</button>
+  <button class="demo-tab" onclick="setMode('supervisor')">Supervisor (sin roles)</button>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  /* ─────────────────────────────────────────────
+     ESTADO GLOBAL
+     R-46: los roles están en Set para multi-selección.
+     "profesional" y "supervisor" pueden coexistir.
+  ───────────────────────────────────────────── */
+  const selectedRoles = new Set();
+  let currentMode = 'owner'; // 'owner' | 'supervisor'
+
+  /* ─────────────────────────────────────────────
+     TOGGLE ROL — checkbox visual custom
+  ───────────────────────────────────────────── */
+  function toggleRol(rol) {
+    if (selectedRoles.has(rol)) {
+      selectedRoles.delete(rol);
+      document.getElementById('opt-' + rol).classList.remove('rol-option--selected');
+    } else {
+      selectedRoles.add(rol);
+      document.getElementById('opt-' + rol).classList.add('rol-option--selected');
+    }
+    updateSubmitBtn();
+    // Oculta error si había al menos 1 seleccionado
+    if (selectedRoles.size > 0) {
+      document.getElementById('rol-error').classList.remove('rol-error--visible');
+    }
+  }
+
+  /* ─────────────────────────────────────────────
+     ACTUALIZAR ESTADO DEL BOTÓN
+     R-46: botón deshabilitado si:
+       - modo owner Y ningún rol seleccionado
+       - modo supervisor: no requiere rol (ya tiene su rol implícito)
+  ───────────────────────────────────────────── */
+  function updateSubmitBtn() {
+    const btn = document.getElementById('submit-btn');
+    if (currentMode === 'owner') {
+      btn.disabled = selectedRoles.size === 0;
+    } else {
+      // Supervisor: el rol es siempre PROFESIONAL implícitamente — botón habilitado siempre
+      btn.disabled = false;
+    }
+  }
+
+  /* ─────────────────────────────────────────────
+     SUBMIT CON VALIDACIÓN
+  ───────────────────────────────────────────── */
+  function submitInvite() {
+    const email = document.getElementById('invite-email').value.trim();
+    const emailInput = document.getElementById('invite-email');
+
+    // Validación básica email
+    if (!email || !email.includes('@')) {
+      emailInput.classList.add('vinda-input--error');
+      emailInput.focus();
+      return;
+    }
+    emailInput.classList.remove('vinda-input--error');
+
+    // Validación rol (solo owner)
+    if (currentMode === 'owner' && selectedRoles.size === 0) {
+      document.getElementById('rol-error').classList.add('rol-error--visible');
+      return;
+    }
+
+    // Simular submit exitoso
+    const btn = document.getElementById('submit-btn');
+    btn.innerHTML = '<i data-lucide="check" style="width:14px;height:14px;"></i> Invitación enviada';
+    btn.disabled = true;
+    lucide.createIcons();
+    setTimeout(() => {
+      // Reset para demo
+      resetModal();
+    }, 2000);
+  }
+
+  /* ─────────────────────────────────────────────
+     RESET MODAL
+  ───────────────────────────────────────────── */
+  function resetModal() {
+    document.getElementById('invite-email').value = '';
+    document.getElementById('invite-msg').value = '';
+    selectedRoles.clear();
+    ['profesional', 'supervisor'].forEach(rol => {
+      document.getElementById('opt-' + rol).classList.remove('rol-option--selected');
+    });
+    document.getElementById('rol-error').classList.remove('rol-error--visible');
+    const btn = document.getElementById('submit-btn');
+    btn.innerHTML = '<i data-lucide="send" style="width:14px;height:14px;"></i> Enviar Invitación';
+    updateSubmitBtn();
+    lucide.createIcons();
+  }
+
+  function closeModal() {
+    // En standalone: simular cierre con mensaje
+    document.querySelector('.modal-backdrop').style.opacity = '0.3';
+    setTimeout(() => document.querySelector('.modal-backdrop').style.opacity = '1', 800);
+  }
+
+  /* ─────────────────────────────────────────────
+     MODO OWNER vs SUPERVISOR
+     R-46: sección de roles solo visible para OWNER.
+     Cuando es supervisor, el título cambia y la sección
+     de roles se oculta (el supervisor puede invitar pero
+     solo como Profesional — sin selector de rol visible).
+  ───────────────────────────────────────────── */
+  function setMode(mode) {
+    currentMode = mode;
+    const rolSection = document.getElementById('rol-section');
+    const title = document.getElementById('modal-title');
+    const badge = document.getElementById('mode-badge');
+    const tabs = document.querySelectorAll('.demo-tab');
+
+    tabs.forEach(t => t.classList.remove('demo-tab--active'));
+    if (mode === 'owner') {
+      tabs[0].classList.add('demo-tab--active');
+      title.textContent = 'Invitar miembro al equipo';
+      badge.textContent = 'Dueño';
+      rolSection.style.display = '';
+    } else {
+      tabs[1].classList.add('demo-tab--active');
+      title.textContent = 'Invitar Profesional';
+      badge.textContent = 'Supervisor';
+      rolSection.style.display = 'none';
+    }
+    updateSubmitBtn();
+    resetModal();
+  }
+
+  // Init
+  updateSubmitBtn();
+</script>
+
+<!-- ENTREGA
+  Archivo: mi-equipo-modal-invitar.html
+  Bloque: 05-panel-dueno
+  Fecha: 2026-05-15
+
+  DECISIONES ESTÉTICAS:
+  - Checkbox custom visual (div con border + check icon Lucide) en lugar de input[type=checkbox] HTML nativo
+    → permite styling unificado con el design system sin CSS :checked hacks que rompen en algunos browsers
+  - Opción Supervisor: texto "Solo el dueño puede crear supervisores" como aclaración inline
+    (verificado vs flujos-criticos.md §3.1 — "solo visible para OWNER; supervisor NO ve este selector")
+  - Barra de demo al pie: toggle Owner/Supervisor para demostrar diferencia de vista
+  - Botón deshabilitado hasta al menos 1 rol tildado (modo owner)
+  - Modo supervisor: título "Invitar Profesional", sección roles oculta, botón habilitado siempre
+
+  DATOS FICTICIOS USADOS: ninguno específico (el modal es genérico de invitación).
+
+  COMPONENTES NUEVOS CREADOS: ninguno — usa .vinda-modal, .vinda-btn, .vinda-input existentes.
+
+  ASUNCIONES:
+  - En producción React, la validación del email va en el backend; acá se valida client-side básico.
+  - El "Mensaje personalizado" es un textarea de 3 líneas — longitud no limitada en el mock.
+  - En modo supervisor NO hay selector de rol porque solo puede invitar como Profesional (flujos §3.1).
+-->
+</body>
+</html>

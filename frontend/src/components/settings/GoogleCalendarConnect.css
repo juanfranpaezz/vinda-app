@@ -1,0 +1,123 @@
+/* GoogleCalendarConnect — design tokens, mirrors MercadoPagoConnect pattern */
+
+.gcc-loading {
+  padding: 1rem;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.gcc-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  background: var(--color-surface-raised);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.gcc-card--connected {
+  border-color: var(--color-success-border, #86efac);
+  background: var(--color-success-bg, #f0fdf4);
+}
+
+.gcc-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  background: var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.gcc-icon--connected {
+  /* Google blue when connected — brand recognition */
+  background: #1a73e8;
+}
+
+.gcc-info {
+  flex: 1;
+  min-width: 200px;
+}
+
+.gcc-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--color-text);
+  margin-bottom: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.gcc-connected-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--color-success, #16a34a);
+  background: var(--color-surface);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-success, #16a34a);
+}
+
+.gcc-desc {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+.gcc-meta {
+  font-size: 0.75rem;
+  color: var(--color-text-tertiary);
+  margin-top: 0.25rem;
+}
+
+.gcc-meta--scope {
+  font-style: italic;
+}
+
+.gcc-action {
+  flex-shrink: 0;
+}
+
+.gcc-btn-disconnect {
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-error);
+  font-weight: 600;
+  font-size: 0.8rem;
+  cursor: pointer;
+  min-height: 44px;
+  transition: opacity var(--transition-fast);
+}
+
+.gcc-btn-disconnect:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.gcc-btn-connect {
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--radius-sm);
+  border: none;
+  /* [UX-LOCK] Google brand blue #1a73e8 — Google brand guidelines require this color for OAuth connect buttons */
+  background: #1a73e8;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: opacity var(--transition-fast);
+}
+
+.gcc-btn-connect:hover {
+  opacity: 0.9;
+}

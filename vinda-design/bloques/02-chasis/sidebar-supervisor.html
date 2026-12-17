@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA — Sidebar modo SUPERVISOR (Bloque 02)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: var(--leading-normal);
+      transition: background var(--transition-slow), color var(--transition-slow);
+      display: flex;
+      gap: var(--space-8);
+      padding: var(--space-8);
+      min-height: 100vh;
+    }
+
+    /* ══════════════════════════════════════════════════
+       SIDEBAR BASE — modo SUPERVISOR
+       CRÍTICO: supervisor NO tiene Cobros ni Billing (solo el dueño los ve)
+       Ítems: Resumen / Mi equipo / Mis servicios / Mis sucursales / Mis clientes / Configuración
+       Fuente: brief de tarea + PLAN_MAESTRO_DESIGN §1 "Roles de usuario"
+               "SUPERVISOR — gestiona empresa PERO no toca finanzas (no ve módulo cobros/billing)"
+       R-46: ausencia de Cobros/Billing es intencional y clave — NO agregar esos ítems sin aprobación CEO.
+       ══════════════════════════════════════════════════ */
+    .vinda-sidebar {
+      width: 220px;
+      flex-shrink: 0;
+      background: var(--color-bg-elevated);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-4) 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .vinda-sidebar__section-label {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: var(--color-text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: var(--tracking-wider);
+      padding: var(--space-3) var(--space-4) var(--space-2);
+      margin-top: var(--space-2);
+    }
+
+    .vinda-sidebar__item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-4);
+      color: var(--color-text-secondary);
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background var(--transition-fast), color var(--transition-fast);
+      border-left: 3px solid transparent;
+      margin: 1px 0;
+    }
+    .vinda-sidebar__item:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-sidebar__item:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: -2px; }
+    .vinda-sidebar__item--active {
+      background: var(--color-primary-light);
+      color: var(--color-accent);
+      border-left-color: var(--color-accent);
+      font-weight: var(--font-semibold);
+    }
+    .vinda-sidebar__item i { flex-shrink: 0; }
+
+    .vinda-sidebar__divider {
+      height: 1px;
+      background: var(--color-border);
+      margin: var(--space-3) var(--space-4);
+    }
+
+    /* Usuario al pie */
+    .vinda-sidebar__user {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      margin-top: auto;
+      border-top: 1px solid var(--color-border);
+      cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .vinda-sidebar__user:hover { background: var(--color-surface-hover); }
+
+    .vinda-sidebar__user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      background: var(--color-primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-xs);
+      font-weight: var(--font-bold);
+      color: var(--color-accent);
+      flex-shrink: 0;
+    }
+    .vinda-sidebar__user-info { flex: 1; min-width: 0; }
+    .vinda-sidebar__user-name {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .vinda-sidebar__user-role {
+      font-size: 11px;
+      color: var(--color-text-tertiary);
+    }
+
+    /* Badge para ítems con pendientes */
+    .vinda-sidebar__badge {
+      margin-left: auto;
+      min-width: 18px;
+      height: 18px;
+      background: var(--color-accent);
+      color: #fff;
+      border-radius: var(--radius-full);
+      font-size: 10px;
+      font-weight: var(--font-bold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      flex-shrink: 0;
+    }
+
+    /* Demo helpers */
+    .demo-col { display: flex; flex-direction: column; gap: var(--space-4); }
+    .demo-label {
+      font-size: var(--text-xs); font-weight: var(--font-semibold);
+      color: var(--color-text-tertiary); text-transform: uppercase;
+      letter-spacing: var(--tracking-wider); margin-bottom: var(--space-2);
+    }
+    .demo-note {
+      font-size: var(--text-xs); color: var(--color-text-tertiary);
+      padding-left: var(--space-2); border-left: 2px solid var(--color-border-strong);
+      max-width: 220px; margin-top: var(--space-3);
+    }
+
+    /* Tabla comparativa DUEÑO vs SUPERVISOR */
+    .demo-comparison {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      max-width: 340px;
+    }
+    .demo-comparison__title {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-3);
+    }
+    .demo-comparison table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-xs);
+    }
+    .demo-comparison th {
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+      text-align: left;
+      padding: var(--space-1) var(--space-2);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .demo-comparison td {
+      padding: var(--space-1) var(--space-2);
+      color: var(--color-text-secondary);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .demo-comparison td:last-child { text-align: center; }
+    .demo-comparison .check { color: var(--color-success); font-weight: var(--font-bold); }
+    .demo-comparison .cross { color: var(--color-error); font-weight: var(--font-bold); }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     SIDEBAR MODO SUPERVISOR — estado: "Resumen" activo
+     Supervisor: Martín Sosa (guion §1 — Supervisor, Espacio Mente Plena)
+     CRÍTICO: NO incluye Cobros ni Billing — solo el dueño tiene acceso a finanzas
+     ════════════════════════════════════════════════════════════ -->
+<div class="demo-col">
+  <div>
+    <div class="demo-label">Modo SUPERVISOR — Resumen activo (SIN Cobros ni Billing)</div>
+    <nav class="vinda-sidebar" aria-label="Menú panel supervisor">
+      <div class="vinda-sidebar__section-label" aria-hidden="true">Mi Negocio</div>
+
+      <!-- Resumen (dashboard del supervisor) -->
+      <a href="#" class="vinda-sidebar__item vinda-sidebar__item--active" aria-current="page">
+        <i data-lucide="layout-dashboard" width="16" height="16" aria-hidden="true"></i>
+        Resumen
+      </a>
+
+      <!-- Mi equipo (puede ver e invitar profesionales — flujos-criticos §3.1) -->
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="users" width="16" height="16" aria-hidden="true"></i>
+        Mi equipo
+      </a>
+
+      <!-- Mis servicios (puede ver y gestionar servicios) -->
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="briefcase" width="16" height="16" aria-hidden="true"></i>
+        Mis servicios
+      </a>
+
+      <!-- Mis sucursales -->
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="map-pin" width="16" height="16" aria-hidden="true"></i>
+        Mis sucursales
+      </a>
+
+      <!-- Mis clientes -->
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="contact" width="16" height="16" aria-hidden="true"></i>
+        Mis clientes
+      </a>
+
+      <!-- Separador antes de configuración -->
+      <!-- R-46: Aquí NO hay ítems de Cobros ni Billing.
+           El supervisor NO toca finanzas (PLAN_MAESTRO_DESIGN §1 + brief de tarea). -->
+
+      <div class="vinda-sidebar__divider" role="separator"></div>
+
+      <!-- Configuración (solo de la empresa, no finanzas) -->
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="settings" width="16" height="16" aria-hidden="true"></i>
+        Configuración
+      </a>
+
+      <!-- Supervisor logueado al pie (guion §1 — Martín Sosa) -->
+      <div class="vinda-sidebar__user" aria-label="Cuenta de Martín Sosa">
+        <div class="vinda-sidebar__user-avatar" aria-hidden="true">MS</div>
+        <div class="vinda-sidebar__user-info">
+          <div class="vinda-sidebar__user-name">Martín Sosa</div>
+          <div class="vinda-sidebar__user-role">Supervisor · Espacio Mente Plena</div>
+        </div>
+        <i data-lucide="chevron-right" width="14" height="14" style="color:var(--color-text-tertiary)" aria-hidden="true"></i>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     SIDEBAR MODO SUPERVISOR — Mi equipo activo + invitación pendiente
+     ════════════════════════════════════════════════════════════ -->
+<div class="demo-col">
+  <div>
+    <div class="demo-label">Modo SUPERVISOR — Mi equipo activo (con invitación pendiente)</div>
+    <nav class="vinda-sidebar" aria-label="Menú panel supervisor">
+      <div class="vinda-sidebar__section-label" aria-hidden="true">Mi Negocio</div>
+
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="layout-dashboard" width="16" height="16" aria-hidden="true"></i>
+        Resumen
+      </a>
+
+      <!-- Mi equipo activo — badge: 1 invitación pendiente -->
+      <!-- Nota: supervisor puede invitar SOLO profesionales (no supervisores — flujos-criticos §3.1) -->
+      <a href="#" class="vinda-sidebar__item vinda-sidebar__item--active" aria-current="page"
+         aria-label="Mi equipo — 1 invitación pendiente">
+        <i data-lucide="users" width="16" height="16" aria-hidden="true"></i>
+        Mi equipo
+        <span class="vinda-sidebar__badge" aria-hidden="true">1</span>
+      </a>
+
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="briefcase" width="16" height="16" aria-hidden="true"></i>
+        Mis servicios
+      </a>
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="map-pin" width="16" height="16" aria-hidden="true"></i>
+        Mis sucursales
+      </a>
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="contact" width="16" height="16" aria-hidden="true"></i>
+        Mis clientes
+      </a>
+
+      <!-- R-46: SIN Cobros. SIN Billing. El supervisor no accede a finanzas. -->
+
+      <div class="vinda-sidebar__divider" role="separator"></div>
+
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="settings" width="16" height="16" aria-hidden="true"></i>
+        Configuración
+      </a>
+
+      <div class="vinda-sidebar__user" aria-label="Cuenta de Martín Sosa">
+        <div class="vinda-sidebar__user-avatar" aria-hidden="true">MS</div>
+        <div class="vinda-sidebar__user-info">
+          <div class="vinda-sidebar__user-name">Martín Sosa</div>
+          <div class="vinda-sidebar__user-role">Supervisor · Espacio Mente Plena</div>
+        </div>
+        <i data-lucide="chevron-right" width="14" height="14" style="color:var(--color-text-tertiary)" aria-hidden="true"></i>
+      </div>
+    </nav>
+    <div class="demo-note">
+      CRÍTICO: no hay "Cobros" ni "Billing". El supervisor gestiona el equipo, servicios, sucursales
+      y clientes pero NO accede a las finanzas de la empresa.
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     TABLA COMPARATIVA: DUEÑO vs SUPERVISOR
+     Para validar visualmente la diferencia entre modos
+     ════════════════════════════════════════════════════════════ -->
+<div class="demo-col">
+  <div>
+    <div class="demo-label">Comparativa Dueño vs Supervisor</div>
+    <div class="demo-comparison">
+      <div class="demo-comparison__title">Ítems del sidebar por rol</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Ítem</th>
+            <th>Dueño</th>
+            <th>Supervisor</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Resumen</td>
+            <td class="check">✓</td>
+            <td class="check">✓</td>
+          </tr>
+          <tr>
+            <td>Mi equipo</td>
+            <td class="check">✓</td>
+            <td class="check">✓</td>
+          </tr>
+          <tr>
+            <td>Mis servicios</td>
+            <td class="check">✓</td>
+            <td class="check">✓</td>
+          </tr>
+          <tr>
+            <td>Mis sucursales</td>
+            <td class="check">✓</td>
+            <td class="check">✓</td>
+          </tr>
+          <tr>
+            <td>Mis clientes</td>
+            <td class="check">✓</td>
+            <td class="check">✓</td>
+          </tr>
+          <tr style="background:var(--color-error-bg);">
+            <td style="color:var(--color-error); font-weight:var(--font-semibold);">Cobros</td>
+            <td class="check">✓</td>
+            <td class="cross">✗</td>
+          </tr>
+          <tr style="background:var(--color-error-bg);">
+            <td style="color:var(--color-error); font-weight:var(--font-semibold);">Billing</td>
+            <td class="check">✓</td>
+            <td class="cross">✗</td>
+          </tr>
+          <tr>
+            <td>Configuración</td>
+            <td class="check">✓</td>
+            <td class="check">✓</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="demo-note" style="max-width:340px;">
+      Los ítems en rojo son los que el SUPERVISOR no puede ver. Esta diferencia es un
+      requisito de producto cerrado: el supervisor ayuda a gestionar el negocio operativamente
+      pero NO tiene acceso a información financiera (cobros a clientes ni facturación VINDA).
+    </div>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+</script>
+
+<!-- ENTREGA
+[DECISIONES ESTÉTICAS FUERA DE TOKENS VINDA]
+- La tabla comparativa usa colores de var(--color-error-bg) y var(--color-error) para las filas
+  de ítems ausentes — tokens existentes, sin hex hardcodeado.
+- La tabla comparativa es un componente de documentación/showcase, no un componente de producción.
+
+[DATOS FICTICIOS USADOS]
+- Supervisor logueado: Martín Sosa (guion §1 — Supervisor, Espacio Mente Plena)
+  Iniciales: MS. Rol en footer: "Supervisor · Espacio Mente Plena"
+
+[ASUNCIONES QUE TOMÉ]
+- El supervisor ve los mismos ítems que el dueño EXCEPTO Cobros y Billing.
+  Esto es la restricción de negocio clave documentada en el PLAN_MAESTRO_DESIGN y el brief.
+- La sección label es "Mi Negocio" — idéntica al dueño, porque el supervisor gestiona la empresa.
+- El ítem "Configuración" del supervisor se llama igual que el del dueño ("Configuración")
+  sin el "empresa" — en producción puede limitarse a configuraciones sin impacto financiero.
+  Esto es una asunción — si hay tab específica de configuración para supervisores, reportar al CEO.
+- El supervisor puede invitar SOLO profesionales, no supervisores (flujos-criticos §3.1:
+  "¿Qué rol tendrá esta persona? Solo visible para OWNER — supervisores no ven selector").
+  Esto no afecta el sidebar visual, pero es contexto para el ítem "Mi equipo".
+
+[COMPONENTES NUEVOS CREADOS]
+- .demo-comparison (tabla comparativa) — componente de documentación/showcase únicamente.
+  NO es un componente de producción. Se usa para validar visualmente la diferencia de roles.
+-->
+
+</body>
+</html>

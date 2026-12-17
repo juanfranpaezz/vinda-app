@@ -1,0 +1,168 @@
+/**
+ * BookingSuccessTentative.css — V1.0 Laura SIN cobro VINDA (2026-05-22)
+ *
+ * Pantalla emocional crítica (ver JSX header). Convenciones:
+ * - Design tokens var(--*) — NO hex hardcoded
+ * - text-align center para la sección hero (icon + título)
+ * - Background sutil (--color-success-bg) para reforzar "recibido OK" sin gritar
+ * - Mobile responsive
+ */
+
+.booking-success-tentative {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+}
+
+/* Icono check — SVG hereda currentColor.
+   color-success da la señal visual de "OK recibido" sin ser estridente. */
+.booking-success-tentative__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-full);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  margin-bottom: var(--space-2);
+}
+
+/* [UX-LOCK] Título grande (text-2xl) — la clienta debe ver INMEDIATO que algo positivo
+   pasó. No es el momento de letra chica. */
+.booking-success-tentative__title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+  line-height: var(--leading-tight);
+}
+
+.booking-success-tentative__subtitle {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-normal);
+  max-width: 50ch;
+}
+
+/* Detalles de la reserva — card sutil con borde para diferenciar del texto narrativo */
+.booking-success-tentative__details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 480px;
+  margin: var(--space-4) 0 0 0;
+  padding: var(--space-4);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.booking-success-tentative__detail-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  text-align: left;
+  /* Cada fila tiene su separador sutil, excepto la última */
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.booking-success-tentative__detail-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.booking-success-tentative__detail-label {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  font-weight: var(--font-medium);
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.booking-success-tentative__detail-value {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--color-text);
+  font-weight: var(--font-medium);
+  text-align: right;
+}
+
+/* Speech del owner — texto narrativo, párrafo cómodo de leer */
+.booking-success-tentative__speech {
+  width: 100%;
+  max-width: 580px;
+  margin-top: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-info-bg);
+  border-left: 3px solid var(--color-info);
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+
+.booking-success-tentative__speech p {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--color-text);
+  line-height: var(--leading-relaxed);
+  white-space: pre-wrap; /* preserva los párrafos que escribió el owner */
+}
+
+/* Coordinador/a — info de continuidad humana */
+.booking-success-tentative__coordinator {
+  width: 100%;
+  max-width: 580px;
+  margin-top: var(--space-2);
+  text-align: center;
+}
+
+.booking-success-tentative__coordinator-text {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-normal);
+}
+
+.booking-success-tentative__coordinator-wa {
+  color: var(--color-text);
+  font-weight: var(--font-medium);
+  white-space: nowrap; /* el número no debe romper a media línea */
+}
+
+/* Mobile responsive — 375px breakpoint */
+@media (max-width: 480px) {
+  .booking-success-tentative {
+    padding: var(--space-4) var(--space-2);
+  }
+
+  .booking-success-tentative__icon {
+    width: 64px;
+    height: 64px;
+  }
+
+  .booking-success-tentative__title {
+    font-size: var(--text-xl);
+  }
+
+  .booking-success-tentative__detail-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+
+  .booking-success-tentative__detail-value {
+    text-align: left;
+  }
+
+  .booking-success-tentative__speech {
+    padding: var(--space-3) var(--space-4);
+  }
+}

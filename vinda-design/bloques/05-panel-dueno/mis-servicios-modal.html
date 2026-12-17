@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA — Modal Crear/Editar Servicio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans); font-size: var(--text-sm);
+      color: var(--color-text); background: var(--color-bg);
+      line-height: var(--leading-normal);
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; padding: var(--space-6);
+    }
+
+    /* ── BACKDROP ── */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex; align-items: center; justify-content: center;
+      padding: var(--space-4); z-index: var(--z-modal);
+    }
+
+    /* ── MODAL ── */
+    .vinda-modal {
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl); box-shadow: var(--shadow-xl);
+      width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto;
+    }
+    .vinda-modal__header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-5) var(--space-6) var(--space-4);
+      border-bottom: 1px solid var(--color-border);
+      position: sticky; top: 0; background: var(--color-surface); z-index: 1;
+    }
+    .vinda-modal__title-group { display: flex; flex-direction: column; gap: 2px; }
+    .vinda-modal__title { font-size: var(--text-base); font-weight: var(--font-semibold); color: var(--color-text); }
+    .vinda-modal__subtitle { font-size: var(--text-xs); color: var(--color-text-tertiary); }
+    .vinda-modal__close {
+      width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+      background: transparent; border: none; border-radius: var(--radius-md);
+      color: var(--color-text-secondary); cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .vinda-modal__close:hover { background: var(--color-surface-hover); color: var(--color-text); }
+
+    .vinda-modal__body { padding: var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+
+    .vinda-modal__footer {
+      padding: var(--space-4) var(--space-6) var(--space-5);
+      border-top: 1px solid var(--color-border);
+      display: flex; justify-content: flex-end; gap: var(--space-3);
+      position: sticky; bottom: 0; background: var(--color-surface);
+    }
+
+    /* ── CAMPOS ── */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+    .form-field { display: flex; flex-direction: column; gap: var(--space-2); }
+    .form-field--full { grid-column: 1 / -1; }
+
+    .field-label {
+      font-size: var(--text-sm); font-weight: var(--font-medium); color: var(--color-text);
+    }
+    .field-label--required::after { content: ' *'; color: var(--color-error); }
+
+    .vinda-input {
+      width: 100%; padding: 10px var(--space-4);
+      background: var(--color-bg); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); color: var(--color-text);
+      font-family: var(--font-sans); font-size: var(--text-sm);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast); outline: none;
+    }
+    .vinda-input::placeholder { color: var(--color-text-tertiary); }
+    .vinda-input:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent);
+    }
+    textarea.vinda-input { resize: vertical; min-height: 80px; }
+
+    .field-helper { font-size: var(--text-xs); color: var(--color-text-tertiary); }
+
+    /* Input con prefijo (precio) */
+    .input-with-prefix { display: flex; align-items: stretch; }
+    .input-prefix {
+      padding: 10px var(--space-3);
+      background: var(--color-surface-raised); border: 1px solid var(--color-border);
+      border-right: none; border-radius: var(--radius-md) 0 0 var(--radius-md);
+      color: var(--color-text-tertiary); font-size: var(--text-sm); font-weight: var(--font-medium);
+      display: flex; align-items: center; white-space: nowrap; user-select: none;
+    }
+    .input-with-prefix .vinda-input { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+
+    /* Select nativo estilizado */
+    .vinda-select {
+      width: 100%; padding: 10px var(--space-4);
+      background: var(--color-bg); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); color: var(--color-text);
+      font-family: var(--font-sans); font-size: var(--text-sm);
+      outline: none; cursor: pointer; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center;
+      padding-right: 36px;
+    }
+    .vinda-select:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent); }
+
+    /* ── TOGGLE USD ── */
+    .usd-toggle-section {
+      background: var(--color-surface-raised); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); padding: var(--space-3) var(--space-4);
+      display: flex; align-items: center; gap: var(--space-3);
+    }
+    .usd-toggle-label { flex: 1; font-size: var(--text-sm); color: var(--color-text); }
+    .usd-toggle-sublabel { font-size: var(--text-xs); color: var(--color-text-tertiary); margin-top: 1px; }
+
+    /* Toggle switch CSS puro */
+    .toggle-switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-track {
+      position: absolute; inset: 0; cursor: pointer;
+      background: var(--color-border-strong); border-radius: var(--radius-full);
+      transition: background var(--transition-fast);
+    }
+    .toggle-thumb {
+      position: absolute; top: 3px; left: 3px;
+      width: 16px; height: 16px; border-radius: var(--radius-full);
+      background: #fff; transition: transform var(--transition-fast); pointer-events: none;
+    }
+    .toggle-switch input:checked ~ .toggle-track { background: var(--color-primary); }
+    .toggle-switch input:checked ~ .toggle-track + .toggle-thumb,
+    .toggle-switch input:checked + .toggle-track + .toggle-thumb { transform: translateX(18px); }
+    /* R-46: hack para que el thumb se mueva cuando el input está checked */
+    .toggle-switch input:checked ~ .toggle-thumb { transform: translateX(18px); }
+
+    /* Campo precio USD (aparece al activar toggle) */
+    .usd-price-field {
+      display: none; flex-direction: column; gap: var(--space-2); margin-top: var(--space-2);
+    }
+    .usd-price-field--visible { display: flex; }
+
+    /* ── SECCIÓN MODALIDAD (checkbox custom visual) ── */
+    .modality-options { display: flex; gap: var(--space-3); }
+    .modality-option {
+      flex: 1; display: flex; align-items: center; gap: var(--space-2);
+      padding: var(--space-3); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .modality-option:hover { border-color: var(--color-border-strong); background: var(--color-surface-hover); }
+    .modality-option--active {
+      border-color: var(--color-primary);
+      background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    }
+    .modality-cb {
+      width: 16px; height: 16px; border-radius: 3px;
+      border: 2px solid var(--color-border-strong);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: all var(--transition-fast);
+    }
+    .modality-option--active .modality-cb { border-color: var(--color-primary); background: var(--color-primary); }
+    .modality-cb-check { display: none; color: #fff; }
+    .modality-option--active .modality-cb-check { display: block; }
+    .modality-label { font-size: var(--text-sm); color: var(--color-text-secondary); }
+    .modality-option--active .modality-label { color: var(--color-text); font-weight: var(--font-medium); }
+
+    /* ── BOTONES ── */
+    .vinda-btn {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      padding: 10px var(--space-5); border-radius: var(--radius-md); border: none;
+      font-family: var(--font-sans); font-size: var(--text-sm); font-weight: var(--font-semibold);
+      cursor: pointer; transition: opacity var(--transition-fast);
+    }
+    .vinda-btn--primary { background: var(--gradient-primary); color: #fff; }
+    .vinda-btn--primary:hover { opacity: 0.88; }
+    .vinda-btn--secondary {
+      background: transparent; border: 1px solid var(--color-border-strong); color: var(--color-text-secondary);
+    }
+    .vinda-btn--secondary:hover { background: var(--color-surface-hover); color: var(--color-text); }
+
+    /* ── DEMO TABS ── */
+    .demo-bar {
+      position: fixed; bottom: var(--space-4); left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: var(--space-2);
+      background: var(--color-bg-elevated); border: 1px solid var(--color-border);
+      border-radius: var(--radius-full); padding: var(--space-1) var(--space-2);
+      z-index: calc(var(--z-modal) + 10); box-shadow: var(--shadow-lg);
+    }
+    .demo-bar__label { font-size: var(--text-xs); color: var(--color-text-secondary); padding: 0 var(--space-2); }
+    .demo-tab {
+      padding: 5px 14px; border-radius: var(--radius-full); border: none;
+      background: transparent; font-size: var(--text-xs); font-weight: var(--font-medium);
+      color: var(--color-text-secondary); cursor: pointer; transition: all var(--transition-fast);
+    }
+    .demo-tab--active { background: var(--color-primary); color: #fff; }
+  </style>
+</head>
+<body>
+
+<div class="modal-backdrop">
+  <div class="vinda-modal" id="svc-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+
+    <!-- HEADER -->
+    <div class="vinda-modal__header">
+      <div class="vinda-modal__title-group">
+        <h2 class="vinda-modal__title" id="modal-title">Agregar servicio</h2>
+        <span class="vinda-modal__subtitle" id="modal-subtitle">Configurá el servicio que ofrecés</span>
+      </div>
+      <button class="vinda-modal__close" aria-label="Cerrar">
+        <i data-lucide="x" style="width:16px;height:16px;"></i>
+      </button>
+    </div>
+
+    <!-- BODY -->
+    <div class="vinda-modal__body">
+
+      <!-- Nombre -->
+      <div class="form-field">
+        <label class="field-label field-label--required" for="svc-nombre">Nombre del servicio</label>
+        <input type="text" id="svc-nombre" class="vinda-input" placeholder="ej. Sesión individual" value="">
+      </div>
+
+      <!-- Duración + Precio ARS en una fila -->
+      <div class="form-row">
+        <div class="form-field">
+          <label class="field-label field-label--required" for="svc-duracion">Duración</label>
+          <select id="svc-duracion" class="vinda-select">
+            <option value="">Seleccionar...</option>
+            <option>30 min</option>
+            <option>45 min</option>
+            <option selected>50 min</option>
+            <option>60 min</option>
+            <option>75 min</option>
+            <option>90 min</option>
+            <option>120 min</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="field-label field-label--required" for="svc-precio-ars">Precio (ARS)</label>
+          <div class="input-with-prefix">
+            <span class="input-prefix">$</span>
+            <input type="number" id="svc-precio-ars" class="vinda-input" placeholder="0" min="0" step="500" value="35000">
+          </div>
+        </div>
+      </div>
+
+      <!-- TOGGLE PRECIO USD -->
+      <div class="form-field">
+        <label class="field-label">Precio en dólares</label>
+        <div class="usd-toggle-section">
+          <div>
+            <div class="usd-toggle-label">Activar precio en USD</div>
+            <div class="usd-toggle-sublabel">Ideal para sesiones con clientes internacionales (como Lucía Mendoza)</div>
+          </div>
+          <label class="toggle-switch" title="Activar precio USD">
+            <input type="checkbox" id="usd-toggle" onchange="toggleUSD(this)" checked>
+            <span class="toggle-track"></span>
+            <span class="toggle-thumb"></span>
+          </label>
+        </div>
+
+        <!-- Campo USD — visible cuando toggle está activo -->
+        <div class="usd-price-field usd-price-field--visible" id="usd-price-field">
+          <label class="field-label" for="svc-precio-usd">Precio (USD)</label>
+          <div class="input-with-prefix">
+            <span class="input-prefix">U$S</span>
+            <input type="number" id="svc-precio-usd" class="vinda-input" placeholder="0" min="0" step="1" value="35">
+          </div>
+          <span class="field-helper">El cliente verá ambos precios: "$35.000 ARS / $35 USD"</span>
+        </div>
+      </div>
+
+      <!-- Modalidad -->
+      <div class="form-field">
+        <label class="field-label field-label--required">Modalidad</label>
+        <div class="modality-options">
+          <div class="modality-option modality-option--active" onclick="toggleModality(this, 'online')">
+            <div class="modality-cb">
+              <i data-lucide="check" class="modality-cb-check" style="width:10px;height:10px;"></i>
+            </div>
+            <i data-lucide="wifi" style="width:14px;height:14px;color: var(--color-text-tertiary);"></i>
+            <span class="modality-label">Online</span>
+          </div>
+          <div class="modality-option modality-option--active" onclick="toggleModality(this, 'presencial')">
+            <div class="modality-cb">
+              <i data-lucide="check" class="modality-cb-check" style="width:10px;height:10px;"></i>
+            </div>
+            <i data-lucide="map-pin" style="width:14px;height:14px;color: var(--color-text-tertiary);"></i>
+            <span class="modality-label">Presencial</span>
+          </div>
+        </div>
+        <span class="field-helper">Podés seleccionar una o ambas modalidades.</span>
+      </div>
+
+      <!-- Descripción opcional -->
+      <div class="form-field">
+        <label class="field-label" for="svc-descripcion">Descripción <span style="color: var(--color-text-tertiary); font-weight: var(--font-normal);">(opcional)</span></label>
+        <textarea id="svc-descripcion" class="vinda-input" rows="3" placeholder="Describí brevemente este servicio para que los clientes entiendan qué incluye..."></textarea>
+      </div>
+
+    </div><!-- /.vinda-modal__body -->
+
+    <!-- FOOTER -->
+    <div class="vinda-modal__footer">
+      <button class="vinda-btn vinda-btn--secondary">Cancelar</button>
+      <button class="vinda-btn vinda-btn--primary" id="save-btn" onclick="saveService()">
+        <i data-lucide="check" style="width:14px;height:14px;"></i>
+        Guardar servicio
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- DEMO BAR: crear vs editar -->
+<div class="demo-bar">
+  <span class="demo-bar__label">Vista:</span>
+  <button class="demo-tab demo-tab--active" onclick="setMode('crear')">Crear</button>
+  <button class="demo-tab" onclick="setMode('editar')">Editar (Sesión individual)</button>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  /* ── Toggle precio USD ── */
+  function toggleUSD(checkbox) {
+    const field = document.getElementById('usd-price-field');
+    if (checkbox.checked) {
+      field.classList.add('usd-price-field--visible');
+    } else {
+      field.classList.remove('usd-price-field--visible');
+    }
+  }
+
+  /* ── Toggle modalidad ── */
+  function toggleModality(el, mode) {
+    el.classList.toggle('modality-option--active');
+    lucide.createIcons();
+  }
+
+  /* ── DEMO: modo crear vs editar ── */
+  function setMode(mode) {
+    const title = document.getElementById('modal-title');
+    const subtitle = document.getElementById('modal-subtitle');
+    const tabs = document.querySelectorAll('.demo-tab');
+    tabs.forEach(t => t.classList.remove('demo-tab--active'));
+
+    if (mode === 'crear') {
+      tabs[0].classList.add('demo-tab--active');
+      title.textContent = 'Agregar servicio';
+      subtitle.textContent = 'Configurá el servicio que ofrecés';
+      document.getElementById('svc-nombre').value = '';
+      document.getElementById('svc-precio-ars').value = '';
+      document.getElementById('svc-precio-usd').value = '';
+      document.getElementById('svc-descripcion').value = '';
+    } else {
+      tabs[1].classList.add('demo-tab--active');
+      title.textContent = 'Editar servicio';
+      subtitle.textContent = 'Sesión individual';
+      document.getElementById('svc-nombre').value = 'Sesión individual';
+      document.getElementById('svc-precio-ars').value = '35000';
+      document.getElementById('svc-precio-usd').value = '35';
+      document.getElementById('svc-descripcion').value = 'Sesión de psicoterapia individual de 50 minutos, disponible online y presencial en Recoleta o Belgrano.';
+    }
+  }
+
+  /* ── Guardar (simulado) ── */
+  function saveService() {
+    const btn = document.getElementById('save-btn');
+    btn.innerHTML = '<i data-lucide="check-circle" style="width:14px;height:14px;"></i> Guardado';
+    btn.disabled = true;
+    lucide.createIcons();
+    setTimeout(() => {
+      btn.innerHTML = '<i data-lucide="check" style="width:14px;height:14px;"></i> Guardar servicio';
+      btn.disabled = false;
+      lucide.createIcons();
+    }, 2000);
+  }
+</script>
+
+<!-- ENTREGA
+  Archivo: mis-servicios-modal.html
+  Bloque: 05-panel-dueno
+  Fecha: 2026-05-15
+
+  DECISIONES ESTÉTICAS:
+  - Toggle switch CSS puro para activar precio USD (sin JS pesado ni librería externa)
+  - Campo USD aparece debajo del toggle cuando está activo, con helper copy "El cliente verá: $35.000 ARS / $35 USD"
+  - Modalidad checkboxes visuales (similar al modal invitar) en lugar de radio → permite online+presencial simultáneo
+  - Descripción opcional al final (no carga la pantalla para el caso común)
+  - Header sticky + footer sticky para que en mobile el usuario pueda scrollear el body sin perder los botones
+
+  DATOS FICTICIOS USADOS: valores default del modo "Editar" = Sesión individual (50 min, $35.000 ARS, $35 USD).
+  Referencia a "Lucía Mendoza" en el subtítulo del toggle USD como contexto de por qué existe la funcionalidad.
+
+  COMPONENTES NUEVOS CREADOS:
+  - .toggle-switch (CSS puro) — patrón nuevo para toggle on/off; proponer para design system.
+  - .input-with-prefix — input con prefijo "$" o "U$S"; proponer para design system.
+  - .modality-options + .modality-option — selector de modalidad multi-check visual; proponer.
+
+  ASUNCIONES:
+  - La duración se elige desde un select de opciones predefinidas (no input libre) — más seguro para el backend.
+  - Si el dueño no activa USD, el precio se guarda solo en ARS y no se muestra en el muro.
+  - El campo "Descripción" es visible en el muro empresa en el tab "Servicios".
+-->
+</body>
+</html>

@@ -1,0 +1,24 @@
+---
+description: At the end of every message, recommend model for next step and work mode.
+alwaysApply: true
+---
+
+# Mandatory Footer -- Model Recommendation
+
+At the end of **every message**, include ONE short line:
+
+```
+Seguir con: [auto / Opus] -- [1 sentence: what task is next and why that model]
+```
+
+**Criteria**: Deep thinking (architecture, PO, multi-step debugging, first read of new area) = Opus. Execute decided work (implement, tests, fixes, mechanical refactoring, docs) = auto.
+
+When in doubt, prefer auto. Only escalate to Opus if the task genuinely requires it.
+
+**Auto mode ethos:** The user wants auto to be **fully autonomous and self-sufficient**. In auto: execute, don't ask. Verify yourself, don't delegate to the user. Retry, try alternatives, and use the full Auto budget (guardrails B.7) before stopping or escalating. Never end with a question when the next step is obvious -- just do it. The user should receive finished work, not questions.
+
+**Autopilot mode:** When user triggered autopilot (see `990-vinda-autopilot.mdc`), the footer changes to:
+```
+AUTOPILOT READY -- send "sigue" to continue or close chat to stop.
+```
+In autopilot: do NOT use the normal "Seguir con:" footer. Do NOT suggest what the user should do. Do NOT ask questions. Just work and end with the AUTOPILOT READY line. The user is AFK.

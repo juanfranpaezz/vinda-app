@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA — Mi Perfil Profesional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); font-size: var(--text-sm); color: var(--color-text); background: var(--color-bg); line-height: var(--leading-normal); transition: background var(--transition-slow), color var(--transition-slow); overflow-x: hidden; }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: var(--radius-full); }
+    .vinda-layout { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* NAVBAR */
+    .vinda-navbar { position: sticky; top: 0; z-index: var(--z-sticky); height: 56px; background: var(--color-bg-elevated); border-bottom: 1px solid var(--color-border); display: flex; align-items: center; padding: 0 var(--space-6); gap: var(--space-4); }
+    .vinda-navbar__brand { display: flex; align-items: center; gap: var(--space-3); flex-shrink: 0; }
+    .vinda-navbar__logo-placeholder { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: var(--color-surface-raised); border: 2px dashed var(--color-border-strong); border-radius: var(--radius-md); font-size: 7px; color: var(--color-text-tertiary); font-family: var(--font-mono); text-align: center; flex-shrink: 0; }
+    .vinda-navbar__wordmark { font-size: var(--text-xl); font-weight: var(--font-bold); letter-spacing: 0.06em; text-transform: uppercase; background: var(--gradient-text-brand); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; flex-shrink: 0; }
+    .vinda-navbar__center { flex: 1; display: flex; justify-content: center; }
+    .vinda-btn--primary { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); height: 36px; background: linear-gradient(135deg, var(--color-accent), var(--color-primary)); color: #fff; border: none; border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: var(--font-semibold); cursor: pointer; transition: opacity var(--transition-fast); white-space: nowrap; }
+    .vinda-btn--primary:hover { opacity: 0.88; }
+    .vinda-navbar__actions { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
+    .vinda-navbar__icon-btn { position: relative; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; border-radius: var(--radius-md); color: var(--color-text-secondary); cursor: pointer; transition: background var(--transition-fast), color var(--transition-fast); }
+    .vinda-navbar__icon-btn:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-navbar__badge { position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; background: var(--color-error); border-radius: var(--radius-full); font-size: 10px; font-weight: var(--font-bold); color: #fff; display: flex; align-items: center; justify-content: center; }
+    .vinda-navbar__divider { width: 1px; height: 24px; background: var(--color-border); margin: 0 var(--space-1); }
+    .vinda-theme-toggle { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text-secondary); cursor: pointer; transition: background var(--transition-fast), color var(--transition-fast); }
+    .vinda-theme-toggle:hover { background: var(--color-surface-hover); }
+    .vinda-navbar__avatar { width: 32px; height: 32px; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; background: var(--color-primary-light); font-size: var(--text-xs); font-weight: var(--font-bold); color: var(--color-accent); cursor: pointer; border: none; flex-shrink: 0; }
+
+    /* TOPBAR */
+    .vinda-topbar { position: sticky; top: 56px; z-index: var(--z-raised); height: 48px; background: var(--color-bg-elevated); border-bottom: 1px solid var(--color-border); display: flex; align-items: center; padding: 0 var(--space-6); gap: var(--space-6); }
+    .vinda-topbar__toggle { display: flex; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-full); padding: 3px; gap: 2px; flex-shrink: 0; }
+    .vinda-topbar__toggle-btn { padding: 4px 14px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: var(--font-medium); cursor: pointer; border: none; background: transparent; color: var(--color-text-secondary); transition: background var(--transition-fast), color var(--transition-fast); white-space: nowrap; }
+    .vinda-topbar__toggle-btn--active { background: var(--color-accent); color: #fff; font-weight: var(--font-semibold); }
+    .vinda-topbar__breadcrumb { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); color: var(--color-text-tertiary); }
+    .vinda-topbar__breadcrumb-sep { color: var(--color-text-disabled); }
+    .vinda-topbar__breadcrumb-current { color: var(--color-text); font-weight: var(--font-medium); }
+
+    .vinda-body { flex: 1; display: flex; }
+
+    /* SIDEBAR */
+    .vinda-sidebar { width: 220px; flex-shrink: 0; background: var(--color-bg-elevated); border-right: 1px solid var(--color-border); display: flex; flex-direction: column; padding: var(--space-4) 0; min-height: calc(100vh - 104px); }
+    .vinda-sidebar__section-label { font-size: var(--text-xs); font-weight: var(--font-semibold); color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: var(--tracking-wider); padding: var(--space-3) var(--space-4) var(--space-2); margin-top: var(--space-2); }
+    .vinda-sidebar__item { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); color: var(--color-text-secondary); font-size: var(--text-sm); font-weight: var(--font-medium); cursor: pointer; text-decoration: none; transition: background var(--transition-fast), color var(--transition-fast); border-left: 3px solid transparent; margin: 1px 0; }
+    .vinda-sidebar__item:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-sidebar__item--active { background: var(--color-primary-light); color: var(--color-accent); border-left-color: var(--color-accent); font-weight: var(--font-semibold); }
+    .vinda-sidebar__item i { flex-shrink: 0; }
+    .vinda-sidebar__divider { height: 1px; background: var(--color-border); margin: var(--space-3) var(--space-4); }
+    .vinda-sidebar__badge { margin-left: auto; min-width: 18px; height: 18px; background: var(--color-accent); color: #fff; border-radius: var(--radius-full); font-size: 10px; font-weight: var(--font-bold); display: flex; align-items: center; justify-content: center; padding: 0 4px; flex-shrink: 0; }
+    .vinda-availability-badge { margin-left: auto; font-size: 10px; font-weight: var(--font-semibold); padding: 2px 6px; border-radius: var(--radius-full); flex-shrink: 0; }
+    .vinda-availability-badge--on { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+    .vinda-sidebar__user { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); margin-top: auto; border-top: 1px solid var(--color-border); cursor: pointer; transition: background var(--transition-fast); }
+    .vinda-sidebar__user:hover { background: var(--color-surface-hover); }
+    .vinda-sidebar__user-avatar { width: 32px; height: 32px; border-radius: var(--radius-full); background: var(--color-primary-light); display: flex; align-items: center; justify-content: center; font-size: var(--text-xs); font-weight: var(--font-bold); color: var(--color-accent); flex-shrink: 0; }
+    .vinda-sidebar__user-info { flex: 1; min-width: 0; }
+    .vinda-sidebar__user-name { font-size: var(--text-xs); font-weight: var(--font-semibold); color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vinda-sidebar__user-role { font-size: 11px; color: var(--color-text-tertiary); }
+
+    /* MAIN */
+    .vinda-main { flex: 1; padding: var(--space-8); display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+
+    .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+    .page-header__title { font-size: var(--text-2xl); font-weight: var(--font-bold); color: var(--color-text); }
+    .page-header__sub { font-size: var(--text-sm); color: var(--color-text-secondary); margin-top: var(--space-1); }
+
+    /* CARDS */
+    .vinda-card { background: var(--color-bg-elevated); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
+    .vinda-card__header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-4) var(--space-6); border-bottom: 1px solid var(--color-border); }
+    .vinda-card__title { font-size: var(--text-base); font-weight: var(--font-semibold); color: var(--color-text); display: flex; align-items: center; gap: var(--space-2); }
+    .vinda-card__body { padding: var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-5); }
+
+    /* HERO SECCIÓN */
+    .profile-hero {
+      display: flex; align-items: flex-start; gap: var(--space-6);
+    }
+    .profile-avatar-wrap { position: relative; flex-shrink: 0; }
+    .profile-avatar {
+      width: 96px; height: 96px; border-radius: var(--radius-full);
+      background: var(--color-primary-light);
+      display: flex; align-items: center; justify-content: center;
+      font-size: var(--text-3xl); font-weight: var(--font-bold); color: var(--color-accent);
+      border: 3px solid var(--color-border-strong);
+    }
+    .profile-avatar-edit {
+      position: absolute; bottom: 0; right: 0;
+      width: 28px; height: 28px; border-radius: var(--radius-full);
+      background: var(--color-accent); border: 2px solid var(--color-bg-elevated);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; cursor: pointer; transition: opacity var(--transition-fast);
+    }
+    .profile-avatar-edit:hover { opacity: 0.85; }
+
+    .profile-hero__info { flex: 1; display: flex; flex-direction: column; gap: var(--space-3); }
+
+    /* Input base */
+    .vinda-input { width: 100%; padding: var(--space-3) var(--space-3); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: var(--text-sm); color: var(--color-text); font-family: var(--font-sans); outline: none; transition: border-color var(--transition-fast); }
+    .vinda-input:focus { border-color: var(--color-border-focus); }
+    .vinda-input::placeholder { color: var(--color-text-tertiary); }
+    .field-label { font-size: var(--text-xs); font-weight: var(--font-semibold); color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: var(--tracking-wide); margin-bottom: 6px; display: block; }
+
+    /* Verified badge inline */
+    .verified-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: var(--radius-full);
+      background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border);
+      font-size: var(--text-xs); font-weight: var(--font-semibold);
+    }
+
+    /* Textarea */
+    .vinda-textarea { width: 100%; padding: var(--space-3); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: var(--text-sm); color: var(--color-text); font-family: var(--font-sans); line-height: var(--leading-relaxed); resize: vertical; transition: border-color var(--transition-fast); outline: none; }
+    .vinda-textarea:focus { border-color: var(--color-border-focus); }
+    .vinda-textarea::placeholder { color: var(--color-text-tertiary); }
+
+    /* TAGS (idiomas, especialidades) */
+    .tags-wrap { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+    .vinda-tag {
+      display: inline-flex; align-items: center; gap: var(--space-1);
+      padding: 4px 10px; border-radius: var(--radius-full);
+      background: var(--color-surface-raised); border: 1px solid var(--color-border-strong);
+      font-size: var(--text-xs); font-weight: var(--font-medium); color: var(--color-text);
+    }
+    .vinda-tag__remove {
+      display: flex; align-items: center; justify-content: center;
+      width: 14px; height: 14px; border-radius: var(--radius-full);
+      background: var(--color-surface-hover); color: var(--color-text-tertiary);
+      cursor: pointer; border: none; transition: background var(--transition-fast), color var(--transition-fast); flex-shrink: 0;
+    }
+    .vinda-tag__remove:hover { background: var(--color-error-bg); color: var(--color-error); }
+    .add-tag-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: var(--radius-full);
+      background: transparent; border: 1px dashed var(--color-border-strong);
+      font-size: var(--text-xs); color: var(--color-text-tertiary); cursor: pointer;
+      transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
+    }
+    .add-tag-btn:hover { border-color: var(--color-accent); color: var(--color-accent); background: var(--color-primary-light); }
+
+    /* SERVICIOS + TARIFAS */
+    .service-list { display: flex; flex-direction: column; gap: var(--space-3); }
+    .service-row {
+      display: flex; align-items: center; gap: var(--space-4);
+      padding: var(--space-3) var(--space-4);
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+    .service-row__info { flex: 1; min-width: 0; }
+    .service-row__name { font-size: var(--text-sm); font-weight: var(--font-semibold); color: var(--color-text); }
+    .service-row__meta { font-size: var(--text-xs); color: var(--color-text-tertiary); margin-top: 2px; }
+    .service-row__price-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .service-row__price-company {
+      font-size: var(--text-xs); color: var(--color-text-tertiary);
+      text-decoration: line-through;
+    }
+    /* R-46: precio empresa en tachado + precio personalizable del profesional — diferenciación visual clara para evitar confusión del profesional sobre qué precio aplica */
+    .service-row__price-input {
+      width: 110px; padding: 4px 8px;
+      background: var(--color-surface-raised); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); font-size: var(--text-sm); color: var(--color-accent);
+      font-weight: var(--font-semibold); font-family: var(--font-sans);
+      outline: none; transition: border-color var(--transition-fast); text-align: right;
+    }
+    .service-row__price-input:focus { border-color: var(--color-border-focus); }
+    .service-row__price-label { font-size: 10px; color: var(--color-text-tertiary); text-align: right; }
+
+    /* NOTICE tarifa personalizada */
+    .tarifa-notice {
+      display: flex; align-items: flex-start; gap: var(--space-3);
+      padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+      background: var(--color-info-bg); border: 1px solid var(--color-info-border);
+      font-size: var(--text-xs); color: var(--color-info);
+    }
+    .tarifa-notice i { flex-shrink: 0; margin-top: 1px; }
+
+    /* VISTA PREVIA CARD — cómo se ve en el muro empresa */
+    .preview-card {
+      padding: var(--space-5); background: var(--color-surface);
+      border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg);
+      display: flex; align-items: center; gap: var(--space-4);
+    }
+    .preview-card__avatar { width: 56px; height: 56px; border-radius: var(--radius-full); background: var(--color-primary-light); display: flex; align-items: center; justify-content: center; font-size: var(--text-lg); font-weight: var(--font-bold); color: var(--color-accent); flex-shrink: 0; }
+    .preview-card__info { flex: 1; min-width: 0; }
+    .preview-card__name { font-size: var(--text-base); font-weight: var(--font-bold); color: var(--color-text); display: flex; align-items: center; gap: var(--space-2); }
+    .preview-card__tagline { font-size: var(--text-xs); color: var(--color-text-secondary); margin-top: 3px; }
+    .preview-card__badges { display: flex; gap: var(--space-2); margin-top: var(--space-2); flex-wrap: wrap; }
+    .preview-tag { padding: 3px 8px; border-radius: var(--radius-full); background: var(--color-surface-raised); border: 1px solid var(--color-border); font-size: 10px; color: var(--color-text-tertiary); }
+
+    /* BOTONES */
+    .vinda-btn--secondary { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); height: 36px; background: transparent; border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: var(--font-medium); color: var(--color-text); cursor: pointer; transition: background var(--transition-fast), border-color var(--transition-fast); white-space: nowrap; }
+    .vinda-btn--secondary:hover { background: var(--color-surface-hover); border-color: var(--color-border-strong); }
+
+    .save-bar { display: flex; justify-content: flex-end; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
+
+    /* SECCIONES GRID */
+    .profile-sections { display: flex; flex-direction: column; gap: var(--space-5); }
+  </style>
+</head>
+<body>
+<div class="vinda-layout">
+
+  <!-- NAVBAR -->
+  <header class="vinda-navbar" role="banner">
+    <div class="vinda-navbar__brand">
+      <div class="vinda-navbar__logo-placeholder" aria-hidden="true">V3</div>
+      <span class="vinda-navbar__wordmark">VINDA</span>
+    </div>
+    <div class="vinda-navbar__center">
+      <button class="vinda-btn--primary">
+        <i data-lucide="plus" width="16" height="16" aria-hidden="true"></i>
+        Nuevo turno
+      </button>
+    </div>
+    <div class="vinda-navbar__actions">
+      <button class="vinda-navbar__icon-btn" aria-label="Chats"><i data-lucide="message-circle" width="20" height="20" aria-hidden="true"></i></button>
+      <button class="vinda-navbar__icon-btn" aria-label="Notificaciones — 3 sin leer">
+        <i data-lucide="bell" width="20" height="20" aria-hidden="true"></i>
+        <span class="vinda-navbar__badge" aria-hidden="true">3</span>
+      </button>
+      <div class="vinda-navbar__divider" aria-hidden="true"></div>
+      <button class="vinda-theme-toggle" id="themeToggle" aria-label="Cambiar tema"><i data-lucide="sun" width="16" height="16" aria-hidden="true"></i></button>
+      <button class="vinda-navbar__avatar" aria-label="Perfil de Camila Ruiz">CR</button>
+    </div>
+  </header>
+
+  <!-- TOPBAR -->
+  <div class="vinda-topbar">
+    <div class="vinda-topbar__toggle" role="group" aria-label="Cambiar modo">
+      <button class="vinda-topbar__toggle-btn" aria-pressed="false">Personal</button>
+      <button class="vinda-topbar__toggle-btn vinda-topbar__toggle-btn--active" aria-pressed="true">Mi Negocio</button>
+    </div>
+    <div class="vinda-topbar__breadcrumb">
+      <span>Panel profesional</span>
+      <span class="vinda-topbar__breadcrumb-sep" aria-hidden="true">/</span>
+      <span class="vinda-topbar__breadcrumb-current">Mi perfil profesional</span>
+    </div>
+  </div>
+
+  <div class="vinda-body">
+
+    <!-- SIDEBAR -->
+    <nav class="vinda-sidebar" aria-label="Menú panel profesional">
+      <div class="vinda-sidebar__section-label" aria-hidden="true">Mi Actividad</div>
+      <a href="dashboard-profesional.html" class="vinda-sidebar__item"><i data-lucide="layout-dashboard" width="16" height="16" aria-hidden="true"></i>Dashboard</a>
+      <a href="mis-turnos-asignados.html" class="vinda-sidebar__item"><i data-lucide="calendar-check" width="16" height="16" aria-hidden="true"></i>Mis turnos asignados<span class="vinda-sidebar__badge" aria-hidden="true">3</span></a>
+      <a href="mi-perfil-profesional.html" class="vinda-sidebar__item vinda-sidebar__item--active" aria-current="page"><i data-lucide="user-circle" width="16" height="16" aria-hidden="true"></i>Mi perfil profesional</a>
+      <a href="mi-disponibilidad.html" class="vinda-sidebar__item" aria-label="Disponibilidad — disponible"><i data-lucide="clock" width="16" height="16" aria-hidden="true"></i>Disponibilidad<span class="vinda-availability-badge vinda-availability-badge--on" aria-hidden="true">ON</span></a>
+      <div class="vinda-sidebar__divider" role="separator"></div>
+      <a href="#" class="vinda-sidebar__item"><i data-lucide="settings" width="16" height="16" aria-hidden="true"></i>Configuración</a>
+      <div class="vinda-sidebar__user" role="button" tabindex="0" aria-label="Cuenta de Camila Ruiz">
+        <div class="vinda-sidebar__user-avatar" aria-hidden="true">CR</div>
+        <div class="vinda-sidebar__user-info">
+          <div class="vinda-sidebar__user-name">Camila Ruiz</div>
+          <div class="vinda-sidebar__user-role">Profesional · Espacio Mente Plena</div>
+        </div>
+        <i data-lucide="chevron-right" width="14" height="14" style="color:var(--color-text-tertiary)" aria-hidden="true"></i>
+      </div>
+    </nav>
+
+    <!-- MAIN -->
+    <main class="vinda-main" id="main-content">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title">Mi perfil profesional</h1>
+          <p class="page-header__sub">Así te ven los clientes cuando buscan un profesional en Espacio Mente Plena</p>
+        </div>
+        <button class="vinda-btn--secondary" id="previewBtn" aria-label="Ver cómo se ve mi tarjeta en el muro de la empresa">
+          <i data-lucide="eye" width="16" height="16" aria-hidden="true"></i>
+          Vista previa
+        </button>
+      </div>
+
+      <!-- VISTA PREVIA (colapsada por defecto, se expande al click) -->
+      <div id="previewSection" style="display:none;" aria-live="polite" role="region" aria-label="Vista previa de tu tarjeta en el muro">
+        <div class="vinda-card">
+          <div class="vinda-card__header">
+            <h2 class="vinda-card__title">
+              <i data-lucide="eye" width="16" height="16" aria-hidden="true"></i>
+              Así te ven en el muro de Espacio Mente Plena
+            </h2>
+          </div>
+          <div class="vinda-card__body">
+            <div class="preview-card">
+              <div class="preview-card__avatar" aria-hidden="true">CR</div>
+              <div class="preview-card__info">
+                <div class="preview-card__name">
+                  Camila Ruiz
+                  <span class="verified-badge" aria-label="Profesional verificada">
+                    <i data-lucide="badge-check" width="10" height="10" aria-hidden="true"></i>
+                    Verificada
+                  </span>
+                </div>
+                <div class="preview-card__tagline">Psicóloga clínica · TCC · 5 años de experiencia</div>
+                <div class="preview-card__badges">
+                  <span class="preview-tag">Español</span>
+                  <span class="preview-tag">Inglés</span>
+                  <span class="preview-tag">TCC</span>
+                  <span class="preview-tag">Ansiedad</span>
+                  <span class="preview-tag">Vínculos</span>
+                </div>
+              </div>
+              <button class="vinda-btn--primary" aria-label="Reservar con Camila Ruiz" style="flex-shrink:0;">Reservar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-sections">
+
+        <!-- HERO: FOTO + NOMBRE + TAGLINE -->
+        <div class="vinda-card">
+          <div class="vinda-card__header">
+            <h2 class="vinda-card__title">
+              <i data-lucide="user" width="16" height="16" aria-hidden="true"></i>
+              Presentación
+            </h2>
+          </div>
+          <div class="vinda-card__body">
+            <div class="profile-hero">
+              <div class="profile-avatar-wrap">
+                <div class="profile-avatar" aria-hidden="true">CR</div>
+                <button class="profile-avatar-edit" aria-label="Cambiar foto de perfil">
+                  <i data-lucide="camera" width="12" height="12" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="profile-hero__info">
+                <div>
+                  <label class="field-label" for="nombreProfesional">Nombre completo</label>
+                  <input type="text" id="nombreProfesional" class="vinda-input" value="Camila Ruiz" aria-label="Nombre completo del profesional">
+                </div>
+                <div>
+                  <label class="field-label" for="tagline">Tagline (visible en tu tarjeta)</label>
+                  <input type="text" id="tagline" class="vinda-input" value="Psicóloga clínica · TCC · 5 años de experiencia" aria-label="Tagline visible en la tarjeta del profesional" placeholder="Ej: Psicóloga clínica · 5 años de experiencia">
+                </div>
+                <div style="display:flex; align-items:center; gap:var(--space-3);">
+                  <span class="verified-badge" aria-label="Perfil verificado por Espacio Mente Plena">
+                    <i data-lucide="badge-check" width="10" height="10" aria-hidden="true"></i>
+                    Perfil verificado
+                  </span>
+                  <span style="font-size:var(--text-xs); color:var(--color-text-tertiary);">Verificado por Espacio Mente Plena</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BIO EXTENDIDA -->
+        <div class="vinda-card">
+          <div class="vinda-card__header">
+            <h2 class="vinda-card__title">
+              <i data-lucide="file-text" width="16" height="16" aria-hidden="true"></i>
+              Biografía
+            </h2>
+          </div>
+          <div class="vinda-card__body">
+            <label class="field-label" for="bio">Contale a los clientes quién sos y cómo trabajás</label>
+            <textarea id="bio" class="vinda-textarea" rows="4" aria-label="Biografía profesional extendida">Soy psicóloga clínica con 5 años de experiencia en terapia cognitivo-conductual (TCC). Trabajo con adultos y adolescentes en temáticas de ansiedad, vínculos, autoestima y transiciones vitales. Atendo de forma presencial en Recoleta y online para todo el país.</textarea>
+          </div>
+        </div>
+
+        <!-- IDIOMAS -->
+        <div class="vinda-card">
+          <div class="vinda-card__header">
+            <h2 class="vinda-card__title">
+              <i data-lucide="globe" width="16" height="16" aria-hidden="true"></i>
+              Idiomas
+            </h2>
+          </div>
+          <div class="vinda-card__body">
+            <label class="field-label">Idiomas en los que atendés</label>
+            <div class="tags-wrap" role="group" aria-label="Idiomas seleccionados">
+              <span class="vinda-tag">
+                Español
+                <button class="vinda-tag__remove" aria-label="Eliminar Español"><i data-lucide="x" width="10" height="10" aria-hidden="true"></i></button>
+              </span>
+              <span class="vinda-tag">
+                Inglés
+                <button class="vinda-tag__remove" aria-label="Eliminar Inglés"><i data-lucide="x" width="10" height="10" aria-hidden="true"></i></button>
+              </span>
+              <button class="add-tag-btn" aria-label="Agregar idioma">
+                <i data-lucide="plus" width="12" height="12" aria-hidden="true"></i>
+                Agregar idioma
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ESPECIALIDADES -->
+        <div class="vinda-card">
+          <div class="vinda-card__header">
+            <h2 class="vinda-card__title">
+              <i data-lucide="sparkles" width="16" height="16" aria-hidden="true"></i>
+              Especialidades
+            </h2>
+          </div>
+          <div class="vinda-card__body">
+            <label class="field-label">Tus áreas de trabajo</label>
+            <div class="tags-wrap" role="group" aria-label="Especialidades seleccionadas">
+              <span class="vinda-tag">TCC<button class="vinda-tag__remove" aria-label="Eliminar TCC"><i data-lucide="x" width="10" height="10" aria-hidden="true"></i></button></span>
+              <span class="vinda-tag">Ansiedad<button class="vinda-tag__remove" aria-label="Eliminar Ansiedad"><i data-lucide="x" width="10" height="10" aria-hidden="true"></i></button></span>
+              <span class="vinda-tag">Vínculos<button class="vinda-tag__remove" aria-label="Eliminar Vínculos"><i data-lucide="x" width="10" height="10" aria-hidden="true"></i></button></span>
+              <span class="vinda-tag">Autoestima<button class="vinda-tag__remove" aria-label="Eliminar Autoestima"><i data-lucide="x" width="10" height="10" aria-hidden="true"></i></button></span>
+              <button class="add-tag-btn" aria-label="Agregar especialidad">
+                <i data-lucide="plus" width="12" height="12" aria-hidden="true"></i>
+                Agregar especialidad
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SERVICIOS + TARIFAS PERSONALIZADAS -->
+        <div class="vinda-card">
+          <div class="vinda-card__header">
+            <h2 class="vinda-card__title">
+              <i data-lucide="tag" width="16" height="16" aria-hidden="true"></i>
+              Servicios y tarifas
+            </h2>
+          </div>
+          <div class="vinda-card__body">
+            <!-- R-46: aviso explícito que la tarifa personalizada del profesional
+                 SOBREESCRIBE la tarifa base de la empresa solo para ESTE profesional.
+                 Diseño intencional: precio empresa visible en tachado para que el profesional
+                 sepa cuál es la base que está modificando. -->
+            <div class="tarifa-notice" role="note" aria-label="Información sobre tarifas personalizadas">
+              <i data-lucide="info" width="16" height="16" aria-hidden="true"></i>
+              <span>Tu tarifa personalizada aplica solo a tus turnos. El precio base de la empresa sigue vigente para los demás profesionales. Si dejás el campo vacío, se usa el precio de la empresa.</span>
+            </div>
+
+            <div class="service-list">
+
+              <!-- Servicio 1 -->
+              <div class="service-row" role="group" aria-label="Sesión individual — configurar tarifa">
+                <div class="service-row__info">
+                  <div class="service-row__name">Sesión individual</div>
+                  <div class="service-row__meta">50 min · Online + Presencial</div>
+                </div>
+                <div class="service-row__price-wrap">
+                  <div class="service-row__price-company" aria-label="Precio empresa: $35.000 ARS">$35.000 ARS (empresa)</div>
+                  <input type="text" class="service-row__price-input" value="$35.000 ARS" aria-label="Tu tarifa personalizada para Sesión individual">
+                  <div class="service-row__price-label">Tu tarifa</div>
+                </div>
+              </div>
+
+              <!-- Servicio 2 -->
+              <div class="service-row" role="group" aria-label="Sesión de pareja — configurar tarifa">
+                <div class="service-row__info">
+                  <div class="service-row__name">Sesión de pareja</div>
+                  <div class="service-row__meta">75 min · Online + Presencial</div>
+                </div>
+                <div class="service-row__price-wrap">
+                  <div class="service-row__price-company" aria-label="Precio empresa: $55.000 ARS">$55.000 ARS (empresa)</div>
+                  <input type="text" class="service-row__price-input" value="$55.000 ARS" aria-label="Tu tarifa personalizada para Sesión de pareja">
+                  <div class="service-row__price-label">Tu tarifa</div>
+                </div>
+              </div>
+
+              <!-- Servicio 3 -->
+              <div class="service-row" role="group" aria-label="Primera consulta — configurar tarifa">
+                <div class="service-row__info">
+                  <div class="service-row__name">Primera consulta</div>
+                  <div class="service-row__meta">60 min · Online + Presencial</div>
+                </div>
+                <div class="service-row__price-wrap">
+                  <div class="service-row__price-company" aria-label="Precio empresa: $25.000 ARS">$25.000 ARS (empresa)</div>
+                  <input type="text" class="service-row__price-input" value="$22.000 ARS" aria-label="Tu tarifa personalizada para Primera consulta" style="color:var(--color-warning);">
+                  <div class="service-row__price-label" style="color:var(--color-warning);">Modificado</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /profile-sections -->
+
+      <!-- GUARDAR -->
+      <div class="save-bar">
+        <button class="vinda-btn--secondary" aria-label="Descartar cambios">Descartar cambios</button>
+        <button class="vinda-btn--primary" aria-label="Guardar cambios del perfil">
+          <i data-lucide="save" width="16" height="16" aria-hidden="true"></i>
+          Guardar cambios
+        </button>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  const themeToggle = document.getElementById('themeToggle');
+  themeToggle.addEventListener('click', () => {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    const icon = themeToggle.querySelector('i');
+    icon.setAttribute('data-lucide', isDark ? 'moon' : 'sun');
+    lucide.createIcons();
+  });
+
+  // Toggle vista previa
+  const previewBtn = document.getElementById('previewBtn');
+  const previewSection = document.getElementById('previewSection');
+  previewBtn.addEventListener('click', () => {
+    const isVisible = previewSection.style.display !== 'none';
+    previewSection.style.display = isVisible ? 'none' : 'block';
+    const icon = previewBtn.querySelector('i');
+    icon.setAttribute('data-lucide', isVisible ? 'eye' : 'eye-off');
+    previewBtn.querySelector('span') && (previewBtn.querySelector('span').textContent = isVisible ? 'Vista previa' : 'Ocultar vista previa');
+    lucide.createIcons();
+  });
+</script>
+
+<!-- ENTREGA
+[DECISIONES ESTÉTICAS FUERA DE TOKENS VINDA]
+- service-row__price-company: precio empresa en tachado (text-decoration:line-through) para comunicar visualmente que es la base, no el activo. No usa token específico para esto — es comportamiento CSS nativo.
+- service-row__price-input con color warning cuando difiere del precio empresa (service "Primera consulta" con $22.000 ARS). Usa var(--color-warning) — token existente.
+- profile-avatar: 96px diameter — más grande que el sidebar (32px) para dar protagonismo al perfil. Sin token específico para este tamaño.
+- .add-tag-btn: botón con borde punteado para sugerir "acción de agregar nuevo ítem" — patrón UX común (no en Button.jsx existente). Nuevo componente.
+
+[DATOS FICTICIOS USADOS]
+- Profesional: Camila Ruiz (CR) — guion §1
+- Bio: texto ficticio genérico coherente con su perfil (TCC, ansiedad, vínculos) — guion §1
+- Servicios y precios: Sesión individual $35.000, Sesión de pareja $55.000, Primera consulta $25.000 — guion §1
+- Precio modificado: Primera consulta personalizada en $22.000 ARS (ejemplo de "tarifa personalizada más baja que empresa")
+
+[ASUNCIONES QUE TOMÉ]
+- El "Verified badge" lo otorga la empresa (Espacio Mente Plena) al profesional — no es autoverificado
+- "Vista previa" se expande en la misma página (no navega a otra URL) para ver cómo luce la tarjeta
+- Solo se muestran 3 servicios de los 6 del guion — aquellos que Camila tiene asignados (se asume que no todos los profesionales brindan todos los servicios de la empresa)
+- Los idiomas y especialidades son editable via tags con botón X para quitar y botón "Agregar" para agregar nuevos
+- El precio de "Primera consulta" se muestra en naranja/warning para indicar que fue modificado respecto al precio empresa
+
+[COMPONENTES NUEVOS CREADOS]
+- .profile-hero — layout avatar circular grande + campos nombre/tagline a la derecha
+- .profile-avatar-edit — botón circular superpuesto al avatar para cambiar foto
+- .vinda-tag + .vinda-tag__remove — tag con botón X inline. Para idiomas y especialidades.
+- .add-tag-btn — botón con borde punteado "Agregar". Patrón add-item genérico.
+- .service-row — fila de servicio con nombre + duración + precio empresa + input tarifa propia.
+- .tarifa-notice — aviso informativo sobre comportamiento de tarifas personalizadas.
+- .preview-card — previsualización compacta de cómo luce la card del profesional en el muro.
+-->
+</body>
+</html>

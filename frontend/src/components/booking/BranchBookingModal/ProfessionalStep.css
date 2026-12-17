@@ -1,0 +1,157 @@
+/**
+ * ProfessionalStep.css — V1.0 Laura SIN cobro VINDA (2026-05-22)
+ *
+ * Convenciones:
+ * - Design tokens — NO hex hardcoded
+ * - Buttons full-width tipo "selectable card" para mejor tap target en mobile
+ * - Estado seleccionado con tinte primary-light (token existente)
+ * - WCAG: min-height 44px en todos los botones
+ */
+
+.professional-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-2) 0;
+}
+
+.professional-step__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.professional-step__title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+  line-height: var(--leading-tight);
+}
+
+.professional-step__subtitle {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-normal);
+}
+
+/* Warning empático cuando filteredProfessionalIds tiene IDs pero no hay match */
+.professional-step__warning {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+}
+
+.professional-step__warning p {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+/* Opciones — lista vertical de cards seleccionables */
+.professional-step__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Cada opción es un button card grande, tap-friendly */
+.professional-step__option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: var(--min-touch-target);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.professional-step__option:hover {
+  border-color: var(--color-accent);
+  background: var(--color-surface-hover);
+  transform: translateY(-1px);
+}
+
+.professional-step__option:focus-visible {
+  outline: 3px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/* Estado seleccionado — fill suave + border destacado */
+.professional-step__option--selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.professional-step__option--selected:hover {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary-light);
+}
+
+.professional-step__option-name {
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+}
+
+.professional-step__option-hint {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-normal);
+}
+
+/* Actions — botón volver al final */
+.professional-step__actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: var(--space-2);
+}
+
+.professional-step__back-btn {
+  padding: var(--space-2) var(--space-4);
+  min-height: var(--min-touch-target);
+  background: transparent;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.professional-step__back-btn:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-text-secondary);
+}
+
+.professional-step__back-btn:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/* Mobile responsive */
+@media (max-width: 480px) {
+  .professional-step__title {
+    font-size: var(--text-lg);
+  }
+
+  .professional-step__option {
+    padding: var(--space-3);
+  }
+
+  .professional-step__option-name {
+    font-size: var(--text-base);
+  }
+}

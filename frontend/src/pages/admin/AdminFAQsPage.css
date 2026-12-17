@@ -1,0 +1,206 @@
+/* AdminFAQsPage — FAQ management (admin) */
+
+.admin-faqs-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+}
+
+.admin-faqs-page__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.admin-faqs-page__title {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.admin-faqs-page__header-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* Tabs */
+.admin-faqs-page__tabs {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+
+/* Table */
+.admin-faqs-page__table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.admin-faqs-page__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-faqs-page__table--sm {
+  font-size: 13px;
+}
+
+.admin-faqs-page__table--md {
+  font-size: var(--text-sm);
+}
+
+.admin-faqs-page__thead-row {
+  background: var(--color-surface-raised);
+  text-align: left;
+}
+
+.admin-faqs-page__th {
+  padding: 10px 12px;
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+}
+
+.admin-faqs-page__tr {
+  border-top: 1px solid var(--color-border);
+}
+
+.admin-faqs-page__td {
+  padding: 10px 12px;
+  vertical-align: top;
+  color: var(--color-text);
+}
+
+.admin-faqs-page__link-btn {
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  cursor: pointer;
+  margin-right: var(--space-2);
+  font-size: 13px;
+}
+
+.admin-faqs-page__link-btn--danger {
+  border: none;
+  background: none;
+  color: var(--color-error);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+/* Shared button styles */
+.admin-faqs-page__btn-primary {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  border: none;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+}
+
+.admin-faqs-page__btn-secondary {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: var(--text-sm);
+}
+
+.admin-faqs-page__btn-new {
+  margin-bottom: var(--space-4);
+}
+
+/* Modal overlay */
+.admin-faqs-page__overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--color-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-modal);
+  padding: var(--space-4);
+}
+
+.admin-faqs-page__modal {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  width: 100%;
+  max-width: 440px;
+  max-height: 90vh;
+  overflow: auto;
+}
+
+.admin-faqs-page__modal--wide {
+  max-width: 560px;
+}
+
+.admin-faqs-page__modal h3 {
+  margin-top: 0;
+  color: var(--color-text);
+}
+
+.admin-faqs-page__label {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  margin-top: 10px;
+  margin-bottom: var(--space-1);
+  color: var(--color-text-tertiary);
+}
+
+.admin-faqs-page__input {
+  width: 100%;
+  padding: var(--space-2) 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  box-sizing: border-box;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.admin-faqs-page__textarea {
+  width: 100%;
+  padding: var(--space-2) 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  box-sizing: border-box;
+  min-height: 100px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  resize: vertical;
+}
+
+.admin-faqs-page__checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  color: var(--color-text);
+}
+
+.admin-faqs-page__lang-tabs {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-2);
+}
+
+.admin-faqs-page__modal-actions {
+  margin-top: var(--space-4);
+  display: flex;
+  gap: var(--space-2);
+}

@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA — Mis Servicios (Panel Dueño)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans); font-size: var(--text-sm);
+      color: var(--color-text); background: var(--color-bg);
+      line-height: var(--leading-normal);
+      transition: background var(--transition-slow), color var(--transition-slow);
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--scrollbar-track, #1e2a38); }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb, #3d5166); border-radius: var(--radius-full); }
+
+    /* ── NAVBAR ── */
+    .vinda-layout { display: flex; flex-direction: column; min-height: 100vh; }
+    .vinda-navbar {
+      position: sticky; top: 0; z-index: var(--z-sticky);
+      height: 56px; background: var(--color-bg-elevated);
+      border-bottom: 1px solid var(--color-border);
+      display: flex; align-items: center; padding: 0 var(--space-6); gap: var(--space-4);
+    }
+    .vinda-navbar__brand { display: flex; align-items: center; gap: var(--space-3); flex-shrink: 0; }
+    .vinda-navbar__logo-placeholder {
+      width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+      background: var(--color-surface-raised); border: 2px dashed var(--color-border-strong);
+      border-radius: var(--radius-md); font-size: 8px; color: var(--color-text-tertiary);
+      font-family: var(--font-mono); text-align: center; flex-shrink: 0; line-height: 1.2;
+    }
+    .vinda-navbar__wordmark {
+      font-size: var(--text-xl); font-weight: var(--font-bold);
+      letter-spacing: 0.06em; text-transform: uppercase;
+      background: var(--gradient-text-brand);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .vinda-navbar__center { flex: 1; display: flex; justify-content: center; }
+    .vinda-btn--nuevo-turno {
+      display: flex; align-items: center; gap: var(--space-2);
+      padding: 7px 18px; background: var(--gradient-primary);
+      color: #fff; border: none; border-radius: var(--radius-full);
+      font-size: var(--text-sm); font-weight: var(--font-semibold);
+      cursor: pointer; transition: opacity var(--transition-fast);
+    }
+    .vinda-btn--nuevo-turno:hover { opacity: 0.88; }
+    .vinda-navbar__actions { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
+    .vinda-navbar__icon-btn {
+      position: relative; width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent; border: none; border-radius: var(--radius-md);
+      color: var(--color-text-secondary); cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .vinda-navbar__icon-btn:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-navbar__badge {
+      position: absolute; top: 4px; right: 4px;
+      width: 16px; height: 16px; background: var(--color-error);
+      border-radius: var(--radius-full); font-size: 10px; font-weight: var(--font-bold);
+      color: #fff; display: flex; align-items: center; justify-content: center; line-height: 1;
+    }
+    .vinda-navbar__divider { width: 1px; height: 24px; background: var(--color-border); margin: 0 var(--space-1); }
+    .vinda-theme-toggle {
+      width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+      background: transparent; border: 1px solid var(--color-border); border-radius: var(--radius-md);
+      color: var(--color-text-secondary); cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .vinda-theme-toggle:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-navbar__avatar {
+      width: 32px; height: 32px; border-radius: var(--radius-full);
+      background: #059669; color: #fff; font-size: var(--text-xs);
+      font-weight: var(--font-bold); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+    }
+
+    /* ── TOPBAR ── */
+    .vinda-topbar {
+      position: sticky; top: 56px; z-index: calc(var(--z-sticky) - 1);
+      height: 44px; background: var(--color-bg-elevated);
+      border-bottom: 1px solid var(--color-border);
+      display: flex; align-items: center; padding: 0 var(--space-6); gap: var(--space-4);
+    }
+    .vinda-topbar__mode-toggle { display: flex; gap: 2px; }
+    .vinda-topbar__mode-btn {
+      padding: 5px 14px; border: none; border-radius: var(--radius-full);
+      font-size: var(--text-xs); font-weight: var(--font-semibold);
+      cursor: pointer; transition: all var(--transition-fast); background: transparent;
+      color: var(--color-text-secondary);
+    }
+    .vinda-topbar__mode-btn--active {
+      background: var(--color-primary); color: #fff;
+    }
+    .vinda-topbar__breadcrumb { display: flex; align-items: center; gap: var(--space-2); }
+    .vinda-topbar__crumb { font-size: var(--text-xs); color: var(--color-text-tertiary); }
+    .vinda-topbar__crumb-sep { color: var(--color-text-tertiary); }
+    .vinda-topbar__crumb--active { color: var(--color-text); font-weight: var(--font-medium); }
+
+    /* ── BODY LAYOUT ── */
+    .vinda-body { display: flex; flex: 1; }
+
+    /* ── SIDEBAR ── */
+    .vinda-sidebar {
+      position: sticky; top: 100px; height: calc(100vh - 100px);
+      width: 220px; flex-shrink: 0; overflow-y: auto;
+      background: var(--color-bg-elevated); border-right: 1px solid var(--color-border);
+      padding: var(--space-4) 0;
+    }
+    .sidebar-section-label {
+      padding: var(--space-2) var(--space-4) var(--space-1);
+      font-size: 10px; font-weight: var(--font-semibold);
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--color-text-tertiary);
+    }
+    .sidebar-item {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: var(--space-2) var(--space-4); cursor: pointer;
+      color: var(--color-text-secondary); font-size: var(--text-sm);
+      border-radius: 0; border-left: 3px solid transparent;
+      transition: all var(--transition-fast); text-decoration: none;
+      background: transparent; border-top: none; border-right: none; border-bottom: none;
+      width: 100%; text-align: left;
+    }
+    .sidebar-item:hover { color: var(--color-text); background: var(--color-surface-hover); }
+    .sidebar-item--active {
+      color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+      border-left-color: var(--color-primary); font-weight: var(--font-medium);
+    }
+    .sidebar-item__badge {
+      margin-left: auto; padding: 2px 7px;
+      background: color-mix(in srgb, var(--color-warning, #f59e0b) 20%, transparent);
+      color: var(--color-warning, #f59e0b); border-radius: var(--radius-full);
+      font-size: 10px; font-weight: var(--font-bold);
+    }
+    .sidebar-divider { margin: var(--space-2) var(--space-4); border: none; border-top: 1px solid var(--color-border); }
+    .sidebar-user {
+      padding: var(--space-3) var(--space-4); display: flex; align-items: center; gap: var(--space-3);
+      border-top: 1px solid var(--color-border); margin-top: auto;
+    }
+    .sidebar-user__avatar {
+      width: 28px; height: 28px; border-radius: var(--radius-full);
+      background: #059669; color: #fff; font-size: var(--text-xs);
+      font-weight: var(--font-bold); display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .sidebar-user__info { flex: 1; min-width: 0; }
+    .sidebar-user__name { font-size: var(--text-xs); font-weight: var(--font-semibold); color: var(--color-text); }
+    .sidebar-user__role { font-size: 10px; color: var(--color-text-tertiary); }
+
+    /* ── MAIN CONTENT ── */
+    .vinda-main { flex: 1; padding: var(--space-6); min-width: 0; }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: var(--space-5);
+    }
+    .page-header__left {}
+    .page-header__title { font-size: var(--text-2xl); font-weight: var(--font-bold); color: var(--color-text); }
+    .page-header__subtitle { font-size: var(--text-sm); color: var(--color-text-secondary); margin-top: var(--space-1); }
+    .page-header__actions { display: flex; gap: var(--space-3); }
+
+    /* ── BOTONES ── */
+    .vinda-btn {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      padding: 10px var(--space-5); border-radius: var(--radius-md); border: none;
+      font-family: var(--font-sans); font-size: var(--text-sm); font-weight: var(--font-semibold);
+      cursor: pointer; transition: opacity var(--transition-fast), background var(--transition-fast);
+      text-decoration: none;
+    }
+    .vinda-btn--primary { background: var(--gradient-primary); color: #fff; }
+    .vinda-btn--primary:hover { opacity: 0.88; }
+    .vinda-btn--secondary { background: transparent; border: 1px solid var(--color-border-strong); color: var(--color-text-secondary); }
+    .vinda-btn--secondary:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-btn--ghost { background: transparent; border: none; color: var(--color-text-secondary); padding: 6px var(--space-3); }
+    .vinda-btn--ghost:hover { color: var(--color-text); background: var(--color-surface-hover); }
+    .vinda-btn--sm { padding: 6px var(--space-3); font-size: var(--text-xs); }
+
+    /* ── FILTRO / BÚSQUEDA ── */
+    .services-toolbar {
+      display: flex; align-items: center; gap: var(--space-3);
+      margin-bottom: var(--space-5);
+    }
+    .services-search {
+      flex: 1; max-width: 320px;
+      position: relative;
+    }
+    .services-search__icon {
+      position: absolute; left: var(--space-3); top: 50%; transform: translateY(-50%);
+      color: var(--color-text-tertiary); pointer-events: none;
+    }
+    .services-search__input {
+      width: 100%; padding: 8px var(--space-4) 8px 36px;
+      background: var(--color-bg); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); color: var(--color-text);
+      font-family: var(--font-sans); font-size: var(--text-sm); outline: none;
+    }
+    .services-search__input:focus { border-color: var(--color-primary); }
+    .services-search__input::placeholder { color: var(--color-text-tertiary); }
+
+    .filter-chip {
+      padding: 5px 14px; border: 1px solid var(--color-border);
+      border-radius: var(--radius-full); background: transparent;
+      color: var(--color-text-secondary); font-size: var(--text-xs); font-weight: var(--font-medium);
+      cursor: pointer; transition: all var(--transition-fast);
+    }
+    .filter-chip--active {
+      border-color: var(--color-primary);
+      background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+      color: var(--color-primary);
+    }
+
+    /* ── TABLA DE SERVICIOS ── */
+    .services-table-wrapper {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .services-table {
+      width: 100%; border-collapse: collapse;
+    }
+    .services-table thead th {
+      padding: var(--space-3) var(--space-4);
+      background: var(--color-surface-raised);
+      border-bottom: 1px solid var(--color-border);
+      font-size: var(--text-xs); font-weight: var(--font-semibold);
+      color: var(--color-text-tertiary); text-align: left;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .services-table tbody tr {
+      border-bottom: 1px solid var(--color-border);
+      transition: background var(--transition-fast);
+    }
+    .services-table tbody tr:last-child { border-bottom: none; }
+    .services-table tbody tr:hover { background: var(--color-surface-hover); }
+    .services-table td {
+      padding: var(--space-4) var(--space-4);
+      vertical-align: middle;
+    }
+
+    /* Nombre + ícono */
+    .svc-name-cell { display: flex; align-items: center; gap: var(--space-3); }
+    .svc-icon {
+      width: 36px; height: 36px;
+      background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--color-primary); flex-shrink: 0;
+    }
+    .svc-name { font-weight: var(--font-medium); color: var(--color-text); font-size: var(--text-sm); }
+    .svc-desc { font-size: var(--text-xs); color: var(--color-text-tertiary); margin-top: 2px; }
+
+    /* Duración */
+    .svc-duration { font-size: var(--text-sm); color: var(--color-text-secondary); }
+    .svc-duration span { display: flex; align-items: center; gap: var(--space-1); }
+
+    /* Precio multi-currency */
+    .svc-price { }
+    .svc-price__ars { font-size: var(--text-sm); font-weight: var(--font-semibold); color: var(--color-text); }
+    .svc-price__usd { font-size: var(--text-xs); color: var(--color-text-tertiary); margin-top: 1px; }
+
+    /* Modalidad badge */
+    .modality-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: var(--radius-full);
+      font-size: 11px; font-weight: var(--font-medium);
+    }
+    .modality-badge--online {
+      background: color-mix(in srgb, #0ea5e9 15%, transparent);
+      color: #38bdf8;
+    }
+    .modality-badge--presencial {
+      background: color-mix(in srgb, #22c55e 12%, transparent);
+      color: #4ade80;
+    }
+    .modality-badge--ambas {
+      background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+      color: var(--color-primary);
+    }
+
+    /* Acciones por fila */
+    .svc-actions { display: flex; align-items: center; gap: var(--space-1); opacity: 0; transition: opacity var(--transition-fast); }
+    .services-table tbody tr:hover .svc-actions { opacity: 1; }
+    .svc-action-btn {
+      width: 30px; height: 30px;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent; border: none; border-radius: var(--radius-md);
+      color: var(--color-text-secondary); cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .svc-action-btn:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .svc-action-btn--danger:hover { background: color-mix(in srgb, var(--color-error) 12%, transparent); color: var(--color-error); }
+
+    /* ── EMPTY STATE ── */
+    .vinda-empty-state {
+      text-align: center; padding: var(--space-12) var(--space-6);
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+    }
+    .vinda-empty-state__icon {
+      width: 56px; height: 56px; margin: 0 auto var(--space-4);
+      background: var(--color-surface-raised);
+      border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center;
+      color: var(--color-text-tertiary);
+    }
+    .vinda-empty-state__title { font-size: var(--text-base); font-weight: var(--font-semibold); color: var(--color-text); margin-bottom: var(--space-2); }
+    .vinda-empty-state__desc { font-size: var(--text-sm); color: var(--color-text-secondary); max-width: 320px; margin: 0 auto var(--space-5); line-height: var(--leading-relaxed); }
+  </style>
+</head>
+<body>
+<div class="vinda-layout">
+
+  <!-- NAVBAR -->
+  <nav class="vinda-navbar">
+    <div class="vinda-navbar__brand">
+      <!-- R-46: VindaOrbitLoaderV3 CEO-locked — placeholder obligatorio, no inventar spinner -->
+      <div class="vinda-navbar__logo-placeholder" title="[VindaOrbitLoaderV3 — preset VINDA LOGO, 40px]">
+        V<br>LOGO
+      </div>
+      <span class="vinda-navbar__wordmark">VINDA</span>
+    </div>
+
+    <div class="vinda-navbar__center">
+      <button class="vinda-btn--nuevo-turno">
+        <i data-lucide="plus" style="width:14px;height:14px;"></i>
+        Nuevo turno
+      </button>
+    </div>
+
+    <div class="vinda-navbar__actions">
+      <button class="vinda-navbar__icon-btn" aria-label="Chats" title="Chats">
+        <i data-lucide="message-circle" style="width:18px;height:18px;"></i>
+      </button>
+      <button class="vinda-navbar__icon-btn" aria-label="Notificaciones" title="Notificaciones">
+        <i data-lucide="bell" style="width:18px;height:18px;"></i>
+        <span class="vinda-navbar__badge">3</span>
+      </button>
+      <div class="vinda-navbar__divider"></div>
+      <button class="vinda-theme-toggle" aria-label="Cambiar tema" onclick="toggleTheme(this)" title="Claro/Oscuro">
+        <i data-lucide="moon" style="width:15px;height:15px;"></i>
+      </button>
+      <div class="vinda-navbar__avatar" title="Sofía Robles — Dueña">SR</div>
+    </div>
+  </nav>
+
+  <!-- TOPBAR -->
+  <div class="vinda-topbar">
+    <div class="vinda-topbar__mode-toggle">
+      <button class="vinda-topbar__mode-btn">PERSONAL</button>
+      <button class="vinda-topbar__mode-btn vinda-topbar__mode-btn--active">MI NEGOCIO</button>
+    </div>
+    <div class="vinda-topbar__breadcrumb">
+      <span class="vinda-topbar__crumb">Espacio Mente Plena</span>
+      <span class="vinda-topbar__crumb-sep"><i data-lucide="chevron-right" style="width:12px;height:12px;"></i></span>
+      <span class="vinda-topbar__crumb--active">Mis servicios</span>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="vinda-body">
+
+    <!-- SIDEBAR -->
+    <aside class="vinda-sidebar">
+      <span class="sidebar-section-label">Mi Negocio</span>
+      <a href="dashboard-resumen.html" class="sidebar-item">
+        <i data-lucide="bar-chart-2" style="width:16px;height:16px;"></i> Resumen
+      </a>
+      <a href="mi-equipo.html" class="sidebar-item">
+        <i data-lucide="users" style="width:16px;height:16px;"></i> Mi equipo
+      </a>
+      <a href="mis-servicios.html" class="sidebar-item sidebar-item--active">
+        <i data-lucide="briefcase" style="width:16px;height:16px;"></i> Mis servicios
+      </a>
+      <a href="mis-sucursales.html" class="sidebar-item">
+        <i data-lucide="map-pin" style="width:16px;height:16px;"></i> Mis sucursales
+      </a>
+      <a href="mis-clientes.html" class="sidebar-item">
+        <i data-lucide="heart-handshake" style="width:16px;height:16px;"></i> Mis clientes
+      </a>
+      <hr class="sidebar-divider">
+      <a href="#" class="sidebar-item">
+        <i data-lucide="banknote" style="width:16px;height:16px;"></i> Cobros
+      </a>
+      <a href="#" class="sidebar-item">
+        <i data-lucide="receipt" style="width:16px;height:16px;"></i> Billing
+        <span class="sidebar-item__badge">Trial</span>
+      </a>
+      <hr class="sidebar-divider">
+      <a href="configuracion-empresa.html" class="sidebar-item">
+        <i data-lucide="building-2" style="width:16px;height:16px;"></i> Configuración empresa
+      </a>
+
+      <!-- Usuario footer -->
+      <div style="flex: 1;"></div>
+      <div class="sidebar-user">
+        <div class="sidebar-user__avatar">SR</div>
+        <div class="sidebar-user__info">
+          <div class="sidebar-user__name">Sofía Robles</div>
+          <div class="sidebar-user__role">Dueña · Espacio Mente Plena</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="vinda-main">
+
+      <!-- HEADER DE PÁGINA -->
+      <div class="page-header">
+        <div class="page-header__left">
+          <h1 class="page-header__title">Mis servicios</h1>
+          <p class="page-header__subtitle">6 servicios configurados · Gestión de oferta y precios</p>
+        </div>
+        <div class="page-header__actions">
+          <button class="vinda-btn vinda-btn--primary" onclick="openModal()">
+            <i data-lucide="plus" style="width:14px;height:14px;"></i>
+            Agregar servicio
+          </button>
+        </div>
+      </div>
+
+      <!-- TOOLBAR -->
+      <div class="services-toolbar">
+        <div class="services-search">
+          <span class="services-search__icon">
+            <i data-lucide="search" style="width:14px;height:14px;"></i>
+          </span>
+          <input type="text" class="services-search__input" placeholder="Buscar servicio...">
+        </div>
+        <button class="filter-chip filter-chip--active" onclick="filterChip(this, 'todos')">Todos</button>
+        <button class="filter-chip" onclick="filterChip(this, 'online')">Online</button>
+        <button class="filter-chip" onclick="filterChip(this, 'presencial')">Presencial</button>
+      </div>
+
+      <!-- TABLA DE SERVICIOS (6 del guion ficticio) -->
+      <div class="services-table-wrapper" id="table-section">
+        <table class="services-table">
+          <thead>
+            <tr>
+              <th>Servicio</th>
+              <th>Duración</th>
+              <th>Precio</th>
+              <th>Modalidad</th>
+              <th style="width: 80px; text-align: center;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Sesión individual -->
+            <tr>
+              <td>
+                <div class="svc-name-cell">
+                  <div class="svc-icon"><i data-lucide="user" style="width:16px;height:16px;"></i></div>
+                  <div>
+                    <div class="svc-name">Sesión individual</div>
+                  </div>
+                </div>
+              </td>
+              <td class="svc-duration">
+                <span><i data-lucide="clock" style="width:12px;height:12px;"></i> 50 min</span>
+              </td>
+              <td class="svc-price">
+                <div class="svc-price__ars">$35.000 ARS</div>
+                <div class="svc-price__usd">/ $35 USD</div>
+              </td>
+              <td>
+                <span class="modality-badge modality-badge--ambas">
+                  <i data-lucide="globe" style="width:10px;height:10px;"></i> Online + Presencial
+                </span>
+              </td>
+              <td>
+                <div class="svc-actions" style="opacity:1; justify-content: center;">
+                  <button class="svc-action-btn" title="Editar" onclick="openModal('Sesión individual')">
+                    <i data-lucide="pencil" style="width:14px;height:14px;"></i>
+                  </button>
+                  <button class="svc-action-btn svc-action-btn--danger" title="Eliminar">
+                    <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Sesión de pareja -->
+            <tr>
+              <td>
+                <div class="svc-name-cell">
+                  <div class="svc-icon"><i data-lucide="users" style="width:16px;height:16px;"></i></div>
+                  <div><div class="svc-name">Sesión de pareja</div></div>
+                </div>
+              </td>
+              <td class="svc-duration">
+                <span><i data-lucide="clock" style="width:12px;height:12px;"></i> 75 min</span>
+              </td>
+              <td class="svc-price">
+                <div class="svc-price__ars">$55.000 ARS</div>
+                <div class="svc-price__usd">/ $55 USD</div>
+              </td>
+              <td>
+                <span class="modality-badge modality-badge--ambas">
+                  <i data-lucide="globe" style="width:10px;height:10px;"></i> Online + Presencial
+                </span>
+              </td>
+              <td>
+                <div class="svc-actions" style="opacity:1; justify-content: center;">
+                  <button class="svc-action-btn" title="Editar" onclick="openModal('Sesión de pareja')">
+                    <i data-lucide="pencil" style="width:14px;height:14px;"></i>
+                  </button>
+                  <button class="svc-action-btn svc-action-btn--danger" title="Eliminar">
+                    <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Sesión familiar -->
+            <tr>
+              <td>
+                <div class="svc-name-cell">
+                  <div class="svc-icon"><i data-lucide="home" style="width:16px;height:16px;"></i></div>
+                  <div><div class="svc-name">Sesión familiar</div></div>
+                </div>
+              </td>
+              <td class="svc-duration">
+                <span><i data-lucide="clock" style="width:12px;height:12px;"></i> 90 min</span>
+              </td>
+              <td class="svc-price">
+                <div class="svc-price__ars">$70.000 ARS</div>
+                <div class="svc-price__usd">/ $70 USD</div>
+              </td>
+              <td>
+                <span class="modality-badge modality-badge--presencial">
+                  <i data-lucide="map-pin" style="width:10px;height:10px;"></i> Presencial
+                </span>
+              </td>
+              <td>
+                <div class="svc-actions" style="opacity:1; justify-content: center;">
+                  <button class="svc-action-btn" title="Editar" onclick="openModal('Sesión familiar')">
+                    <i data-lucide="pencil" style="width:14px;height:14px;"></i>
+                  </button>
+                  <button class="svc-action-btn svc-action-btn--danger" title="Eliminar">
+                    <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Terapia infantil -->
+            <tr>
+              <td>
+                <div class="svc-name-cell">
+                  <div class="svc-icon"><i data-lucide="baby" style="width:16px;height:16px;"></i></div>
+                  <div><div class="svc-name">Terapia infantil</div></div>
+                </div>
+              </td>
+              <td class="svc-duration">
+                <span><i data-lucide="clock" style="width:12px;height:12px;"></i> 45 min</span>
+              </td>
+              <td class="svc-price">
+                <div class="svc-price__ars">$30.000 ARS</div>
+                <div class="svc-price__usd">/ $30 USD</div>
+              </td>
+              <td>
+                <span class="modality-badge modality-badge--presencial">
+                  <i data-lucide="map-pin" style="width:10px;height:10px;"></i> Presencial
+                </span>
+              </td>
+              <td>
+                <div class="svc-actions" style="opacity:1; justify-content: center;">
+                  <button class="svc-action-btn" title="Editar" onclick="openModal('Terapia infantil')">
+                    <i data-lucide="pencil" style="width:14px;height:14px;"></i>
+                  </button>
+                  <button class="svc-action-btn svc-action-btn--danger" title="Eliminar">
+                    <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Primera consulta -->
+            <tr>
+              <td>
+                <div class="svc-name-cell">
+                  <div class="svc-icon"><i data-lucide="clipboard-list" style="width:16px;height:16px;"></i></div>
+                  <div><div class="svc-name">Primera consulta</div></div>
+                </div>
+              </td>
+              <td class="svc-duration">
+                <span><i data-lucide="clock" style="width:12px;height:12px;"></i> 60 min</span>
+              </td>
+              <td class="svc-price">
+                <div class="svc-price__ars">$25.000 ARS</div>
+                <div class="svc-price__usd">/ $25 USD</div>
+              </td>
+              <td>
+                <span class="modality-badge modality-badge--ambas">
+                  <i data-lucide="globe" style="width:10px;height:10px;"></i> Online + Presencial
+                </span>
+              </td>
+              <td>
+                <div class="svc-actions" style="opacity:1; justify-content: center;">
+                  <button class="svc-action-btn" title="Editar" onclick="openModal('Primera consulta')">
+                    <i data-lucide="pencil" style="width:14px;height:14px;"></i>
+                  </button>
+                  <button class="svc-action-btn svc-action-btn--danger" title="Eliminar">
+                    <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Workshop grupal -->
+            <tr>
+              <td>
+                <div class="svc-name-cell">
+                  <div class="svc-icon"><i data-lucide="presentation" style="width:16px;height:16px;"></i></div>
+                  <div>
+                    <div class="svc-name">Workshop grupal</div>
+                    <div class="svc-desc">Precio por persona</div>
+                  </div>
+                </div>
+              </td>
+              <td class="svc-duration">
+                <span><i data-lucide="clock" style="width:12px;height:12px;"></i> 120 min</span>
+              </td>
+              <td class="svc-price">
+                <div class="svc-price__ars">$20.000 ARS</div>
+                <div class="svc-price__usd">/ $20 USD</div>
+              </td>
+              <td>
+                <span class="modality-badge modality-badge--online">
+                  <i data-lucide="wifi" style="width:10px;height:10px;"></i> Online
+                </span>
+              </td>
+              <td>
+                <div class="svc-actions" style="opacity:1; justify-content: center;">
+                  <button class="svc-action-btn" title="Editar" onclick="openModal('Workshop grupal')">
+                    <i data-lucide="pencil" style="width:14px;height:14px;"></i>
+                  </button>
+                  <button class="svc-action-btn svc-action-btn--danger" title="Eliminar">
+                    <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- EMPTY STATE (oculto — se muestra con JS cuando no hay servicios) -->
+      <div class="vinda-empty-state" id="empty-state" style="display: none;">
+        <div class="vinda-empty-state__icon">
+          <i data-lucide="briefcase" style="width:24px;height:24px;"></i>
+        </div>
+        <div class="vinda-empty-state__title">Todavía no tenés servicios</div>
+        <div class="vinda-empty-state__desc">
+          Creá tu primer servicio para que los clientes puedan reservar turnos con vos.
+        </div>
+        <button class="vinda-btn vinda-btn--primary" onclick="openModal()">
+          <i data-lucide="plus" style="width:14px;height:14px;"></i>
+          Agregar primer servicio
+        </button>
+      </div>
+
+    </main>
+  </div><!-- /.vinda-body -->
+</div><!-- /.vinda-layout -->
+
+<script>
+  lucide.createIcons();
+
+  /* ── DEMO: toggle tema ── */
+  function toggleTheme(btn) {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    btn.innerHTML = isDark
+      ? '<i data-lucide="moon" style="width:15px;height:15px;"></i>'
+      : '<i data-lucide="sun" style="width:15px;height:15px;"></i>';
+    lucide.createIcons();
+  }
+
+  /* ── DEMO: abrir modal de servicio (linkea a archivo separado) ── */
+  function openModal(svcName) {
+    // En la implementación real sería un modal inline.
+    // Acá, navegar al archivo standalone del modal para demo.
+    window.location.href = 'mis-servicios-modal.html';
+  }
+
+  /* ── DEMO: filtros de modalidad ── */
+  function filterChip(btn, mode) {
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('filter-chip--active'));
+    btn.classList.add('filter-chip--active');
+    // Simulación visual — en prod filtra filas
+  }
+</script>
+
+<!-- ENTREGA
+  Archivo: mis-servicios.html
+  Bloque: 05-panel-dueno
+  Fecha: 2026-05-15
+
+  DECISIONES ESTÉTICAS:
+  - Tabla en lugar de grid de cards: 6 servicios caben bien en tabla; la info (duración + precio + modalidad)
+    es tabular por naturaleza. Grid sería menos escaneable.
+  - Acciones (editar/eliminar) aparecen al hover de cada fila (opacity:1 forzado para el mock, en prod sería hover)
+  - MultiCurrencyDisplay: "$35.000 ARS / $35 USD" en dos líneas (ARS bold, USD tertiary debajo)
+  - Modalidad badges: 3 variantes (online azul, presencial verde, ambas navy)
+  - Ícono diferente por tipo de servicio (user, users, home, baby, clipboard, presentation)
+
+  DATOS FICTICIOS USADOS: 6 servicios del guion §1 (Sesión individual, de pareja, familiar, terapia infantil,
+  primera consulta, workshop grupal) con precios y duraciones exactos.
+
+  ESTADO VACÍO: implementado con clase .vinda-empty-state (oculto por default, en prod se muestra si
+  la empresa no tiene servicios cargados).
+
+  COMPONENTES NUEVOS CREADOS:
+  - .modality-badge (variantes online/presencial/ambas): componente nuevo, marcado para integración.
+  - .svc-icon (contenedor ícono por tipo de servicio): patrón nuevo.
+  - .svc-price con .svc-price__ars y .svc-price__usd: componente MultiCurrencyDisplay mini.
+  Estos 3 se proponen para .planning/ como nuevos componentes UI cuando se integre a React.
+
+  ASUNCIONES:
+  - Las acciones hover en prod se implementarían con opacidad real; acá forzadas opacity:1 para el demo.
+  - "Workshop grupal" tiene nota "Precio por persona" — el guion lo especifica así.
+  - Botón "Agregar servicio" linkea al modal standalone (mis-servicios-modal.html) en lugar de inline
+    para que el CEO pueda revisar el modal por separado.
+-->
+</body>
+</html>

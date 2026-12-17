@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Áreas privadas / API no indexables
+Disallow: /admin
+Disallow: /api
+
+Sitemap: https://vinda.app/sitemap.xml

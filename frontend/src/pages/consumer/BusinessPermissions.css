@@ -1,0 +1,288 @@
+/* BusinessPermissions — consumer permission toggle screen */
+
+.bp-page {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.bp-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-primary);
+  text-decoration: none;
+  margin-bottom: 24px;
+  font-size: 14px;
+  transition: opacity 0.2s ease;
+}
+
+.bp-back-link:hover {
+  opacity: 0.7;
+}
+
+/* Header */
+.bp-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.bp-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+/* Fallback avatar for businesses without a logo (grant-consent flow F7-H2) */
+.bp-logo-placeholder {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+}
+
+.bp-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 4px;
+}
+
+.bp-subtitle {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+/* Quick actions */
+.bp-actions {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.bp-actions button {
+  flex: 1;
+}
+
+/* Privacy notice */
+.bp-privacy-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  background-color: var(--color-info-bg, rgba(59, 130, 246, 0.1));
+  border-left: 3px solid var(--color-primary);
+  margin-bottom: 24px;
+}
+
+.bp-privacy-notice svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-primary);
+}
+
+.bp-privacy-notice p {
+  font-size: 14px;
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+.bp-privacy-notice strong {
+  font-weight: 600;
+}
+
+/* Permissions list */
+.bp-permissions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.bp-permission-item {
+  padding: 16px;
+}
+
+.bp-permission-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.bp-permission-info {
+  flex: 1;
+}
+
+.bp-permission-label {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 4px;
+  cursor: pointer;
+}
+
+.bp-permission-description {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+/* Toggle switch — iOS-style */
+.bp-toggle {
+  position: relative;
+  display: inline-block;
+  width: 48px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.bp-toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.bp-toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--color-border);
+  transition: 0.3s;
+  border-radius: 28px;
+}
+
+.bp-toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 22px;
+  width: 22px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.3s;
+  border-radius: 50%;
+}
+
+.bp-toggle input:checked + .bp-toggle-slider {
+  background-color: var(--color-primary);
+}
+
+.bp-toggle input:checked + .bp-toggle-slider:before {
+  transform: translateX(20px);
+}
+
+.bp-toggle input:disabled + .bp-toggle-slider {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Info footer */
+.bp-info-footer {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  background-color: var(--color-surface);
+  border-radius: 8px;
+}
+
+.bp-info-footer svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-text-tertiary);
+}
+
+.bp-info-footer p {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+/* Desvincularme button — danger-adjacent outline style within actions row */
+.bp-revoke-btn {
+  color: var(--color-danger, #ef4444);
+  border-color: var(--color-danger, #ef4444);
+}
+
+.bp-revoke-btn:hover:not(:disabled) {
+  background-color: rgba(239, 68, 68, 0.08);
+}
+
+/* Revoke confirmation modal — Ley 25.326 Art.14 action gate */
+.bp-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.bp-modal {
+  background-color: var(--color-background, #ffffff);
+  border-radius: 12px;
+  padding: 28px 24px;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.bp-modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 12px;
+}
+
+.bp-modal-body {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+.bp-modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .bp-title {
+    font-size: 20px;
+  }
+
+  .bp-header {
+    flex-direction: row;
+  }
+
+  .bp-actions {
+    flex-direction: column;
+  }
+
+  .bp-permission-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .bp-toggle {
+    align-self: flex-end;
+  }
+}

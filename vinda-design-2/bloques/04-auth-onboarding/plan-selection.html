@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planes — VINDA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="../../anexos/tokens.css">
+<style>
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  background: var(--color-bg, #081323);
+  color: var(--color-text, #e8edf3);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(14, 165, 233, 0.08), transparent 55%),
+    radial-gradient(ellipse 50% 30% at 80% 20%, rgba(14, 165, 233, 0.04), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+/* ── Variables extra (v07 palette) ── */
+:root {
+  --color-surface:          #122035;
+  --color-surface-hover:    #182840;
+  --color-surface-raised:   #1f304b;
+  --color-text-secondary:   #8f9eb8;
+  --color-text-tertiary:    #5f6e87;
+  --color-success:          #22c55e;
+  --color-success-fg:       #4ade80;
+  --sky-200: #bae6fd;
+  --gold-light: #dfba65;
+  --gold-mid: #c8992a;
+  --gold-dark: #a87f1c;
+  --header-h: 64px;
+  --max-w: 1180px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+  --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ══════════════════════════════════════════
+   HEADER pre-login público
+══════════════════════════════════════════ */
+.ps-header {
+  height: var(--header-h);
+  border-bottom: 1px solid var(--color-border, rgba(232,237,243,0.08));
+  background: rgba(8, 19, 35, 0.85);
+  backdrop-filter: blur(20px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.ps-header-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ps-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-text, #e8edf3);
+  text-decoration: none;
+}
+/* Logo orbital canónico -- static, sin animación, 36px */
+.ps-logo {
+  width: 36px;
+  height: 36px;
+  display: inline-block;
+  color: var(--color-text, #e8edf3);
+  filter: drop-shadow(0 0 8px rgba(14, 165, 233, 0.38));
+  flex-shrink: 0;
+}
+.ps-logo svg { width: 100%; height: 100%; display: block; }
+
+.ps-header-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary, #8f9eb8);
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border, rgba(232,237,243,0.08));
+  transition: all var(--transition-fast);
+}
+.ps-header-link:hover {
+  color: var(--color-text, #e8edf3);
+  border-color: var(--color-border-strong, rgba(232,237,243,0.14));
+  background: rgba(255,255,255,0.04);
+}
+.ps-header-link svg { width: 14px; height: 14px; }
+
+/* ══════════════════════════════════════════
+   MAIN WRAPPER
+══════════════════════════════════════════ */
+.ps-main {
+  position: relative;
+  z-index: 1;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 56px 24px 80px;
+}
+
+/* ══════════════════════════════════════════
+   HERO
+══════════════════════════════════════════ */
+.ps-hero {
+  text-align: center;
+  margin-bottom: 40px;
+}
+.ps-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent, #0ea5e9);
+  margin-bottom: 14px;
+}
+.ps-hero-eyebrow svg { width: 12px; height: 12px; }
+.ps-hero h1 {
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--color-text, #e8edf3);
+  line-height: 1.1;
+  margin-bottom: 14px;
+}
+.ps-hero h1 .accent { color: var(--sky-200); }
+.ps-hero-sub {
+  font-size: 16px;
+  color: var(--color-text-muted, rgba(232,237,243,0.62));
+  max-width: 480px;
+  margin: 0 auto 28px;
+  line-height: 1.55;
+}
+
+/* ══════════════════════════════════════════
+   TOGGLE MENSUAL / ANUAL  (reutilizado del v07)
+══════════════════════════════════════════ */
+.ps-billing-toggle {
+  display: inline-flex;
+  background: #122035;
+  border: 1px solid rgba(232,237,243,0.14);
+  border-radius: var(--radius-full);
+  padding: 4px;
+}
+.ps-billing-btn {
+  padding: 8px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary, #8f9eb8);
+  border-radius: var(--radius-full);
+  transition: all var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.ps-billing-btn:hover { color: var(--color-text, #e8edf3); }
+.ps-billing-btn.is-active {
+  background: linear-gradient(135deg, var(--color-accent, #0ea5e9), var(--color-primary, #0f3a5a));
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(15, 58, 90, 0.22);
+}
+.ps-billing-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: rgba(74, 222, 128, 0.22);
+  color: var(--color-success-fg, #4ade80);
+  letter-spacing: 0.04em;
+}
+
+/* ══════════════════════════════════════════
+   GRID DE 4 TARJETAS  (wz-pl del v07 — preservado íntegro)
+══════════════════════════════════════════ */
+.ps-plans-section {
+  margin-bottom: 72px;
+}
+.ps-pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+@media (max-width: 1100px) {
+  .ps-pricing-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  .ps-pricing-grid { grid-template-columns: 1fr; }
+}
+
+/* Plan card — extraído del v07 */
+.ps-plan {
+  --primary: var(--color-accent, #0ea5e9);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  width: 100%;
+  border-radius: var(--radius-md);
+  box-shadow: 0 -16px 24px 0 rgba(255, 255, 255, 0.16) inset;
+  background: hsl(213, 60%, 9%);
+  background-image:
+    radial-gradient(at 88% 40%, hsl(213, 60%, 9%) 0px, transparent 85%),
+    radial-gradient(at 49% 30%, hsl(213, 60%, 9%) 0px, transparent 85%),
+    radial-gradient(at 14% 26%, hsl(213, 60%, 9%) 0px, transparent 85%),
+    radial-gradient(at 0% 64%, hsl(199, 95%, 26%) 0px, transparent 85%),
+    radial-gradient(at 41% 94%, hsl(199, 95%, 36%) 0px, transparent 85%),
+    radial-gradient(at 100% 99%, hsl(199, 80%, 13%) 0px, transparent 85%);
+  isolation: isolate;
+  /* [R-46] Margin-top para acomodar el badge "Más popular" que sobresale -12px */
+  margin-top: 16px;
+}
+
+.ps-plan-border {
+  pointer-events: none;
+  position: absolute;
+  inset: -1px;
+  z-index: 0;
+  background-image: linear-gradient(0deg, hsl(0, 0%, 100%) -50%, hsl(0, 0%, 40%) 100%);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.ps-plan-border::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: 200;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transform-origin: left;
+  width: 200%;
+  height: 8rem;
+  background-image: linear-gradient(0deg, transparent 0%, var(--primary) 40%, var(--primary) 60%, transparent 100%);
+  animation: psPlRotate 8s linear infinite;
+}
+@keyframes psPlRotate {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-plan-border::before { animation: none; }
+}
+
+.ps-plan-content {
+  position: relative;
+  z-index: 1;
+  background: inherit;
+  border-radius: var(--radius-md);
+  padding: 22px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+}
+
+.ps-plan-badge {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--gold-mid);
+  color: #1a1106;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  z-index: 10;
+  box-shadow:
+    0 2px 8px rgba(168, 127, 28, 0.40),
+    0 1px 0 rgba(255, 255, 255, 0.20) inset;
+  white-space: nowrap;
+}
+
+/* Featured = Profesional (recomendado) */
+.ps-plan.is-featured .ps-plan-border {
+  background-image: linear-gradient(0deg, var(--gold-light) -50%, var(--gold-mid) 100%);
+}
+.ps-plan.is-featured {
+  box-shadow:
+    0 0 0 1px rgba(168, 127, 28, 0.45),
+    0 4px 20px rgba(168, 127, 28, 0.22),
+    0 -16px 24px 0 rgba(255, 255, 255, 0.16) inset;
+}
+.ps-plan.is-featured .ps-plan-border::before {
+  background-image: linear-gradient(0deg, transparent 0%, var(--gold-light) 40%, var(--gold-mid) 60%, transparent 100%);
+}
+
+.ps-plan-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+.ps-plan-tagline {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.75);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+.ps-plan-price {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.ps-plan-price-amount {
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.ps-plan-price-period {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.65);
+}
+.ps-plan-divider {
+  width: 100%;
+  height: 0.5px;
+  background: rgba(255, 255, 255, 0.10);
+  border: none;
+  margin: 0;
+}
+.ps-plan-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.ps-plan-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.ps-plan-check {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary);
+  color: #000;
+  flex-shrink: 0;
+}
+.ps-plan-check svg { width: 11px; height: 11px; }
+.ps-plan-text { font-size: 11.5px; color: #fff; line-height: 1.4; }
+
+.ps-plan-cta {
+  cursor: pointer;
+  padding: 10px 14px;
+  width: 100%;
+  border: 0;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #fff;
+  font-family: inherit;
+  background-image: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -2px 25px -4px rgba(255, 255, 255, 0.20),
+    0 2px 8px rgba(14, 165, 233, 0.22);
+  transition: filter 200ms cubic-bezier(0.16, 1, 0.3, 1), transform 200ms, box-shadow 200ms;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.ps-plan-cta:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 4px 14px rgba(14, 165, 233, 0.30);
+}
+.ps-plan-cta:active { transform: translateY(0) scale(0.98); }
+
+/* Featured CTA · gold */
+.ps-plan.is-featured .ps-plan-cta {
+  background-image: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-mid) 60%, var(--gold-dark) 100%);
+  color: #2d1a08;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    0 2px 8px rgba(168, 127, 28, 0.30);
+}
+
+/* Enterprise CTA distinto */
+.ps-plan-cta-enterprise {
+  background-image: none !important;
+  background: rgba(255,255,255,0.08) !important;
+  color: rgba(255,255,255,0.85) !important;
+  border: 1px solid rgba(255,255,255,0.18) !important;
+  box-shadow: none !important;
+}
+.ps-plan-cta-enterprise:hover {
+  background: rgba(255,255,255,0.14) !important;
+  transform: translateY(-1px) !important;
+  filter: none !important;
+}
+
+/* ══════════════════════════════════════════
+   SECCIÓN TABLA COMPARATIVA
+══════════════════════════════════════════ */
+.ps-compare-section {
+  margin-bottom: 64px;
+}
+.ps-compare-heading {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.ps-compare-heading h2 {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--color-text, #e8edf3);
+  margin-bottom: 8px;
+}
+.ps-compare-heading p {
+  font-size: 13px;
+  color: var(--color-text-muted, rgba(232,237,243,0.62));
+}
+
+.ps-compare-wrap {
+  background: rgba(18, 32, 53, 0.7);
+  border: 1px solid rgba(232,237,243,0.08);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  overflow-x: auto;
+}
+
+.ps-compare {
+  display: grid;
+  grid-template-columns: 1.6fr repeat(4, 1fr);
+  min-width: 700px;
+}
+
+.ps-compare-h {
+  padding: 16px 14px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary, #8f9eb8);
+  text-align: center;
+  border-bottom: 1px solid rgba(232,237,243,0.14);
+}
+/* [R-46] Primera celda del header: etiqueta "Característica" — alineación izquierda */
+.ps-compare-h:first-child {
+  text-align: left;
+  padding-left: 20px;
+}
+.ps-compare-h.is-featured {
+  background: linear-gradient(180deg, rgba(14,165,233,0.12), transparent);
+  color: var(--sky-200);
+  position: relative;
+  /* [R-46] padding-top extra para acomodar el badge "MÁS POPULAR" dentro del header
+     (no usar top negativo: el wrap tiene overflow:hidden por el border-radius
+     redondeado de las esquinas, que clipea cualquier elemento que sobresalga). */
+  padding-top: 28px;
+}
+.ps-compare-h.is-featured::before {
+  content: 'MÁS POPULAR';
+  position: absolute;
+  /* [R-46] top positivo dentro del header (no -8px) — overflow:hidden del wrap padre
+     clipea cualquier valor negativo. Ver .ps-compare-wrap línea ~469. */
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  color: #ffffff;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+.ps-compare-h-tier {
+  font-size: 14px;
+  color: var(--color-text, #e8edf3);
+  margin-top: 6px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.ps-compare-h-price {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--sky-200);
+  margin-top: 5px;
+  letter-spacing: -0.02em;
+}
+.ps-compare-h-price small {
+  font-size: 10px;
+  color: var(--color-text-secondary, #8f9eb8);
+  font-weight: 400;
+}
+
+.ps-compare-cell {
+  padding: 11px 14px;
+  font-size: 12px;
+  color: var(--color-text-secondary, #8f9eb8);
+  border-bottom: 0.5px dashed rgba(232,237,243,0.08);
+  text-align: center;
+}
+.ps-compare-cell:first-child {
+  text-align: left;
+  color: var(--color-text, #e8edf3);
+  font-weight: 500;
+  padding-left: 20px;
+}
+.ps-compare-cell.is-featured {
+  background: rgba(14,165,233,0.04);
+}
+.ps-compare-cell.is-yes svg { color: var(--color-success, #22c55e); }
+.ps-compare-cell.is-no svg { color: var(--color-text-tertiary, #5f6e87); }
+.ps-compare-cell svg { width: 16px; height: 16px; }
+.ps-compare-cell strong { color: var(--sky-200); font-weight: 600; }
+
+/* ══════════════════════════════════════════
+   TRIAL BANNER
+══════════════════════════════════════════ */
+.ps-trial-banner {
+  text-align: center;
+  padding: 24px;
+  background: rgba(34, 197, 94, 0.06);
+  border: 1px solid rgba(34, 197, 94, 0.22);
+  border-radius: var(--radius-lg);
+  margin-bottom: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ps-trial-banner svg { width: 18px; height: 18px; color: var(--color-success, #22c55e); flex-shrink: 0; }
+.ps-trial-banner-text {
+  font-size: 14px;
+  color: var(--color-text, #e8edf3);
+  font-weight: 500;
+}
+.ps-trial-banner-text span { color: var(--color-success, #22c55e); font-weight: 600; }
+
+/* ══════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════ */
+.ps-footer {
+  border-top: 1px solid rgba(232,237,243,0.08);
+  padding: 28px 24px;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+.ps-footer-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.ps-footer-links a {
+  font-size: 12.5px;
+  color: var(--color-text-dim, rgba(232,237,243,0.42));
+  transition: color var(--transition-fast);
+}
+.ps-footer-links a:hover { color: var(--color-text-muted, rgba(232,237,243,0.62)); }
+.ps-footer-sep {
+  font-size: 12px;
+  color: rgba(232,237,243,0.20);
+}
+.ps-footer-copy {
+  font-size: 12px;
+  color: var(--color-text-dim, rgba(232,237,243,0.42));
+}
+
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     HEADER pre-login público
+══════════════════════════════════════════ -->
+<header class="ps-header">
+  <div class="ps-header-inner">
+
+    <!-- Logo orbital canónico -- variante estática, 36px (logos.orbital.svg.html VARIANTE 2 .ph-brand-mark) -->
+    <a class="ps-brand" href="../../index.html" aria-label="Inicio VINDA">
+      <span class="ps-logo" aria-label="Vinda">
+        <!-- [R-46] SVG canónico del logo VINDA con parámetros CEO-locked (logo-orbital.svg.html v2):
+             viewBox=-114 -114 1228 1228; cy=430; strokeV=36; strokeOrbit=36;
+             outlineEnabled=true; clipPath id único por página: clipFrontPlans -->
+        <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+          <defs>
+            <clipPath id="clipFrontPlans">
+              <rect x="-1000" y="430" width="3000" height="2000"/>
+            </clipPath>
+          </defs>
+          <!-- Capa 1: Outline V (bg separator) -->
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+          <!-- Capa 2: Outline órbita trasera -->
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+          <!-- Capa 3: Órbita trasera (tenue) -->
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+          <!-- Capa 4: V principal -->
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Capa 5: Outline arco frontal -->
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" clip-path="url(#clipFrontPlans)"/>
+          <!-- Capa 6: Arco frontal (efecto 3D) -->
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" clip-path="url(#clipFrontPlans)"/>
+        </svg>
+      </span>
+      VINDA
+    </a>
+
+    <a class="ps-header-link" href="login.html">
+      <i data-lucide="log-in"></i>
+      Iniciar sesión
+    </a>
+
+  </div>
+</header>
+
+
+<!-- ══════════════════════════════════════════
+     MAIN
+══════════════════════════════════════════ -->
+<main class="ps-main">
+
+  <!-- HERO -->
+  <section class="ps-hero">
+    <div class="ps-hero-eyebrow">
+      <i data-lucide="sparkles"></i>
+      Precios transparentes
+    </div>
+    <h1>Elegí tu <span class="accent">plan</span></h1>
+    <p class="ps-hero-sub">Empezá gratis 30 días en cualquier plan. Sin tarjeta de crédito requerida.</p>
+
+    <!-- Toggle Mensual / Anual -->
+    <div class="ps-billing-toggle" role="group" aria-label="Período de facturación">
+      <button class="ps-billing-btn is-active" id="btn-monthly" onclick="setBilling('monthly')">
+        Mensual
+      </button>
+      <button class="ps-billing-btn" id="btn-annual" onclick="setBilling('annual')">
+        Anual
+        <span class="ps-billing-badge">2 meses gratis</span>
+      </button>
+    </div>
+  </section>
+
+
+  <!-- GRID DE 4 TARJETAS -->
+  <section class="ps-plans-section" aria-label="Planes disponibles">
+    <div class="ps-pricing-grid" id="pricing-grid">
+
+      <!-- ESENCIAL -->
+      <div class="ps-plan">
+        <div class="ps-plan-border"></div>
+        <div class="ps-plan-content">
+          <div>
+            <span class="ps-plan-title">Esencial</span>
+            <p class="ps-plan-tagline">Para arrancar solo o con un mínimo de estructura.</p>
+          </div>
+          <div class="ps-plan-price">
+            <span class="ps-plan-price-amount" id="price-esencial">$ 14.900</span>
+            <span class="ps-plan-price-period" id="period-esencial">/mes</span>
+          </div>
+          <hr class="ps-plan-divider">
+          <ul class="ps-plan-list" aria-label="Incluye">
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">Hasta <strong>2 sucursales</strong></span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">Hasta <strong>3 profesionales</strong></span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text"><strong>1.000 mensajes AI</strong> / mes</span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">MercadoPago integrado</span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">Recordatorios + lista de espera</span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">Soporte por mail</span>
+            </li>
+          </ul>
+          <a class="ps-plan-cta" href="register.html" aria-label="Empezar gratis con Plan Esencial">
+            Empezar gratis
+          </a>
+        </div>
+      </div>
+
+      <!-- PROFESIONAL (featured / recomendado) -->
+      <div class="ps-plan is-featured">
+        <div class="ps-plan-border"></div>
+        <div class="ps-plan-badge" aria-label="Plan más popular">Más popular</div>
+        <div class="ps-plan-content">
+          <div>
+            <span class="ps-plan-title">Profesional</span>
+            <p class="ps-plan-tagline">Multi-sucursal con equipo, membresías y multi-moneda.</p>
+          </div>
+          <div class="ps-plan-price">
+            <span class="ps-plan-price-amount" id="price-profesional">$ 29.900</span>
+            <span class="ps-plan-price-period" id="period-profesional">/mes</span>
+          </div>
+          <hr class="ps-plan-divider">
+          <ul class="ps-plan-list" aria-label="Incluye">
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">Hasta <strong>5 sucursales</strong></span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">Hasta <strong>10 profesionales</strong></span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text"><strong>Mensajes AI ilimitados</strong></span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">Multi-moneda (ARS + USD)</span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">PayPal (USD internacional)</span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">Membresías + clases fijas</span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">Soporte WhatsApp prioritario</span>
+            </li>
+          </ul>
+          <a class="ps-plan-cta" href="register.html" aria-label="Empezar gratis con Plan Profesional">
+            Empezar gratis
+          </a>
+        </div>
+      </div>
+
+      <!-- PREMIUM -->
+      <div class="ps-plan">
+        <div class="ps-plan-border"></div>
+        <div class="ps-plan-content">
+          <div>
+            <span class="ps-plan-title">Premium</span>
+            <p class="ps-plan-tagline">Operaciones medianas · cadenas regionales con API y AI avanzada.</p>
+          </div>
+          <div class="ps-plan-price">
+            <span class="ps-plan-price-amount" id="price-premium">$ 59.900</span>
+            <span class="ps-plan-price-period" id="period-premium">/mes</span>
+          </div>
+          <hr class="ps-plan-divider">
+          <ul class="ps-plan-list" aria-label="Incluye">
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">Hasta <strong>15 sucursales</strong></span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">Hasta <strong>30 profesionales</strong></span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">Todo lo de Profesional incluido</span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">Dominio personalizado incluido</span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">Estadísticas + AI (cohort, LTV, predicciones)</span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">API + webhooks para integrar tu stack</span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">WhatsApp + onboarding asistido</span>
+            </li>
+          </ul>
+          <a class="ps-plan-cta" href="register.html" aria-label="Empezar gratis con Plan Premium">
+            Empezar gratis
+          </a>
+        </div>
+      </div>
+
+      <!-- ENTERPRISE -->
+      <div class="ps-plan">
+        <div class="ps-plan-border"></div>
+        <div class="ps-plan-content">
+          <div>
+            <span class="ps-plan-title">Enterprise</span>
+            <p class="ps-plan-tagline">Cadenas grandes · integraciones a medida · contrato anual.</p>
+          </div>
+          <div class="ps-plan-price">
+            <span class="ps-plan-price-amount">A medida</span>
+          </div>
+          <hr class="ps-plan-divider">
+          <ul class="ps-plan-list" aria-label="Incluye">
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">Sucursales <strong>ilimitadas</strong></span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">Profesionales <strong>ilimitados</strong></span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">SSO + SAML</span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">SLA con tiempos garantizados</span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">CSM dedicado</span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">Integraciones a medida</span>
+            </li>
+            <li class="ps-plan-item">
+              <span class="ps-plan-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.4 3.4a.75.75 0 0 1 .2 1L7.6 11.9a.75.75 0 0 1-1.15.1l-3-3a.75.75 0 1 1 1.06-1.06l2.35 2.35 4.5-6.74a.75.75 0 0 1 1.04-.21Z"/></svg></span>
+              <span class="ps-plan-text">Contrato anual con descuento por volumen</span>
+            </li>
+          </ul>
+          <!-- [R-46] CTA Enterprise distinto de los otros: abre contacto, no registro -->
+          <a class="ps-plan-cta ps-plan-cta-enterprise" href="mailto:hola@vinda.app?subject=Enterprise" aria-label="Contactar ventas para Plan Enterprise">
+            Contactar ventas
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- BANNER TRIAL -->
+  <div class="ps-trial-banner">
+    <i data-lucide="shield-check"></i>
+    <p class="ps-trial-banner-text">
+      Todos los planes incluyen <span>30 días gratis</span> sin tarjeta de crédito.
+      Cancelá cuando quieras.
+    </p>
+  </div>
+
+
+  <!-- TABLA COMPARATIVA — features LITERALES del v07 modal ComparePlans -->
+  <section class="ps-compare-section" aria-label="Comparar planes">
+    <div class="ps-compare-heading">
+      <h2>Comparar planes</h2>
+      <p>Todas las funciones disponibles según tu plan.</p>
+    </div>
+
+    <div class="ps-compare-wrap">
+      <div class="ps-compare" role="table" aria-label="Tabla comparativa de planes">
+
+        <!-- HEADERS -->
+        <div class="ps-compare-h" role="columnheader">Característica</div>
+        <div class="ps-compare-h" role="columnheader">
+          <div class="ps-compare-h-tier">Esencial</div>
+          <div class="ps-compare-h-price">$ 14.900<small> / mes</small></div>
+        </div>
+        <div class="ps-compare-h is-featured" role="columnheader">
+          <div class="ps-compare-h-tier">Profesional</div>
+          <div class="ps-compare-h-price">$ 29.900<small> / mes</small></div>
+        </div>
+        <div class="ps-compare-h" role="columnheader">
+          <div class="ps-compare-h-tier">Premium</div>
+          <div class="ps-compare-h-price">$ 59.900<small> / mes</small></div>
+        </div>
+        <div class="ps-compare-h" role="columnheader">
+          <div class="ps-compare-h-tier">Enterprise</div>
+          <div class="ps-compare-h-price">A medida</div>
+        </div>
+
+        <!-- FILAS — LITERAL del v07 modal ComparePlans (línea 2647-2729) -->
+
+        <div class="ps-compare-cell" role="rowheader">Sucursales</div>
+        <div class="ps-compare-cell" role="cell">2</div>
+        <div class="ps-compare-cell is-featured" role="cell"><strong>5</strong></div>
+        <div class="ps-compare-cell" role="cell">15</div>
+        <div class="ps-compare-cell" role="cell">Ilimitadas</div>
+
+        <div class="ps-compare-cell" role="rowheader">Profesionales</div>
+        <div class="ps-compare-cell" role="cell">3</div>
+        <div class="ps-compare-cell is-featured" role="cell"><strong>10</strong></div>
+        <div class="ps-compare-cell" role="cell">30</div>
+        <div class="ps-compare-cell" role="cell">Ilimitados</div>
+
+        <div class="ps-compare-cell" role="rowheader">Servicios</div>
+        <div class="ps-compare-cell" role="cell">Ilimitados</div>
+        <div class="ps-compare-cell is-featured" role="cell">Ilimitados</div>
+        <div class="ps-compare-cell" role="cell">Ilimitados</div>
+        <div class="ps-compare-cell" role="cell">Ilimitados</div>
+
+        <div class="ps-compare-cell" role="rowheader">Mensajes AI / mes</div>
+        <div class="ps-compare-cell" role="cell">1.000</div>
+        <div class="ps-compare-cell is-featured" role="cell"><strong>Ilimitados</strong></div>
+        <div class="ps-compare-cell" role="cell">Ilimitados</div>
+        <div class="ps-compare-cell" role="cell">Ilimitados</div>
+
+        <div class="ps-compare-cell" role="rowheader">MercadoPago integrado</div>
+        <div class="ps-compare-cell is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+        <div class="ps-compare-cell is-featured is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+        <div class="ps-compare-cell is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+        <div class="ps-compare-cell is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+
+        <div class="ps-compare-cell" role="rowheader">Multi-moneda (ARS + USD)</div>
+        <div class="ps-compare-cell is-no" role="cell"><i data-lucide="minus-circle"></i></div>
+        <div class="ps-compare-cell is-featured is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+        <div class="ps-compare-cell is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+        <div class="ps-compare-cell is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+
+        <div class="ps-compare-cell" role="rowheader">PayPal (USD internacional)</div>
+        <div class="ps-compare-cell is-no" role="cell"><i data-lucide="minus-circle"></i></div>
+        <div class="ps-compare-cell is-featured is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+        <div class="ps-compare-cell is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+        <div class="ps-compare-cell is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+
+        <div class="ps-compare-cell" role="rowheader">Sucursales virtuales</div>
+        <div class="ps-compare-cell is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+        <div class="ps-compare-cell is-featured is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+        <div class="ps-compare-cell is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+        <div class="ps-compare-cell is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+
+        <div class="ps-compare-cell" role="rowheader">Recordatorios + lista de espera</div>
+        <div class="ps-compare-cell is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+        <div class="ps-compare-cell is-featured is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+        <div class="ps-compare-cell is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+        <div class="ps-compare-cell is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+
+        <div class="ps-compare-cell" role="rowheader">Membresías + clases fijas</div>
+        <div class="ps-compare-cell is-no" role="cell"><i data-lucide="minus-circle"></i></div>
+        <div class="ps-compare-cell is-featured is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+        <div class="ps-compare-cell is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+        <div class="ps-compare-cell is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+
+        <div class="ps-compare-cell" role="rowheader">Estadísticas avanzadas + cohort</div>
+        <div class="ps-compare-cell" role="cell">Básicas</div>
+        <div class="ps-compare-cell is-featured" role="cell"><strong>Completas</strong></div>
+        <div class="ps-compare-cell" role="cell">Completas + AI</div>
+        <div class="ps-compare-cell" role="cell">Completas + AI</div>
+
+        <div class="ps-compare-cell" role="rowheader">Dominio personalizado</div>
+        <div class="ps-compare-cell is-no" role="cell"><i data-lucide="minus-circle"></i></div>
+        <div class="ps-compare-cell is-featured" role="cell">Addon $ 6.500</div>
+        <div class="ps-compare-cell is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+        <div class="ps-compare-cell is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+
+        <div class="ps-compare-cell" role="rowheader">Soporte</div>
+        <div class="ps-compare-cell" role="cell">Mail</div>
+        <div class="ps-compare-cell is-featured" role="cell"><strong>WhatsApp prioritario</strong></div>
+        <div class="ps-compare-cell" role="cell">WhatsApp + onboarding</div>
+        <div class="ps-compare-cell" role="cell">CSM dedicado</div>
+
+        <div class="ps-compare-cell" role="rowheader">Soporte de equipo dedicado</div>
+        <div class="ps-compare-cell is-no" role="cell"><i data-lucide="minus-circle"></i></div>
+        <div class="ps-compare-cell is-featured is-no" role="cell"><i data-lucide="minus-circle"></i></div>
+        <div class="ps-compare-cell is-no" role="cell"><i data-lucide="minus-circle"></i></div>
+        <div class="ps-compare-cell is-yes" role="cell"><i data-lucide="check-circle-2"></i></div>
+
+      </div>
+    </div>
+  </section>
+
+</main>
+
+
+<!-- ══════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════ -->
+<footer class="ps-footer">
+  <nav class="ps-footer-links" aria-label="Links del pie de página">
+    <a href="#">Términos</a>
+    <span class="ps-footer-sep" aria-hidden="true">·</span>
+    <a href="#">Privacidad</a>
+    <span class="ps-footer-sep" aria-hidden="true">·</span>
+    <a href="#">Contacto</a>
+  </nav>
+  <p class="ps-footer-copy">© 2026 VINDA</p>
+</footer>
+
+
+<script>
+// ── Toggle Mensual / Anual ──
+// [R-46] Precios literales del v07 PLANS[]. Anual = 10 meses (2 meses gratis implícito).
+const PRICES = {
+  esencial:     { monthly: 14900, annual: 14900 * 10 },
+  profesional:  { monthly: 29900, annual: 29900 * 10 },
+  premium:      { monthly: 59900, annual: 59900 * 10 },
+};
+
+let billing = 'monthly';
+
+function setBilling(mode) {
+  billing = mode;
+  document.getElementById('btn-monthly').classList.toggle('is-active', mode === 'monthly');
+  document.getElementById('btn-annual').classList.toggle('is-active', mode === 'annual');
+
+  // Actualizar precios en tarjetas
+  Object.entries(PRICES).forEach(([plan, p]) => {
+    const amountEl = document.getElementById('price-' + plan);
+    const periodEl = document.getElementById('period-' + plan);
+    if (!amountEl) return;
+
+    if (mode === 'annual') {
+      amountEl.textContent = '$ ' + p.annual.toLocaleString('es-AR');
+      if (periodEl) periodEl.textContent = '/año';
+    } else {
+      amountEl.textContent = '$ ' + p.monthly.toLocaleString('es-AR');
+      if (periodEl) periodEl.textContent = '/mes';
+    }
+  });
+}
+
+// Inicializar Lucide icons
+if (typeof lucide !== 'undefined') {
+  lucide.createIcons({ attrs: { 'stroke-width': 1.7 } });
+}
+</script>
+
+</body>
+</html>

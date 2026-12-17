@@ -1,0 +1,544 @@
+/* OwnerDayAgendaPage — design tokens */
+.odap-container {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.odap-walkin-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
+}
+
+.odap-walkin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.5rem 1.1rem;
+  background: var(--color-text);
+  color: var(--color-text-inverse);
+  border: none;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.odap-empty {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--color-text-secondary);
+}
+
+.odap-empty-state {
+  text-align: center;
+  padding: 3rem;
+  background: var(--color-surface-raised);
+  border-radius: 8px;
+}
+
+.odap-empty-state__emoji {
+  font-size: 2.5rem;
+  margin: 0 0 0.5rem;
+}
+
+.odap-empty-state__title {
+  font-size: 1rem;
+  color: var(--color-text);
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+}
+
+.odap-empty-state__sub {
+  font-size: 0.85rem;
+  color: var(--color-text-tertiary);
+  margin: 0 0 1rem;
+}
+
+.odap-empty-state__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  padding: 0.45rem 1rem;
+  background: var(--color-text);
+  color: var(--color-text-inverse);
+  border: none;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.odap-error-box {
+  text-align: center;
+  padding: 2rem 1rem;
+}
+
+.odap-retry-btn {
+  margin-top: 0.75rem;
+  padding: 0.4rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  cursor: pointer;
+  background: var(--color-surface);
+}
+
+/* Nav bar */
+.odap-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  gap: 0.5rem;
+}
+
+.odap-nav-btn {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.odap-date-center {
+  flex: 1;
+  text-align: center;
+}
+
+.odap-date-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0 0 0.15rem;
+}
+
+.odap-date-picker {
+  font-size: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 0.2rem 0.4rem;
+  color: var(--color-text);
+  cursor: pointer;
+  background: var(--color-surface);
+}
+
+.odap-today-link {
+  display: block;
+  margin: 0 auto 0.75rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.odap-summary {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  margin: 0 0 1rem;
+  text-align: center;
+}
+
+/* Groups */
+.odap-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.odap-group {
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.odap-group-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--color-surface-raised);
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.odap-prof-name {
+  flex: 1;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.odap-prof-count {
+  font-size: 0.78rem;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.odap-chevron {
+  font-size: 0.65rem;
+  color: var(--color-text-tertiary);
+}
+
+.odap-group-body {
+  padding: 0.25rem 0;
+}
+
+/* Row */
+.odap-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--color-surface-raised);
+}
+
+.odap-time-col {
+  min-width: 100px;
+  display: flex;
+  flex-direction: column;
+}
+
+.odap-time {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.odap-info-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.odap-client-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.odap-client-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.odap-service-name {
+  font-size: 0.78rem;
+  color: var(--color-text-secondary);
+}
+
+.odap-location {
+  font-size: 0.73rem;
+  color: var(--color-text-tertiary);
+}
+
+.odap-status-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+  padding-top: 0.1rem;
+}
+
+/* Status badge */
+.odap-status-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 10px;
+}
+
+/* Type badge */
+.odap-tipo-clase {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: 10px;
+  background: #ede9fe;
+  color: #5b21b6;
+  margin-left: 0.35rem;
+}
+
+/* Needs reassignment badge */
+.odap-reassign-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #b91c1c;
+  background: #fef2f2;
+  padding: 0.1rem 0.45rem;
+  border-radius: 10px;
+}
+
+/* Paid badge */
+.odap-paid-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: 10px;
+  background: #dcfce7;
+  color: #166534;
+}
+
+/* Attendance buttons row */
+.odap-attendance-row {
+  display: flex;
+  gap: 0.3rem;
+  margin-top: 0.2rem;
+}
+
+.odap-attended-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+  border-radius: 4px;
+  padding: 0.15rem 0.45rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.odap-attended-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.odap-noshow-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 4px;
+  padding: 0.15rem 0.45rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.odap-noshow-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.odap-paid-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+  border-radius: 4px;
+  padding: 0.15rem 0.45rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.odap-paid-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* WhatsApp reminder button */
+.odap-wa-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: #25D366;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease;
+  white-space: nowrap;
+}
+
+.odap-wa-btn:hover {
+  background: #1ebe5d;
+}
+
+/* ========== EJE 16 (V1.0 Laura — 2026-05-22): Reservas pendientes de confirmar ==========
+   Panel para Andy (coordinator SUPERVISOR / owner) cuando la empresa tiene
+   manualConfirmationRequired=true. UX deliberada para uso DIARIO de Andy:
+   - Botones grandes (≥44px touch target WCAG)
+   - Acciones agrupadas claras
+   - Empty state operativo-calmo
+   - Responsive mobile 375px: botones full-width en columna */
+
+.odap-manual-pending {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.odap-manual-pending__title {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.odap-manual-pending__empty {
+  text-align: center;
+  padding: 1.5rem 1rem;
+  color: var(--color-text-secondary);
+}
+
+.odap-manual-pending__empty-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 0.35rem;
+}
+
+.odap-manual-pending__empty-sub {
+  font-size: 0.85rem;
+  color: var(--color-text-tertiary);
+  margin: 0;
+}
+
+.odap-manual-pending__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.odap-manual-pending__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.odap-manual-pending__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.odap-manual-pending__client {
+  font-size: 0.95rem;
+  color: var(--color-text);
+}
+
+.odap-manual-pending__phone {
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  font-weight: normal;
+}
+
+.odap-manual-pending__detail {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}
+
+.odap-manual-pending__prof {
+  font-size: 0.8rem;
+  color: var(--color-text-tertiary);
+}
+
+.odap-manual-pending__price {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}
+
+.odap-manual-pending__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.odap-manual-pending__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  min-height: var(--min-touch-target);
+  transition: opacity var(--transition-fast), background var(--transition-fast);
+  border: 1px solid transparent;
+}
+
+.odap-manual-pending__btn:hover {
+  opacity: 0.92;
+}
+
+/* WhatsApp brand green — [UX-LOCK] WhatsApp brand color #25D366 — consistente con .odap-wa-btn */
+.odap-manual-pending__btn--wa {
+  background: #25D366;
+  color: #fff;
+  border-color: #25D366;
+}
+
+.odap-manual-pending__btn--confirm {
+  background: var(--color-success);
+  color: var(--color-text-inverse);
+  border-color: var(--color-success);
+}
+
+.odap-manual-pending__btn--cancel {
+  background: transparent;
+  color: var(--color-error);
+  border-color: var(--color-error-border);
+}
+
+.odap-manual-pending__btn--payment {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+
+/* Responsive 375px: botones full-width en columna para tap-target generoso */
+@media (max-width: 480px) {
+  .odap-manual-pending__actions {
+    flex-direction: column;
+  }
+
+  .odap-manual-pending__btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

@@ -1,0 +1,532 @@
+/* SchedulePatternWizard.css */
+
+.schedule-pattern-wizard {
+  max-width: 750px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+/* Progress Bar */
+.wizard-progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 2rem 1rem;
+  background: var(--color-bg-elevated);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.progress-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 300ms ease;
+}
+
+.step-number {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 1rem;
+  background: white;
+  border: 2px solid var(--color-border-strong);
+  color: var(--color-text-disabled);
+  transition: all 300ms ease;
+}
+
+.progress-step.active .step-number {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: white;
+  transform: scale(1.1);
+}
+
+.step-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.progress-step.active .step-label {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.progress-line {
+  width: 80px;
+  height: 2px;
+  background: var(--color-border);
+  margin: 0 1rem;
+}
+
+/* Wizard Steps */
+.wizard-step {
+  padding: 1.5rem 0;
+}
+
+.step-title {
+  margin: 0 0 1.5rem 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-text);
+  text-align: center;
+}
+
+.wizard-error {
+  padding: 1rem;
+  background: var(--color-error-bg);
+  border: 1px solid var(--color-error-border);
+  border-radius: 0.5rem;
+  color: var(--color-error);
+  margin-bottom: 1.5rem;
+  font-size: 0.875rem;
+}
+
+/* PASO 1: Days Grid */
+.days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.day-button {
+  aspect-ratio: 1;
+  border: 2px solid var(--color-border-strong);
+  border-radius: 0.5rem;
+  background: white;
+  cursor: pointer;
+  transition: all 200ms ease;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.5rem;
+}
+
+.day-button:hover {
+  border-color: var(--color-text-disabled);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.day-button.selected {
+  border-color: var(--color-accent);
+  background: var(--color-surface-hover);
+}
+
+.day-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-disabled);
+}
+
+.day-button.selected .day-label {
+  color: var(--color-accent);
+}
+
+.check-icon {
+  font-size: 1.25rem;
+  color: var(--color-accent);
+}
+
+.selection-summary {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary);
+}
+
+.selection-summary strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.quick-selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 1.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.quick-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  margin-right: 0.5rem;
+}
+
+.quick-btn {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0.25rem;
+  background: white;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+
+.quick-btn:hover {
+  background: var(--color-surface-raised);
+  border-color: var(--color-text-disabled);
+}
+
+/* PASO 2: Day Configs */
+.uniform-toggle-section {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.uniform-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.uniform-toggle input[type="checkbox"] {
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+}
+
+.uniform-toggle span {
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.uniform-schedule-config {
+  margin-bottom: 1.5rem;
+}
+
+.day-configs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.day-config-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+.day-name {
+  flex: 0 0 100px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem;
+}
+
+.time-input {
+  padding: 0.5rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  flex: 1;
+  min-width: 100px;
+}
+
+.time-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.time-separator {
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.config-check {
+  color: var(--color-success);
+  font-size: 1.125rem;
+}
+
+.copy-schedule-section {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.copy-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.copy-select {
+  flex: 1;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  background: white;
+}
+
+.copy-btn {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 0.375rem;
+  background: white;
+  color: var(--color-accent);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+
+.copy-btn:hover {
+  background: var(--color-accent);
+  color: white;
+}
+
+/* PASO 3: Duration and Breaks */
+.duration-break-container {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.duration-section,
+.break-section {
+  flex: 1;
+}
+
+.lunch-section {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: none;
+}
+
+.section-label {
+  display: block;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.75rem;
+  font-size: 0.9375rem;
+}
+
+.duration-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.duration-option {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--color-border);
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+
+.duration-option:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-bg-elevated);
+}
+
+.duration-option input[type="radio"] {
+  margin-right: 0.75rem;
+  cursor: pointer;
+}
+
+.duration-option input[type="radio"]:checked + .option-label {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.option-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary);
+}
+
+.recommended {
+  font-size: 0.75rem;
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.custom-input {
+  width: 80px;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.custom-input:disabled {
+  background: var(--color-surface-raised);
+  color: var(--color-text-disabled);
+}
+
+.duration-input,
+.break-input {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  background: white;
+}
+
+.duration-input:focus,
+.break-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.input-hint {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.lunch-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  margin-bottom: 1rem;
+}
+
+.lunch-checkbox input[type="checkbox"] {
+  cursor: pointer;
+}
+
+.lunch-checkbox span {
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.lunch-times {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning);
+  border-radius: 0.5rem;
+}
+
+.lunch-times span {
+  font-size: 0.875rem;
+  color: var(--color-warning);
+  font-weight: 500;
+}
+
+/* Preview */
+.preview-section {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, var(--color-surface-hover) 0%, var(--color-info-bg) 100%);
+  border: 2px solid var(--color-accent);
+  border-radius: 0.75rem;
+}
+
+.preview-title {
+  margin: 0 0 1rem 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.preview-summary {
+  margin-bottom: 1rem;
+  font-size: 0.9375rem;
+  color: var(--color-accent);
+}
+
+.preview-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.preview-day {
+  font-size: 0.875rem;
+  color: var(--color-accent);
+  padding: 0.25rem 0;
+}
+
+.preview-day strong {
+  font-weight: 600;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .schedule-pattern-wizard {
+    max-width: 100%;
+  }
+
+  .days-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .day-config-row {
+    flex-wrap: wrap;
+  }
+
+  .day-name {
+    flex: 0 0 100%;
+  }
+
+  .duration-break-container {
+    flex-direction: column;
+    gap: 1rem;
+  }
+}
+
+/* Spinner (reuse from Modal.css if needed) */
+.btn-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  margin-right: 0.5rem;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+

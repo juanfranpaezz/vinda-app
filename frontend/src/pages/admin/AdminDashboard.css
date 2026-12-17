@@ -1,0 +1,107 @@
+/* AdminDashboard — design tokens */
+
+.adash-page {
+  max-width: 1100px;
+}
+
+.adash-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 1.5rem;
+}
+
+/* Metric cards grid */
+.adash-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.adash-metric-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.adash-metric-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-secondary);
+}
+
+.adash-metric-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.adash-metric-sub {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+/* Health section */
+.adash-health-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 0.75rem;
+}
+
+/* WAVE-C2 fix CAT05-V024 (audit 2026-04-25): fallbacks de tokens eliminados (tokens.css siempre cargado) */
+.adash-health-ok {
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success-border);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.25rem;
+  color: var(--color-success);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.adash-alerts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+/* Health alert card — structural layout only; bg/border set via inline (severity-driven) */
+.adash-alert-card {
+  border-radius: 8px;
+  padding: 1rem;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.adash-alert-label {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--color-text);
+}
+
+.adash-alert-desc {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  margin-top: 0.2rem;
+}
+
+.adash-alert-count {
+  /* background/color set via inline (severity-driven) */
+  border-radius: 9999px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  min-width: 28px;
+  text-align: center;
+  color: #fff;
+}

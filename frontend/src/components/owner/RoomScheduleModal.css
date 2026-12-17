@@ -1,0 +1,2481 @@
+/* ============================================
+   ROOM SCHEDULE MODAL - DISEÑO PROFESIONAL
+   Layout: Header + Body (33/67) + Calendar
+============================================ */
+
+.room-schedule-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--color-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 2rem;
+}
+
+.room-schedule-modal {
+  background: var(--color-surface);
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  max-width: 1400px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ============================================
+   HEADER UNIFICADO (Título + Tabs + Close)
+============================================ */
+
+.modal-header-unified {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+  color: var(--color-surface);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modal-title-group {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  flex: 1;
+}
+
+.modal-title-group h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-surface);
+}
+
+.modal-tabs {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.modal-tabs .tab {
+  padding: 0.5rem 1rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  color: var(--color-surface);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.modal-tabs .tab:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.modal-tabs .tab.active {
+  background: var(--color-surface);
+  color: var(--color-accent);
+  border-color: var(--color-surface);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.close-btn {
+  padding: 0.5rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  color: var(--color-surface);
+  font-size: 1.25rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: rotate(90deg);
+}
+
+/* ============================================
+   BODY: Layout Dinámico
+   - full-width para tab 'Ver Horarios'
+   - 33/67 para tabs 'Agregar' y 'Eliminar'
+============================================ */
+
+.modal-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Layout para tab 'Ver Horarios' - Full Width */
+.full-width-viewer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* View Mode Toggle */
+.view-mode-toggle {
+  display: flex;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: var(--color-bg-elevated);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.view-mode-btn {
+  flex: 1;
+  padding: 0.75rem 1.5rem;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.view-mode-btn:hover {
+  border-color: var(--color-border);
+  background: var(--color-surface-raised);
+}
+
+.view-mode-btn.active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-surface);
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
+/* Layout para tabs 'Agregar' y 'Eliminar' - 33/67 Grid */
+.modal-body > .config-column {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 1.5rem;
+  padding-right: 1rem;
+  flex: 1;
+  max-width: 33%;
+}
+
+.calendar-column {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-bg-elevated);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1.5rem 1.5rem 1.5rem 0;
+  flex: 2;
+}
+
+/* ============================================
+   SD-6 PREVIEW SELECTOR (CEO 2026-05-29 D1=A)
+   "Simulador del cliente": chip Disponibilidad sala + chips por servicio.
+============================================ */
+
+.rsm-preview-service-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-md);
+  margin-bottom: 0.5rem;
+  align-items: center;
+  /* R-46 (SD7-Q8=A 2026-05-29): position relative para anclar el indicador ▸
+     que se activa solo en mobile media query (chips en scroll-snap horizontal).
+     En desktop no genera efectos visuales (el ::after no se crea sin scroll-snap). */
+  position: relative;
+}
+
+.rsm-preview-selector-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.rsm-preview-svc-chip {
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: var(--min-touch-target);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.rsm-preview-svc-chip:hover:not(.rsm-preview-svc-chip--active) {
+  background: var(--color-bg-secondary);
+}
+
+.rsm-preview-svc-chip:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Active state para "Disponibilidad sala" — color slate neutro distinto de
+   los DYNAMIC_PREVIEW_COLORS por-servicio. */
+.rsm-preview-svc-chip--room.rsm-preview-svc-chip--active {
+  border-color: #6b7280;
+  background: #6b7280;
+  color: #fff;
+}
+
+.rsm-preview-svc-chip__dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.rsm-preview-subtitle {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  margin: 0 0 0.75rem 0;
+  padding: 0 0.5rem;
+  line-height: 1.4;
+}
+
+/* ============================================
+   SD7-Q2=A: subtítulo PERMANENTE "Vas a guardar N servicios: lista"
+   (CEO 2026-05-29). Coexiste con .rsm-preview-subtitle (dinámico).
+   Va arriba del subtítulo dinámico, siempre visible cuando hay 1+ servicios tildados.
+============================================ */
+
+.rsm-preview-services-summary {
+  font-size: 0.85rem;
+  color: var(--color-text);
+  margin: 0 0 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  line-height: 1.4;
+  background: var(--color-bg-elevated);
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--color-primary);
+}
+
+.rsm-preview-services-summary strong {
+  font-weight: 600;
+}
+
+/* ============================================
+   SD7-Q7=A: nota "Aunque veas solo X, al guardar se crean los N" (CEO 2026-05-29).
+   Aparece SOLO cuando previewServiceFilter es un servicio individual (NO 'room')
+   Y hay 2+ servicios tildados (plural).
+============================================ */
+
+.rsm-preview-note-multi {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  margin: 0 0 0.75rem 0;
+  padding: 0.5rem 0.75rem;
+  line-height: 1.4;
+  background: var(--color-info-bg);
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--color-info);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+
+.rsm-preview-note-multi__icon {
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--color-info);
+}
+
+/* ============================================
+   SD7-Q5=A: patrones visuales por servicio (a11y color-blind safe).
+   Se aplica como class adicional al chip cuando active + a slot card mobile.
+   Pareo 1:1 con DYNAMIC_PREVIEW_COLORS via getServicePattern(idx).
+   CSS puro — sin SVG ni imágenes. currentColor garantiza contraste con bg activo.
+============================================ */
+
+.rsm-pattern-solid {
+  /* No overlay — el background color del chip activo manda. Default servicio 1. */
+}
+
+.rsm-pattern-striped-diag {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0,
+    transparent 4px,
+    rgba(255, 255, 255, 0.35) 4px,
+    rgba(255, 255, 255, 0.35) 8px
+  );
+}
+
+.rsm-pattern-dotted {
+  background-image: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.5) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 8px 8px;
+}
+
+.rsm-pattern-striped-vert {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 4px,
+    rgba(255, 255, 255, 0.35) 4px,
+    rgba(255, 255, 255, 0.35) 8px
+  );
+}
+
+/* SD7-Q5: el dot del chip también lleva pattern cuando NO está active (visible incluso unselected). */
+.rsm-preview-svc-chip__dot.rsm-pattern-striped-diag {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0,
+    transparent 2px,
+    rgba(255, 255, 255, 0.6) 2px,
+    rgba(255, 255, 255, 0.6) 4px
+  );
+}
+
+.rsm-preview-svc-chip__dot.rsm-pattern-dotted {
+  background-image: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.7) 1px,
+    transparent 1px
+  );
+  background-size: 4px 4px;
+}
+
+.rsm-preview-svc-chip__dot.rsm-pattern-striped-vert {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 2px,
+    rgba(255, 255, 255, 0.6) 2px,
+    rgba(255, 255, 255, 0.6) 4px
+  );
+}
+
+/* Mobile slot card: pattern aplica al borde + overlay del card para visibilidad
+   incluso a 375px. Diff cromático en addition al borderLeftColor. */
+.rsm-mobile-slot-card.rsm-pattern-striped-diag {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0,
+    transparent 6px,
+    rgba(0, 0, 0, 0.04) 6px,
+    rgba(0, 0, 0, 0.04) 12px
+  );
+}
+
+.rsm-mobile-slot-card.rsm-pattern-dotted {
+  background-image: radial-gradient(
+    circle,
+    rgba(0, 0, 0, 0.07) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 10px 10px;
+}
+
+.rsm-mobile-slot-card.rsm-pattern-striped-vert {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 6px,
+    rgba(0, 0, 0, 0.04) 6px,
+    rgba(0, 0, 0, 0.04) 12px
+  );
+}
+
+/* ============================================
+   SD7-Q6=A: chip "+N más" cuando hay 5+ servicios tildados (CEO 2026-05-29).
+   No-clickeable, solo informativo + tooltip nativo (title attribute).
+============================================ */
+
+.rsm-preview-svc-chip--more {
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-full);
+  border: 1px dashed var(--color-border-strong);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-style: italic;
+  cursor: help;
+  min-height: var(--min-touch-target);
+  display: inline-flex;
+  align-items: center;
+  user-select: none;
+}
+
+.rsm-preview-svc-chip--more:hover {
+  border-color: var(--color-text-secondary);
+  color: var(--color-text);
+}
+
+/* ============================================
+   SD7-Q3=B: spinner global "Creando horarios para N servicios…" (CEO 2026-05-29).
+   Overlay liviano SOLO en .calendar-column cuando submitting && isDynamicMode.
+   No bloquea el modal entero — el owner ve el preview congelado mientras procesa.
+============================================ */
+
+.rsm-dynamic-save-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  border-radius: 8px;
+  z-index: var(--z-overlay);
+  /* R-46: backdrop-filter da el matte cristal — fallback graceful en browsers sin support. */
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.rsm-dynamic-save-overlay__spinner {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: rsm-spin 0.8s linear infinite;
+}
+
+@keyframes rsm-spin {
+  to { transform: rotate(360deg); }
+}
+
+.rsm-dynamic-save-overlay__text {
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+  padding: 0 1rem;
+}
+
+/* La .calendar-column necesita position: relative para que el overlay anclee bien. */
+.calendar-column {
+  position: relative;
+}
+
+/* ============================================
+   SD7-Q4=B: modal panel consolidado de overlap dinámico (CEO 2026-05-29).
+   REEMPLAZA la cascada de toasts (failedServiceReports.slice(0,3).forEach showToast).
+   Un solo botón "Sobrescribir todo" aplica forceOverwrite=true a TODOS los conflictados.
+============================================ */
+
+.rsm-dyn-overlap-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--color-overlay);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-modal);
+  padding: 2rem;
+  animation: fadeIn 0.3s ease;
+}
+
+.rsm-dyn-overlap-modal {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  max-width: 600px;
+  width: 100%;
+  max-height: 85vh;
+  overflow: hidden;
+  animation: slideUp 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.rsm-dyn-overlap-modal__header {
+  padding: 1.5rem 2rem;
+  background: linear-gradient(135deg, var(--color-warning) 0%, var(--color-warning) 100%);
+  color: #ffffff;
+}
+
+.rsm-dyn-overlap-modal__header h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.rsm-dyn-overlap-modal__header p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  opacity: 0.95;
+}
+
+.rsm-dyn-overlap-modal__body {
+  padding: 1.5rem 2rem;
+  overflow-y: auto;
+  flex: 1;
+  background: var(--color-bg-elevated);
+}
+
+.rsm-dyn-overlap-modal__summary {
+  margin: 0 0 1rem 0;
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.rsm-dyn-overlap-modal__summary strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.rsm-dyn-overlap-modal__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.rsm-dyn-overlap-modal__item {
+  padding: 0.75rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-warning);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.rsm-dyn-overlap-modal__item--success {
+  border-left-color: var(--color-success);
+  opacity: 0.75;
+}
+
+.rsm-dyn-overlap-modal__item-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.rsm-dyn-overlap-modal__item-reason {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+.rsm-dyn-overlap-modal__actions {
+  padding: 1rem 2rem;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.rsm-dyn-overlap-modal__actions button {
+  padding: 0.65rem 1.25rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all var(--transition-fast);
+  min-height: var(--min-touch-target);
+}
+
+.rsm-dyn-overlap-modal__btn-cancel {
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-strong);
+}
+
+.rsm-dyn-overlap-modal__btn-cancel:hover {
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+}
+
+.rsm-dyn-overlap-modal__btn-overwrite {
+  background: var(--color-warning);
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+
+.rsm-dyn-overlap-modal__btn-overwrite:hover:not(:disabled) {
+  filter: brightness(0.92);
+  box-shadow: var(--shadow-md);
+}
+
+.rsm-dyn-overlap-modal__btn-overwrite:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ============================================
+   SD-6 PREVIEW DESKTOP vs MOBILE (CEO D3=B)
+   Desktop = grid AdvancedCalendar. Mobile (≤768px) = lista vertical con tabs día.
+   Render simultáneo: CSS decide cuál se muestra (evita matchMedia hydration mismatch).
+============================================ */
+
+.rsm-preview-desktop {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.rsm-preview-mobile {
+  display: none;
+}
+
+/* ============================================
+   SD-6 MOBILE DAILY SLOTS LIST (CEO D3=B)
+============================================ */
+
+.rsm-mobile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow: hidden;
+  flex: 1;
+  min-height: 0;
+}
+
+.rsm-mobile-tabs {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  padding: 0.25rem;
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+  /* R-46: scroll horizontal solo si hay >5 días — el flex-shrink evita romper el layout vertical */
+  -webkit-overflow-scrolling: touch;
+}
+
+.rsm-mobile-tab {
+  padding: 0.5rem 0.75rem;
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  min-height: var(--min-touch-target);
+  min-width: 3rem;
+  white-space: nowrap;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.rsm-mobile-tab--active {
+  background: var(--color-bg);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+
+.rsm-mobile-tab:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.rsm-mobile-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  flex: 1;
+  min-height: 0;
+}
+
+.rsm-mobile-slot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid #10b981; /* fallback; overridden inline per servicio */
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.rsm-mobile-slot-card--room {
+  /* Disponibilidad sala: borde gris neutral (matches chip "Disponibilidad sala") */
+  border-left-color: #6b7280;
+  background: var(--color-bg-secondary);
+}
+
+.rsm-mobile-slot-time {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+  color: var(--color-text);
+}
+
+.rsm-mobile-slot-time strong {
+  font-weight: 700;
+}
+
+.rsm-mobile-slot-meta {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.rsm-mobile-day-empty,
+.rsm-mobile-empty-title,
+.rsm-mobile-empty-hint {
+  margin: 0;
+  padding: 0.5rem;
+}
+
+.rsm-mobile-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+}
+
+.rsm-mobile-empty-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.rsm-mobile-empty-hint {
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.rsm-mobile-day-empty {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  text-align: center;
+  padding: 1rem;
+}
+
+/* ============================================
+   TAB CONTENT
+============================================ */
+
+.tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.tab-content h3 {
+  margin: 0 0 1rem 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* ============================================
+   FORM SECTIONS
+============================================ */
+
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.form-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+.form-hint {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  margin: -0.5rem 0 0.5rem 0;
+}
+
+.form-control {
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font-size: 0.875rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  transition: all 0.2s ease;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.date-range {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.date-range span {
+  color: var(--color-text-disabled);
+  font-weight: 600;
+}
+
+/* ============================================
+   DAYS CONTAINER
+============================================ */
+
+.days-horizontal {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.day-button {
+  padding: 0.75rem 1rem;
+  background: var(--color-surface-raised);
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex: 1;
+  min-width: 60px;
+  text-align: center;
+}
+
+.day-button:hover {
+  background: var(--color-surface-raised);
+  border-color: var(--color-border);
+}
+
+.day-button.active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-surface);
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
+/* ============================================
+   TIME RANGE INPUTS (SELECT AUTOCOMPLETE)
+============================================ */
+
+.time-range-inputs {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.time-select-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.time-select-group label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+}
+
+.time-select-group select {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.time-range-inputs .arrow {
+  margin-top: 1.75rem;
+  color: var(--color-text-disabled);
+  font-weight: 600;
+}
+
+/* ============================================
+   CHECKBOX INLINE
+============================================ */
+
+.checkbox-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox-inline input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.checkbox-inline span {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+/* ============================================
+   SCHEDULE WARNING INLINE
+============================================ */
+
+.schedule-warning-inline {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning);
+  border-radius: 6px;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.warning-icon {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.warning-content {
+  font-size: 0.8rem;
+  color: var(--color-warning);
+  line-height: 1.4;
+}
+
+.warning-content strong {
+  color: var(--color-warning);
+}
+
+/* ============================================
+   QUICK VALIDITY BUTTONS
+============================================ */
+
+.quick-validity-buttons {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.btn-quick-validity {
+  padding: 0.5rem 1rem;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex: 1;
+}
+
+.btn-quick-validity:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-surface);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
+.btn-quick-validity:active {
+  transform: translateY(0);
+}
+
+/* ============================================
+   PROFESSIONAL SEARCH
+============================================ */
+
+.professional-search-results {
+  position: relative;
+  max-height: 200px;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  margin-top: 0.5rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.professional-result-item {
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-bottom: 1px solid var(--color-surface-raised);
+}
+
+.professional-result-item:last-child {
+  border-bottom: none;
+}
+
+.professional-result-item:hover {
+  background: var(--color-surface-raised);
+  color: var(--color-accent);
+}
+
+.selected-professionals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  background-color: var(--color-bg-elevated);
+  border-radius: 6px;
+  min-height: 50px;
+}
+
+.selected-professionals:empty::before {
+  content: 'No hay profesionales asignados';
+  color: var(--color-border-strong);
+  font-size: 0.875rem;
+  font-style: italic;
+}
+
+.professional-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.5rem 0.4rem 0.75rem;
+  background: var(--color-border);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.professional-tag:hover {
+  background: var(--color-border);
+  border-color: var(--color-border);
+}
+
+.remove-tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  background: var(--color-text-secondary);
+  color: var(--color-surface);
+  border: none;
+  border-radius: 50%;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.remove-tag:hover {
+  background: var(--color-text);
+  transform: scale(1.15);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* ============================================
+   DAYS CONTAINER (OLD - Keep for compatibility)
+============================================ */
+
+.days-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.day-card {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 0.875rem;
+  transition: all 0.2s ease;
+}
+
+.day-card.active {
+  background: var(--color-surface);
+  border-color: var(--color-accent);
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.15);
+}
+
+.day-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.day-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.day-checkbox input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.day-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.btn-add-block {
+  padding: 0.25rem 0.75rem;
+  background: var(--color-accent);
+  color: var(--color-surface);
+  border: none;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-add-block:hover {
+  background: var(--color-accent);
+  transform: translateY(-1px);
+}
+
+.day-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.time-block {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.time-inputs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.time-input {
+  flex: 1;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  font-size: 0.875rem;
+}
+
+.time-inputs span {
+  color: var(--color-text-disabled);
+  font-weight: 600;
+}
+
+.btn-remove-block {
+  padding: 0.25rem 0.5rem;
+  background: var(--color-error);
+  color: var(--color-surface);
+  border: none;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-remove-block:hover {
+  background: var(--color-error);
+}
+
+/* ============================================
+   FORM ACTIONS
+============================================ */
+
+.form-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.btn {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-primary {
+  background: var(--color-accent);
+  color: var(--color-surface);
+}
+
+.btn-primary:hover {
+  background: var(--color-accent);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.btn-primary:disabled {
+  background: var(--color-text-disabled);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-secondary {
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+}
+
+.btn-secondary:hover {
+  background: var(--color-border);
+}
+
+.btn-danger {
+  background: var(--color-error);
+  color: var(--color-surface);
+}
+
+.btn-danger:hover {
+  background: var(--color-error);
+}
+
+/* ============================================
+   TEMPLATES LIST (TAB 1)
+============================================ */
+
+.empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: var(--color-text-secondary);
+}
+
+.templates-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.template-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  transition: all 0.2s ease;
+}
+
+.template-card:hover {
+  border-color: var(--color-accent);
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.15);
+}
+
+.template-info h4 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.template-info .badge {
+  padding: 0.25rem 0.5rem;
+  background: var(--color-accent);
+  color: var(--color-surface);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.template-info p {
+  margin: 0.25rem 0;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.template-info .exceptions {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.template-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-sm {
+  padding: 0.5rem 1rem;
+  font-size: 0.75rem;
+}
+
+/* ============================================
+   PREVIEW BOX
+============================================ */
+
+.preview-box {
+  padding: 1rem;
+  border-radius: 6px;
+  margin-top: 1rem;
+}
+
+.preview-box.success {
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success-border);
+  color: var(--color-success);
+}
+
+.preview-box.danger {
+  background: var(--color-error-bg);
+  border: 1px solid var(--color-error);
+  color: var(--color-error);
+}
+
+.preview-box h4 {
+  margin: 0 0 0.5rem 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.preview-box p {
+  margin: 0 0 0.75rem 0;
+  font-size: 0.875rem;
+}
+
+.warning-text {
+  padding: 0.75rem;
+  background: var(--color-warning-bg);
+  border-left: 3px solid var(--color-warning);
+  border-radius: 4px;
+  font-size: 0.875rem;
+  color: var(--color-warning);
+}
+
+/* ============================================
+   LOADING STATES
+============================================ */
+
+.loading {
+  text-align: center;
+  padding: 2rem;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+/* ============================================
+   RESPONSIVE
+============================================ */
+
+@media (max-width: 1024px) {
+  .room-schedule-modal {
+    max-width: 95vw;
+  }
+
+  .modal-header-unified {
+    flex-wrap: wrap;
+  }
+
+  .modal-body > .config-column {
+    max-width: 45%;
+  }
+}
+
+@media (max-width: 768px) {
+  .room-schedule-modal-overlay {
+    padding: 1rem;
+  }
+
+  .room-schedule-modal {
+    max-height: 95vh;
+  }
+
+  .modal-title-group {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .modal-tabs {
+    width: 100%;
+  }
+
+  .modal-tabs .tab {
+    flex: 1;
+    text-align: center;
+    font-size: 0.75rem;
+    padding: 0.4rem 0.5rem;
+  }
+
+  .modal-body > .config-column {
+    max-width: 100%;
+  }
+
+  /* R-46 (SD-6 CEO 2026-05-29 D3=B): en mobile el preview NO se oculta —
+     mostramos la lista vertical con tabs día (MobileDailySlotsList).
+     El grid AdvancedCalendar (rsm-preview-desktop) sí se esconde porque rompe
+     en 375px. CEO literal: "lista vertical por día con tabs arriba". */
+  .calendar-column {
+    margin: 1rem 0;
+    padding: 0.75rem;
+    flex: 1 1 auto;
+    min-height: 24rem;
+  }
+
+  .rsm-preview-desktop {
+    display: none;
+  }
+
+  .rsm-preview-mobile {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* Selector mobile: label compacto + chips en scroll-snap horizontal (Q8=A 2026-05-29).
+     CEO literal: "Scroll horizontal con scroll-snap. Indicador ▸ a la derecha si hay más."
+     NO select nativo (Q8=B descartado: rompe la affordance "estás viendo X"), NO stack vertical
+     (Q8=C descartado: explota altura del modal). */
+  .rsm-preview-selector-label {
+    width: 100%;
+    margin-bottom: 0.25rem;
+  }
+
+  /* SD7-Q8=A: wrap → nowrap + scroll-snap horizontal. */
+  .rsm-preview-service-selector {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    /* R-46: padding-right grande para que el último chip no quede pegado al borde
+       y se vea el affordance del indicador ▸ del wrapper. */
+    padding-right: 1.75rem;
+    position: relative;
+  }
+
+  /* Cada chip: snap-align al inicio, no shrink (chips mantienen su ancho). */
+  .rsm-preview-svc-chip,
+  .rsm-preview-svc-chip--more {
+    scroll-snap-align: start;
+    flex-shrink: 0;
+  }
+
+  /* Indicador ▸ a la derecha — pseudo-element del contenedor. Visible cuando hay overflow.
+     R-46: usamos pointer-events:none para no interferir con el scroll touch. El ::after
+     queda sticky-fixed al borde derecho via position absolute relativa al contenedor. */
+  .rsm-preview-service-selector::after {
+    content: '▸';
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1rem;
+    color: var(--color-text-secondary);
+    background: var(--color-bg-elevated);
+    padding: 0 0.25rem;
+    pointer-events: none;
+    /* R-46: el indicador se difumina con un mini-gradient atrás para sugerir "hay más". */
+    box-shadow: -8px 0 8px -4px var(--color-bg-elevated);
+  }
+
+  /* Subtítulo y nota: padding lateral consistente con el selector */
+  .rsm-preview-services-summary,
+  .rsm-preview-note-multi {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+
+
+
+/* Conjuntos de Horarios */
+
+.info-text { color: var(--color-text-secondary); font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5; }
+
+.feature-list { list-style: none; padding: 0; margin: 1rem 0; }
+
+.feature-list li { padding: 0.5rem 0; color: var(--color-text); font-size: 0.95rem; }
+
+/* ============================================
+   PANELES DE CONFLICTOS
+============================================ */
+
+.conflict-warning-panel {
+  background: var(--color-warning-bg);
+  border: 2px solid var(--color-warning);
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin: 1rem 0;
+}
+
+.conflict-error-panel {
+  background: var(--color-error-bg);
+  border: 2px solid var(--color-error);
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin: 1rem 0;
+}
+
+.warning-header,
+.error-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.warning-icon {
+  font-size: 1.5rem;
+}
+
+.error-icon {
+  font-size: 1.5rem;
+}
+
+.warning-header h4,
+.error-header h4 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.warning-message,
+.error-message {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  margin: 0.5rem 0;
+  color: var(--color-text);
+}
+
+.conflict-list {
+  margin: 1rem 0;
+}
+
+.conflict-list h5 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem 0;
+  color: var(--color-text-secondary);
+}
+
+.conflict-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 200px;
+  overflow-y: auto;
+  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 0.75rem;
+}
+
+.conflict-list li {
+  padding: 0.5rem;
+  font-size: 0.875rem;
+  border-bottom: 1px solid var(--color-surface-raised);
+}
+
+.conflict-list li:last-child {
+  border-bottom: none;
+}
+
+.blocking-reason {
+  font-size: 0.8125rem;
+  color: var(--color-error);
+  font-style: italic;
+}
+
+.more-conflicts {
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+.warning-actions,
+.error-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  justify-content: flex-end;
+}
+
+.btn-danger {
+  background-color: var(--color-error);
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: var(--color-error);
+}
+
+.btn-danger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+/* ============================================
+   PANELES DE CONFLICTOS
+============================================ */
+
+.conflict-warning-panel {
+  background: var(--color-warning-bg);
+  border: 2px solid var(--color-warning);
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin: 1rem 0;
+}
+
+.conflict-error-panel {
+  background: var(--color-error-bg);
+  border: 2px solid var(--color-error);
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin: 1rem 0;
+}
+
+.warning-header,
+.error-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.warning-icon {
+  font-size: 1.5rem;
+}
+
+.error-icon {
+  font-size: 1.5rem;
+}
+
+.warning-header h4,
+.error-header h4 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.warning-message,
+.error-message {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  margin: 0.5rem 0;
+  color: var(--color-text);
+}
+
+.conflict-list {
+  margin: 1rem 0;
+}
+
+.conflict-list h5 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem 0;
+  color: var(--color-text-secondary);
+}
+
+.conflict-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 200px;
+  overflow-y: auto;
+  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 0.75rem;
+}
+
+.conflict-list li {
+  padding: 0.5rem;
+  font-size: 0.875rem;
+  border-bottom: 1px solid var(--color-surface-raised);
+}
+
+.conflict-list li:last-child {
+  border-bottom: none;
+}
+
+.blocking-reason {
+  font-size: 0.8125rem;
+  color: var(--color-error);
+  font-style: italic;
+}
+
+.more-conflicts {
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+.warning-actions,
+.error-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  justify-content: flex-end;
+}
+
+.btn-danger {
+  background-color: var(--color-error);
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: var(--color-error);
+}
+
+.btn-danger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ============================================
+   MODAL DE CONFLICTOS - DISEÑO PROFESIONAL
+============================================ */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.conflict-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--color-overlay);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 2rem;
+  animation: fadeIn 0.3s ease;
+}
+
+.conflict-modal {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  max-width: 600px;
+  width: 100%;
+  max-height: 85vh;
+  overflow: hidden;
+  animation: slideUp 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+/* HEADER DEL MODAL */
+.conflict-modal-header {
+  padding: 1.75rem 2rem 1.5rem;
+  background: linear-gradient(135deg, var(--color-warning) 0%, var(--color-warning) 100%);
+  color: white;
+  border-bottom: 3px solid var(--color-warning);
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.conflict-modal-header.error {
+  background: linear-gradient(135deg, var(--color-error) 0%, var(--color-error) 100%);
+  border-bottom-color: var(--color-error);
+}
+
+.conflict-modal-icon {
+  font-size: 2rem;
+  flex-shrink: 0;
+  margin-top: 0.25rem;
+}
+
+.conflict-modal-header-text h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: white;
+  letter-spacing: -0.02em;
+}
+
+.conflict-modal-header-text p {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: rgba(255, 255, 255, 0.95);
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+/* BODY DEL MODAL */
+.conflict-modal-body {
+  padding: 2rem;
+  overflow-y: auto;
+  flex: 1;
+  background: var(--color-bg-elevated);
+}
+
+.conflict-summary {
+  background: white;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--color-border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.conflict-summary-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem;
+  background: var(--color-bg-elevated);
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+}
+
+.conflict-summary-item:last-child {
+  margin-bottom: 0;
+}
+
+.conflict-summary-label {
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.conflict-summary-value {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.conflict-summary-value.warning {
+  color: var(--color-warning);
+}
+
+.conflict-summary-value.error {
+  color: var(--color-error);
+}
+
+/* LISTA DE CONFLICTOS */
+.conflict-details {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.conflict-details h4 {
+  margin: 0 0 1rem 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.conflict-details h4::before {
+  content: "📋";
+  font-size: 1.125rem;
+}
+
+.conflict-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+}
+
+/* Scrollbar personalizado */
+.conflict-items::-webkit-scrollbar {
+  width: 6px;
+}
+
+.conflict-items::-webkit-scrollbar-track {
+  background: var(--color-surface-raised);
+  border-radius: 3px;
+}
+
+.conflict-items::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 3px;
+}
+
+.conflict-items::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-disabled);
+}
+
+.conflict-item {
+  background: linear-gradient(to right, var(--color-warning-bg) 0%, var(--color-warning-bg) 4px, white 4px);
+  border: 1px solid var(--color-warning);
+  border-radius: 8px;
+  padding: 1rem;
+  transition: all 0.2s ease;
+}
+
+.conflict-item.blocking {
+  background: linear-gradient(to right, var(--color-error-bg) 0%, var(--color-error-bg) 4px, white 4px);
+  border-color: var(--color-error);
+}
+
+.conflict-item:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
+}
+
+.conflict-item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.625rem;
+}
+
+.conflict-item-date {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.conflict-item-date::before {
+  content: "📅";
+  font-size: 1rem;
+}
+
+.conflict-item-badge {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.conflict-item-badge.warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  border: 1px solid var(--color-warning);
+}
+
+.conflict-item-badge.error {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+  border: 1px solid var(--color-error);
+}
+
+.conflict-item-time {
+  font-size: 0.875rem;
+  color: var(--color-text-disabled);
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.conflict-item-time::before {
+  content: "🕐";
+  font-size: 0.875rem;
+}
+
+.conflict-item-reason {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  font-style: italic;
+  padding: 0.5rem;
+  background: var(--color-bg-elevated);
+  border-radius: 6px;
+  border-left: 2px solid var(--color-border-strong);
+}
+
+.conflict-item-reason.blocking {
+  color: var(--color-error);
+  background: var(--color-error-bg);
+  border-left-color: var(--color-error);
+}
+
+.more-conflicts-notice {
+  text-align: center;
+  padding: 0.75rem;
+  margin-top: 0.75rem;
+  background: var(--color-surface-raised);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+/* ACCIONES DEL MODAL */
+.conflict-modal-actions {
+  padding: 1.5rem 2rem;
+  background: white;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+}
+
+.conflict-modal-actions button {
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  letter-spacing: -0.01em;
+}
+
+.conflict-modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-cancel {
+  background: white;
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-strong);
+}
+
+.btn-cancel:hover:not(:disabled) {
+  background: var(--color-bg-elevated);
+  border-color: var(--color-text-disabled);
+  color: var(--color-text-secondary);
+}
+
+.btn-confirm-delete {
+  background: linear-gradient(135deg, var(--color-warning) 0%, var(--color-warning) 100%);
+  color: white;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+}
+
+.btn-confirm-delete:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--color-warning) 0%, var(--color-warning) 100%);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn-confirm-delete:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-error-ok {
+  background: linear-gradient(135deg, var(--color-error) 0%, var(--color-error) 100%);
+  color: white;
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
+}
+
+.btn-error-ok:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--color-error) 0%, var(--color-error) 100%);
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+  transform: translateY(-1px);
+}
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  .conflict-modal {
+    max-width: 95%;
+    max-height: 90vh;
+  }
+
+  .conflict-modal-header {
+    padding: 1.25rem 1.5rem;
+  }
+
+  .conflict-modal-header-text h3 {
+    font-size: 1.125rem;
+  }
+
+  .conflict-modal-body {
+    padding: 1.5rem;
+  }
+
+  .conflict-modal-actions {
+    padding: 1rem 1.5rem;
+    flex-direction: column-reverse;
+  }
+
+  .conflict-modal-actions button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ============================================
+   REFACTOR B-BE-1 (2026-05-30) — Viewer dinámico
+   Tab "Ver Horarios" cuando la sala está en modo dinámico.
+   Reusa los chips .rsm-preview-svc-chip + .rsm-pattern-* declarados arriba (DRY).
+============================================ */
+
+.rsm-view-dyn {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.rsm-view-dyn-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.rsm-view-dyn-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rsm-view-dyn-nav-btn {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-md, 0.5rem);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: var(--transition-base, all 0.2s ease);
+  min-height: 36px;
+}
+
+.rsm-view-dyn-nav-btn:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.rsm-view-dyn-nav-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.rsm-view-dyn-nav-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rsm-view-dyn-nav-today {
+  background: var(--color-primary);
+  color: var(--color-surface);
+  border-color: var(--color-primary);
+}
+
+.rsm-view-dyn-nav-today:hover:not(:disabled) {
+  background: var(--color-accent, var(--color-primary));
+  color: var(--color-surface);
+}
+
+.rsm-view-dyn-stats {
+  font-size: 0.875rem;
+  color: var(--color-text-muted, #6b7280);
+}
+
+.rsm-view-dyn-stats strong {
+  color: var(--color-text);
+}
+
+.rsm-view-dyn-stats-loading {
+  font-style: italic;
+}
+
+.rsm-view-dyn-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+}
+
+/* Loading overlay liviano (transición entre ventanas) */
+.rsm-view-dyn-loading-overlay {
+  background: var(--color-surface-muted, rgba(0, 0, 0, 0.03));
+  border-radius: var(--radius-md, 0.5rem);
+  padding: 0.5rem;
+}
+
+.rsm-view-dyn-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 240px;
+}
+
+.rsm-view-dyn-error {
+  padding: 1rem;
+}
+
+/* Empty state */
+.rsm-view-dyn-empty {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  color: var(--color-text-muted, #6b7280);
+}
+
+.rsm-view-dyn-empty-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 0.5rem 0;
+}
+
+.rsm-view-dyn-empty-hint {
+  font-size: 0.9375rem;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Lista de días */
+.rsm-view-dyn-days {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rsm-view-dyn-day {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 0.5rem);
+  padding: 1rem;
+  transition: var(--transition-base, all 0.2s ease);
+}
+
+.rsm-view-dyn-day--today {
+  border-color: var(--color-primary);
+  background: var(--color-surface-elevated, var(--color-surface));
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.rsm-view-dyn-day-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.rsm-view-dyn-day-date {
+  font-size: 0.9375rem;
+  color: var(--color-text);
+}
+
+.rsm-view-dyn-day-date strong {
+  font-weight: 600;
+}
+
+.rsm-view-dyn-day-today-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.rsm-view-dyn-day-count {
+  font-size: 0.875rem;
+  color: var(--color-text-muted, #6b7280);
+}
+
+.rsm-view-dyn-day-count strong {
+  color: var(--color-text);
+}
+
+.rsm-view-dyn-day-empty-inline {
+  font-style: italic;
+}
+
+.rsm-view-dyn-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rsm-view-dyn-slot {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left-width: 4px;
+  border-radius: var(--radius-sm, 0.375rem);
+  font-size: 0.9375rem;
+  flex-wrap: wrap;
+}
+
+.rsm-view-dyn-slot-time {
+  font-weight: 600;
+  color: var(--color-text);
+  min-width: 110px;
+}
+
+.rsm-view-dyn-slot-meta {
+  color: var(--color-text-muted, #6b7280);
+  font-size: 0.875rem;
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.rsm-view-dyn-slot-service {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.rsm-view-dyn-slot-duration,
+.rsm-view-dyn-slot-prof {
+  color: var(--color-text-muted, #6b7280);
+}
+
+/* Footer */
+.rsm-view-dyn-footer {
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.rsm-view-dyn-footer p {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted, #6b7280);
+  margin: 0;
+  line-height: 1.5;
+  font-style: italic;
+}
+
+/* Responsive mobile (375px) — los chips ya colapsan vía flex-wrap, ajustamos paddings */
+@media (max-width: 768px) {
+  .rsm-view-dyn {
+    padding: 0.75rem 0.875rem;
+  }
+
+  .rsm-view-dyn-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .rsm-view-dyn-nav {
+    justify-content: space-between;
+  }
+
+  .rsm-view-dyn-nav-btn {
+    flex: 1;
+    text-align: center;
+    padding: 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .rsm-view-dyn-day {
+    padding: 0.75rem;
+  }
+
+  .rsm-view-dyn-slot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
+  .rsm-view-dyn-slot-time {
+    min-width: 0;
+  }
+}

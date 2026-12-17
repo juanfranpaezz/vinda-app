@@ -1,0 +1,78 @@
+/* YearView - Vista anual (grid 3×4 de mini-calendarios) */
+
+.year-view-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--color-surface);
+  overflow: hidden;
+}
+
+/* Header con año */
+.year-view-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  flex-shrink: 0;
+}
+
+.year-view-title {
+  font-size: 32px;
+  font-weight: 400;
+  color: var(--color-text);
+  margin: 0;
+  line-height: 1.2;
+}
+
+/* Grid de 12 mini-calendarios */
+.year-view-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, auto);
+  gap: 16px;
+  padding: 24px;
+  flex: 1;
+  overflow: auto;
+  background-color: var(--color-surface);
+  align-content: start;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .year-view-grid {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(4, auto);
+    gap: 12px;
+    padding: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .year-view-header {
+    padding: 16px 12px;
+  }
+
+  .year-view-title {
+    font-size: 28px;
+  }
+
+  .year-view-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(6, auto);
+    gap: 12px;
+    padding: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .year-view-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(12, auto);
+    gap: 8px;
+    padding: 8px;
+  }
+}
+

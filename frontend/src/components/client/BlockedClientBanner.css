@@ -1,0 +1,43 @@
+/* BlockedClientBanner — design tokens */
+
+.bcb-banner {
+  background: var(--color-warning-bg, #fef3c7);
+  border: 1px solid var(--color-warning, #f59e0b);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.bcb-title {
+  margin: 0 0 0.5rem 0;
+  font-weight: 600;
+  color: var(--color-warning-text, #92400e);
+}
+
+.bcb-msg {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-warning-text, #b45309);
+}
+
+.bcb-already {
+  margin: 0.75rem 0 0 0;
+  font-size: 0.875rem;
+  color: var(--color-warning-text, #92400e);
+}
+
+.bcb-form {
+  margin-top: 0.75rem;
+}
+
+.bcb-textarea {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--color-warning, #f59e0b);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  resize: vertical;
+  margin-bottom: 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+}

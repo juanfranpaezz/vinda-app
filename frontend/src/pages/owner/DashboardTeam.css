@@ -1,0 +1,755 @@
+/* ── DashboardTeam.css ── */
+/* Mi equipo — pantalla de gestión del equipo del negocio.
+   Eje A1 SIN COLORES: los carteles de rol usan texto neutro (borde + padding, sin fondo de color por rol).
+   Paleta: solo tokens del design system. Sin hex hardcodeados. */
+
+.dt-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+/* ── Header ── */
+.dt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 28px;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.dt-header__titles h1 {
+  margin: 0 0 6px 0;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.dt-header__titles p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+/* ── Toolbar: buscador + filtros ── */
+.dt-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.dt-search-wrap {
+  position: relative;
+}
+
+.dt-search-wrap svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-tertiary);
+  pointer-events: none;
+}
+
+.dt-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px 10px 38px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font-size: 14px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  transition: border-color 0.15s;
+}
+
+.dt-search:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+.dt-filters {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.dt-filters__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.dt-filter-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--color-text);
+  user-select: none;
+}
+
+.dt-filter-check input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: var(--color-primary);
+}
+
+/* ── Lista de miembros ── */
+.dt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── Tarjeta de miembro ── */
+.dt-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  transition: box-shadow 0.2s;
+}
+
+.dt-card:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+/* Avatar */
+.dt-avatar {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+  color: white;
+  font-size: 22px;
+  font-weight: 600;
+  border-radius: 50%;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.dt-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* Info del miembro */
+.dt-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.dt-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.dt-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.dt-you-label {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+/* Carteles de rol — Eje A1 SIN COLORES: solo borde tenue + fondo neutro, sin distinción por rol.
+   [UX-LOCK] CEO voto A1: rol como cartel de texto neutro, NO badge colorido por tipo. */
+.dt-role-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-elevated);
+  letter-spacing: 0.2px;
+}
+
+.dt-email {
+  margin: 0 0 6px 0;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Estadísticas (scheduleCount / appointments) — solo si es profesional */
+.dt-stats {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.dt-stat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-elevated);
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+/* Texto "sin perfil profesional" para supervisores sin turno */
+.dt-no-profile {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  font-style: italic;
+  margin-top: 4px;
+}
+
+/* Servicios asociados */
+.dt-services {
+  margin-top: 8px;
+}
+
+.dt-services__label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 4px;
+}
+
+.dt-services__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.dt-service-tag {
+  display: inline-block;
+  padding: 2px 6px;
+  background: var(--color-info-bg);
+  color: var(--color-accent);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.dt-service-more {
+  display: inline-block;
+  padding: 2px 6px;
+  background: var(--color-bg-elevated);
+  color: var(--color-text-secondary);
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+/* Acciones */
+.dt-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.dt-btn-icon {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: var(--color-text-secondary);
+}
+
+.dt-btn-icon:hover {
+  background: var(--color-bg-elevated);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.dt-btn-icon--danger {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.dt-btn-icon--danger:hover {
+  background: var(--color-error);
+  color: white;
+}
+
+/* Etiqueta "Sos vos" en acciones del usuario actual */
+.dt-you-badge {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  padding: 4px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-bg-elevated);
+  font-style: italic;
+}
+
+/* ── Empty states ── */
+.dt-empty {
+  padding: 56px 24px;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.dt-empty__icon {
+  font-size: 2.5rem;
+  margin-bottom: 12px;
+  color: var(--color-text-tertiary);
+}
+
+.dt-empty h3 {
+  margin: 0 0 8px 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.dt-empty p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+/* ── Invitaciones enviadas ── */
+.dt-section {
+  margin-top: 40px;
+}
+
+.dt-section__title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 16px 0;
+}
+
+.dt-table-wrap {
+  overflow-x: auto;
+}
+
+.dt-invitations-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.dt-invitations-table thead {
+  background: var(--color-bg-elevated);
+}
+
+.dt-invitations-table th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.dt-invitations-table td {
+  padding: 14px 16px;
+  border-top: 1px solid var(--color-border);
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.dt-invitations-table tbody tr:hover {
+  background: var(--color-bg-elevated);
+}
+
+/* Badges de estado de invitación */
+.dt-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.dt-badge--warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.dt-badge--success {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.dt-badge--danger {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+.dt-badge--secondary {
+  background: var(--color-border);
+  color: var(--color-text);
+}
+
+.dt-btn-text {
+  padding: 3px 8px;
+  background: transparent;
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 4px;
+  color: var(--color-error);
+  transition: background-color 0.15s;
+}
+
+.dt-btn-text:hover {
+  background: var(--color-error-bg);
+}
+
+/* ── Modal de servicios del profesional ── */
+.dt-modal-description {
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+
+.dt-modal-services-list {
+  max-height: 380px;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 0.5rem;
+}
+
+.dt-modal-service-item {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--color-bg-elevated);
+}
+
+.dt-modal-service-item:last-child {
+  border-bottom: none;
+}
+
+.dt-modal-service-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.dt-modal-service-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--color-primary);
+}
+
+.dt-modal-service-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dt-modal-service-name {
+  font-weight: 500;
+  color: var(--color-text);
+  font-size: 0.9rem;
+}
+
+.dt-modal-service-desc {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.dt-modal-service-detail {
+  font-size: 0.75rem;
+  color: var(--color-success);
+}
+
+.dt-modal-footer {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ── Confirm removal modal (remoción de servicio) ── */
+.dt-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* z-index desde token; si no disponible, valor explícito sobre el header sticky */
+  z-index: var(--z-modal, 1050);
+}
+
+.dt-confirm-modal {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: 2rem;
+  max-width: 540px;
+  width: 90%;
+  box-shadow: var(--shadow-xl);
+}
+
+.dt-confirm-modal__header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.dt-confirm-modal__title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.dt-confirm-modal__body {
+  margin-bottom: 1.5rem;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  font-size: 0.9rem;
+}
+
+.dt-confirm-modal__body p {
+  margin-bottom: 0.75rem;
+}
+
+.dt-confirm-modal__impact {
+  background: var(--color-warning-bg);
+  padding: 1rem;
+  border-radius: 0.375rem;
+  border-left: 3px solid var(--color-warning);
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.dt-confirm-modal__impact-title {
+  margin: 0 0 0.4rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.dt-confirm-modal__impact-list {
+  margin: 0.4rem 0 0 1.25rem;
+  font-size: 0.85rem;
+  padding-left: 0;
+}
+
+.dt-confirm-modal__impact-list li {
+  margin-bottom: 0.25rem;
+}
+
+.dt-confirm-modal__impact-danger {
+  color: var(--color-error);
+  font-weight: 500;
+}
+
+.dt-confirm-modal__safe {
+  background: var(--color-info-bg);
+  padding: 0.875rem;
+  border-radius: 0.375rem;
+  border-left: 3px solid var(--color-accent);
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.dt-confirm-modal__note {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.dt-confirm-modal__actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+}
+
+.dt-confirm-modal__cancel {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border-radius: 0.375rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.dt-confirm-modal__submit {
+  padding: 0.5rem 1rem;
+  border: none;
+  background: var(--color-error);
+  color: white;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* ── Supervisor view note ── */
+.dt-supervisor-note {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+/* ── Kebab menu ⋮ (MEJORA-1) ──────────────────────────────────────────
+   Contenedor con position:relative para que el menú se ancle al botón.
+   El menú flota hacia la izquierda del botón para no salir del viewport en mobile.
+   [UX-LOCK] Q1=A: kebab con opciones contextuales, no botones separados. */
+.dt-kebab-wrap {
+  position: relative;
+}
+
+/* Botón ⋮ — mismas dimensiones que dt-btn-icon para alineación visual */
+.dt-btn-kebab {
+  color: var(--color-text-secondary);
+}
+
+.dt-btn-kebab:hover {
+  color: var(--color-text);
+  background: var(--color-bg-elevated);
+}
+
+/* Menú flotante del kebab */
+.dt-kebab-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 6px);
+  box-shadow: var(--shadow-md);
+  min-width: 200px;
+  z-index: var(--z-modal, 1050);
+  overflow: hidden;
+  /* Animación sutil de aparición */
+  animation: dt-kebab-appear 0.1s ease-out;
+}
+
+@keyframes dt-kebab-appear {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Ítems del menú kebab */
+.dt-kebab-item {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background-color 0.12s;
+  white-space: nowrap;
+}
+
+.dt-kebab-item:hover {
+  background: var(--color-bg-elevated);
+}
+
+/* Ítem peligroso — "Eliminar del equipo" */
+.dt-kebab-item--danger {
+  color: var(--color-error);
+}
+
+.dt-kebab-item--danger:hover {
+  background: var(--color-error-bg);
+}
+
+/* Separador entre grupos de opciones */
+.dt-kebab-separator {
+  height: 1px;
+  background: var(--color-border);
+  margin: 4px 0;
+}
+
+/* ── Responsive 375px ── */
+@media (max-width: 600px) {
+  .dt-page {
+    padding: 16px;
+  }
+
+  .dt-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dt-header__titles h1 {
+    font-size: 22px;
+  }
+
+  .dt-card {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .dt-actions {
+    justify-content: flex-start;
+    margin-top: 4px;
+  }
+
+  .dt-name-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  /* En mobile el kebab se abre hacia la derecha del viewport no hacia la izquierda
+     para evitar que se corte. Aseguramos que el menú no supere el borde derecho. */
+  .dt-kebab-menu {
+    right: auto;
+    left: 0;
+    min-width: 180px;
+    max-width: calc(100vw - 32px);
+  }
+}
+
+@media (max-width: 768px) {
+  .dt-invitations-table th,
+  .dt-invitations-table td {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+}

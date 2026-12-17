@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA — Sidebar modo DUEÑO (Bloque 02)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: var(--leading-normal);
+      transition: background var(--transition-slow), color var(--transition-slow);
+      display: flex;
+      gap: var(--space-8);
+      padding: var(--space-8);
+      min-height: 100vh;
+    }
+
+    /* ══════════════════════════════════════════════════
+       SIDEBAR BASE — modo DUEÑO
+       Ítems: Resumen / Mi equipo / Mis servicios / Mis sucursales /
+              Mis clientes / Cobros / Billing / Configuración empresa
+       Fuente: hello-world.html (Bloque 01) — mismo esquema extendido con Billing
+       R-46: el Billing aparece en el modo DUEÑO; el supervisor NO tiene este ítem (flujos-criticos §11).
+       ══════════════════════════════════════════════════ */
+    .vinda-sidebar {
+      width: 220px;
+      flex-shrink: 0;
+      background: var(--color-bg-elevated);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-4) 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .vinda-sidebar__section-label {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: var(--color-text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: var(--tracking-wider);
+      padding: var(--space-3) var(--space-4) var(--space-2);
+      margin-top: var(--space-2);
+    }
+
+    .vinda-sidebar__item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-4);
+      color: var(--color-text-secondary);
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background var(--transition-fast), color var(--transition-fast);
+      border-left: 3px solid transparent;
+      margin: 1px 0;
+    }
+    .vinda-sidebar__item:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-sidebar__item:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: -2px; }
+    .vinda-sidebar__item--active {
+      background: var(--color-primary-light);
+      color: var(--color-accent);
+      border-left-color: var(--color-accent);
+      font-weight: var(--font-semibold);
+    }
+    .vinda-sidebar__item i { flex-shrink: 0; }
+
+    .vinda-sidebar__divider {
+      height: 1px;
+      background: var(--color-border);
+      margin: var(--space-3) var(--space-4);
+    }
+
+    /* Usuario al pie */
+    .vinda-sidebar__user {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      margin-top: auto;
+      border-top: 1px solid var(--color-border);
+      cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .vinda-sidebar__user:hover { background: var(--color-surface-hover); }
+
+    .vinda-sidebar__user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      background: var(--color-primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-xs);
+      font-weight: var(--font-bold);
+      color: var(--color-accent);
+      flex-shrink: 0;
+    }
+    .vinda-sidebar__user-info { flex: 1; min-width: 0; }
+    .vinda-sidebar__user-name {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .vinda-sidebar__user-role {
+      font-size: 11px;
+      color: var(--color-text-tertiary);
+    }
+
+    /* Badge para ítems con pendientes */
+    .vinda-sidebar__badge {
+      margin-left: auto;
+      min-width: 18px;
+      height: 18px;
+      background: var(--color-accent);
+      color: #fff;
+      border-radius: var(--radius-full);
+      font-size: 10px;
+      font-weight: var(--font-bold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      flex-shrink: 0;
+    }
+
+    /* Badge trial: aviso de plan trial activo en Billing */
+    .vinda-sidebar__trial-badge {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: var(--font-semibold);
+      padding: 2px 5px;
+      border-radius: var(--radius-full);
+      background: var(--color-warning-bg);
+      color: var(--color-warning);
+      border: 1px solid var(--color-warning-border);
+      flex-shrink: 0;
+    }
+
+    /* Demo helpers */
+    .demo-col { display: flex; flex-direction: column; gap: var(--space-4); }
+    .demo-label {
+      font-size: var(--text-xs); font-weight: var(--font-semibold);
+      color: var(--color-text-tertiary); text-transform: uppercase;
+      letter-spacing: var(--tracking-wider); margin-bottom: var(--space-2);
+    }
+    .demo-note {
+      font-size: var(--text-xs); color: var(--color-text-tertiary);
+      padding-left: var(--space-2); border-left: 2px solid var(--color-border-strong);
+      max-width: 220px; margin-top: var(--space-3);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     SIDEBAR MODO DUEÑO — estado: "Resumen" activo (estado default)
+     Dueña: Sofía Robles (guion §1 — Dueño + Profesional, Espacio Mente Plena)
+     ════════════════════════════════════════════════════════════ -->
+<div class="demo-col">
+  <div>
+    <div class="demo-label">Modo DUEÑO — Resumen activo (default)</div>
+    <nav class="vinda-sidebar" aria-label="Menú panel dueño">
+      <div class="vinda-sidebar__section-label" aria-hidden="true">Mi Negocio</div>
+
+      <!-- Resumen (dashboard del dueño) -->
+      <a href="#" class="vinda-sidebar__item vinda-sidebar__item--active" aria-current="page">
+        <i data-lucide="layout-dashboard" width="16" height="16" aria-hidden="true"></i>
+        Resumen
+      </a>
+
+      <!-- Mi equipo -->
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="users" width="16" height="16" aria-hidden="true"></i>
+        Mi equipo
+      </a>
+
+      <!-- Mis servicios -->
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="briefcase" width="16" height="16" aria-hidden="true"></i>
+        Mis servicios
+      </a>
+
+      <!-- Mis sucursales -->
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="map-pin" width="16" height="16" aria-hidden="true"></i>
+        Mis sucursales
+      </a>
+
+      <!-- Mis clientes -->
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="contact" width="16" height="16" aria-hidden="true"></i>
+        Mis clientes
+      </a>
+
+      <!-- Separador antes de finanzas -->
+      <div class="vinda-sidebar__divider" role="separator"></div>
+
+      <!-- Cobros (caja del dueño — flujos-criticos §10) -->
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="wallet" width="16" height="16" aria-hidden="true"></i>
+        Cobros
+      </a>
+
+      <!-- Billing (plan VINDA del dueño — flujos-criticos §11) -->
+      <!-- R-46: Billing es EXCLUSIVO del modo DUEÑO — supervisor NO tiene este ítem (ver sidebar-supervisor.html) -->
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="receipt" width="16" height="16" aria-hidden="true"></i>
+        Billing
+      </a>
+
+      <!-- Separador antes de configuración -->
+      <div class="vinda-sidebar__divider" role="separator"></div>
+
+      <!-- Configuración empresa -->
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="settings" width="16" height="16" aria-hidden="true"></i>
+        Configuración empresa
+      </a>
+
+      <!-- Dueña logueada al pie (guion §1) -->
+      <div class="vinda-sidebar__user" aria-label="Cuenta de Sofía Robles">
+        <div class="vinda-sidebar__user-avatar" aria-hidden="true">SR</div>
+        <div class="vinda-sidebar__user-info">
+          <div class="vinda-sidebar__user-name">Sofía Robles</div>
+          <div class="vinda-sidebar__user-role">Dueño · Espacio Mente Plena</div>
+        </div>
+        <i data-lucide="chevron-right" width="14" height="14" style="color:var(--color-text-tertiary)" aria-hidden="true"></i>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     SIDEBAR MODO DUEÑO — Cobros activo + invitaciones pendientes
+     ════════════════════════════════════════════════════════════ -->
+<div class="demo-col">
+  <div>
+    <div class="demo-label">Modo DUEÑO — Cobros activo, equipo con 2 invitaciones pendientes</div>
+    <nav class="vinda-sidebar" aria-label="Menú panel dueño">
+      <div class="vinda-sidebar__section-label" aria-hidden="true">Mi Negocio</div>
+
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="layout-dashboard" width="16" height="16" aria-hidden="true"></i>
+        Resumen
+      </a>
+
+      <!-- Mi equipo con badge: 2 invitaciones pendientes de respuesta -->
+      <a href="#" class="vinda-sidebar__item"
+         aria-label="Mi equipo — 2 invitaciones pendientes de respuesta">
+        <i data-lucide="users" width="16" height="16" aria-hidden="true"></i>
+        Mi equipo
+        <span class="vinda-sidebar__badge" aria-hidden="true">2</span>
+      </a>
+
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="briefcase" width="16" height="16" aria-hidden="true"></i>
+        Mis servicios
+      </a>
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="map-pin" width="16" height="16" aria-hidden="true"></i>
+        Mis sucursales
+      </a>
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="contact" width="16" height="16" aria-hidden="true"></i>
+        Mis clientes
+      </a>
+
+      <div class="vinda-sidebar__divider" role="separator"></div>
+
+      <!-- Cobros activo -->
+      <a href="#" class="vinda-sidebar__item vinda-sidebar__item--active" aria-current="page">
+        <i data-lucide="wallet" width="16" height="16" aria-hidden="true"></i>
+        Cobros
+      </a>
+
+      <!-- Billing con badge trial -->
+      <a href="#" class="vinda-sidebar__item"
+         aria-label="Billing — plan trial activo">
+        <i data-lucide="receipt" width="16" height="16" aria-hidden="true"></i>
+        Billing
+        <span class="vinda-sidebar__trial-badge" aria-hidden="true">Trial</span>
+      </a>
+
+      <div class="vinda-sidebar__divider" role="separator"></div>
+
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="settings" width="16" height="16" aria-hidden="true"></i>
+        Configuración empresa
+      </a>
+
+      <div class="vinda-sidebar__user" aria-label="Cuenta de Sofía Robles">
+        <div class="vinda-sidebar__user-avatar" aria-hidden="true">SR</div>
+        <div class="vinda-sidebar__user-info">
+          <div class="vinda-sidebar__user-name">Sofía Robles</div>
+          <div class="vinda-sidebar__user-role">Dueño · Espacio Mente Plena</div>
+        </div>
+        <i data-lucide="chevron-right" width="14" height="14" style="color:var(--color-text-tertiary)" aria-hidden="true"></i>
+      </div>
+    </nav>
+    <div class="demo-note">
+      "Mi equipo" tiene badge "2" — invitaciones enviadas sin respuesta.
+      "Billing" tiene badge "Trial" — el plan de prueba está activo (flujos-criticos §14).
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     SIDEBAR MODO DUEÑO — Billing activo
+     ════════════════════════════════════════════════════════════ -->
+<div class="demo-col">
+  <div>
+    <div class="demo-label">Modo DUEÑO — Billing activo (gestión suscripción VINDA)</div>
+    <nav class="vinda-sidebar" aria-label="Menú panel dueño">
+      <div class="vinda-sidebar__section-label" aria-hidden="true">Mi Negocio</div>
+
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="layout-dashboard" width="16" height="16" aria-hidden="true"></i>
+        Resumen
+      </a>
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="users" width="16" height="16" aria-hidden="true"></i>
+        Mi equipo
+      </a>
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="briefcase" width="16" height="16" aria-hidden="true"></i>
+        Mis servicios
+      </a>
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="map-pin" width="16" height="16" aria-hidden="true"></i>
+        Mis sucursales
+      </a>
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="contact" width="16" height="16" aria-hidden="true"></i>
+        Mis clientes
+      </a>
+
+      <div class="vinda-sidebar__divider" role="separator"></div>
+
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="wallet" width="16" height="16" aria-hidden="true"></i>
+        Cobros
+      </a>
+
+      <!-- Billing activo -->
+      <a href="#" class="vinda-sidebar__item vinda-sidebar__item--active" aria-current="page">
+        <i data-lucide="receipt" width="16" height="16" aria-hidden="true"></i>
+        Billing
+      </a>
+
+      <div class="vinda-sidebar__divider" role="separator"></div>
+
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="settings" width="16" height="16" aria-hidden="true"></i>
+        Configuración empresa
+      </a>
+
+      <div class="vinda-sidebar__user" aria-label="Cuenta de Sofía Robles">
+        <div class="vinda-sidebar__user-avatar" aria-hidden="true">SR</div>
+        <div class="vinda-sidebar__user-info">
+          <div class="vinda-sidebar__user-name">Sofía Robles</div>
+          <div class="vinda-sidebar__user-role">Dueño · Espacio Mente Plena</div>
+        </div>
+        <i data-lucide="chevron-right" width="14" height="14" style="color:var(--color-text-tertiary)" aria-hidden="true"></i>
+      </div>
+    </nav>
+    <div class="demo-note">
+      "Billing" activo — dueña gestionando su suscripción a VINDA (plan, historial de pagos, cancelación).
+      Ver flujos-criticos §11 para detalle del flujo Billing.
+    </div>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+</script>
+
+<!-- ENTREGA
+[DECISIONES ESTÉTICAS FUERA DE TOKENS VINDA]
+- .vinda-sidebar__trial-badge: usa var(--color-warning-*) — tokens existentes. Sin hex adicional.
+- El ícono de Billing es "receipt" (recibo) en lugar de "credit-card" (que ya usa Mis pagos del cliente).
+  Distinción semántica: Billing = factura VINDA al dueño; Cobros = caja de la empresa con clientes.
+
+[DATOS FICTICIOS USADOS]
+- Dueña logueada: Sofía Robles (guion §1 — Dueño + Profesional, Espacio Mente Plena)
+  Iniciales: SR. Rol en footer: "Dueño · Espacio Mente Plena"
+
+[ASUNCIONES QUE TOMÉ]
+- El ítem "Billing" aparece SOLO en el modo DUEÑO. El supervisor NO lo tiene (ver sidebar-supervisor.html).
+  R-46: esto es la diferencia clave documentada entre dueño y supervisor.
+- El ítem "Configuración" se llama "Configuración empresa" en el modo dueño (para diferenciarlo
+  de "Configuración" del cliente/profesional, que es configuración personal de cuenta).
+- Separadores: uno después de "Mis clientes" (separa gestión-empresa de finanzas), otro antes de
+  "Configuración empresa" (separa finanzas de config). Coherente con el hello-world.html de Bloque 01.
+- El badge "2" en Mi equipo representa invitaciones enviadas sin respuesta — no está en el brief
+  explícitamente pero es coherente con flujos-criticos §3 (invitar miembro al equipo — estado PENDING).
+- El badge "Trial" en Billing avisa al dueño que está en período de prueba — flujos-criticos §14.
+
+[COMPONENTES NUEVOS CREADOS]
+- .vinda-sidebar__trial-badge — badge textual "Trial" para Billing en período de prueba.
+  Usa colores warning (ya existentes en tokens). Reportar para integración.
+-->
+
+</body>
+</html>

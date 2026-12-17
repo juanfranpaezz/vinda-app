@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verificá tu email — VINDA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: var(--leading-normal);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: var(--radius-full); }
+
+    .auth-page {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-8) var(--space-4);
+      background: var(--color-bg);
+      background-image: var(--gradient-hero-spotlight);
+    }
+
+    .auth-logo {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-8);
+      text-decoration: none;
+      color: var(--color-text);
+    }
+
+    .auth-logo__orbit-placeholder {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: var(--color-primary-light);
+      border: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      flex-shrink: 0;
+    }
+
+    .auth-logo__name {
+      font-size: var(--text-xl);
+      font-weight: var(--font-bold);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--gradient-text-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .auth-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xl);
+      padding: var(--space-10) var(--space-12);
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+    }
+
+    /* ── Icono de mail ── */
+    .mail-icon-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: var(--space-6);
+    }
+
+    .mail-icon-bg {
+      width: 72px;
+      height: 72px;
+      border-radius: var(--radius-full);
+      background: var(--color-info-bg);
+      border: 1px solid var(--color-info-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-accent);
+    }
+
+    .auth-card__title {
+      font-size: var(--text-2xl);
+      font-weight: var(--font-bold);
+      color: var(--color-text);
+      margin-bottom: var(--space-3);
+      line-height: var(--leading-tight);
+    }
+
+    .auth-card__desc {
+      font-size: var(--text-base);
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-2);
+      line-height: var(--leading-relaxed);
+    }
+
+    .auth-card__email {
+      font-size: var(--text-base);
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+      margin-bottom: var(--space-8);
+    }
+
+    /* ── Acciones ── */
+    .verify-actions {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .vinda-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      font-weight: var(--font-semibold);
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      min-height: 44px;
+      padding: var(--space-3) var(--space-6);
+      text-decoration: none;
+      width: 100%;
+    }
+
+    .vinda-btn--primary {
+      background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+      color: white;
+    }
+    .vinda-btn--primary:hover {
+      background: linear-gradient(135deg, var(--color-accent-hover) 0%, var(--color-primary-hover) 100%);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
+    }
+    .vinda-btn--primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      background: var(--color-surface-raised);
+      color: var(--color-text-disabled);
+    }
+
+    .vinda-btn--ghost {
+      background: transparent;
+      border: 1px solid var(--color-border);
+      color: var(--color-text-secondary);
+    }
+    .vinda-btn--ghost:hover {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+
+    /* ── Cooldown timer ── */
+    .cooldown-text {
+      font-size: var(--text-sm);
+      color: var(--color-text-tertiary);
+      margin-top: var(--space-2);
+    }
+
+    .cooldown-text strong { color: var(--color-accent); }
+
+    /* ── Toast de reenvío exitoso ── */
+    .toast-success {
+      position: fixed;
+      bottom: var(--space-6);
+      right: var(--space-6);
+      background: var(--color-success-bg);
+      border: 1px solid var(--color-success-border);
+      color: var(--color-success);
+      border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-5);
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      box-shadow: var(--shadow-lg);
+      z-index: var(--z-toast);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all var(--transition-base);
+    }
+    .toast-success.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Divisor ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      color: var(--color-text-tertiary);
+      font-size: var(--text-xs);
+      margin: var(--space-2) 0;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--color-border);
+    }
+
+    /* Theme / state selectors */
+    .theme-toggle {
+      position: fixed;
+      top: var(--space-4);
+      right: var(--space-4);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-2);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      color: var(--color-text-secondary);
+      z-index: var(--z-sticky);
+    }
+    .theme-toggle:hover { color: var(--color-accent); }
+
+    .state-selector {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+    .state-btn {
+      padding: var(--space-1) var(--space-3);
+      font-size: var(--text-xs);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: all var(--transition-fast);
+    }
+    .state-btn.active, .state-btn:hover {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+      background: var(--color-info-bg);
+    }
+  </style>
+</head>
+<body>
+
+<button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema">
+  <i data-lucide="sun" width="16" height="16" id="icon-sun" style="display:none"></i>
+  <i data-lucide="moon" width="16" height="16" id="icon-moon"></i>
+</button>
+
+<div style="position:fixed;top:var(--space-4);left:var(--space-4);z-index:var(--z-sticky)">
+  <div class="state-selector">
+    <button class="state-btn active" onclick="showState('waiting')">Esperando verificación</button>
+    <button class="state-btn" onclick="triggerResent()">Simular reenvío</button>
+  </div>
+</div>
+
+<!-- Toast reenvío exitoso -->
+<div class="toast-success" id="toast-resent">
+  <i data-lucide="check-circle" width="16" height="16"></i>
+  Mail reenviado. Revisá tu bandeja de entrada.
+</div>
+
+<main class="auth-page">
+  <a href="#" class="auth-logo">
+    <div class="auth-logo__orbit-placeholder" title="[VindaOrbitLoaderV3 — preset VINDA LOGO, 40px]">V</div>
+    <span class="auth-logo__name">VINDA</span>
+  </a>
+
+  <div class="auth-card">
+    <!-- Ícono -->
+    <div class="mail-icon-wrap">
+      <div class="mail-icon-bg">
+        <i data-lucide="mail-check" width="32" height="32"></i>
+      </div>
+    </div>
+
+    <h1 class="auth-card__title">Revisá tu mail</h1>
+    <p class="auth-card__desc">Te enviamos un link de verificación a</p>
+    <p class="auth-card__email">laura.garcia@ejemplo.com</p>
+
+    <div class="verify-actions">
+      <!-- Botón reenviar con cooldown -->
+      <button
+        class="vinda-btn vinda-btn--primary"
+        id="btn-resend"
+        type="button"
+        onclick="resendMail()"
+      >
+        <i data-lucide="refresh-cw" width="16" height="16"></i>
+        Reenviar mail
+      </button>
+
+      <!-- Cooldown message (oculto hasta primer reenvío) -->
+      <p class="cooldown-text" id="cooldown-msg" style="display:none">
+        Podés reenviar el mail en <strong id="cooldown-secs">60</strong> segundos.
+      </p>
+
+      <div class="divider">o</div>
+
+      <!-- Volver a registro -->
+      <a class="vinda-btn vinda-btn--ghost" href="register.html">
+        <i data-lucide="arrow-left" width="16" height="16"></i>
+        Cambié de mail — volver al registro
+      </a>
+    </div>
+  </div>
+</main>
+
+<script>
+  lucide.createIcons();
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    document.getElementById('icon-sun').style.display = isDark ? 'block' : 'none';
+    document.getElementById('icon-moon').style.display = isDark ? 'none' : 'block';
+    lucide.createIcons();
+  }
+
+  function showState() {} // solo 1 estado real; el botón "simular reenvío" llama a triggerResent
+
+  let cooldownInterval = null;
+
+  function resendMail() {
+    const btn = document.getElementById('btn-resend');
+    const msg = document.getElementById('cooldown-msg');
+    const secs = document.getElementById('cooldown-secs');
+
+    // Deshabilitar botón
+    btn.disabled = true;
+    btn.style.opacity = '0.5';
+    btn.style.cursor = 'not-allowed';
+
+    // Mostrar cooldown
+    msg.style.display = 'block';
+    let remaining = 60;
+    secs.textContent = remaining;
+
+    // Mostrar toast
+    triggerResent();
+
+    clearInterval(cooldownInterval);
+    cooldownInterval = setInterval(() => {
+      remaining--;
+      secs.textContent = remaining;
+      if (remaining <= 0) {
+        clearInterval(cooldownInterval);
+        btn.disabled = false;
+        btn.style.opacity = '';
+        btn.style.cursor = '';
+        msg.style.display = 'none';
+      }
+    }, 1000);
+  }
+
+  function triggerResent() {
+    const toast = document.getElementById('toast-resent');
+    toast.classList.add('visible');
+    setTimeout(() => toast.classList.remove('visible'), 3500);
+    lucide.createIcons();
+  }
+</script>
+
+<!-- ENTREGA
+[DECISIONES ESTÉTICAS FUERA DE TOKENS VINDA]
+- Ícono central en círculo (72px) con fondo info-bg — patrón visual propio de esta pantalla, sin nuevo token.
+
+[DATOS FICTICIOS USADOS]
+- Email: laura.garcia@ejemplo.com (guion-ficticio §3)
+
+[ASUNCIONES QUE TOMÉ]
+- Cooldown de 60s en "Reenviar mail" (flujos-criticos.md §1.1: "botón Reenviar mail (cooldown 60s)")
+- El botón "Cambié de mail" lleva de vuelta a register.html con texto exacto del brief
+- Un solo estado visual (pantalla de espera) — no hay variante de error aquí
+- Toast de confirmación al reenviar (3.5s auto-dismiss)
+- Ícono mail-check de Lucide (no hay ícono oficial de VINDA para esto)
+
+[COMPONENTES NUEVOS CREADOS]
+- Ninguno. Toast usa patrón vinda-toast semántico ya definido en design system.
+-->
+</body>
+</html>

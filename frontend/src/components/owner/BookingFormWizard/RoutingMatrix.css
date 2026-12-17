@@ -1,0 +1,11 @@
+/* RoutingMatrix — tabla 2D wizard routing (EJE 17 — 2026-05-22).
+   Estilos inline en JSX (sticky positioning sobre overflow-x scroll).
+   Este file documenta media queries.
+*/
+
+@media (max-width: 600px) {
+  /* En mobile la tabla puede necesitar font-size más chico para fit más columnas. */
+  .bfw-routing-table {
+    font-size: 0.75rem;
+  }
+}

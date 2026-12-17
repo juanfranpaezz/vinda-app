@@ -1,0 +1,225 @@
+.walkin-step {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.walkin-step h4 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.walkin-results {
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.walkin-result-item {
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  border-bottom: 1px solid var(--color-surface-raised);
+  transition: background-color 0.15s;
+}
+
+.walkin-result-item:last-child {
+  border-bottom: none;
+}
+
+.walkin-result-item:hover {
+  background-color: var(--color-surface-hover);
+}
+
+.walkin-result-name {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.walkin-result-detail {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}
+
+.walkin-create-link {
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 0.5rem 0;
+  text-align: left;
+}
+
+.walkin-create-link:hover {
+  text-decoration: underline;
+}
+
+.walkin-new-client-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--color-bg-elevated);
+  border-radius: 4px;
+  border: 1px solid var(--color-border);
+}
+
+.walkin-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.walkin-field-group label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.walkin-select {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 4px;
+  font-size: 0.9rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.walkin-select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+.walkin-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.5rem;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.walkin-slot-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.6rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 4px;
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.walkin-slot-btn:hover {
+  border-color: var(--color-primary);
+  background: var(--color-surface-hover);
+}
+
+.walkin-slot-btn.selected {
+  border-color: var(--color-primary);
+  background: var(--color-surface-hover);
+  font-weight: 600;
+}
+
+.walkin-slot-time {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.walkin-slot-prof {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.walkin-slot-spaces {
+  font-size: 0.75rem;
+  color: var(--color-success);
+}
+
+.walkin-confirm-summary {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.walkin-confirm-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+
+.walkin-confirm-row span {
+  color: var(--color-text-secondary);
+}
+
+.walkin-confirm-row strong {
+  color: var(--color-text);
+}
+
+.walkin-textarea {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.walkin-textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+.walkin-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.walkin-footer {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.walkin-loading,
+.walkin-empty {
+  text-align: center;
+  padding: 1rem;
+  color: var(--color-text-tertiary);
+  font-size: 0.9rem;
+}
+
+.walkin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.5rem;
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}

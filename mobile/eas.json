@@ -1,0 +1,95 @@
+/*
+ * EAS BUILD CONFIGURATION — VINDA
+ * Last updated: 2026-04-06
+ *
+ * ─── CEO ACTION REQUIRED BEFORE FIRST BUILD ───────────────────────────────
+ *
+ * iOS (Apple Developer — account APPROVED):
+ *   1. Log in to https://developer.apple.com/account
+ *   2. Create an App ID:
+ *      Identifiers > + > App IDs > App > Continue
+ *      Bundle ID: com.vinda.app (Explicit)
+ *      Capabilities to enable: Push Notifications, Associated Domains (optional)
+ *   3. Create a Distribution Certificate (or let EAS do it automatically):
+ *      Run: eas credentials   ← EAS will guide you through this
+ *   4. Create a Provisioning Profile for "App Store" distribution
+ *      (EAS handles this automatically with `eas credentials`)
+ *   5. To build: eas build --platform ios --profile production
+ *   6. To submit to App Store: eas submit --platform ios --profile production
+ *      (Requires an app record created at https://appstoreconnect.apple.com)
+ *
+ * Android (Google Play — PENDING identity verification):
+ *   1. Once Google Play account is verified, go to:
+ *      https://play.google.com/console > Create app
+ *      Package name: com.vinda.app
+ *   2. EAS manages the signing key automatically for first builds.
+ *      IMPORTANT: Download and save the .jks keystore after first build!
+ *      Run: eas credentials --platform android   to view/download
+ *   3. To build: eas build --platform android --profile production
+ *   4. To submit: eas submit --platform android --profile production
+ *
+ * ─── USEFUL COMMANDS ──────────────────────────────────────────────────────
+ *   eas login                         ← authenticate once
+ *   eas build:list                    ← see all builds
+ *   eas credentials                   ← manage certs/keys interactively
+ *   eas build --platform all --profile preview   ← internal test build
+ * ──────────────────────────────────────────────────────────────────────────
+ */
+{
+  "cli": {
+    "version": ">= 18.5.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "ios": {
+        "simulator": false
+      },
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "APP_ENV": "development"
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "ios": {
+        "simulator": false
+      },
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "APP_ENV": "preview"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "ios": {
+        "image": "latest"
+      },
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "APP_ENV": "production"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "appleId": "juanfranciscopaezz@gmail.com",
+        "ascAppId": "6763791818",
+        "appleTeamId": "86GL7UD8H5"
+      },
+      "android": {
+        "serviceAccountKeyPath": "./google-play-service-account.json",
+        "track": "internal"
+      }
+    }
+  }
+}

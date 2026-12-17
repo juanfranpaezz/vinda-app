@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-134 -134 1268 1268" width="32" height="32">
+  <!-- VINDA Logo — V shape + elliptical orbit, navy #0f3a5a, no dot, no animation -->
+  <!-- Generated from VindaOrbitLoaderV3 geometry: vAngle=57, strokeV=56, strokeOrbit=8 -->
+
+  <!-- Orbit (back half — full ellipse drawn first, front half clips over V) -->
+  <!-- Outline orbit -->
+  <ellipse
+    cx="500" cy="530"
+    rx="452" ry="116"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="12"
+    stroke-linecap="round"
+    opacity="0"
+  />
+  <ellipse
+    cx="500" cy="530"
+    rx="452" ry="116"
+    fill="none"
+    stroke="#0f3a5a"
+    stroke-width="8"
+    stroke-linecap="round"
+  />
+
+  <!-- V shape (middle layer) -->
+  <!-- Outline V (white separator for depth effect) -->
+  <path
+    d="M 206.8 180 L 500 720 L 793.2 180"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="60"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    opacity="0"
+  />
+  <!-- V principal -->
+  <path
+    d="M 206.8 180 L 500 720 L 793.2 180"
+    fill="none"
+    stroke="#0f3a5a"
+    stroke-width="56"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Front half of orbit (clips to bottom half only, appears in front of V) -->
+  <defs>
+    <clipPath id="clipFront">
+      <rect x="-1000" y="530" width="3000" height="2000" />
+    </clipPath>
+  </defs>
+  <ellipse
+    cx="500" cy="530"
+    rx="452" ry="116"
+    fill="none"
+    stroke="#0f3a5a"
+    stroke-width="8"
+    stroke-linecap="round"
+    clip-path="url(#clipFront)"
+  />
+</svg>

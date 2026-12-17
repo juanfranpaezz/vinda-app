@@ -1,0 +1,49 @@
+/* TopServicesTable — design tokens */
+
+.tst-empty {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.tst-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.08));
+}
+
+.tst-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 12px;
+  color: var(--color-text);
+}
+
+.tst-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tst-th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tst-th--right {
+  text-align: right;
+}
+
+.tst-td {
+  font-size: 14px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.tst-td--right {
+  text-align: right;
+}

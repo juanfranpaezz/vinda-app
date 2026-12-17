@@ -1,0 +1,310 @@
+/* AdminCompanyDetail.css — Design tokens, dark-mode ready */
+
+.acd-root {
+  max-width: 900px;
+}
+
+/* ── Back button ── */
+.acd-back-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-3);
+  padding: 0;
+}
+
+.acd-back-btn:hover {
+  color: var(--color-text-secondary);
+}
+
+/* ── Header ── */
+.acd-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.acd-title {
+  font-size: var(--text-2xl);
+  font-weight: var(--font-bold);
+  color: var(--color-text);
+  margin: 0;
+  flex: 1;
+}
+
+.acd-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* ── StatusBadge ── */
+.acd-status-badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-full);
+  font-size: 0.8125rem;
+  font-weight: var(--font-semibold);
+}
+
+/* ── Buttons ── */
+.acd-btn {
+  padding: var(--space-1) 0.9rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: var(--font-semibold);
+  cursor: pointer;
+  min-height: var(--min-touch-target);
+  transition: opacity var(--transition-fast);
+}
+
+.acd-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.acd-btn--outline {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.acd-btn--danger {
+  border: none;
+  background: var(--color-error);
+  color: var(--color-text-inverse); /* WAVE-C2 fix CAT05-V024 (audit 2026-04-25): use design token */
+}
+
+.acd-btn--success {
+  border: none;
+  background: var(--color-success);
+  color: var(--color-text-inverse); /* WAVE-C2 fix CAT05-V024 (audit 2026-04-25): use design token */
+}
+
+.acd-btn--primary {
+  border: none;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+/* ── SectionCard ── */
+.acd-section {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-5);
+  margin-bottom: var(--space-4);
+}
+
+.acd-section-title {
+  font-size: 0.9375rem;
+  font-weight: var(--font-bold);
+  color: var(--color-text);
+  margin-bottom: var(--space-3);
+}
+
+/* ── Info grid ── */
+.acd-info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-3);
+}
+
+.acd-info-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  font-weight: var(--font-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.2rem;
+}
+
+.acd-info-value {
+  font-size: 0.9375rem;
+  color: var(--color-text);
+}
+
+/* ── Stats grid ── */
+.acd-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--space-3);
+}
+
+.acd-stat-value {
+  font-size: var(--text-2xl);
+  font-weight: var(--font-bold);
+  color: var(--color-text);
+}
+
+/* ── CheckItem ── */
+.acd-check-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.3rem 0;
+}
+
+.acd-check-icon--done {
+  font-size: var(--text-sm);
+  color: var(--color-success);
+}
+
+.acd-check-icon--pending {
+  font-size: var(--text-sm);
+  color: var(--color-error);
+}
+
+.acd-check-label {
+  font-size: var(--text-sm);
+}
+
+.acd-check-label--done {
+  color: var(--color-text);
+}
+
+.acd-check-label--pending {
+  color: var(--color-text-tertiary);
+}
+
+/* ── Branch details ── */
+.acd-branch-detail {
+  margin-bottom: var(--space-2);
+}
+
+.acd-branch-summary {
+  cursor: pointer;
+  font-weight: var(--font-semibold);
+  font-size: 0.9375rem;
+  color: var(--color-text);
+  padding: var(--space-1) 0;
+}
+
+.acd-branch-rooms {
+  padding-left: var(--space-5);
+  margin-top: var(--space-1);
+}
+
+.acd-branch-room-item {
+  font-size: var(--text-sm);
+  color: var(--color-text-tertiary);
+  padding: 0.15rem 0;
+}
+
+/* ── Service tags ── */
+.acd-services-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.acd-service-tag {
+  padding: 0.2rem 0.65rem;
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-full);
+  font-size: 0.8125rem;
+  color: var(--color-text);
+}
+
+/* ── Professional list ── */
+.acd-prof-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.acd-prof-name {
+  font-size: 0.9375rem;
+  color: var(--color-text);
+}
+
+.acd-prof-specialty {
+  color: var(--color-text-tertiary);
+  margin-left: var(--space-2);
+  font-size: 0.8125rem;
+}
+
+/* ── Modals ── */
+.acd-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--color-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-modal);
+}
+
+.acd-modal {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  min-width: 320px;
+  max-width: 400px;
+}
+
+.acd-modal--wide {
+  min-width: 340px;
+  max-width: 460px;
+}
+
+.acd-modal-title {
+  font-weight: var(--font-bold);
+  margin-bottom: var(--space-4);
+  color: var(--color-text);
+}
+
+.acd-modal-select {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.acd-modal-textarea {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  resize: vertical;
+  margin-bottom: var(--space-3);
+  box-sizing: border-box;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.acd-modal-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  margin-bottom: var(--space-4);
+  color: var(--color-text);
+}
+
+.acd-modal-label {
+  font-size: var(--text-sm);
+  color: var(--color-text-tertiary);
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.acd-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* ── Not found ── */
+.acd-not-found {
+  color: var(--color-text-tertiary);
+}

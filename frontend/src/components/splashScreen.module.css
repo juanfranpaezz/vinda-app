@@ -1,0 +1,143 @@
+/*
+  SplashScreen — Variante B "Ultra dark + Glow sky"
+  CEO eligió 2026-05-17: fondo #081323 + glow azul pulsante sincronizado 2.5s.
+
+  [R-46] Estructura CSS: el componente tiene 3 capas visuales:
+    1. .splash — full-screen container con fondo ultra dark + radial gradient sky
+    2. .logoWrapper — flotación sinusoidal (replican exactamente showcase Var B)
+    3. .caption — texto sky pulsante sincronizado con la flotación
+
+  [R-46] Por qué #081323 hardcoded (no var(--color-bg)):
+    El token --color-bg en el tema dark del repo es #0f172a (Tailwind slate-900),
+    NO #081323. El CEO eligió explícitamente #081323 en el showcase como identidad
+    del splash. Si usáramos el token, el fondo sería incorrecto. [UX-LOCK].
+
+  [R-46] Por qué los keyframes de flotación tienen 16 frames (no 2 o 4):
+    Con 4 keyframes (0%/25%/50%/75%/100%) el timing linear produce una onda triangular
+    perceptible en lugar de sinusoidal. 16 keyframes equiespaciados con linear approximan
+    Math.sin(t*2π)*15 con error <2% perceptual. Fuente: showcase.html línea 184.
+
+  [R-46] Por qué la animación glow-sky tiene 4 keyframes asimétricos (0%/25%/50%/75%):
+    El pico de brillo está en 25% (= punto más alto de la flotación, sin(90°)=1).
+    La intensidad baja a 30% en 50% (centro, sin(180°)=0), sube a 50% en 75%
+    (punto más bajo, sin(270°)=-1). Efecto: el logo "brilla más cuando asciende"
+    — psicología: movimiento ascendente = energía. Fuente: showcase.html líneas 216-224.
+*/
+
+/* ─── Container full-screen ─── */
+.splash {
+  /* [UX-LOCK] #081323 — CEO eligió explícitamente Var B sobre Var A (#0f3a5a) y Var C.
+     NO cambiar a token de tema. 2026-05-17. */
+  background: #081323;
+  /* Radial sky tenue desde arriba — "cielo nocturno". Igual al showcase Var B. */
+  background-image: radial-gradient(
+    ellipse 80% 50% at 50% 0%,
+    rgba(14, 165, 233, 0.10),
+    transparent 60%
+  );
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 32px;
+  /* Evitar scroll accidental durante el splash */
+  overflow: hidden;
+}
+
+/* ─── Fade-out al desmontar ─── */
+.splash.fadeOut {
+  animation: splashFadeOut 400ms ease-out forwards;
+}
+
+@keyframes splashFadeOut {
+  0%   { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ─── Logo wrapper — flotación sinusoidal 2.5s ─── */
+
+/*
+  [R-46] 16 keyframes para onda sinusoidal real (vs triangular con 4 keyframes).
+  Valores: Math.sin(k * 22.5° * π/180) * 15px para k = 0..16.
+  cycle = 2500ms (floatSpeed=normal preset CEO).
+*/
+@keyframes vindaSplashFloat {
+  0%      { transform: translateY(0px); }
+  6.25%   { transform: translateY(-5.74px); }
+  12.5%   { transform: translateY(-10.61px); }
+  18.75%  { transform: translateY(-13.86px); }
+  25%     { transform: translateY(-15px); }
+  31.25%  { transform: translateY(-13.86px); }
+  37.5%   { transform: translateY(-10.61px); }
+  43.75%  { transform: translateY(-5.74px); }
+  50%     { transform: translateY(0px); }
+  56.25%  { transform: translateY(5.74px); }
+  62.5%   { transform: translateY(10.61px); }
+  68.75%  { transform: translateY(13.86px); }
+  75%     { transform: translateY(15px); }
+  81.25%  { transform: translateY(13.86px); }
+  87.5%   { transform: translateY(10.61px); }
+  93.75%  { transform: translateY(5.74px); }
+  100%    { transform: translateY(0px); }
+}
+
+/*
+  [R-46] Glow sky pulsante, sincronizado 2.5s con la flotación.
+  Máximo brillo (0.65) en 25% = punto más alto de la trayectoria.
+  Brillo secundario (0.50) en 75% = punto más bajo (rebote visual).
+  Mínimo (0.30) en 0%/50%/100% = pasos por el centro.
+  Fuente: showcase.html @keyframes vinda-glow-sky.
+*/
+@keyframes vindaSplashGlowSky {
+  0%,  100% { filter: drop-shadow(0 0 12px rgba(14, 165, 233, 0.30)); }
+  25%        { filter: drop-shadow(0 0 24px rgba(14, 165, 233, 0.65)); }
+  50%        { filter: drop-shadow(0 0 12px rgba(14, 165, 233, 0.30)); }
+  75%        { filter: drop-shadow(0 0 20px rgba(14, 165, 233, 0.50)); }
+}
+
+.logoWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  /* Flotación + glow sincronizados exactamente al mismo ciclo 2.5s. */
+  animation:
+    vindaSplashFloat 2.5s linear infinite,
+    vindaSplashGlowSky 2.5s ease-in-out infinite;
+  /* Habilita GPU compositing para animaciones simultáneas fluidas. */
+  will-change: transform, filter;
+}
+
+/* ─── Caption sky ─── */
+.caption {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  /* [UX-LOCK] sky al 60% — identidad Var B. Fuente: showcase.html .caption-b. */
+  color: rgba(14, 165, 233, 0.60);
+  font-family: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+  /* Sin animación propia — el caption hereda la flotación del .logoWrapper. */
+}
+
+/* ─── prefers-reduced-motion ─── */
+/*
+  [R-46] En reduced-motion: desactivamos flotación y glow pulsante (animaciones decorativas).
+  El splash sigue visible con el logo estático hasta el timeout natural (2.5s).
+  NO saltamos el splash completo porque es el único momento donde se monta la app.
+*/
+@media (prefers-reduced-motion: reduce) {
+  .logoWrapper {
+    animation: none !important;
+    filter: drop-shadow(0 0 14px rgba(14, 165, 233, 0.40)) !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+  .splash.fadeOut {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}

@@ -1,0 +1,23 @@
+/* GoogleSignInButton — inline-style replacements */
+
+.gsb-btn-ref {
+  width: 100%;
+}
+
+.gsb-fallback {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border: 1px solid #dadce0;
+  border-radius: 4px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #3c4043;
+  cursor: not-allowed;
+  font-family: Roboto, system-ui, sans-serif;
+  min-height: 44px;
+}

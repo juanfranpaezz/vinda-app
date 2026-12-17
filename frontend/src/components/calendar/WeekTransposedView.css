@@ -1,0 +1,399 @@
+/* ============================================
+   VISTA TRANSPUESTA DE SEMANA
+   Misma estética que CalendarGrid, pero transpuesta
+   Filas = Días, Columnas = Horas
+============================================ */
+
+.week-transposed-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--color-surface);
+}
+
+/* ========== HEADER (Horas) ========== */
+.week-transposed-header-container {
+  display: flex;
+  border-bottom: 2px solid var(--color-border);
+  background-color: var(--color-surface);
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+.week-transposed-corner-header {
+  width: 80px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  background-color: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  padding: 12px 8px;
+}
+
+.week-transposed-hours-header {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none; /* Firefox */
+}
+
+.week-transposed-hours-header::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge */
+}
+
+.week-transposed-hours-track {
+  display: flex;
+  height: 56px;
+}
+
+.week-transposed-hour-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.week-transposed-hour-label {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+/* ========== BODY ========== */
+.week-transposed-body-container {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.week-transposed-day-labels {
+  width: 80px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.week-transposed-day-label {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--color-border);
+  padding: 12px 8px;
+  transition: background-color 0.15s ease;
+}
+
+.week-transposed-day-label:last-child {
+  border-bottom: none;
+}
+
+.week-transposed-day-label.is-today {
+  background-color: var(--color-info-bg);
+}
+
+.week-transposed-day-label-name {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-transform: capitalize;
+  margin-bottom: 4px;
+  text-align: center;
+}
+
+.week-transposed-day-label-number {
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--color-text);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.15s ease;
+}
+
+.week-transposed-day-label-number.is-today {
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+  font-weight: 500;
+}
+
+/* ========== GRID DE DÍAS (scroll horizontal) ========== */
+.week-transposed-days-scroll {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  min-height: 0;
+}
+
+.week-transposed-days-grid {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 100%;
+}
+
+.week-transposed-day-row {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.week-transposed-day-row:last-child {
+  border-bottom: none;
+}
+
+.week-transposed-hour-grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.week-transposed-events-container {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  z-index: 2;
+}
+
+/* ========== EVENTOS ========== */
+.week-transposed-event {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+  padding: 6px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: 0 1px 3px 0 rgba(60,64,67,0.3), 0 4px 8px 3px rgba(60,64,67,0.15);
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 1;
+}
+
+.week-transposed-event:hover {
+  background-color: var(--color-accent);
+  box-shadow: 0 4px 8px 0 rgba(60,64,67,0.3), 0 6px 20px 4px rgba(60,64,67,0.15);
+  transform: scale(1.02) translateY(-2px);
+  z-index: 10;
+}
+
+.week-transposed-event:active {
+  transform: scale(0.98);
+  transition-duration: 50ms;
+}
+
+.week-transposed-event-time {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+
+.week-transposed-event-client {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.95;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 1px;
+  flex-shrink: 0;
+}
+
+.week-transposed-event-company,
+.week-transposed-event-branch,
+.week-transposed-event-professional {
+  font-size: 9px;
+  font-weight: 400;
+  opacity: 0.8;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 1;
+  min-height: 0;
+}
+
+/* ========== RESPONSIVE ========== */
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .week-transposed-corner-header,
+  .week-transposed-day-labels {
+    width: 60px;
+  }
+
+  .week-transposed-day-label {
+    padding: 10px 6px;
+  }
+
+  .week-transposed-day-label-name {
+    font-size: 9px;
+  }
+
+  .week-transposed-day-label-number {
+    font-size: 18px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .week-transposed-hour-label {
+    font-size: 9px;
+  }
+
+  .week-transposed-event {
+    padding: 5px 6px;
+    gap: 1px;
+  }
+
+  .week-transposed-event-time {
+    font-size: 9px;
+  }
+
+  .week-transposed-event-client {
+    font-size: 10px;
+  }
+
+  .week-transposed-event-company,
+  .week-transposed-event-branch,
+  .week-transposed-event-professional {
+    font-size: 8px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .week-transposed-corner-header,
+  .week-transposed-day-labels {
+    width: 50px;
+  }
+
+  .week-transposed-day-label {
+    padding: 8px 4px;
+  }
+
+  .week-transposed-day-label-name {
+    font-size: 9px;
+  }
+
+  .week-transposed-day-label-number {
+    font-size: 16px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .week-transposed-hour-label {
+    font-size: 9px;
+  }
+
+  .week-transposed-hours-track {
+    height: 48px;
+  }
+
+  .week-transposed-event {
+    padding: 4px 6px;
+    gap: 1px;
+  }
+
+  .week-transposed-event-time {
+    font-size: 10px;
+  }
+
+  .week-transposed-event-client {
+    font-size: 10px;
+  }
+
+  /* Ocultar algunos detalles en mobile */
+  .week-transposed-event-company,
+  .week-transposed-event-professional {
+    display: none;
+  }
+
+  .week-transposed-event-branch {
+    font-size: 9px;
+  }
+}
+
+/* Mobile pequeño */
+@media (max-width: 480px) {
+  .week-transposed-corner-header,
+  .week-transposed-day-labels {
+    width: 45px;
+  }
+
+  .week-transposed-corner-header {
+    font-size: 9px;
+    padding: 8px 4px;
+  }
+
+  .week-transposed-day-label {
+    padding: 6px 2px;
+  }
+
+  .week-transposed-day-label-name {
+    font-size: 8px;
+  }
+
+  .week-transposed-day-label-number {
+    font-size: 14px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .week-transposed-hour-label {
+    font-size: 8px;
+  }
+
+  .week-transposed-hours-track {
+    height: 44px;
+  }
+
+  .week-transposed-event {
+    padding: 2px 4px;
+    top: 2px;
+    bottom: 2px;
+  }
+
+  .week-transposed-event-time {
+    font-size: 9px;
+  }
+
+  .week-transposed-event-client {
+    font-size: 9px;
+  }
+
+  /* Ocultar todo excepto cliente en mobile pequeño */
+  .week-transposed-event-branch {
+    display: none;
+  }
+}

@@ -1,0 +1,118 @@
+/* MyWaitlists — design tokens */
+.mwl-loading {
+  padding: 2rem;
+}
+
+.mwl-empty {
+  padding: 2.5rem;
+  text-align: center;
+  background: var(--color-surface-raised);
+  border-radius: 12px;
+  color: var(--color-text-secondary);
+}
+
+.mwl-empty__icon {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.mwl-empty__title {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.mwl-empty__sub {
+  font-size: 0.85rem;
+  margin-top: 0.35rem;
+}
+
+.mwl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.mwl-card {
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  transition: border-color 0.15s;
+}
+
+.mwl-offer-badge {
+  border-radius: 6px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: inline-block;
+  margin-bottom: 0.75rem;
+}
+
+.mwl-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.mwl-card-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--color-text);
+}
+
+.mwl-card-meta {
+  color: var(--color-text-secondary);
+  font-size: 0.82rem;
+  margin-top: 2px;
+}
+
+.mwl-type-badge {
+  border-radius: 6px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mwl-offer-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+.mwl-btn-accept,
+.mwl-btn-reject {
+  flex: 1;
+  padding: 0.6rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  border: none;
+  cursor: pointer;
+}
+
+.mwl-btn-accept:disabled,
+.mwl-btn-reject:disabled {
+  cursor: not-allowed;
+}
+
+.mwl-cancel-row {
+  margin-top: 0.75rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.mwl-btn-cancel {
+  background: none;
+  border: none;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--color-error);
+}
+
+.mwl-btn-cancel:disabled {
+  cursor: not-allowed;
+  color: var(--color-text-tertiary);
+}

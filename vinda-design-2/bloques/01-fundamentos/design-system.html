@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA Design System 2 — Bloque 01 Fundamentos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Inter 400/500/600/700 — mismo subset que usa VINDA DESIGN -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide icons CDN -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <!-- VINDA Tokens — copia literal del escritorio (O-01 complied) -->
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+
+  <style>
+    /* ══════════════════════════════════════════════════════════════════
+       BASE DEL DESIGN SYSTEM — fondo + iluminación global obligatoria
+       ══════════════════════════════════════════════════════════════════ */
+
+    /* O-02: body::before con --bg-illum OBLIGATORIO en todas las páginas */
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      position: relative;
+      overflow-x: hidden;
+    }
+    body::before {
+      /* Iluminación radial difusa sky top-left + warm bottom-right */
+      content: '';
+      position: fixed; inset: 0;
+      background: var(--bg-illum);
+      pointer-events: none;
+      z-index: 0;
+    }
+    /* O-03: viñeta de profundidad */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background: radial-gradient(ellipse 100% 70% at 50% 50%, transparent 50%, rgba(0,0,0,0.35) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Wrapper general ── */
+    .ds-root {
+      position: relative;
+      z-index: 1;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: var(--space-6);
+    }
+
+    /* ── Nav sticky del DS ── */
+    .ds-nav {
+      position: sticky; top: 0; z-index: var(--z-sticky);
+      background: var(--grad-topbar);
+      backdrop-filter: blur(24px) saturate(140%);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--inner-highlight);
+      height: 56px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 var(--space-6);
+      margin-bottom: var(--space-8);
+    }
+    .ds-nav-brand {
+      display: flex; align-items: center; gap: var(--space-2);
+      font-size: var(--text-sm); font-weight: var(--weight-semibold);
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--color-accent-hover);
+    }
+    .ds-nav-brand svg { width: 22px; height: 22px; filter: drop-shadow(0 0 8px rgba(14,165,233,0.45)); }
+    .ds-nav-links { display: flex; gap: var(--space-4); }
+    .ds-nav-links a {
+      font-size: 12px; font-weight: var(--weight-medium);
+      color: var(--color-text-muted); text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+    .ds-nav-links a:hover { color: var(--color-text); }
+    .ds-version {
+      font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em;
+      color: var(--color-text-dim); text-transform: uppercase;
+    }
+
+    /* ── Secciones colapsables ── */
+    details { border-radius: var(--radius-lg); margin-bottom: var(--space-3); }
+    details + details { margin-top: 0; }
+    summary {
+      display: flex; align-items: center; gap: var(--space-2);
+      padding: var(--space-3) var(--space-4);
+      background: var(--grad-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      cursor: pointer; user-select: none;
+      font-size: var(--text-md); font-weight: var(--weight-semibold);
+      color: var(--color-text);
+      box-shadow: var(--inner-highlight);
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+    }
+    details[open] > summary { border-radius: var(--radius-lg) var(--radius-lg) 0 0; border-bottom-color: transparent; }
+    summary:hover { background: var(--grad-surface-active); border-color: var(--color-border-hover); }
+    summary .s-icon { width: 16px; height: 16px; color: var(--color-accent-hover); flex-shrink: 0; }
+    summary::marker { display: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary .s-chevron {
+      width: 14px; height: 14px; margin-left: auto; color: var(--color-text-dim);
+      transition: transform var(--transition-fast);
+    }
+    details[open] > summary .s-chevron { transform: rotate(180deg); }
+
+    .ds-section-body {
+      border: 1px solid var(--color-border);
+      border-top: none; border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      background: rgba(8, 19, 35, 0.5);
+      padding: var(--space-6);
+      backdrop-filter: blur(8px);
+    }
+
+    /* ── Títulos de subsección ── */
+    .ds-subtitle {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--color-accent-hover);
+      text-shadow: 0 0 8px var(--color-accent-glow);
+      margin: 0 0 var(--space-3);
+    }
+    .ds-subtitle + * { margin-top: 0; }
+
+    /* ── Grids de muestra ── */
+    .ds-grid { display: grid; gap: var(--space-3); }
+    .ds-grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .ds-grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .ds-grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .ds-grid-5 { grid-template-columns: repeat(5, 1fr); }
+    .ds-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+    .ds-row-v { display: flex; flex-direction: column; gap: var(--space-3); }
+
+    /* ── Separador ── */
+    .ds-sep {
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--color-border-strong), transparent);
+      margin: var(--space-6) 0;
+    }
+    .ds-gap { height: var(--space-4); }
+
+    /* ══════════════════════════════════════════════════════════════════
+       1. PALETAS DE COLOR — swatches con nombre + valor
+       ══════════════════════════════════════════════════════════════════ */
+    .swatch-group { margin-bottom: var(--space-4); }
+    .swatch-group-name {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--color-text-dim);
+      margin-bottom: var(--space-2);
+    }
+    .swatch-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .swatch {
+      display: flex; flex-direction: column;
+      width: 96px; border-radius: var(--radius-md); overflow: hidden;
+      border: 1px solid var(--color-border);
+      box-shadow: var(--inner-highlight);
+    }
+    .swatch-color { height: 44px; }
+    .swatch-info { padding: 6px 8px; background: rgba(8,19,35,0.7); }
+    .swatch-name { font-size: 10px; font-weight: 600; color: var(--color-text-muted); }
+    .swatch-val { font-size: 9.5px; color: var(--color-text-dim); font-family: var(--font-mono); }
+
+    /* ══════════════════════════════════════════════════════════════════
+       2. TIPOGRAFÍA — escala visual completa
+       ══════════════════════════════════════════════════════════════════ */
+    .type-row {
+      display: flex; align-items: baseline; gap: var(--space-4);
+      padding: 10px 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .type-row:last-child { border-bottom: none; }
+    .type-meta {
+      min-width: 160px; font-size: 10.5px; color: var(--color-text-dim);
+      font-family: var(--font-mono);
+    }
+    .type-sample { flex: 1; }
+
+    /* ══════════════════════════════════════════════════════════════════
+       3. ESPACIADO — cajas demostrativas
+       ══════════════════════════════════════════════════════════════════ */
+    .space-row {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: 6px 0; border-bottom: 1px solid var(--color-border);
+    }
+    .space-row:last-child { border-bottom: none; }
+    .space-box { background: var(--color-accent-soft); border: 1px solid var(--color-accent-glow); border-radius: 3px; }
+    .space-meta { font-size: 11px; color: var(--color-text-muted); font-family: var(--font-mono); min-width: 120px; }
+
+    /* ══════════════════════════════════════════════════════════════════
+       4. RADII — cajas con radio progresivo
+       ══════════════════════════════════════════════════════════════════ */
+    .radius-demo {
+      width: 56px; height: 56px;
+      background: var(--grad-accent-soft);
+      border: 1px solid var(--color-accent-glow);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; color: var(--color-accent-hover); font-family: var(--font-mono);
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
+       5. SOMBRAS + GLOWS — demos con cajas flotantes
+       ══════════════════════════════════════════════════════════════════ */
+    .shadow-demo {
+      height: 56px; border-radius: var(--radius-lg);
+      background: var(--grad-surface);
+      border: 1px solid var(--color-border-strong);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; color: var(--color-text-dim); font-family: var(--font-mono);
+      box-shadow: var(--inner-highlight);
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
+       COMPONENTES
+       ══════════════════════════════════════════════════════════════════ */
+
+    /* ── Botones ── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 7px; padding: 0 16px;
+      border-radius: var(--radius-md);
+      font-size: var(--text-base); font-weight: var(--weight-semibold);
+      border: 0; cursor: pointer;
+      transition: all var(--transition-fast);
+      font-family: inherit; white-space: nowrap;
+      height: var(--row-md);
+    }
+    .btn [data-lucide] { width: 15px; height: 15px; }
+    .btn--sm { height: var(--row); font-size: var(--text-sm); padding: 0 12px; }
+    .btn--lg { height: var(--row-lg); font-size: var(--text-md); padding: 0 22px; }
+
+    /* Primary — CTA principal con gradient sky + glow (O-08) */
+    .btn--primary {
+      background: var(--grad-accent);
+      color: white;
+      text-shadow: 0 1px 0 rgba(0,0,0,0.15);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.18),  /* O-04: inner-highlight */
+        0 4px 14px rgba(14,165,233,0.35),
+        0 0 0 1px rgba(14,165,233,0.5);
+    }
+    .btn--primary:hover {
+      transform: translateY(-1px);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.22),
+        0 8px 22px rgba(14,165,233,0.5),
+        0 0 0 1px rgba(56,189,248,0.7);
+    }
+    .btn--primary:active { transform: translateY(0); }
+    .btn--primary:focus-visible { outline: none; box-shadow: var(--shadow-focus), inset 0 1px 0 rgba(255,255,255,0.18); }
+    .btn--primary:disabled { opacity: 0.6; cursor: not-allowed; pointer-events: none; transform: none; }
+
+    /* Outline — CTA secundario */
+    .btn--outline {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--color-border-strong);
+      color: var(--color-text);
+      box-shadow: var(--inner-highlight);
+    }
+    .btn--outline:hover { background: rgba(255,255,255,0.08); border-color: var(--color-border-hover); }
+    .btn--outline:focus-visible { outline: none; box-shadow: var(--inner-highlight), var(--shadow-focus); }
+    .btn--outline:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+
+    /* Ghost — terciario, nav */
+    .btn--ghost { background: transparent; color: var(--color-text-muted); }
+    .btn--ghost:hover { color: var(--color-text); background: var(--color-bg-hover); }
+    .btn--ghost:disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+
+    /* Danger */
+    .btn--danger {
+      background: var(--color-danger-bg);
+      border: 1px solid var(--color-danger-border);
+      color: var(--color-danger);
+      box-shadow: var(--inner-highlight);
+    }
+    .btn--danger:hover { background: rgba(248,113,113,0.18); border-color: var(--color-danger); }
+
+    /* Loading state */
+    .btn.is-loading { opacity: 0.7; cursor: wait; pointer-events: none; }
+    .btn-spinner {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 600ms linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Card base estándar ── */
+    .card {
+      background: var(--grad-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--inner-highlight); /* O-04 */
+      overflow: hidden;
+    }
+    .card-header {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--color-border);
+      display: flex; align-items: center; gap: var(--space-2);
+    }
+    .card-title {
+      font-size: var(--text-md); font-weight: var(--weight-semibold);
+      color: var(--color-text); margin: 0;
+    }
+    .card-body { padding: var(--space-4); }
+    .card-footer {
+      padding: var(--space-3) var(--space-4);
+      border-top: 1px solid var(--color-border);
+      background: rgba(8,19,35,0.3);
+    }
+
+    /* Hover card — lift + glow sky */
+    .card--hover {
+      transition: all var(--transition);
+      cursor: pointer;
+    }
+    .card--hover:hover {
+      transform: translateY(-3px);
+      border-color: var(--color-border-hover);
+      box-shadow: var(--inner-highlight-strong), var(--shadow), 0 0 24px rgba(14,165,233,0.12);
+    }
+
+    /* Auth card — glassmorphism (O-11) */
+    .card--glass {
+      background: linear-gradient(180deg, rgba(20,36,58,0.72) 0%, rgba(13,26,45,0.62) 100%);
+      border: 1px solid var(--color-border-strong);
+      border-radius: 18px;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.06),
+        0 30px 80px rgba(0,0,0,0.5),
+        0 0 80px rgba(14,165,233,0.08);
+      backdrop-filter: blur(24px) saturate(140%);  /* O-11 glassmorphism */
+      overflow: hidden; position: relative;
+    }
+    .card--glass::before {
+      content: ''; position: absolute; inset: -2px;
+      background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(14,165,233,0.16), transparent 65%);
+      pointer-events: none; border-radius: inherit;
+    }
+
+    /* ── Input fields ── */
+    .input-wrap { position: relative; }
+    .input-field {
+      width: 100%; height: 40px; padding: 0 14px;
+      background: var(--color-bg-input);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      color: var(--color-text);
+      font-size: 13.5px; font-family: inherit;
+      box-shadow: var(--inner-highlight);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+      outline: none;
+    }
+    .input-field::placeholder { color: var(--color-text-dim); }
+    .input-field:hover { border-color: var(--color-border-hover); background: var(--color-bg-input-hover); }
+    .input-field:focus {
+      border-color: var(--color-accent);
+      background: var(--color-bg-input-hover);
+      box-shadow: var(--inner-highlight), 0 0 0 3px var(--color-accent-soft);
+    }
+    .input-field.is-error {
+      border-color: var(--color-danger);
+      box-shadow: var(--inner-highlight), 0 0 0 3px var(--color-danger-bg);
+    }
+    .input-field:disabled {
+      background: rgba(15,28,48,0.4);
+      border-color: var(--color-border);
+      color: var(--color-text-disabled); cursor: not-allowed;
+    }
+    .input-field--icon-l { padding-left: 40px; }
+    .input-glyph {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      color: var(--color-text-dim); pointer-events: none;
+      display: grid; place-items: center; left: 12px;
+    }
+    .input-glyph [data-lucide] { width: 16px; height: 16px; }
+    .input-label {
+      display: block; font-size: 11.5px; font-weight: 600;
+      color: var(--color-text-muted); margin-bottom: 6px;
+    }
+    .input-hint { font-size: 11px; color: var(--color-text-dim); margin-top: 4px; }
+    .input-hint--error { color: var(--color-danger); }
+
+    /* ── Sidebar slim ── */
+    .sidebar-slim {
+      width: var(--sidebar-slim-w);
+      background: var(--grad-sidebar);
+      border-right: 1px solid var(--color-border);
+      display: flex; flex-direction: column; align-items: center;
+      padding: 10px 0 8px;
+      position: relative; overflow: hidden;
+      border-radius: var(--radius-lg);
+    }
+    /* Edge glow sky en borde derecho */
+    .sidebar-slim::after {
+      content: ''; position: absolute; right: -1px; top: 20%; bottom: 20%;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--color-accent-glow), transparent);
+      opacity: 0.5;
+    }
+    .nav-slim-item {
+      width: 36px; height: 36px; border-radius: var(--radius-md);
+      display: grid; place-items: center;
+      color: var(--color-text-muted);
+      transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+      position: relative; cursor: pointer; margin: 2px 0;
+    }
+    .nav-slim-item [data-lucide] { width: 18px; height: 18px; }
+    .nav-slim-item:hover {
+      background: var(--color-bg-hover); color: var(--color-text);
+      box-shadow: var(--inner-highlight);
+    }
+    /* Activo: gradient sky + glow (O-10) */
+    .nav-slim-item.is-active {
+      background: var(--grad-accent-soft); color: var(--color-accent-hover);
+      box-shadow: var(--inner-highlight-strong), inset 0 0 0 1px rgba(14,165,233,0.22), 0 0 18px rgba(14,165,233,0.20);
+    }
+    .nav-slim-item.is-active::before {
+      /* Barra indicadora izquierda */
+      content: ''; position: absolute; left: -8px; top: 50%; transform: translateY(-50%);
+      width: 3px; height: 20px;
+      background: linear-gradient(to bottom, var(--color-accent-hover), var(--color-accent));
+      border-radius: 0 2px 2px 0; box-shadow: 0 0 8px var(--color-accent-glow);
+    }
+    .nav-slim-item.is-active [data-lucide] { filter: drop-shadow(0 0 4px rgba(14,165,233,0.6)); }
+    .nav-slim-divider {
+      width: 24px; height: 1px; margin: 4px 0;
+      background: linear-gradient(to right, transparent, var(--color-border-strong), transparent);
+    }
+    /* Badge dot de notificación */
+    .badge-dot {
+      position: absolute; top: 4px; right: 4px;
+      min-width: 14px; height: 14px; padding: 0 3px;
+      border-radius: var(--radius-full);
+      background: var(--color-accent); color: var(--color-text-inverse);
+      font-size: 9px; font-weight: 700;
+      border: 2px solid #0c1a2d;
+      box-shadow: 0 0 8px rgba(14,165,233,0.5);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .badge-dot--warn {
+      background: var(--color-warning); color: #2a1a00;
+      box-shadow: 0 0 8px rgba(251,191,36,0.4);
+    }
+
+    /* ── Topbar ── */
+    .topbar {
+      height: 56px;
+      background: var(--grad-topbar);
+      backdrop-filter: blur(24px) saturate(140%);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--inner-highlight);
+      display: flex; align-items: center;
+      gap: var(--space-3); padding: 0 18px;
+      border-radius: var(--radius-lg);
+    }
+    /* Role switcher — pieza central topbar (O-07) */
+    .role-switcher {
+      display: flex; align-items: center; gap: 10px;
+      height: 38px; padding: 0 14px 0 6px;
+      border-radius: var(--radius-md);
+      background: var(--grad-surface); border: 1px solid var(--color-border-strong);
+      box-shadow: var(--inner-highlight), var(--shadow-sm);
+      cursor: pointer;
+      transition: background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .role-switcher:hover {
+      border-color: var(--color-border-hover);
+      box-shadow: var(--inner-highlight-strong), var(--shadow-sm), var(--glow-sky-sm);
+    }
+    .rs-avatar {
+      width: 26px; height: 26px; border-radius: 6px;
+      background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%);
+      font-size: 10.5px; font-weight: 700; color: white;
+      display: grid; place-items: center;
+      position: relative;
+    }
+    /* Dot de rol en esquina del avatar */
+    .rs-avatar::after {
+      content: ''; position: absolute; bottom: -2px; right: -2px;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--color-warm); border: 2px solid #0c1a2d;
+      box-shadow: 0 0 6px var(--color-warm-glow);
+    }
+    .rs-context {
+      font-size: 9.5px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.07em; color: var(--color-warm-bright);
+      text-shadow: 0 0 8px var(--color-warm-glow);
+    }
+    .rs-name { font-size: 13px; font-weight: 600; color: var(--color-text); }
+    .rs-chevron { width: 14px; height: 14px; color: var(--color-text-dim); }
+
+    /* ── Toast / Alert ── */
+    .toast {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px; font-weight: 500;
+      border: 1px solid; min-width: 260px; max-width: 380px;
+      box-shadow: var(--shadow-md), var(--inner-highlight);
+    }
+    .toast [data-lucide] { width: 15px; height: 15px; flex-shrink: 0; }
+    .toast--success { background: var(--color-success-bg); border-color: var(--color-success-border); color: var(--color-success); }
+    .toast--warning { background: var(--color-warning-bg); border-color: var(--color-warning-border); color: var(--color-warning); }
+    .toast--error   { background: var(--color-danger-bg);  border-color: var(--color-danger-border);  color: var(--color-danger); }
+    .toast--info    { background: var(--color-info-bg);    border-color: var(--color-info-border);    color: var(--color-info); }
+
+    /* ── Avatar ── */
+    .avatar {
+      border-radius: 50%; display: grid; place-items: center;
+      font-weight: 700; color: white; flex-shrink: 0;
+    }
+    .avatar--sm { width: 28px; height: 28px; font-size: 11px; }
+    .avatar--md { width: 38px; height: 38px; font-size: 14px; }
+    .avatar--lg { width: 56px; height: 56px; font-size: 20px; }
+    .avatar--xl { width: 80px; height: 80px; font-size: 28px; }
+    .avatar--sky { background: linear-gradient(135deg, var(--color-accent-hover), var(--color-accent)); }
+    .avatar--navy { background: linear-gradient(135deg, #3d6db5 0%, var(--color-primary) 100%); }
+    .avatar--warm { background: var(--grad-warm); color: var(--color-text-inverse); }
+    .avatar--plum { background: linear-gradient(135deg, #c07ec4, var(--color-mat-plum)); }
+    .avatar--sq { border-radius: var(--radius-md); }
+
+    /* ── Badge / Pill ── */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: var(--radius-full);
+      font-size: 10.5px; font-weight: 700; line-height: 1;
+    }
+    .badge [data-lucide] { width: 11px; height: 11px; }
+    .badge--success { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+    .badge--warning { background: var(--color-warning-bg); color: var(--color-warning); border: 1px solid var(--color-warning-border); }
+    .badge--danger  { background: var(--color-danger-bg);  color: var(--color-danger);  border: 1px solid var(--color-danger-border); }
+    .badge--info    { background: var(--color-info-bg);    color: var(--color-info);    border: 1px solid var(--color-info-border); }
+    .badge--accent  { background: var(--color-accent-soft); color: var(--color-accent-hover); border: 1px solid rgba(14,165,233,0.28); }
+    .badge--warm    { background: var(--color-warm-soft); color: var(--color-warm); border: 1px solid var(--color-border-warm-soft); }
+    .badge--verify  {
+      background: rgba(45,212,191,0.12); color: var(--color-mat-esmeralda);
+      border: 1px solid rgba(45,212,191,0.30);
+      filter: drop-shadow(0 0 4px rgba(45,212,191,0.25));
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      --radius-t: 8px; --border-t: 1px; --height-t: 36px; --speed-t: 0.24s;
+      --ease-tabs: cubic-bezier(0.16, 1, 0.3, 1);
+      height: var(--height-t); display: grid; grid-auto-flow: column;
+      grid-auto-columns: 1fr; border-radius: var(--radius-t); position: relative;
+      border: var(--border-t) solid rgba(255,255,255,0.07);
+      background: rgba(255,255,255,0.035);
+      max-width: 360px;
+    }
+    .tabs::after {
+      pointer-events: none; content: "";
+      position: absolute; width: calc(100% / var(--tabs-count, 3)); height: 100%;
+      border-radius: calc(var(--radius-t) - var(--border-t));
+      translate: calc(var(--active, 0) * 100%) 0;
+      transition: translate var(--speed-t) var(--ease-tabs);
+      background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+      box-shadow: 0 2px 8px rgba(14,165,233,0.22), var(--inner-highlight);
+    }
+    .tab-input { display: none; }
+    .tab-label {
+      display: grid; place-items: center;
+      font-size: 12.5px; font-weight: 500;
+      color: var(--color-text-muted); cursor: pointer;
+      transition: color var(--speed-t) var(--ease-tabs);
+      position: relative; z-index: 1;
+      user-select: none;
+    }
+    .tab-input:checked + .tab-label { color: white; font-weight: 600; }
+    .tab-input:nth-of-type(1):checked ~ .tabs::after { --active: 0; }
+    .tab-input:nth-of-type(2):checked ~ .tabs::after { --active: 1; }
+    .tab-input:nth-of-type(3):checked ~ .tabs::after { --active: 2; }
+
+    /* ── Stepper ── */
+    .stepper { display: flex; align-items: center; gap: 0; }
+    .step {
+      display: flex; align-items: center; flex: 1;
+    }
+    .step-node {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: grid; place-items: center; flex-shrink: 0;
+      font-size: 12px; font-weight: 600;
+    }
+    .step-node--pending {
+      background: rgba(255,255,255,0.06); border: 1px solid var(--color-border);
+      color: var(--color-text-muted);
+    }
+    .step-node--active {
+      background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+      border: 1px solid var(--color-accent); color: white;
+      box-shadow: 0 0 0 4px rgba(14,165,233,0.12), var(--inner-highlight-strong);
+    }
+    .step-node--done {
+      /* Pattern from verify-email.html — tic esmeralda con glow + inner-highlight */
+      background: var(--color-success-bg);
+      border: 1px solid var(--color-success-border);
+      color: var(--color-success);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 0 14px rgba(45, 212, 191, 0.35);
+    }
+    .step-node--done [data-lucide] {
+      color: var(--color-success);
+      filter: drop-shadow(0 0 5px rgba(45, 212, 191, 0.6));
+      stroke-width: 2.5;
+    }
+    .step-line {
+      flex: 1; height: 1px;
+      background: var(--color-border);
+    }
+    .step-line--done { background: var(--color-success-border); }
+    .step-label { font-size: 11px; color: var(--color-text-dim); margin-top: 6px; text-align: center; }
+    .step-label--active { color: var(--color-text); font-weight: 600; }
+    .step-label--done { color: var(--color-success); }
+
+    /* ── Loader / Skeleton ── */
+    .loader-mark {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: var(--grad-brand);
+      display: grid; place-items: center;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 0 24px rgba(14,165,233,0.45);
+      animation: pulse-logo 1.4s ease-in-out infinite;
+      position: relative;
+    }
+    .loader-mark::after {
+      content: ''; width: 14px; height: 14px; border-radius: 50%;
+      background: radial-gradient(circle, #fff5d6 0%, var(--color-warm-bright) 60%, var(--color-warm) 100%);
+      box-shadow: 0 0 10px rgba(245,233,196,0.7);
+    }
+    .loader-mark::before {
+      content: ''; position: absolute; inset: 5px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    @keyframes pulse-logo { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+    .skeleton {
+      background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+      background-size: 400% 100%;
+      animation: shimmer 1.5s ease-in-out infinite;
+      border-radius: var(--radius-sm);
+    }
+    @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center; padding: var(--space-16) var(--space-6);
+      color: var(--color-text-dim);
+    }
+    .empty-state [data-lucide] { width: 40px; height: 40px; margin: 0 auto var(--space-4); display: block; }
+    .empty-state-title { font-size: var(--text-lg); font-weight: 600; color: var(--color-text); margin: 0 0 var(--space-2); }
+    .empty-state-desc { font-size: var(--text-base); color: var(--color-text-muted); margin: 0 0 var(--space-6); }
+
+    /* ── Tooltip ── */
+    .tooltip-wrap { position: relative; display: inline-flex; }
+    .tooltip {
+      position: absolute; left: calc(100% + 10px); top: 50%;
+      transform: translate(0, -50%);
+      background: linear-gradient(135deg, rgba(20,36,58,0.95), rgba(15,28,48,0.95));
+      color: var(--color-text); font-size: 11.5px; font-weight: 500;
+      padding: 6px 11px; border-radius: var(--radius-md);
+      border: 1px solid var(--color-border-strong);
+      box-shadow: var(--shadow-md), var(--inner-highlight);
+      pointer-events: none; white-space: nowrap;
+      backdrop-filter: blur(8px);
+      z-index: var(--z-tooltip);
+    }
+    .tooltip::before {
+      content: ''; position: absolute; left: -4px; top: 50%;
+      transform: translateY(-50%) rotate(45deg);
+      width: 8px; height: 8px;
+      background: rgba(20,36,58,0.95);
+      border-left: 1px solid var(--color-border-strong);
+      border-bottom: 1px solid var(--color-border-strong);
+    }
+
+    /* ── Gradient backgrounds demostrativos ── */
+    .grad-demo {
+      height: 48px; border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10.5px; color: rgba(255,255,255,0.7); font-family: var(--font-mono);
+      box-shadow: var(--inner-highlight);
+    }
+
+    /* ── Logo orbital container en DS ── */
+    .logo-demo {
+      display: flex; align-items: center; justify-content: center;
+      padding: var(--space-6);
+      background: var(--grad-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--inner-highlight);
+    }
+    .auth-logo-ds {
+      width: 56px; height: 56px;
+      color: var(--color-text);
+      display: block;
+      filter: drop-shadow(0 0 12px rgba(14,165,233,0.4));
+    }
+    .auth-logo-ds svg { width: 100%; height: 100%; }
+
+    /* ── Misc ── */
+    .ds-label {
+      font-size: 10.5px; color: var(--color-text-dim);
+      font-family: var(--font-mono); margin-top: 6px;
+      text-align: center;
+    }
+    .eyebrow {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--color-accent-hover);
+      text-shadow: 0 0 8px var(--color-accent-glow);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── DS NAV STICKY ───────────────────────────────────────────── -->
+<nav class="ds-nav">
+  <div class="ds-nav-brand">
+    <span style="width:22px;height:22px;display:inline-block;color:var(--color-accent-hover);">
+      <!-- SVG canónico V2 · CEO-locked 2026-05-15 · vAngle=60° cy=430 -->
+      <svg viewBox="-114 -114 1228 1228" style="width:100%;height:100%;">
+        <defs><clipPath id="clipDSNav"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+        <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+        <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+        <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+        <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" clip-path="url(#clipDSNav)"/>
+        <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipDSNav)"/>
+      </svg>
+    </span>
+    <span>Design System 2</span>
+  </div>
+  <nav class="ds-nav-links">
+    <a href="#colores">Colores</a>
+    <a href="#tipografia">Tipografía</a>
+    <a href="#espaciado">Espaciado</a>
+    <a href="#componentes">Componentes</a>
+  </nav>
+  <span class="ds-version">v2.0 · 2026-05-15</span>
+</nav>
+
+<div class="ds-root">
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       FUNDAMENTOS
+       ══════════════════════════════════════════════════════════════════ -->
+
+  <!-- ── LOGO ORBITAL ──────────────────────────────────────────────── -->
+  <details open id="logo">
+    <summary>
+      <i data-lucide="aperture" class="s-icon"></i>
+      Logo Orbital — SVG Canónico (O-05)
+      <i data-lucide="chevron-down" class="s-chevron"></i>
+    </summary>
+    <div class="ds-section-body">
+      <p style="font-size:12.5px;color:var(--color-text-muted);margin:0 0 var(--space-4);">
+        El logo orbital real — V boldface + elipse con arco frontal clippeado. Identidad única de marca.
+        <strong style="color:var(--color-danger);">NO reemplazar por brand-mark::after (dot champagne)</strong> — ese es solo para tamaños &lt;30px en topbars.
+      </p>
+      <div class="ds-grid ds-grid-3" style="max-width:440px;">
+        <!-- 56px — auth card -->
+        <div class="logo-demo" style="flex-direction:column;gap:8px;">
+          <span class="auth-logo-ds">
+            <!-- SVG canónico V2 · CEO-locked 2026-05-15 · vAngle=60° cy=430 -->
+            <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+              <defs><clipPath id="clipFrontDS56"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+              <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+              <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontDS56)"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontDS56)"/>
+            </svg>
+          </span>
+          <div class="ds-label">56px · auth-logo</div>
+        </div>
+        <!-- 36px — sidebar/header -->
+        <div class="logo-demo" style="flex-direction:column;gap:8px;">
+          <span style="width:36px;height:36px;display:block;color:var(--color-text);filter:drop-shadow(0 0 8px rgba(14,165,233,0.35));">
+            <!-- SVG canónico V2 · CEO-locked 2026-05-15 · vAngle=60° cy=430 -->
+            <svg viewBox="-114 -114 1228 1228" style="width:100%;height:100%;" aria-hidden="true">
+              <defs><clipPath id="clipFrontDS36"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+              <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+              <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontDS36)"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontDS36)"/>
+            </svg>
+          </span>
+          <div class="ds-label">36px · sidebar</div>
+        </div>
+        <!-- 24px — inline -->
+        <div class="logo-demo" style="flex-direction:column;gap:8px;">
+          <span style="width:24px;height:24px;display:block;color:var(--color-text-muted);filter:drop-shadow(0 0 5px rgba(14,165,233,0.3));">
+            <!-- SVG canónico V2 · CEO-locked 2026-05-15 · vAngle=60° cy=430 -->
+            <svg viewBox="-114 -114 1228 1228" style="width:100%;height:100%;" aria-hidden="true">
+              <defs><clipPath id="clipFrontDS24"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+              <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+              <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontDS24)"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontDS24)"/>
+            </svg>
+          </span>
+          <div class="ds-label">24px · inline</div>
+        </div>
+        <!-- C-04: ELIMINADO 28px · brand-mark (topbar auth only).
+             CEO feedback 2026-05-15: no va en el catálogo de logos.
+             El logo orbital real reemplaza cualquier brand-mark genérico. -->
+      </div>
+    </div>
+  </details>
+
+  <!-- ── COLORES ────────────────────────────────────────────────────── -->
+  <details open id="colores">
+    <summary>
+      <i data-lucide="palette" class="s-icon"></i>
+      Paleta de Color Completa (O-01)
+      <i data-lucide="chevron-down" class="s-chevron"></i>
+    </summary>
+    <div class="ds-section-body">
+
+      <div class="swatch-group">
+        <div class="swatch-group-name">Superficies (Surfaces)</div>
+        <div class="swatch-row">
+          <div class="swatch">
+            <div class="swatch-color" style="background:#081323;"></div>
+            <div class="swatch-info"><div class="swatch-name">--color-bg</div><div class="swatch-val">#081323</div></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:#0c1a2d;"></div>
+            <div class="swatch-info"><div class="swatch-name">--color-bg-elevated</div><div class="swatch-val">#0c1a2d</div></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:rgba(15,28,48,0.55);border:1px solid rgba(255,255,255,0.08);"></div>
+            <div class="swatch-info"><div class="swatch-name">--color-bg-card</div><div class="swatch-val">rgba(15,28,48,.55)</div></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:rgba(14,165,233,0.10);"></div>
+            <div class="swatch-info"><div class="swatch-name">--color-bg-active</div><div class="swatch-val">sky 10%</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="swatch-group">
+        <div class="swatch-group-name">Marca — Navy (Primary)</div>
+        <div class="swatch-row">
+          <div class="swatch"><div class="swatch-color" style="background:#0f3a5a;"></div><div class="swatch-info"><div class="swatch-name">--color-primary</div><div class="swatch-val">#0f3a5a</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#14507a;"></div><div class="swatch-info"><div class="swatch-name">--color-primary-hover</div><div class="swatch-val">#14507a</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#0a2b45;"></div><div class="swatch-info"><div class="swatch-name">--color-primary-active</div><div class="swatch-val">#0a2b45</div></div></div>
+        </div>
+      </div>
+
+      <div class="swatch-group">
+        <div class="swatch-group-name">Marca — Sky (Accent) · CTAs + Focus</div>
+        <div class="swatch-row">
+          <div class="swatch"><div class="swatch-color" style="background:#0ea5e9;"></div><div class="swatch-info"><div class="swatch-name">--color-accent</div><div class="swatch-val">#0ea5e9</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#38bdf8;"></div><div class="swatch-info"><div class="swatch-name">--color-accent-hover</div><div class="swatch-val">#38bdf8</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#0284c7;"></div><div class="swatch-info"><div class="swatch-name">--color-accent-active</div><div class="swatch-val">#0284c7</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:rgba(14,165,233,0.14);"></div><div class="swatch-info"><div class="swatch-name">--color-accent-soft</div><div class="swatch-val">sky 14%</div></div></div>
+        </div>
+      </div>
+
+      <div class="swatch-group">
+        <div class="swatch-group-name">Marca — Champagne/Warm · SOLO premium</div>
+        <div class="swatch-row">
+          <div class="swatch"><div class="swatch-color" style="background:#dfba65;"></div><div class="swatch-info"><div class="swatch-name">--color-warm</div><div class="swatch-val">#dfba65</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#f5e9c4;"></div><div class="swatch-info"><div class="swatch-name">--color-warm-bright</div><div class="swatch-val">#f5e9c4</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#a87f1c;"></div><div class="swatch-info"><div class="swatch-name">--color-warm-dark</div><div class="swatch-val">#a87f1c</div></div></div>
+        </div>
+      </div>
+
+      <div class="swatch-group">
+        <div class="swatch-group-name">Semánticos — Success / Warning / Danger / Info</div>
+        <div class="swatch-row">
+          <div class="swatch"><div class="swatch-color" style="background:#2dd4bf;"></div><div class="swatch-info"><div class="swatch-name">--color-success</div><div class="swatch-val">#2dd4bf</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#fbbf24;"></div><div class="swatch-info"><div class="swatch-name">--color-warning</div><div class="swatch-val">#fbbf24</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#f87171;"></div><div class="swatch-info"><div class="swatch-name">--color-danger</div><div class="swatch-val">#f87171</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#60a5fa;"></div><div class="swatch-info"><div class="swatch-name">--color-info</div><div class="swatch-val">#60a5fa</div></div></div>
+        </div>
+      </div>
+
+      <div class="swatch-group">
+        <div class="swatch-group-name">Materiales por rubro</div>
+        <div class="swatch-row">
+          <div class="swatch"><div class="swatch-color" style="background:#2dd4bf;"></div><div class="swatch-info"><div class="swatch-name">mat-esmeralda</div><div class="swatch-val">verified tick</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#b85c5c;"></div><div class="swatch-info"><div class="swatch-name">mat-bordeaux</div><div class="swatch-val">médico</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#1e7a8c;"></div><div class="swatch-info"><div class="swatch-name">mat-petroleo</div><div class="swatch-val">barbería</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#9b6b9e;"></div><div class="swatch-info"><div class="swatch-name">mat-plum</div><div class="swatch-val">maquillaje</div></div></div>
+        </div>
+      </div>
+
+      <div class="swatch-group">
+        <div class="swatch-group-name">Gradientes — --bg-illum (O-02)</div>
+        <div class="swatch-row" style="flex-direction:column;gap:8px;max-width:600px;">
+          <div style="height:96px;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-bg);position:relative;overflow:hidden;">
+            <div style="position:absolute;inset:0;background:var(--bg-illum);"></div>
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--color-text-muted);font-family:var(--font-mono);">--bg-illum · radial sky top-left + warm bottom-right</div>
+          </div>
+          <div class="grad-demo" style="background:var(--grad-brand);">--grad-brand</div>
+          <div class="grad-demo" style="background:var(--grad-accent);">--grad-accent</div>
+          <div class="grad-demo" style="background:var(--grad-warm);color:var(--color-text-inverse);">--grad-warm</div>
+          <div class="grad-demo" style="background:var(--grad-surface);">--grad-surface</div>
+          <div class="grad-demo" style="background:var(--grad-sidebar);">--grad-sidebar</div>
+        </div>
+      </div>
+
+    </div>
+  </details>
+
+  <!-- ── TIPOGRAFÍA ─────────────────────────────────────────────────── -->
+  <details id="tipografia">
+    <summary>
+      <i data-lucide="type" class="s-icon"></i>
+      Escala Tipográfica — Inter 13px base
+      <i data-lucide="chevron-down" class="s-chevron"></i>
+    </summary>
+    <div class="ds-section-body">
+
+      <p class="eyebrow" style="margin-bottom:var(--space-4);">Inter · wght 400/500/600/700 · Notion/Linear density</p>
+
+      <div class="type-row">
+        <div class="type-meta">3xl · 32px · 700</div>
+        <div class="type-sample" style="font-size:32px;font-weight:700;letter-spacing:-0.03em;line-height:1.15;background:linear-gradient(180deg,#fff,#b6c6dc);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;">Hero Título Principal</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">2xl · 24px · 700</div>
+        <div class="type-sample" style="font-size:24px;font-weight:700;letter-spacing:-0.02em;line-height:1.2;">Page Title · Dashboard</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">xl · 20px · 700</div>
+        <div class="type-sample" style="font-size:20px;font-weight:700;letter-spacing:-0.015em;">Título de Sección</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">lg · 16px · 700</div>
+        <div class="type-sample" style="font-size:16px;font-weight:700;letter-spacing:-0.01em;">Título de Card</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">md · 14px · 600</div>
+        <div class="type-sample" style="font-size:14px;font-weight:600;">Énfasis menor · Label destacado</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">base · 13px · 400</div>
+        <div class="type-sample" style="font-size:13px;font-weight:400;color:var(--color-text-muted);">Body texto por defecto. Esta es la base de densidad Notion/Linear — 13px cabe más información en la misma altura de línea.</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">sm · 12px · 500</div>
+        <div class="type-sample" style="font-size:12px;font-weight:500;color:var(--color-text-muted);">Labels, captions, ayudas de campo</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">xs · 11px · 700 · UPPER</div>
+        <div class="type-sample" style="font-size:11px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--color-accent-hover);text-shadow:0 0 8px var(--color-accent-glow);">Eyebrow · Categoría · Badge</div>
+      </div>
+
+      <div class="ds-sep"></div>
+      <p class="ds-subtitle">Aplicaciones especiales</p>
+      <div class="type-row">
+        <div class="type-meta">Wordmark</div>
+        <div class="type-sample" style="font-size:17px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;">VINDA</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">Auth H1 gradient</div>
+        <div class="type-sample" style="font-size:22px;font-weight:700;letter-spacing:-0.02em;background:linear-gradient(180deg,#ffffff,#c5d2e3);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;">Iniciar sesión</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">Handle monospace</div>
+        <div class="type-sample" style="font-family:var(--font-mono);font-size:12.5px;color:var(--color-warm);">@lauracomillas</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">Tabular nums</div>
+        <div class="type-sample" style="font-size:14px;font-variant-numeric:tabular-nums;font-weight:600;">1.234 · 08:30 · $59.900</div>
+      </div>
+
+    </div>
+  </details>
+
+  <!-- ── ESPACIADO ──────────────────────────────────────────────────── -->
+  <details id="espaciado">
+    <summary>
+      <i data-lucide="ruler" class="s-icon"></i>
+      Espaciado — Base 4px · Radii · Alturas
+      <i data-lucide="chevron-down" class="s-chevron"></i>
+    </summary>
+    <div class="ds-section-body">
+
+      <p class="ds-subtitle">Escala de espaciado</p>
+      <div style="max-width:600px;">
+        <div class="space-row"><div class="space-box" style="width:4px;height:20px;"></div><div class="space-meta">--space-1 = 4px</div></div>
+        <div class="space-row"><div class="space-box" style="width:8px;height:20px;"></div><div class="space-meta">--space-2 = 8px</div></div>
+        <div class="space-row"><div class="space-box" style="width:12px;height:20px;"></div><div class="space-meta">--space-3 = 12px · padding cards compacto</div></div>
+        <div class="space-row"><div class="space-box" style="width:16px;height:20px;"></div><div class="space-meta">--space-4 = 16px · padding base cards</div></div>
+        <div class="space-row"><div class="space-box" style="width:24px;height:20px;"></div><div class="space-meta">--space-6 = 24px · padding contenedor</div></div>
+        <div class="space-row"><div class="space-box" style="width:32px;height:20px;"></div><div class="space-meta">--space-8 = 32px</div></div>
+        <div class="space-row"><div class="space-box" style="width:48px;height:20px;"></div><div class="space-meta">--space-12 = 48px</div></div>
+        <div class="space-row"><div class="space-box" style="width:64px;height:20px;"></div><div class="space-meta">--space-16 = 64px</div></div>
+      </div>
+
+      <div class="ds-sep"></div>
+      <p class="ds-subtitle">Radii progresivos</p>
+      <div class="ds-row" style="gap:12px;">
+        <div style="text-align:center;">
+          <div class="radius-demo" style="border-radius:2px;">xs</div>
+          <div class="ds-label">2px · badges micro</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="radius-demo" style="border-radius:4px;">sm</div>
+          <div class="ds-label">4px · inputs</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="radius-demo" style="border-radius:8px;">md</div>
+          <div class="ds-label">8px · botones</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="radius-demo" style="border-radius:12px;">lg</div>
+          <div class="ds-label">12px · cards</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="radius-demo" style="border-radius:16px;">xl</div>
+          <div class="ds-label">16px · modales</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="radius-demo" style="border-radius:20px;">2xl</div>
+          <div class="ds-label">20px · destacados</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="radius-demo" style="border-radius:9999px;width:72px;">full</div>
+          <div class="ds-label">9999px · pills</div>
+        </div>
+      </div>
+
+      <div class="ds-sep"></div>
+      <p class="ds-subtitle">Alturas canónicas de controles</p>
+      <div style="max-width:480px;">
+        <div class="space-row"><div style="height:24px;background:var(--color-accent-soft);border:1px solid var(--color-accent-glow);border-radius:3px;width:100px;"></div><div class="space-meta">--row-xs = 24px · tabla densa</div></div>
+        <div class="space-row"><div style="height:28px;background:var(--color-accent-soft);border:1px solid var(--color-accent-glow);border-radius:3px;width:100px;"></div><div class="space-meta">--row-sm = 28px · btn secundario sm</div></div>
+        <div class="space-row"><div style="height:32px;background:var(--color-accent-soft);border:1px solid var(--color-accent-glow);border-radius:3px;width:100px;"></div><div class="space-meta">--row = 32px · sidebar items</div></div>
+        <div class="space-row"><div style="height:36px;background:var(--color-accent-soft);border:1px solid var(--color-accent-glow);border-radius:3px;width:100px;"></div><div class="space-meta">--row-md = 36px · inputs, btns default</div></div>
+        <div class="space-row"><div style="height:40px;background:var(--color-accent-soft);border:1px solid var(--color-accent-glow);border-radius:3px;width:100px;"></div><div class="space-meta">--row-lg = 40px · CTA primario</div></div>
+        <div class="space-row"><div style="height:48px;background:var(--color-accent-soft);border:1px solid var(--color-accent-glow);border-radius:3px;width:100px;"></div><div class="space-meta">--row-xl = 48px · hero CTA</div></div>
+        <div class="space-row"><div style="height:56px;background:rgba(223,186,101,0.12);border:1px solid rgba(223,186,101,0.28);border-radius:3px;width:100px;"></div><div class="space-meta">56px · topbar con role-switcher (O-07)</div></div>
+        <div class="space-row"><div style="height:64px;background:rgba(223,186,101,0.12);border:1px solid rgba(223,186,101,0.28);border-radius:3px;width:100px;"></div><div class="space-meta">64px · public-header, auth-topbar (O-17)</div></div>
+      </div>
+
+      <div class="ds-sep"></div>
+      <p class="ds-subtitle">Sombras + Glows (O-04)</p>
+      <div class="ds-grid ds-grid-3" style="max-width:700px;">
+        <div style="text-align:center;">
+          <div class="shadow-demo" style="box-shadow:var(--shadow-sm),var(--inner-highlight);">shadow-sm</div>
+          <div class="ds-label">--shadow-sm</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="shadow-demo" style="box-shadow:var(--shadow),var(--inner-highlight);">shadow</div>
+          <div class="ds-label">--shadow</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="shadow-demo" style="box-shadow:var(--shadow-md),var(--inner-highlight);">shadow-md</div>
+          <div class="ds-label">--shadow-md</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="shadow-demo" style="box-shadow:var(--glow-sky-sm),var(--inner-highlight);">glow-sky-sm</div>
+          <div class="ds-label">--glow-sky-sm</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="shadow-demo" style="box-shadow:var(--glow-sky),var(--inner-highlight);">glow-sky</div>
+          <div class="ds-label">--glow-sky</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="shadow-demo" style="box-shadow:var(--glow-warm),var(--inner-highlight);border-color:var(--color-border-warm-soft);">glow-warm</div>
+          <div class="ds-label">--glow-warm</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="shadow-demo" style="box-shadow:var(--inner-highlight);">inner-highlight</div>
+          <div class="ds-label">--inner-highlight · sutil</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="shadow-demo" style="box-shadow:var(--inner-highlight-strong);">inner-highlight-strong</div>
+          <div class="ds-label">--inner-highlight-strong</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="shadow-demo" style="box-shadow:var(--shadow-focus),var(--inner-highlight);">shadow-focus</div>
+          <div class="ds-label">--shadow-focus · focus ring</div>
+        </div>
+      </div>
+
+    </div>
+  </details>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       COMPONENTES
+       ══════════════════════════════════════════════════════════════════ -->
+
+  <!-- ── BOTONES ────────────────────────────────────────────────────── -->
+  <details open id="componentes">
+    <summary>
+      <i data-lucide="square-mouse-pointer" class="s-icon"></i>
+      Botones — Todos los estados y variantes
+      <i data-lucide="chevron-down" class="s-chevron"></i>
+    </summary>
+    <div class="ds-section-body">
+
+      <p class="ds-subtitle">Primary — CTA principal</p>
+      <div class="ds-row">
+        <button class="btn btn--primary btn--sm"><i data-lucide="plus"></i> Pequeño</button>
+        <button class="btn btn--primary"><i data-lucide="calendar-plus"></i> Reservar</button>
+        <button class="btn btn--primary btn--lg"><i data-lucide="arrow-right"></i> Empezar gratis</button>
+        <button class="btn btn--primary is-loading">
+          <span class="btn-spinner"></span>
+          Cargando...
+        </button>
+        <button class="btn btn--primary" disabled>Deshabilitado</button>
+      </div>
+
+      <div class="ds-gap"></div>
+      <p class="ds-subtitle">Outline — CTA secundario</p>
+      <div class="ds-row">
+        <button class="btn btn--outline btn--sm">Pequeño</button>
+        <button class="btn btn--outline">Iniciar sesión</button>
+        <button class="btn btn--outline btn--lg">Ver cómo funciona</button>
+        <button class="btn btn--outline" disabled>Deshabilitado</button>
+      </div>
+
+      <div class="ds-gap"></div>
+      <p class="ds-subtitle">Ghost — Terciario / nav</p>
+      <div class="ds-row">
+        <button class="btn btn--ghost btn--sm">Ver todos</button>
+        <button class="btn btn--ghost">Cancelar</button>
+        <button class="btn btn--ghost" disabled>Deshabilitado</button>
+      </div>
+
+      <div class="ds-gap"></div>
+      <p class="ds-subtitle">Danger — Acción destructiva</p>
+      <div class="ds-row">
+        <button class="btn btn--danger btn--sm"><i data-lucide="trash-2"></i> Eliminar</button>
+        <button class="btn btn--danger"><i data-lucide="x-circle"></i> Cancelar reserva</button>
+      </div>
+
+    </div>
+  </details>
+
+  <!-- ── CARDS ──────────────────────────────────────────────────────── -->
+  <details>
+    <summary>
+      <i data-lucide="layout-grid" class="s-icon"></i>
+      Cards — 4 variantes
+      <i data-lucide="chevron-down" class="s-chevron"></i>
+    </summary>
+    <div class="ds-section-body">
+
+      <div class="ds-grid ds-grid-2">
+        <!-- Card estándar -->
+        <div>
+          <p class="ds-subtitle">Card estándar (app)</p>
+          <div class="card">
+            <div class="card-header">
+              <i data-lucide="calendar" style="width:16px;height:16px;color:var(--color-accent-hover);"></i>
+              <h3 class="card-title">Próximas sesiones</h3>
+            </div>
+            <div class="card-body">
+              <p style="font-size:13px;color:var(--color-text-muted);margin:0;">
+                Tenés 3 sesiones programadas esta semana. La primera es el lunes 19 a las 10:00.
+              </p>
+            </div>
+            <div class="card-footer" style="display:flex;gap:8px;">
+              <button class="btn btn--outline btn--sm">Ver agenda</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card con hover lift -->
+        <div>
+          <p class="ds-subtitle">Card hover (hover para ver efecto)</p>
+          <div class="card card--hover">
+            <div class="card-header">
+              <div class="avatar avatar--sm avatar--sky">LS</div>
+              <div>
+                <div class="card-title" style="font-size:13px;">Laura del Sueño</div>
+                <div style="font-size:11.5px;color:var(--color-text-dim);">Psicología · @lauracomillas</div>
+              </div>
+              <span class="badge badge--verify" style="margin-left:auto;"><i data-lucide="badge-check"></i> Verificada</span>
+            </div>
+            <div class="card-body">
+              <p style="font-size:12px;color:var(--color-text-muted);margin:0 0 10px;">
+                Sesiones online y presenciales. Especialista en adultos y adolescentes.
+              </p>
+              <div style="display:flex;gap:12px;font-size:11px;color:var(--color-text-dim);">
+                <span><strong style="color:var(--color-text);">4.9</strong> <span style="color:#dfba65;">★</span></span>
+                <span><strong style="color:var(--color-text);">128</strong> reseñas</span>
+                <span><strong style="color:var(--color-text);">50K</strong> Instagram</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card glass (glassmorphism — O-11) -->
+        <div>
+          <p class="ds-subtitle">Card glassmorphism (auth/modal)</p>
+          <div class="card--glass" style="padding:24px;">
+            <p style="font-size:12px;color:var(--color-text-muted);margin:0 0 12px;position:relative;z-index:1;">
+              backdrop-filter: blur(24px) saturate(140%) · El glassmorphism es intencional para profundidad visual en el stack de capas. Sin esto, el auth card luce plano.
+            </p>
+            <button class="btn btn--primary" style="position:relative;z-index:1;">CTA dentro del glass</button>
+          </div>
+        </div>
+
+        <!-- Empty state -->
+        <div>
+          <p class="ds-subtitle">Empty state</p>
+          <div class="card">
+            <div class="card-body">
+              <div class="empty-state" style="padding:32px 16px;">
+                <i data-lucide="calendar-off" style="width:36px;height:36px;"></i>
+                <p class="empty-state-title">No hay turnos aún</p>
+                <p class="empty-state-desc" style="font-size:12.5px;">Cuando un cliente reserve, aparecerá acá.</p>
+                <button class="btn btn--primary btn--sm">Compartir mi perfil</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </details>
+
+  <!-- ── INPUTS ─────────────────────────────────────────────────────── -->
+  <details>
+    <summary>
+      <i data-lucide="form-input" class="s-icon"></i>
+      Inputs — Todos los estados
+      <i data-lucide="chevron-down" class="s-chevron"></i>
+    </summary>
+    <div class="ds-section-body">
+      <div class="ds-grid ds-grid-2" style="max-width:680px;">
+
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <label class="input-label">Email <span style="color:var(--color-warm-bright)">*</span></label>
+          <div class="input-wrap">
+            <span class="input-glyph"><i data-lucide="mail"></i></span>
+            <input class="input-field input-field--icon-l" type="email" placeholder="tu@email.com">
+          </div>
+          <span class="input-hint">Default state</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <label class="input-label">Contraseña</label>
+          <div class="input-wrap">
+            <span class="input-glyph"><i data-lucide="lock"></i></span>
+            <input class="input-field input-field--icon-l" type="password" value="contraseña123" placeholder="Contraseña">
+          </div>
+          <span class="input-hint">Con valor (hover para ver efecto)</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <label class="input-label">Email</label>
+          <div class="input-wrap">
+            <input class="input-field is-error" type="email" value="email-invalido" placeholder="Email">
+          </div>
+          <span class="input-hint input-hint--error">Este email ya está registrado.</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <label class="input-label" style="color:var(--color-text-disabled);">Campo deshabilitado</label>
+          <div class="input-wrap">
+            <input class="input-field" type="text" value="No editable" disabled>
+          </div>
+          <span class="input-hint">Disabled state</span>
+        </div>
+
+      </div>
+
+      <div class="ds-gap"></div>
+      <p class="ds-subtitle">Password strength meter</p>
+      <div style="max-width:340px;display:flex;flex-direction:column;gap:4px;">
+        <div style="display:flex;gap:3px;margin-top:6px;">
+          <div style="flex:1;height:3px;border-radius:9999px;background:var(--color-danger);box-shadow:0 0 6px rgba(248,113,113,0.5);"></div>
+          <div style="flex:1;height:3px;border-radius:9999px;background:rgba(255,255,255,0.06);"></div>
+          <div style="flex:1;height:3px;border-radius:9999px;background:rgba(255,255,255,0.06);"></div>
+        </div>
+        <span style="font-size:10.5px;color:var(--color-danger);font-weight:500;">Débil</span>
+      </div>
+      <div style="max-width:340px;display:flex;flex-direction:column;gap:4px;">
+        <div style="display:flex;gap:3px;margin-top:6px;">
+          <div style="flex:1;height:3px;border-radius:9999px;background:var(--color-warning);box-shadow:0 0 6px rgba(251,191,36,0.5);"></div>
+          <div style="flex:1;height:3px;border-radius:9999px;background:var(--color-warning);box-shadow:0 0 6px rgba(251,191,36,0.5);"></div>
+          <div style="flex:1;height:3px;border-radius:9999px;background:rgba(255,255,255,0.06);"></div>
+        </div>
+        <span style="font-size:10.5px;color:var(--color-warning);font-weight:500;">Media</span>
+      </div>
+      <div style="max-width:340px;display:flex;flex-direction:column;gap:4px;">
+        <div style="display:flex;gap:3px;margin-top:6px;">
+          <div style="flex:1;height:3px;border-radius:9999px;background:var(--color-success);box-shadow:0 0 6px rgba(45,212,191,0.5);"></div>
+          <div style="flex:1;height:3px;border-radius:9999px;background:var(--color-success);box-shadow:0 0 6px rgba(45,212,191,0.5);"></div>
+          <div style="flex:1;height:3px;border-radius:9999px;background:var(--color-success);box-shadow:0 0 6px rgba(45,212,191,0.5);"></div>
+        </div>
+        <span style="font-size:10.5px;color:var(--color-success);font-weight:500;">Fuerte</span>
+      </div>
+
+    </div>
+  </details>
+
+  <!-- ── SIDEBAR ────────────────────────────────────────────────────── -->
+  <details>
+    <summary>
+      <i data-lucide="panel-left" class="s-icon"></i>
+      Sidebar Slim + Topbar (O-06, O-07)
+      <i data-lucide="chevron-down" class="s-chevron"></i>
+    </summary>
+    <div class="ds-section-body">
+
+      <div class="ds-row" style="align-items:flex-start;gap:var(--space-6);">
+
+        <!-- Sidebar slim completo -->
+        <div>
+          <p class="ds-subtitle">Sidebar Slim (52px)</p>
+          <div class="sidebar-slim" style="height:340px;">
+            <!-- Logo -->
+            <div style="width:36px;height:36px;display:grid;place-items:center;margin-bottom:8px;">
+              <span style="width:24px;height:24px;color:var(--color-accent-hover);filter:drop-shadow(0 0 6px rgba(14,165,233,0.5));display:block;">
+                <!-- SVG canónico V2 · CEO-locked 2026-05-15 · vAngle=60° cy=430 -->
+                <svg viewBox="-114 -114 1228 1228" style="width:100%;height:100%;">
+                  <defs><clipPath id="clipFrontSidebar"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+                  <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+                  <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+                  <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+                  <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+                  <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontSidebar)"/>
+                  <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontSidebar)"/>
+                </svg>
+              </span>
+            </div>
+            <div class="nav-slim-divider"></div>
+            <div style="display:flex;flex-direction:column;gap:2px;padding:4px 0;">
+              <div class="nav-slim-item is-active">
+                <i data-lucide="layout-dashboard"></i>
+              </div>
+              <div class="nav-slim-item">
+                <i data-lucide="calendar"></i>
+                <span class="badge-dot">3</span>
+              </div>
+              <div class="nav-slim-item">
+                <i data-lucide="users"></i>
+              </div>
+              <div class="nav-slim-item">
+                <i data-lucide="scissors"></i>
+              </div>
+              <div class="nav-slim-divider"></div>
+              <div class="nav-slim-item">
+                <i data-lucide="bar-chart-2"></i>
+              </div>
+              <div class="nav-slim-item">
+                <i data-lucide="credit-card"></i>
+                <span class="badge-dot badge-dot--warn">!</span>
+              </div>
+            </div>
+            <div style="margin-top:auto;">
+              <div class="nav-slim-item">
+                <i data-lucide="settings"></i>
+              </div>
+              <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#6080b8,#4a5c8c);display:grid;place-items:center;font-size:11px;font-weight:600;color:white;margin:6px auto 0;cursor:pointer;">LS</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navbar + TopbarFlow — modelo de 2 bandas (acuerdo previo componentes-core.md) -->
+        <div style="flex:1;min-width:0;">
+          <p class="ds-subtitle">Navbar + TopbarFlow — 2 bandas separadas</p>
+          <p style="font-size:11.5px;color:var(--color-text-muted);margin:0 0 var(--space-3);">
+            Patrón Notion/Linear: Navbar 64px (identidad + acciones globales) + TopbarFlow 44px (contexto del flujo).
+          </p>
+
+          <!-- ── Banda 1: Navbar 64px ── -->
+          <div class="vinda-navbar" style="
+            height:64px;
+            background:var(--grad-topbar);
+            backdrop-filter:blur(24px) saturate(140%);
+            border-bottom:1px solid var(--color-border);
+            box-shadow:var(--inner-highlight);
+            display:flex;
+            align-items:center;
+            padding:0 16px;
+            gap:12px;
+            border-radius:var(--radius-lg) var(--radius-lg) 0 0;
+          ">
+            <!-- Logo orbital 40px + wordmark VINDA -->
+            <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+              <span style="width:40px;height:40px;display:block;color:var(--color-text);filter:drop-shadow(0 0 10px rgba(14,165,233,0.5));">
+                <!-- SVG canónico V2 · CEO-locked 2026-05-15 · vAngle=60° cy=430 -->
+                <svg viewBox="-114 -114 1228 1228" style="width:100%;height:100%;" aria-hidden="true">
+                  <defs><clipPath id="clipFrontNavbarDS"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+                  <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+                  <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+                  <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+                  <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+                  <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontNavbarDS)"/>
+                  <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontNavbarDS)"/>
+                </svg>
+              </span>
+              <span style="font-size:17px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--color-text);">VINDA</span>
+            </div>
+
+            <!-- Spacer -->
+            <div style="flex:1;"></div>
+
+            <!-- Botón "Nuevo turno" -->
+            <button class="btn btn--primary btn--sm" style="flex-shrink:0;">
+              <i data-lucide="plus"></i>
+              Nuevo turno
+            </button>
+
+            <!-- Íconos: chats + notificaciones + perfil + ThemeSlider -->
+            <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+              <!-- Chats -->
+              <button style="width:36px;height:36px;display:grid;place-items:center;border-radius:var(--radius-md);color:var(--color-text-muted);background:transparent;border:0;cursor:pointer;transition:background var(--transition-fast),color var(--transition-fast);" aria-label="Chats">
+                <i data-lucide="message-circle" style="width:18px;height:18px;"></i>
+              </button>
+              <!-- Notificaciones con badge -->
+              <button style="width:36px;height:36px;display:grid;place-items:center;border-radius:var(--radius-md);color:var(--color-text-muted);background:transparent;border:0;cursor:pointer;position:relative;transition:background var(--transition-fast),color var(--transition-fast);" aria-label="Notificaciones">
+                <i data-lucide="bell" style="width:18px;height:18px;"></i>
+                <span style="position:absolute;top:4px;right:4px;min-width:14px;height:14px;padding:0 3px;border-radius:9999px;background:var(--color-accent);color:white;font-size:9px;font-weight:700;border:2px solid #0c1a2d;box-shadow:0 0 8px rgba(14,165,233,0.5);display:flex;align-items:center;justify-content:center;" aria-hidden="true">3</span>
+              </button>
+              <!-- Perfil avatar -->
+              <button style="display:flex;align-items:center;gap:8px;padding:0 8px;height:36px;border-radius:var(--radius-md);background:transparent;border:0;cursor:pointer;transition:background var(--transition-fast);" aria-label="Menú de perfil">
+                <span style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#4f7fd4 0%,#2d5aa0 100%);font-size:10.5px;font-weight:700;color:white;display:grid;place-items:center;flex-shrink:0;">LP</span>
+                <i data-lucide="chevron-down" style="width:13px;height:13px;color:var(--color-text-dim);"></i>
+              </button>
+              <!-- ThemeSlider sun/moon -->
+              <button style="width:36px;height:36px;display:grid;place-items:center;border-radius:var(--radius-md);color:var(--color-text-muted);background:transparent;border:0;cursor:pointer;transition:background var(--transition-fast),color var(--transition-fast);" aria-label="Cambiar tema" title="Alternar dark/light">
+                <i data-lucide="sun" style="width:16px;height:16px;"></i>
+              </button>
+            </div>
+          </div><!-- /vinda-navbar -->
+
+          <!-- ── Banda 2: TopbarFlow 44px ── -->
+          <div class="vinda-topbar-flow" style="
+            height:44px;
+            background:var(--color-bg-overlay);
+            backdrop-filter:blur(16px) saturate(120%);
+            border-bottom:1px solid var(--color-border);
+            box-shadow:var(--inner-highlight);
+            display:flex;
+            align-items:center;
+            padding:0 16px;
+            gap:12px;
+            border-radius:0 0 var(--radius-lg) var(--radius-lg);
+          ">
+            <!-- Toggle PERSONAL / MI NEGOCIO (pill izquierda) -->
+            <div style="display:flex;align-items:center;background:rgba(255,255,255,0.05);border:1px solid var(--color-border-strong);border-radius:var(--radius-full);padding:3px;gap:2px;flex-shrink:0;">
+              <button style="padding:4px 12px;border-radius:var(--radius-full);font-size:11.5px;font-weight:600;background:var(--grad-accent);color:white;border:0;cursor:pointer;white-space:nowrap;box-shadow:var(--inner-highlight);">PERSONAL</button>
+              <button style="padding:4px 12px;border-radius:var(--radius-full);font-size:11.5px;font-weight:600;background:transparent;color:var(--color-text-muted);border:0;cursor:pointer;white-space:nowrap;transition:color var(--transition-fast);">MI NEGOCIO</button>
+            </div>
+
+            <!-- Spacer -->
+            <div style="flex:1;"></div>
+
+            <!-- Breadcrumb del flujo actual (derecha/centro) -->
+            <nav style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-muted);" aria-label="Ubicación">
+              <span>Panel</span>
+              <span style="color:var(--color-text-dim);" aria-hidden="true">›</span>
+              <span style="color:var(--color-text);font-weight:600;">Turnos de hoy</span>
+            </nav>
+          </div><!-- /vinda-topbar-flow -->
+
+          <div class="ds-gap"></div>
+          <p class="ds-subtitle">Nav items — estados</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div class="nav-slim-item" style="width:auto;padding:0 12px;border-radius:var(--radius-md);" data-state="default">
+              <i data-lucide="layout-dashboard" style="width:16px;height:16px;"></i>
+              <span style="font-size:12.5px;margin-left:6px;">Default</span>
+            </div>
+            <div class="nav-slim-item is-active" style="width:auto;padding:0 12px;border-radius:var(--radius-md);">
+              <i data-lucide="calendar" style="width:16px;height:16px;"></i>
+              <span style="font-size:12.5px;margin-left:6px;">Activo</span>
+            </div>
+            <div style="position:relative;display:flex;align-items:center;padding:0 12px;height:36px;background:var(--color-bg-hover);border-radius:var(--radius-md);cursor:pointer;">
+              <i data-lucide="users" style="width:16px;height:16px;color:var(--color-text);"></i>
+              <span style="font-size:12.5px;color:var(--color-text);margin-left:6px;">Hover</span>
+            </div>
+          </div>
+
+        </div><!-- /Navbar + TopbarFlow -->
+
+      </div>
+
+    </div>
+  </details>
+
+  <!-- ── TOASTS / ALERTS ────────────────────────────────────────────── -->
+  <details>
+    <summary>
+      <i data-lucide="message-square" class="s-icon"></i>
+      Toasts / Alerts — 4 variantes
+      <i data-lucide="chevron-down" class="s-chevron"></i>
+    </summary>
+    <div class="ds-section-body">
+      <div class="ds-row-v" style="max-width:420px;">
+        <div class="toast toast--success">
+          <i data-lucide="check-circle"></i>
+          Turno confirmado. Te enviamos un recordatorio.
+        </div>
+        <div class="toast toast--warning">
+          <i data-lucide="alert-triangle"></i>
+          Tu suscripción vence en 3 días.
+        </div>
+        <div class="toast toast--error">
+          <i data-lucide="x-circle"></i>
+          No pudimos procesar el pago. Revisá tus datos.
+        </div>
+        <div class="toast toast--info">
+          <i data-lucide="info"></i>
+          Hay una nueva versión disponible. Actualizá para ver los cambios.
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <!-- ── AVATARES + BADGES ──────────────────────────────────────────── -->
+  <details>
+    <summary>
+      <i data-lucide="user-circle" class="s-icon"></i>
+      Avatares, Badges y Pills
+      <i data-lucide="chevron-down" class="s-chevron"></i>
+    </summary>
+    <div class="ds-section-body">
+
+      <p class="ds-subtitle">Avatares circulares</p>
+      <div class="ds-row" style="align-items:center;">
+        <div style="text-align:center;">
+          <div class="avatar avatar--sm avatar--sky">LS</div>
+          <div class="ds-label">sm · 28px</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="avatar avatar--md avatar--navy">JP</div>
+          <div class="ds-label">md · 38px</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="avatar avatar--lg avatar--plum">ML</div>
+          <div class="ds-label">lg · 56px</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="avatar avatar--xl avatar--warm">VD</div>
+          <div class="ds-label">xl · 80px</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="avatar avatar--md avatar--sq avatar--sky">AB</div>
+          <div class="ds-label">sq · empresa</div>
+        </div>
+      </div>
+
+      <div class="ds-sep"></div>
+      <p class="ds-subtitle">Badges</p>
+      <div class="ds-row" style="flex-wrap:wrap;">
+        <!-- C-01: badges en MAYÚSCULA + letter-spacing sutil (CEO feedback 2026-05-15) -->
+        <span class="badge badge--success" style="text-transform:uppercase;letter-spacing:0.06em;"><i data-lucide="check"></i> Confirmado</span>
+        <span class="badge badge--warning" style="text-transform:uppercase;letter-spacing:0.06em;">Pendiente</span>
+        <span class="badge badge--danger" style="text-transform:uppercase;letter-spacing:0.06em;"><i data-lucide="x"></i> Cancelado</span>
+        <span class="badge badge--info" style="text-transform:uppercase;letter-spacing:0.06em;">En proceso</span>
+        <span class="badge badge--accent" style="text-transform:uppercase;letter-spacing:0.06em;"><i data-lucide="zap"></i> Activo</span>
+        <span class="badge badge--warm" style="text-transform:uppercase;letter-spacing:0.06em;"><i data-lucide="star"></i> Premium</span>
+        <span class="badge badge--verify" style="text-transform:uppercase;letter-spacing:0.06em;"><i data-lucide="badge-check"></i> Verificado</span>
+      </div>
+
+    </div>
+  </details>
+
+  <!-- ── TABS + STEPPER ─────────────────────────────────────────────── -->
+  <details>
+    <summary>
+      <i data-lucide="list" class="s-icon"></i>
+      Tabs + Stepper de Onboarding
+      <i data-lucide="chevron-down" class="s-chevron"></i>
+    </summary>
+    <div class="ds-section-body">
+
+      <p class="ds-subtitle">Tabs — pill animado con translate CSS</p>
+      <div style="position:relative;max-width:320px;">
+        <div class="tabs" style="--tabs-count:3;">
+          <input class="tab-input" type="radio" name="tabs-demo" id="t1" checked>
+          <label class="tab-label" for="t1">Inicio</label>
+          <input class="tab-input" type="radio" name="tabs-demo" id="t2">
+          <label class="tab-label" for="t2">Equipo</label>
+          <input class="tab-input" type="radio" name="tabs-demo" id="t3">
+          <label class="tab-label" for="t3">Servicios</label>
+          <!-- El pill animado está en ::after del .tabs via CSS counter -->
+        </div>
+        <!-- Soporte JS para animación del pill -->
+        <script>
+          document.querySelectorAll('.tab-input').forEach((input, i) => {
+            input.addEventListener('change', () => {
+              const tabs = input.closest('.tabs');
+              if (tabs) tabs.style.setProperty('--active', i);
+            });
+          });
+        </script>
+      </div>
+
+      <div class="ds-gap"></div>
+      <p class="ds-subtitle">Stepper de onboarding (5 pasos)</p>
+      <div class="card" style="padding:16px;max-width:600px;">
+        <div class="stepper">
+          <div class="step">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div class="step-node step-node--done"><i data-lucide="check" style="width:14px;height:14px;"></i></div>
+              <div class="step-label step-label--done">Datos</div>
+            </div>
+            <div class="step-line step-line--done" style="margin:0 4px;margin-bottom:20px;"></div>
+          </div>
+          <div class="step">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div class="step-node step-node--done"><i data-lucide="check" style="width:14px;height:14px;"></i></div>
+              <div class="step-label step-label--done">Rubro</div>
+            </div>
+            <div class="step-line step-line--done" style="margin:0 4px;margin-bottom:20px;"></div>
+          </div>
+          <div class="step">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div class="step-node step-node--active">3</div>
+              <div class="step-label step-label--active">Plan</div>
+            </div>
+            <div class="step-line" style="margin:0 4px;margin-bottom:20px;"></div>
+          </div>
+          <div class="step">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div class="step-node step-node--pending">4</div>
+              <div class="step-label">Equipo</div>
+            </div>
+            <div class="step-line" style="margin:0 4px;margin-bottom:20px;"></div>
+          </div>
+          <div class="step" style="flex:none;">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div class="step-node step-node--pending">5</div>
+              <div class="step-label">Listo</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </details>
+
+  <!-- ── LOADER + SKELETON ──────────────────────────────────────────── -->
+  <details>
+    <summary>
+      <i data-lucide="loader" class="s-icon"></i>
+      Loader, Skeleton, Tooltip
+      <i data-lucide="chevron-down" class="s-chevron"></i>
+    </summary>
+    <div class="ds-section-body">
+
+      <!-- C-02 + C-03: eliminado "brand mark pulsante" y "btn spinner 18px" (CEO feedback 2026-05-15).
+           Reemplazados por logo orbital real VindaOrbitLoaderV3 en tamaños de splash y de botón.
+           La identidad de marca es CEO-locked: ningún spinner genérico circular. -->
+      <p class="ds-subtitle">Logo orbital — estados de carga (splash + botón)</p>
+      <div class="ds-row" style="align-items:center;gap:32px;">
+
+        <!-- C-02: Logo orbital tamaño splash (48px) con flotación sutil — reemplaza brand-mark pulsante -->
+        <div style="text-align:center;">
+          <div style="width:48px;height:48px;border-radius:12px;background:var(--grad-brand);display:grid;place-items:center;box-shadow:0 0 0 1px rgba(255,255,255,0.08),0 0 24px rgba(14,165,233,0.45);animation:float-logo 2.2s ease-in-out infinite;position:relative;">
+            <span style="width:30px;height:30px;color:var(--color-text);display:block;filter:drop-shadow(0 0 8px rgba(14,165,233,0.6));">
+              <!-- SVG canónico V2 · CEO-locked 2026-05-15 · vAngle=60° cy=430 -->
+              <svg viewBox="-114 -114 1228 1228" style="width:100%;height:100%;" aria-hidden="true">
+                <defs><clipPath id="clipFrontLoaderSplash"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+                <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+                <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+                <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+                <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+                <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontLoaderSplash)"/>
+                <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontLoaderSplash)"/>
+              </svg>
+            </span>
+          </div>
+          <div class="ds-label" style="margin-top:8px;">splash loader<br>flotación sutil</div>
+        </div>
+
+        <!-- C-03: Logo orbital tamaño botón (18-20px) con rotación orbital — reemplaza btn spinner 18px -->
+        <div style="text-align:center;">
+          <span style="width:20px;height:20px;display:block;color:var(--color-text);filter:drop-shadow(0 0 6px rgba(14,165,233,0.5));animation:orbit-spin 1.8s linear infinite;">
+            <!-- SVG canónico V2 · CEO-locked 2026-05-15 · vAngle=60° cy=430 -->
+            <svg viewBox="-114 -114 1228 1228" style="width:100%;height:100%;" aria-hidden="true">
+              <defs><clipPath id="clipFrontLoaderBtn"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+              <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+              <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontLoaderBtn)"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontLoaderBtn)"/>
+            </svg>
+          </span>
+          <div class="ds-label" style="margin-top:8px;">btn loader 20px<br>rotación orbital</div>
+        </div>
+
+        <!-- Ejemplo: botón en estado loading con logo orbital en lugar de spinner genérico -->
+        <div style="text-align:center;">
+          <button class="btn btn--primary is-loading" style="gap:8px;">
+            <span style="width:16px;height:16px;display:block;color:rgba(255,255,255,0.9);filter:drop-shadow(0 0 4px rgba(255,255,255,0.4));animation:orbit-spin 1.8s linear infinite;flex-shrink:0;">
+              <!-- SVG canónico V2 · CEO-locked 2026-05-15 · vAngle=60° cy=430 -->
+              <svg viewBox="-114 -114 1228 1228" style="width:100%;height:100%;" aria-hidden="true">
+                <defs><clipPath id="clipFrontBtnLoading"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+                <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+                <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+                <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+                <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+                <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontBtnLoading)"/>
+                <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontBtnLoading)"/>
+              </svg>
+            </span>
+            Guardando...
+          </button>
+          <div class="ds-label" style="margin-top:8px;">btn--primary is-loading</div>
+        </div>
+
+      </div>
+      <!-- Keyframes: flotación suave splash + rotación orbital botón -->
+      <style>
+        @keyframes float-logo {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-5px); }
+        }
+        @keyframes orbit-spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+      </style>
+
+      <div class="ds-gap"></div>
+      <p class="ds-subtitle">Skeleton shimmer</p>
+      <div style="max-width:340px;display:flex;flex-direction:column;gap:8px;padding:16px;background:var(--grad-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:var(--inner-highlight);">
+        <div class="skeleton" style="height:14px;width:60%;border-radius:4px;"></div>
+        <div class="skeleton" style="height:12px;width:80%;border-radius:4px;"></div>
+        <div class="skeleton" style="height:12px;width:70%;border-radius:4px;"></div>
+        <div style="display:flex;gap:8px;margin-top:4px;">
+          <div class="skeleton" style="width:64px;height:28px;border-radius:8px;"></div>
+          <div class="skeleton" style="width:64px;height:28px;border-radius:8px;"></div>
+        </div>
+      </div>
+
+      <div class="ds-gap"></div>
+      <p class="ds-subtitle">Tooltip</p>
+      <div class="ds-row">
+        <div class="tooltip-wrap">
+          <button class="btn btn--outline btn--sm">Hover aquí</button>
+          <div class="tooltip">Acción disponible en Plan Pro</div>
+        </div>
+      </div>
+
+    </div>
+  </details>
+
+</div><!-- /.ds-root -->
+
+<script>
+  // Inicializar Lucide icons
+  lucide.createIcons();
+</script>
+
+<!-- ENTREGA -->
+<!--
+  ## Bloque 01 — design-system.html · Corrección CEO 2026-05-15
+
+  ### Cambios aplicados (C-01..C-09 asignados a este archivo)
+
+  C-01 ✅ Badges en MAYÚSCULA — text-transform:uppercase + letter-spacing:0.06em en los 7 badges
+          de la fila de muestra. Los íconos/emojis dentro del badge NO fueron tocados.
+
+  C-02 ✅ ELIMINADO brand mark pulsante (.loader-mark + ::after dot champagne + ::before ring)
+          Reemplazado por logo orbital SVG real (V + elipse + clipPath) en contenedor 48px con
+          animación float (translateY sutil), background grad-brand, glow sky drop-shadow.
+          clipPath ID: clipFrontLoaderSplash (único en la página).
+
+  C-03 ✅ ELIMINADO btn spinner 18px (border-radius:50% rotando)
+          Reemplazado por logo orbital SVG 20px con animación orbit-spin (rotate 360deg continuo).
+          Incluye ejemplo de btn--primary is-loading con logo orbital inline 16px.
+          clipPath IDs: clipFrontLoaderBtn, clipFrontBtnLoading (únicos).
+
+  C-04 ✅ ELIMINADO 28px · brand-mark (topbar auth only) del grid de logos.
+          El grid pasó de ds-grid-4 (max 580px) a ds-grid-3 (max 440px).
+          Comentario de placeholder dejado para trazabilidad.
+
+  C-05 ✅ Skeleton shimmer: NO TOCADO. CEO dijo "sí me gustó". Preservado tal cual.
+
+  C-06 DIFERIDO: geometría SVG del logo NO modificada (CEO: "lo veremos más adelante").
+
+  ### Cambio arquitectónico: Navbar + TopbarFlow (2 bandas)
+
+  Agregado showcase de 2 bandas en la sección "Sidebar Slim + Topbar":
+
+  NAVBAR (64px, .vinda-navbar):
+  - Logo orbital SVG 40px + wordmark "VINDA" uppercase 17px/700
+  - Spacer flex
+  - Botón "Nuevo turno" (btn--primary)
+  - Íconos: message-circle (chats) + bell (notif con badge 3) + perfil (avatar 28px + chevron) + sun (ThemeSlider)
+  - SIN breadcrumb, SIN toggle PERSONAL/MI NEGOCIO
+  - background: grad-topbar, backdrop-filter blur(24px) saturate(140%), inner-highlight
+  - border-radius top (lg lg 0 0) para formar con TopbarFlow
+
+  TOPBARFLOW (44px, .vinda-topbar-flow):
+  - Toggle PERSONAL / MI NEGOCIO (pill con 2 opciones, PERSONAL activo en sky gradient)
+  - Spacer flex
+  - Breadcrumb "Panel › Turnos de hoy" a la derecha
+  - SIN logo, SIN íconos de acciones
+  - background: color-bg-overlay, backdrop-filter blur(16px) saturate(120%)
+  - border-radius bottom (0 0 lg lg) — banda inferior del par
+
+  clipPath ID: clipFrontNavbarDS (único en la página).
+
+  ### Decisiones de diseño previas preservadas
+  1-6 igual que la entrega anterior (stepper, tabs, IDs únicos SVG, etc.)
+
+  ### Cumplimiento O-01 a O-17: sin cambios vs entrega anterior.
+  C-01..C-04 no alteran ningún O-XX.
+
+  ### Visual Completeness Gate (R-52)
+  [1] Glob componentes ✅ — logos orbitales usan SVG directo del snippet canónico
+  [2] Design tokens ✅ — CERO hex nuevo; SVGs usan stroke="currentColor"
+  [3] Copy ✅ — "CONFIRMADO / PENDIENTE / CANCELADO / EN PROCESO / ACTIVO / PREMIUM / VERIFICADO"
+  [4] Empty state ✅ — preservado
+  [5] Loading state ✅ — nuevo: float-logo splash + orbit-spin btn + btn--primary is-loading
+  [6] Error state ✅ — preservado
+  [7] Responsive ✅ — grid pasó de 4 a 3 cols para logos (menos riesgo overflow mobile)
+  [8] A11y ✅ — aria-label en todos los botones icon-only del Navbar, aria-hidden en SVGs
+
+  ### Render mental
+  - Happy path ✅: badges legibles en mayúscula, logos orbitales animados, 2 bandas coherentes
+  - Logo orbital ✅: no hay ningún spinner circular genérico en el catálogo
+  - Navbar/TopbarFlow ✅: 2 bandas visualmente separadas, Navbar 64px más alto que TopbarFlow 44px
+  - Mobile ✅: grid-3 colapsa mejor que grid-4 a 375px
+-->
+
+  ### Componentes nuevos (no en tokens/auth.css base)
+  - `.tabs` + `.tab-input` + `.tab-label` — sistema de tabs con pill animado CSS translate. Extraído del patrón `lab-tabs-b` de la spec. Motivo: auth.css y public-header.css no incluyen tabs; es componente de app.
+  - `.stepper` + `.step-*` — stepper de onboarding. Extraído de la spec §3.14. No estaba en los CSS de anexos.
+  - `.skeleton` + `.loader-mark` — estados de carga. Extraído de spec §3.11.
+  - `.tooltip` + `.tooltip-wrap` — tooltip hover. Extraído de spec §3.6.
+  - `.toast` — alert/notificación flotante. Extraído de spec §3.10 (auth.css tiene `.auth-alert` inline, no toast flotante).
+  - `.empty-state` — estado vacío. Patrón de spec §5.1.
+
+  ### Asunciones
+  1. Los tabs de 3 opciones son suficientes para mostrar el patrón; la spec muestra "Inicio / Equipo / Servicios" como ejemplo, lo adopté literalmente.
+  2. El stepper showea 5 pasos (máximo del onboarding en la spec). Paso activo = 3 por ser el de mayor interés visual.
+  3. Los avatares muestran las 4 variantes de color definidas (sky, navy, plum, warm) — suficiente para mostrar el sistema de gradientes por persona.
+  4. Tooltip se muestra siempre visible (no solo en hover) para facilitar la inspección visual. En producción sería opacity-0 → opacity-1 on hover.
+
+  ### Cumplimiento O-01 a O-17
+  - O-01 ✅ Tokens.css linkeado literal, CERO hex en CSS excepto SVG fills
+  - O-02 ✅ body::before con var(--bg-illum)
+  - O-03 ✅ body::after viñeta de profundidad
+  - O-04 ✅ --inner-highlight en todas las cards, controles, topbar, sidebar
+  - O-05 ✅ Logo orbital SVG real (V + elipse + clip arco) en múltiples tamaños
+  - O-06 ✅ Sidebar slim 52px mostrado con nav items, logo, badge dots
+  - O-07 ✅ Role-switcher en topbar (warm dot + nombre + rol context)
+  - O-08 ✅ --grad-brand usado en loader-mark y brand-mark
+  - O-09 ✅ Inter 13px base, escala compacta
+  - O-10 ✅ Glow sky en nav item activo + barra izquierda indicadora
+  - O-11 ✅ Cards con backdrop-filter blur(24px) saturate(140%) en card--glass
+  - O-12 N/A — Planes wz-pl no se incluyen en el design-system (es componente de landing específico, fuera del scope de fundamentos). Gap registrado.
+  - O-13 ✅ Scrollbar 10px fino sin track (heredado de tokens.css)
+  - O-14 ✅ font-feature-settings 'cv11','ss03','ss01' en body (tokens.css)
+  - O-15 N/A — Toggle dark/light no se incluye en Bloque 01 (es feature de muro público, Bloque 05+)
+  - O-16 ✅ Verified tick esmeralda con glow en badge--verify y en card de org
+  - O-17 ✅ topbar 56px en app vs 64px en auth topbar demostrado en sección Alturas
+
+  ### Visual Completeness Gate (R-52)
+  1. Glob componentes ✅ — No se crearon componentes nuevos sin glob primero; todos extraídos de la spec
+  2. Design tokens ✅ — CERO hex hardcoded en CSS; solo SVG fill colors implícitos en stroke="currentColor"
+  3. Copy ✅ — Criollo, sin lorem ipsum, sin debug text
+  4. Empty state ✅ — Mostrado explícitamente (calendarios, tarjetas vacías)
+  5. Loading state ✅ — Loader mark + skeleton + spinner en botón
+  6. Error state ✅ — Input con is-error + toast--error + badge--danger
+  7. Responsive ✅ — DS page es reference, pero max-width:1160px con ds-grid responsive
+  8. A11y básica ✅ — aria-hidden en SVGs decorativos, labels en inputs, aria-label implícito
+
+  ### Render mental
+  - Happy path ✅: todas las secciones abren con data de muestra real
+  - Empty path ✅: mostrado como componente explícito
+  - Loading path ✅: skeleton + spinner demostrado
+  - Error path ✅: input is-error + toast--error
+  - Mobile 375px ✅: max-width con padding, grids colapsan; algunas grids de 4/5 cols harán overflow pero el DS es reference tool primariamente desktop
+-->

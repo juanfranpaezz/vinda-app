@@ -1,0 +1,103 @@
+/* AvailabilityView — design tokens */
+
+/* FIX B4 (2026-05-16): indicador discreto de frescura de la lista de slots.
+   Refetch automático cada 60s; este label le confirma al cliente que la data está fresca.
+   Estilo intencionalmente sutil (text-secondary, sin background) para no robar atención
+   a los slots — es contexto, no acción. */
+.av-refresh-indicator {
+  margin-bottom: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  text-align: right;
+}
+
+.av-refresh-indicator__text {
+  display: inline-block;
+}
+
+/* Service price banner */
+.av-price-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 1rem;
+  margin-bottom: 0.75rem;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+}
+
+.av-price-banner__label {
+  color: var(--color-text-secondary);
+}
+
+.av-price-banner__price {
+  font-weight: 700;
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
+/* Credit banner */
+.av-credit-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 1rem;
+  margin-bottom: 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+}
+
+.av-credit-banner--ok {
+  background: var(--color-success-bg, #f0fdf4);
+  border: 1px solid var(--color-success-border, #bbf7d0);
+}
+
+.av-credit-banner--warn {
+  background: var(--color-error-bg);
+  border: 1px solid var(--color-error-border);
+}
+
+.av-credit-banner__label {
+  color: var(--color-text-secondary);
+}
+
+.av-credit-banner__count--ok {
+  font-weight: 700;
+  color: var(--color-success, #15803d);
+  font-size: 0.9rem;
+}
+
+.av-credit-banner__count--warn {
+  font-weight: 700;
+  color: var(--color-error);
+  font-size: 0.9rem;
+}
+
+/* Calendar wrapper */
+.av-calendar-wrapper {
+  height: 600px;
+  margin-top: 1rem;
+}
+
+/* Empty state extras */
+.av-empty-hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+}
+
+.av-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  justify-content: center;
+}
+
+.av-btn-waitlist {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-info-bg);
+}

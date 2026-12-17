@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>VINDA — Recepcionista AI por WhatsApp para tu negocio</title>
+    <meta
+      name="description"
+      content="VINDA automatiza reservas y gestiona turnos con IA por WhatsApp. Para peluquerías, estudios de pilates, consultorios y más. Hecho en Argentina."
+    />
+    <meta name="theme-color" content="#0f3a5a" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-192x192.svg" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="VINDA" />
+    <link rel="canonical" href="https://vinda.app/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:url" content="https://vinda.app/" />
+    <meta property="og:title" content="VINDA — Recepcionista AI por WhatsApp para tu negocio" />
+    <meta
+      property="og:description"
+      content="VINDA automatiza reservas y gestiona turnos con IA por WhatsApp. Para peluquerías, estudios de pilates, consultorios y más. Hecho en Argentina."
+    />
+    <meta property="og:image" content="https://vinda.app/og-image.png" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="VINDA — Recepcionista AI por WhatsApp para tu negocio" />
+    <meta
+      name="twitter:description"
+      content="VINDA automatiza reservas y gestiona turnos con IA por WhatsApp. Para peluquerías, estudios de pilates, consultorios y más. Hecho en Argentina."
+    />
+    <meta name="twitter:image" content="https://vinda.app/og-image.png" />
+    <!-- CSP is enforced exclusively via Caddyfile header — no meta tag here.
+         Browsers intersect meta + HTTP header, which would strip *.clarity.ms even
+         when Caddy allows it. Single source of truth = Caddyfile line 15. -->
+    <script>
+      // Polyfill para SockJS - define global como window
+      window.global = window;
+    </script>
+    <script>
+      // [UX-LOCK] Theme init — must run BEFORE React renders to prevent flash of wrong theme.
+      // Dark mode is DEFAULT per CEO decision 2026-04-08.
+      (function() {
+        var stored = null;
+        try { stored = localStorage.getItem('vinda-theme'); } catch(_) {}
+        var theme = stored === 'dark' || stored === 'light'
+          ? stored
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+    <!-- Google Identity Services — cargado condicionalmente si hay CLIENT_ID configurado.
+         SRI (Subresource Integrity) NO aplicada deliberadamente (hardening R-46 2026-05-11):
+         Google actualiza accounts.google.com/gsi/client de forma continua y NO publica
+         hashes estables. Agregar integrity="sha384-..." con hash calculado hoy rompería
+         el login en días/semanas cuando Google suba el script. El script viene de un origen
+         de Google con HTTPS + HSTS → la protección contra MITM ya existe a nivel de TLS.
+         Si Google implementa SRI oficial en el futuro, agregar integrity + crossorigin aquí.
+         Referencia: https://web.dev/subresource-integrity/#can-i-use-sri-with-data-uris -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

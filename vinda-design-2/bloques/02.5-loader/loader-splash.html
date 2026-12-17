@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Loader Splash · Preset CEO 2026-05-15</title>
+  <style>
+    /* ────────────────────────────────────────────────────────────────────
+       PRESET CEO (fiel al componente VindaOrbitLoaderV3.jsx + parámetros
+       guardados en /vinda-loader del CEO el 2026-05-15):
+         size              = 234
+         color             = #ffffff
+         speed             = 2.3
+         strokeV           = 36
+         strokeOrbit       = 36
+         vAngle            = 57°  → spread = 540*tan(28.5°) = 293.22
+         dotRadius         = 41
+         orbitYOffset      = -100  → cy efectivo = 430
+         orbitScale        = 0.96  → rx=434, ry=111
+         easingMode        = linear
+         easingIntensity   = 100
+         outlineEnabled    = true
+         outlineVWidth     = 13
+         outlineOrbitWidth = 13     (linkOutlines=ON)
+         backgroundColor   = #0f3a5a
+         dotVisible        = true
+         floatEnabled      = true
+         floatIntensity    = medium   → amplitude = 15px
+         floatSpeed        = normal   → cycleTime = 2500ms
+         floatPattern      = smooth   → Math.sin(t*2π)*15
+       ──────────────────────────────────────────────────────────────────── */
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; }
+    body {
+      background: #0f3a5a;
+      display: grid;
+      place-items: center;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #ffffff;
+      overflow: hidden;
+    }
+
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+    }
+
+    /* Flotación sinusoidal real: Math.sin(progress * 2π) * amplitude
+       Aproximamos sin() con 16 keyframes equiespaciados (vs 4 keyframes que
+       darían onda triangular). linear porque los keyframes ya interpolan sinusoidal.
+       Ciclo completo: 0 → -15 → 0 → +15 → 0 (medium amplitude, normal speed). */
+    @keyframes vinda-float {
+      0%      { transform: translateY(0px); }
+      6.25%   { transform: translateY(-5.74px); }   /* sin(22.5°)*15 */
+      12.5%   { transform: translateY(-10.61px); }  /* sin(45°)*15  */
+      18.75%  { transform: translateY(-13.86px); }  /* sin(67.5°)*15 */
+      25%     { transform: translateY(-15px); }     /* sin(90°)*15   */
+      31.25%  { transform: translateY(-13.86px); }
+      37.5%   { transform: translateY(-10.61px); }
+      43.75%  { transform: translateY(-5.74px); }
+      50%     { transform: translateY(0px); }
+      56.25%  { transform: translateY(5.74px); }
+      62.5%   { transform: translateY(10.61px); }
+      68.75%  { transform: translateY(13.86px); }
+      75%     { transform: translateY(15px); }
+      81.25%  { transform: translateY(13.86px); }
+      87.5%   { transform: translateY(10.61px); }
+      93.75%  { transform: translateY(5.74px); }
+      100%    { transform: translateY(0px); }
+    }
+
+    .vinda-logo {
+      width: 234px;
+      height: 234px;
+      color: #ffffff;
+      animation: vinda-float 2.5s linear infinite;
+    }
+
+    .vinda-logo svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .caption {
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.55);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+<div class="stage">
+  <!--
+    SVG fiel al componente VindaOrbitLoaderV3 con preset CEO.
+
+    ViewBox calculado (igual fórmula del JSX líneas 127-139):
+      maxStroke = max(strokeV=36, strokeOrbit=36) = 36
+      maxOutline = max(outlineVWidth=13, outlineOrbitWidth=13) = 13
+      padding = (maxStroke + maxOutline*2 + dotRadius*2) * orbitScale + 50
+              = (36 + 26 + 82) * 0.96 + 50
+              = 144 * 0.96 + 50 = 188.24
+      → viewBox = -188 -188 1376 1376 (redondeado)
+
+    Geometría V (vAngle=57°):
+      apex      = (500, 720)
+      spread    = 540 * tan(28.5°) = 293.22
+      leftTop   = (206.78, 180)
+      rightTop  = (793.22, 180)
+
+    Geometría órbita (cy=530 + orbitYOffset=-100 = 430; orbitScale=0.96):
+      cx=500, cy=430, rx=452*0.96=433.92≈434, ry=116*0.96=111.36≈111
+
+    Capas:
+      [behind]  outline orbit completa  → stroke #0f3a5a, width 62 (=36+13*2)
+      [behind]  orbit completa          → stroke #ffffff, width 36
+      [behind]  dot trasero (back)      → fill currentColor, r=41
+      [middle]  outline V               → stroke #0f3a5a, width 62
+      [middle]  V principal             → stroke #ffffff, width 36
+      [front]   outline arco frontal    → stroke #0f3a5a, width 62, clipPath
+      [front]   arco frontal            → stroke #ffffff, width 36, clipPath
+      [front]   dot delantero (front)   → fill currentColor, r=41
+
+    Dot animation con depth: script inline al final del archivo (réplica fiel
+    del rAF + Math.sin(t) zone-of-opacity del JSX líneas 149-225).
+  -->
+  <div class="vinda-logo" aria-label="Cargando VINDA">
+    <svg viewBox="-188 -188 1376 1376" aria-hidden="true">
+      <defs>
+        <clipPath id="clipFrontSplashCEO">
+          <rect x="-1000" y="430" width="3000" height="2000"/>
+        </clipPath>
+      </defs>
+
+      <!-- ═════════ BEHIND GROUP ═════════ -->
+      <!-- Outline órbita trasera completa -->
+      <ellipse cx="500" cy="430" rx="434" ry="111"
+        fill="none"
+        stroke="#0f3a5a"
+        stroke-width="62"
+        stroke-linecap="round"/>
+      <!-- Órbita trasera completa -->
+      <ellipse cx="500" cy="430" rx="434" ry="111"
+        fill="none"
+        stroke="#ffffff"
+        stroke-width="36"
+        stroke-linecap="round"/>
+      <!-- Dot trasero (back) — animado por JS -->
+      <circle id="dotBack"
+        cx="934" cy="430"
+        r="41"
+        fill="currentColor"
+        style="opacity: 1;"/>
+
+      <!-- ═════════ V GROUP (middle) ═════════ -->
+      <!-- Outline V -->
+      <path d="M 206.78 180 L 500 720 L 793.22 180"
+        fill="none"
+        stroke="#0f3a5a"
+        stroke-width="62"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+      <!-- V principal -->
+      <path d="M 206.78 180 L 500 720 L 793.22 180"
+        fill="none"
+        stroke="#ffffff"
+        stroke-width="36"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+      <!-- ═════════ FRONT GROUP ═════════ -->
+      <!-- Outline arco frontal (clipPath) -->
+      <ellipse cx="500" cy="430" rx="434" ry="111"
+        fill="none"
+        stroke="#0f3a5a"
+        stroke-width="62"
+        stroke-linecap="round"
+        clip-path="url(#clipFrontSplashCEO)"/>
+      <!-- Arco frontal (clipPath) -->
+      <ellipse cx="500" cy="430" rx="434" ry="111"
+        fill="none"
+        stroke="#ffffff"
+        stroke-width="36"
+        stroke-linecap="round"
+        clip-path="url(#clipFrontSplashCEO)"/>
+      <!-- Dot delantero (front) — animado por JS -->
+      <circle id="dotFront"
+        cx="934" cy="430"
+        r="41"
+        fill="currentColor"
+        style="opacity: 0;"/>
+    </svg>
+  </div>
+
+  <p class="caption">Cargando VINDA</p>
+</div>
+
+<!--
+  ENTREGA · 2026-05-15
+  Fiel al componente VindaOrbitLoaderV3.jsx con preset CEO de /vinda-loader.
+  Réplica completa de: viewBox dinámico, flotación sinusoidal medium+normal,
+  geometría V vAngle=57°, órbita orbitYOffset=-100 + scale 0.96, outline 62,
+  y la zona de transición de opacidad back/front del dot (Math.sin depth real).
+-->
+
+<script>
+/*
+  Réplica fiel del useEffect de VindaOrbitLoaderV3.jsx (líneas 141-274):
+    speed=2.3, cx=500, cy=430, rx=434, ry=111, transitionBand=0.15
+    easingMode=linear, easingIntensity=100 → progress = progressLinear
+    Patrón: el dot recorre la elipse en 2.3s; pasa de back→front en el lado
+    derecho (z>0.15) y de front→back en el izquierdo (z<-0.15). En la zona
+    intermedia interpola opacidad entre ambos para suavizar el cruce.
+*/
+(function () {
+  const dotBack  = document.getElementById('dotBack');
+  const dotFront = document.getElementById('dotFront');
+  if (!dotBack || !dotFront) return;
+
+  // Respeto prefers-reduced-motion: el dot queda estático en su posición inicial
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const cx = 500, cy = 430, rx = 434, ry = 111;
+  const speedSec = 2.3;
+  const transitionBand = 0.15;
+
+  let startTime = null;
+
+  function animate(timestamp) {
+    if (startTime === null) startTime = timestamp;
+    const elapsed = timestamp - startTime;
+    const progress = (elapsed / (speedSec * 1000)) % 1;
+    const t = progress * Math.PI * 2;
+
+    const x = cx + rx * Math.cos(t);
+    const y = cy + ry * Math.sin(t);
+    const z = Math.sin(t);
+
+    if (z < -transitionBand) {
+      // Completamente atrás
+      dotBack.setAttribute('cx', x);
+      dotBack.setAttribute('cy', y);
+      dotBack.style.opacity = '1';
+      dotFront.style.opacity = '0';
+    } else if (z > transitionBand) {
+      // Completamente adelante
+      dotFront.setAttribute('cx', x);
+      dotFront.setAttribute('cy', y);
+      dotFront.style.opacity = '1';
+      dotBack.style.opacity = '0';
+    } else {
+      // Zona de transición — ambos dots en la misma posición con opacidad interpolada
+      const normalizedZ = (z + transitionBand) / (2 * transitionBand); // 0 a 1
+      dotBack.setAttribute('cx', x);
+      dotBack.setAttribute('cy', y);
+      dotFront.setAttribute('cx', x);
+      dotFront.setAttribute('cy', y);
+      dotBack.style.opacity = String(1 - normalizedZ);
+      dotFront.style.opacity = String(normalizedZ);
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  requestAnimationFrame(animate);
+})();
+</script>
+
+</body>
+</html>

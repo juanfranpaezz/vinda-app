@@ -1,0 +1,192 @@
+/* OnboardingChecklist — design tokens */
+
+/* ── Celebration banner ── */
+.oc-celebration {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  background-color: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: 10px;
+  border-left: 4px solid #16a34a;
+}
+
+.oc-celebration__icon {
+  color: #16a34a;
+  flex-shrink: 0;
+}
+
+.oc-celebration__title {
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: #15803d;
+}
+
+.oc-celebration__subtitle {
+  font-size: 0.8125rem;
+  color: #166534;
+}
+
+/* ── Header ── */
+.oc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.875rem;
+}
+
+.oc-header__title {
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 0.2rem;
+}
+
+.oc-header__subtitle {
+  font-size: 0.8125rem;
+  color: var(--color-gray-500);
+}
+
+.oc-dismiss-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-gray-400);
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 0 0.25rem;
+}
+
+/* ── Progress bar ── */
+.oc-progress {
+  height: 6px;
+  background-color: var(--color-gray-100);
+  border-radius: 99px;
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+
+.oc-progress__fill {
+  height: 100%;
+  background-color: var(--color-brand);
+  border-radius: 99px;
+  transition: width 0.4s ease;
+}
+
+/* ── Tip banner ── */
+.oc-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  margin-bottom: 0.75rem;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: #1e40af;
+  line-height: 1.4;
+}
+
+.oc-tip__icon {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+/* ── Steps list ── */
+.oc-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.oc-step {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  background-color: transparent;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease;
+}
+
+.oc-step--next {
+  background-color: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.oc-step__icon {
+  flex-shrink: 0;
+  color: #16a34a;
+}
+
+.oc-step__icon--empty {
+  color: var(--color-gray-300);
+}
+
+.oc-step__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.oc-step__label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-gray-800);
+}
+
+.oc-step__label--done {
+  font-weight: 500;
+  color: var(--color-gray-400);
+  text-decoration: line-through;
+}
+
+.oc-step__desc {
+  font-size: 0.75rem;
+  color: var(--color-gray-500);
+  margin-top: 0.1rem;
+}
+
+.oc-step__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-brand);
+  background: none;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 0;
+  text-decoration: none;
+}
+
+/* AI Autopilot CTA inside checklist */
+.oc-ai-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 10px 16px;
+  margin-bottom: 0.75rem;
+  background-color: var(--color-accent, #14b8a6);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 150ms ease, box-shadow 150ms ease;
+  box-shadow: 0 2px 8px rgba(20, 184, 166, 0.25);
+  min-height: 44px;
+}
+
+.oc-ai-cta:hover {
+  opacity: 0.88;
+  box-shadow: 0 4px 12px rgba(20, 184, 166, 0.35);
+}

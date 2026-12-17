@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit — revisión IA en PRs. Instalación: GitHub Marketplace + app en el repo (ver .claude/RUNBOOK.md).
+
+language: "es-ES"
+
+reviews:
+  profile: "assertive"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  auto_review:
+    enabled: true
+    drafts: false
+  path_instructions:
+    - path: "backend/**/*.java"
+      instructions: |
+        VINDA: Java 17, Spring Boot 3.4, Spring Security + JWT, JPA/Hibernate.
+        Esquema vía entidades (ddl-auto=update); NO Flyway ni migraciones SQL manuales.
+        Multi-tenant obligatorio: datos por empresa deben filtrarse por companyId. Marcar findAll() sin filtro de tenant,
+        consultas sin validateCompanyAccess donde aplique, y endpoints sensibles sin @PreAuthorize si deberían estarlo.
+        Reservas/agenda: coherencia con validadores existentes, capacidad de turnos, zonas horarias.
+    - path: "frontend/**/*.{js,jsx}"
+      instructions: |
+        VINDA: React 18, Vite, Context API, Fetch (no Axios).
+        Consumidores de AuthContext / ProfessionalContext / ClientContext: manejo de null/loading.
+        Evitar URLs y secretos hardcodeados; usar config/env existente.
+    - path: "e2e/**/*.ts"
+      instructions: |
+        Playwright: sin sleep fijos; auto-wait y aserciones web-first. data-testid en flujos críticos (calendario/slots).
+    - path: "mobile/**/*.{ts,tsx}"
+      instructions: |
+        Expo / React Native: solo alcance cliente + profesional (no owner). Alinear con contratos API del backend VINDA.
+
+chat:
+  auto_reply: true

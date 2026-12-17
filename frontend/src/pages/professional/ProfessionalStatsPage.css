@@ -1,0 +1,61 @@
+/* ProfessionalStatsPage — design tokens */
+
+.psp-loading {
+  display: flex;
+  justify-content: center;
+  padding: 60px;
+}
+
+.psp-disabled {
+  max-width: 600px;
+  margin: 80px auto;
+  text-align: center;
+  padding: 0 16px;
+}
+
+.psp-disabled__icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.psp-disabled__title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 8px;
+}
+
+.psp-disabled__msg {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.psp-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.psp-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.psp-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.psp-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}

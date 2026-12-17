@@ -1,0 +1,814 @@
+<!--
+  BLOQUE 8 panel-profesional · vinda-design-2 · REWORK 2026-05-17
+  mis-turnos-asignados.html — Mi Calendario profesional.
+
+  CEO directiva 2026-05-17 noche: "Mi agenda profesional tiene que ser un modelo
+  como el del cliente PERO solo con la data del profesional en esa empresa."
+
+  REWORK:
+    - Eliminado sidebar inventado (no existe en producción).
+    - Chasis real: Navbar horizontal + ProfessionalSubheader (tabs) + content.
+    - Vista calendario (AdvancedCalendar) replicada de mi-agenda.html del cliente.
+    - Tabs: "Hoy" + "Calendario" — igual que AgendaDayView.jsx de producción.
+    - Token esmeralda formal: var(--color-role-professional) — aprobado Q1 CEO 2026-05-17.
+    - NO usa --pro-avatar-grad / --pro-accent-glow / --pro-role-dot hardcoded.
+
+  Data del profesional vs cliente:
+    - professionalAPI.getAppointments() → sus turnos asignados
+    - professionalAPI.getAllSchedules(companyId) → su horario de trabajo
+    - canCreate/Edit/Delete = true (profesional puede gestionar sus turnos)
+    - storageKeyPrefix = "professional_"
+    - Filtro multi-tenant: currentCompany.companyId OBLIGATORIO
+
+  Demo: Marcos Romero · Bienestar Daniela · semana 18-24 mayo 2026.
+-->
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Bloque 08 · Mi Calendario Profesional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+
+  <style>
+    /* ══════════════════════════════════════════════════════════════
+       MI-TURNOS-ASIGNADOS.HTML REWORK · Bloque 8
+       Chasis real producción: Navbar + ProfessionalSubheader + content.
+       NO sidebar. Vista calendario identica al cliente (CEO 2026-05-17).
+       Acento profesional: var(--color-role-professional) — token formal.
+       ══════════════════════════════════════════════════════════════ */
+
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      height: 100vh;
+      overflow: hidden;
+    }
+    .app-root {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* ══ NAVBAR — clonado producción (Navbar.jsx) ══ */
+    .vinda-navbar {
+      height: 60px;
+      flex-shrink: 0;
+      background: var(--color-bg-elevated);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      padding: 0 1rem;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: var(--z-navbar);
+    }
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .navbar-logo {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+      border-radius: var(--radius-md);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: white;
+    }
+    .navbar-wordmark {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--color-text);
+    }
+    .navbar-spacer { flex: 1; }
+    .navbar-mode-toggle {
+      display: flex;
+      align-items: center;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 2px;
+    }
+    .mode-btn {
+      padding: 4px 12px;
+      height: 28px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      background: transparent;
+      color: var(--color-text-muted);
+    }
+    /* [UX-LOCK] "Mi negocio" activo en esmeralda = modo profesional activo.
+       CEO aprobó Q1=ESMERALDA para identidad visual del panel profesional 2026-05-17. */
+    .mode-btn.is-active {
+      background: var(--color-role-professional);
+      color: white;
+      box-shadow: 0 0 10px var(--color-role-professional-bg);
+    }
+    .navbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .navbar-icon-btn {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius-md);
+      color: var(--color-text-muted);
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .navbar-icon-btn svg { width: 17px; height: 17px; }
+    .navbar-icon-btn:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .navbar-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      /* [UX-LOCK] Avatar profesional en esmeralda — identificación visual del rol.
+         CEO Q1=ESMERALDA 2026-05-17 noche. */
+      background: linear-gradient(135deg, var(--color-role-professional) 0%, var(--color-role-professional-hover) 100%);
+      font-size: 11px;
+      font-weight: 700;
+      color: white;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: border-color var(--transition-fast);
+    }
+    .navbar-avatar:hover { border-color: var(--color-role-professional); }
+
+    /* ══ PROFESSIONAL SUBHEADER — tabs (ProfessionalSubheader.jsx) ══ */
+    /* B-01 fix replicado: tokens canónicos, sin --color-gray-100/200/500/brand/black */
+    .prof-subheader {
+      height: 36px;
+      flex-shrink: 0;
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .prof-subheader-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1rem;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .company-selector {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 8px;
+      height: 24px;
+      background: var(--color-role-professional-bg);
+      border: 1px solid var(--color-role-professional-border);
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-role-professional);
+      cursor: pointer;
+      margin-right: 8px;
+    }
+    .company-selector svg { width: 11px; height: 11px; }
+    .sub-link {
+      padding: 0.3rem 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid transparent;
+      transition: all 200ms ease-in-out;
+      white-space: nowrap;
+    }
+    .sub-link:hover { color: var(--color-text); background: var(--color-surface-hover); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+    /* [UX-LOCK] Tab activo en esmeralda — acento del panel profesional. CEO Q1=ESMERALDA 2026-05-17. */
+    .sub-link.is-active {
+      color: var(--color-text);
+      border-bottom-color: var(--color-role-professional);
+    }
+
+    /* ══ CONTENT AREA ══ */
+    .app-body {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ══ TAB SWITCHER Hoy / Calendario (replica AgendaDayView tabs) ══ */
+    .content-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      padding: 0 1rem;
+      border-bottom: 1px solid var(--color-border);
+      background: var(--color-bg-elevated);
+      flex-shrink: 0;
+    }
+    .content-tab {
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all var(--transition-fast);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .content-tab svg { width: 14px; height: 14px; }
+    .content-tab:hover { color: var(--color-text); }
+    .content-tab.is-active {
+      color: var(--color-text);
+      border-bottom-color: var(--color-role-professional);
+    }
+    .tab-spacer { flex: 1; }
+    .tab-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-nuevo-turno {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
+      height: 30px;
+      background: var(--color-role-professional);
+      color: white;
+      border: 0;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .btn-nuevo-turno svg { width: 12px; height: 12px; }
+    .btn-nuevo-turno:hover { background: var(--color-role-professional-hover); }
+    .btn-bloquear {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
+      height: 30px;
+      background: transparent;
+      color: var(--color-text-muted);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .btn-bloquear svg { width: 12px; height: 12px; }
+    .btn-bloquear:hover { border-color: var(--color-border-strong); color: var(--color-text); }
+
+    /* ══ CALENDARIO (AdvancedCalendar replica) ══ */
+    .calendar-area {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Cal header: navegación + segment vistas */
+    .cal-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--color-border);
+      background: var(--color-bg-elevated);
+      flex-shrink: 0;
+    }
+    .cal-nav { display: flex; align-items: center; gap: 2px; }
+    .btn-nav {
+      width: 28px; height: 28px;
+      display: grid; place-items: center;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface);
+      color: var(--color-text-muted);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .btn-nav svg { width: 14px; height: 14px; }
+    .btn-nav:hover { border-color: var(--color-border-strong); color: var(--color-text); }
+    .btn-hoy {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 0 10px; height: 28px;
+      background: var(--color-role-professional-bg);
+      border: 1px solid var(--color-role-professional-border);
+      border-radius: var(--radius-sm);
+      color: var(--color-role-professional);
+      font-family: inherit; font-size: 11.5px; font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .btn-hoy:hover {
+      background: var(--color-role-professional);
+      color: white;
+    }
+    .cal-period {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text);
+      padding: 0 8px;
+    }
+    .cal-spacer { flex: 1; }
+    .cal-segment {
+      display: inline-flex;
+      align-items: center;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 0 10px; height: 28px;
+      background: transparent; border: 0; border-radius: var(--radius-sm);
+      color: var(--color-text-muted); font-family: inherit;
+      font-size: 11.5px; font-weight: 500;
+      cursor: pointer; transition: all var(--transition-fast);
+    }
+    .seg-btn:hover { color: var(--color-text); }
+    /* [UX-LOCK] Segmento activo en esmeralda — coherencia con acento del panel profesional. */
+    .seg-btn.is-active {
+      background: var(--color-role-professional);
+      color: white;
+      box-shadow: 0 0 8px var(--color-role-professional-bg);
+    }
+
+    /* Grilla semanal (simplificada para mockup) */
+    .cal-body {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+    }
+    .cal-hours {
+      width: 52px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--color-border);
+      padding-top: 40px;
+    }
+    .cal-hour-label {
+      height: 60px;
+      padding: 0 8px;
+      font-size: 10.5px;
+      color: var(--color-text-muted);
+      text-align: right;
+      line-height: 60px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .cal-grid-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .cal-days-head {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-bottom: 1px solid var(--color-border);
+      flex-shrink: 0;
+    }
+    .cal-day-h {
+      padding: 8px 12px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      border-right: 1px solid var(--color-border);
+      text-align: center;
+    }
+    .cal-day-h .day-num {
+      display: block;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 2px;
+    }
+    .cal-day-h.is-today .day-num {
+      color: var(--color-role-professional);
+    }
+    .cal-day-h:last-child { border-right: 0; }
+    .cal-rows {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      overflow: auto;
+      position: relative;
+    }
+    .cal-col {
+      border-right: 1px solid var(--color-border);
+      position: relative;
+    }
+    .cal-col:last-child { border-right: 0; }
+    .cal-cell-hour {
+      height: 60px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    /* Evento profesional */
+    .cal-event {
+      position: absolute;
+      left: 4px; right: 4px;
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    /* [UX-LOCK] Eventos del profesional en esmeralda para diferenciarse del cliente (sky).
+       Patrón: profesional=esmeralda / cliente=sky / horario_bloqueado=surface opacity 0.4.
+       CEO Q1=ESMERALDA 2026-05-17 noche. */
+    .cal-event.is-confirmed {
+      background: var(--color-role-professional-bg);
+      border: 1px solid var(--color-role-professional-border);
+      color: var(--color-role-professional);
+    }
+    .cal-event.is-confirmed:hover {
+      transform: translateY(-1px) scale(1.01);
+      box-shadow: 0 4px 12px var(--color-role-professional-bg);
+    }
+    .cal-event.is-pending {
+      background: var(--color-warning-bg);
+      border: 1px solid var(--color-warning-border);
+      color: var(--color-warning);
+    }
+    .cal-event.is-blocked {
+      background: var(--color-surface-raised);
+      border: 1px dashed var(--color-border-strong);
+      color: var(--color-text-muted);
+    }
+    .cal-event.is-virtual {
+      background: var(--color-info-bg);
+      border: 1px solid var(--color-info-border);
+      color: var(--color-info);
+    }
+    .cal-event-time { font-size: 9.5px; opacity: 0.75; margin-bottom: 2px; }
+    .cal-event-title { font-weight: 600; line-height: 1.3; }
+    .cal-event-client { font-size: 10px; opacity: 0.8; margin-top: 1px; }
+    .cal-event-badge-virtual {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 9px; font-weight: 700;
+      padding: 1px 4px; border-radius: 3px;
+      background: var(--color-info-bg);
+      color: var(--color-info);
+      margin-top: 2px;
+    }
+    .cal-event-badge-virtual svg { width: 8px; height: 8px; }
+
+    /* Línea "Ahora" */
+    .cal-now-line {
+      position: absolute; left: 0; right: 0; height: 2px;
+      background: var(--color-role-professional);
+      z-index: 4; pointer-events: none;
+    }
+    .cal-now-line::before {
+      content: '';
+      position: absolute; left: -4px; top: 50%; transform: translateY(-50%);
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--color-role-professional);
+    }
+
+    /* Banner ausencia activa */
+    .absence-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      background: var(--color-warning-bg);
+      border-bottom: 1px solid var(--color-warning-border);
+      font-size: 12.5px;
+      color: var(--color-warning);
+      flex-shrink: 0;
+    }
+    .absence-banner svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .absence-banner-dismiss {
+      margin-left: auto;
+      background: transparent;
+      border: 0;
+      color: var(--color-warning);
+      cursor: pointer;
+      padding: 0;
+      opacity: 0.7;
+    }
+    .absence-banner-dismiss:hover { opacity: 1; }
+
+    /* Empty state */
+    .cal-empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--color-text-muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+    .cal-empty svg { width: 40px; height: 40px; opacity: 0.3; }
+    .cal-empty-title { font-size: 15px; font-weight: 600; color: var(--color-text-secondary); }
+
+    /* Responsive 375px */
+    @media (max-width: 480px) {
+      .cal-days-head { grid-template-columns: repeat(3, 1fr); }
+      .cal-rows { grid-template-columns: repeat(3, 1fr); }
+      .cal-day-h:nth-child(n+4) { display: none; }
+      .cal-col:nth-child(n+4) { display: none; }
+      .seg-btn { padding: 0 7px; font-size: 10.5px; }
+      .prof-subheader-inner { overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-root">
+
+  <!-- NAVBAR -->
+  <nav class="vinda-navbar">
+    <a class="navbar-brand" href="#">
+      <div class="navbar-logo">V</div>
+      <span class="navbar-wordmark">VINDA</span>
+    </a>
+    <div class="navbar-spacer"></div>
+    <!-- Toggle Personal / Mi negocio — modo Mi negocio activo -->
+    <div class="navbar-mode-toggle">
+      <button class="mode-btn">Personal</button>
+      <button class="mode-btn is-active">Mi negocio</button>
+    </div>
+    <div class="navbar-actions">
+      <button class="navbar-icon-btn" aria-label="Notificaciones">
+        <i data-lucide="bell"></i>
+      </button>
+      <button class="navbar-icon-btn" aria-label="Mensajes">
+        <i data-lucide="message-square"></i>
+      </button>
+      <div class="navbar-avatar" role="button" aria-label="Perfil de Marcos Romero">MR</div>
+    </div>
+  </nav>
+
+  <!-- PROFESSIONAL SUBHEADER (ProfessionalSubheader.jsx) -->
+  <div class="prof-subheader">
+    <div class="prof-subheader-inner">
+      <!-- Company selector (CompanyRoleSelector) -->
+      <div class="company-selector">
+        <i data-lucide="building-2"></i>
+        Bienestar Daniela
+        <i data-lucide="chevron-down"></i>
+      </div>
+      <a href="#" class="sub-link is-active">Mi Calendario</a>
+      <a href="#" class="sub-link">Mi horario</a>
+      <a href="#" class="sub-link">Mis ausencias</a>
+      <a href="#" class="sub-link">Mis Clientes</a>
+      <a href="#" class="sub-link">Mensajes</a>
+      <a href="#" class="sub-link">Solicitudes de Horarios</a>
+      <a href="#" class="sub-link">Estadísticas</a>
+      <a href="#" class="sub-link">Mis cobros</a>
+      <a href="#" class="sub-link">Configuración</a>
+    </div>
+  </div>
+
+  <!-- BANNER AUSENCIA ACTIVA (cuando profesional tiene ausencia vigente) -->
+  <div class="absence-banner">
+    <i data-lucide="alert-triangle"></i>
+    <span>Tenés una ausencia activa del 20 al 22 de mayo. Tus clientes fueron notificados.</span>
+    <button class="absence-banner-dismiss" aria-label="Cerrar banner">
+      <i data-lucide="x"></i>
+    </button>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="app-body">
+
+    <!-- TABS: Hoy / Calendario (replica AgendaDayView.jsx) -->
+    <div class="content-tabs">
+      <button class="content-tab">
+        <i data-lucide="sun"></i>
+        Hoy
+      </button>
+      <button class="content-tab is-active">
+        <i data-lucide="calendar"></i>
+        Calendario
+      </button>
+      <div class="tab-spacer"></div>
+      <div class="tab-actions">
+        <button class="btn-bloquear" aria-label="Bloquear horario">
+          <i data-lucide="lock"></i>
+          Bloquear horario
+        </button>
+        <button class="btn-nuevo-turno" aria-label="Nuevo turno">
+          <i data-lucide="plus"></i>
+          Nuevo turno
+        </button>
+      </div>
+    </div>
+
+    <!-- ÁREA CALENDARIO -->
+    <div class="calendar-area">
+
+      <!-- Cal header: nav + vistas -->
+      <div class="cal-head">
+        <div class="cal-nav">
+          <button class="btn-nav" aria-label="Semana anterior"><i data-lucide="chevron-left"></i></button>
+          <button class="btn-hoy">Hoy</button>
+          <button class="btn-nav" aria-label="Semana siguiente"><i data-lucide="chevron-right"></i></button>
+        </div>
+        <span class="cal-period">18 – 24 mayo 2026</span>
+        <div class="cal-spacer"></div>
+        <div class="cal-segment" role="group" aria-label="Vistas del calendario">
+          <button class="seg-btn">Día</button>
+          <button class="seg-btn is-active">Semana</button>
+          <button class="seg-btn">Mes</button>
+          <button class="seg-btn">Año</button>
+          <button class="seg-btn">Agenda</button>
+        </div>
+      </div>
+
+      <!-- Cal body: grid semana -->
+      <div class="cal-body">
+        <div class="cal-hours">
+          <div class="cal-hour-label">08:00</div>
+          <div class="cal-hour-label">09:00</div>
+          <div class="cal-hour-label">10:00</div>
+          <div class="cal-hour-label">11:00</div>
+          <div class="cal-hour-label">12:00</div>
+          <div class="cal-hour-label">13:00</div>
+          <div class="cal-hour-label">14:00</div>
+          <div class="cal-hour-label">15:00</div>
+          <div class="cal-hour-label">16:00</div>
+          <div class="cal-hour-label">17:00</div>
+          <div class="cal-hour-label">18:00</div>
+        </div>
+        <div class="cal-grid-area">
+          <div class="cal-days-head">
+            <div class="cal-day-h"><span class="day-name">Lun</span><span class="day-num">18</span></div>
+            <div class="cal-day-h is-today"><span class="day-name">Mar</span><span class="day-num">19</span></div>
+            <div class="cal-day-h"><span class="day-name">Mié</span><span class="day-num">20</span></div>
+            <div class="cal-day-h"><span class="day-name">Jue</span><span class="day-num">21</span></div>
+            <div class="cal-day-h"><span class="day-name">Vie</span><span class="day-num">22</span></div>
+          </div>
+          <div class="cal-rows">
+            <!-- Columna Lunes -->
+            <div class="cal-col">
+              <div class="cal-cell-hour"></div>
+              <!-- 09:00-10:00 Sofía García -->
+              <div class="cal-event is-confirmed" style="top:60px;height:58px;">
+                <div class="cal-event-time">09:00 – 10:00</div>
+                <div class="cal-event-title">Consulta inicial</div>
+                <div class="cal-event-client">Sofía García</div>
+              </div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <!-- 11:00-12:00 Virtual -->
+              <div class="cal-event is-virtual" style="top:180px;height:58px;">
+                <div class="cal-event-time">11:00 – 12:00</div>
+                <div class="cal-event-title">Sesión de seguimiento</div>
+                <div class="cal-event-client">Carlos M.</div>
+                <div class="cal-event-badge-virtual"><i data-lucide="video"></i>Virtual</div>
+              </div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+            </div>
+            <!-- Columna Martes (hoy) -->
+            <div class="cal-col">
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <!-- 10:00-11:00 Luciana P. -->
+              <div class="cal-event is-confirmed" style="top:120px;height:58px;">
+                <div class="cal-event-time">10:00 – 11:00</div>
+                <div class="cal-event-title">Psicoterapia</div>
+                <div class="cal-event-client">Luciana P.</div>
+              </div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <!-- Línea "Ahora" a las 13:40 aprox (340px desde top de las 8hs = 8hs×60px - 8hs*60px + 5:40*60px) -->
+              <div class="cal-now-line" style="top:340px;"></div>
+              <!-- 14:00-15:00 Pendiente -->
+              <div class="cal-event is-pending" style="top:360px;height:58px;">
+                <div class="cal-event-time">14:00 – 15:00</div>
+                <div class="cal-event-title">Evaluación inicial</div>
+                <div class="cal-event-client">Rodrigo T. · Pendiente</div>
+              </div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+            </div>
+            <!-- Columna Miércoles -->
+            <div class="cal-col">
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <!-- Bloque bloqueado 12:00-14:00 -->
+              <div class="cal-event is-blocked" style="top:240px;height:118px;">
+                <div class="cal-event-time">12:00 – 14:00</div>
+                <div class="cal-event-title">Bloqueado</div>
+                <div class="cal-event-client">Turno médico personal</div>
+              </div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+            </div>
+            <!-- Columna Jueves -->
+            <div class="cal-col">
+              <div class="cal-cell-hour"></div>
+              <div class="cal-event is-confirmed" style="top:60px;height:58px;">
+                <div class="cal-event-time">09:00 – 10:00</div>
+                <div class="cal-event-title">Psicoterapia</div>
+                <div class="cal-event-client">Ana R.</div>
+              </div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-event is-confirmed" style="top:180px;height:58px;">
+                <div class="cal-event-time">11:00 – 12:00</div>
+                <div class="cal-event-title">Consulta</div>
+                <div class="cal-event-client">Martín V.</div>
+              </div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+            </div>
+            <!-- Columna Viernes -->
+            <div class="cal-col">
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-event is-virtual" style="top:180px;height:58px;">
+                <div class="cal-event-time">11:00 – 12:00</div>
+                <div class="cal-event-title">Sesión online</div>
+                <div class="cal-event-client">Paula G.</div>
+                <div class="cal-event-badge-virtual"><i data-lucide="video"></i>Virtual</div>
+              </div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+              <div class="cal-cell-hour"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /calendar-area -->
+  </div><!-- /app-body -->
+
+</div><!-- /app-root -->
+
+<script>
+  lucide.createIcons();
+</script>
+</body>
+</html>

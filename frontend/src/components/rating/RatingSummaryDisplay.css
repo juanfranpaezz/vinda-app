@@ -1,0 +1,89 @@
+/* RatingSummaryDisplay — design tokens */
+.rsd-loading {
+  padding: 16px 0;
+}
+
+.rsd-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: var(--color-text);
+}
+
+.rsd-avg-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.rsd-avg-number {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--color-text);
+  line-height: 1;
+}
+
+.rsd-avg-count {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+}
+
+.rsd-new-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rsd-new-badge {
+  background: #ede9fe;
+  color: #7c3aed;
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rsd-new-hint {
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+}
+
+.rsd-reviews-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 8px;
+}
+
+.rsd-review-card {
+  background: var(--color-surface-raised);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.rsd-review-ratings {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.rsd-review-rating-item {
+  color: var(--color-text-secondary);
+}
+
+.rsd-review-comment {
+  margin: 0;
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+.rsd-review-date {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+}

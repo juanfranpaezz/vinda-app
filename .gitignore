@@ -1,0 +1,170 @@
+# Firebase (secrets — never commit)
+mobile/google-services.json
+mobile/GoogleService-Info.plist
+
+# Backend (Java/Maven)
+backend/target/
+backend/.classpath
+backend/.project
+backend/.settings/
+backend/.idea/
+backend/*.iml
+backend/cp.txt
+
+# Frontend (Node/React)
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+
+# Environment Variables
+.env
+.env.local
+.env.*.local
+backend/src/main/resources/application-local.properties
+
+# Cursor — MCP con API keys (no commitear)
+.cursor/mcp.json
+
+# Claude Code — personal settings y session locks (no commitear)
+.claude/settings.local.json
+.claude/*.lock
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Database
+*.db
+*.sqlite
+
+# Business planning (confidencial)
+.planning/PLAN_DESARROLLO_EMPRESARIAL.md
+.planning/GASTOS_Y_PRESUPUESTO.md
+.planning/CONTENIDO_MARKETING_BORRADOR.md
+.planning/TARJETA_PRESENTACION.md
+
+# E2E Playwright
+e2e/node_modules/
+e2e/playwright-report/
+e2e/test-results/
+e2e/.cache/
+e2e/playwright/.auth/
+e2e/playwright/.smoke-token-cache.json
+artifacts/e2e/
+
+# ===== HACKATHON CLEANUP 2026-04-11 =====
+
+# Internal planning — AI agent context, CEO tasks, strategy (confidential)
+.planning/
+
+# Exception: daily-ai-briefing is real code, not ephemeral planning — track it (CEO 2026-05-06)
+!.planning/daily-ai-briefing/
+!.planning/daily-ai-briefing/**
+# But still keep secrets/state/logs from daily-ai-briefing out of git
+.planning/daily-ai-briefing/.env
+.planning/daily-ai-briefing/state.json
+.planning/daily-ai-briefing/logs/
+.planning/daily-ai-briefing/__pycache__/
+.planning/daily-ai-briefing/*.pyc
+.planning/daily-ai-briefing/*.pyo
+
+# Internal Claude agent configs and memory
+.claude/
+
+# Strategic decisions documents (confidential)
+VINDA_STRATEGIC_DECISIONS.md
+VINDA_USER_PSYCHOLOGY.md
+README_GSD_CURSOR.md
+
+# Test runner artifacts
+test-results/
+artifacts/
+
+# Internal tooling
+count_tokens.py
+
+# JWT tokens and dev API test outputs
+client_tok.txt
+owner_tok.txt
+token_client_a.txt
+token_client_b.txt
+token_owner_a.txt
+token_owner_b.txt
+*_tok.txt
+token_*.txt
+
+# Manual API test batch scripts
+*.bat
+
+# Manual API test outputs (one-off from early dev)
+adv_*.txt
+accept_result.txt
+appointments.txt
+apt_check.txt
+avail.txt
+book_result.txt
+booked_b.txt
+branches.txt
+cancel_req.json
+cancel_result.txt
+cleanup_wl.txt
+del4.txt
+del_wl.txt
+gen_out.txt
+gen_req.json
+gen_res.txt
+login_client.json
+login_owner.json
+my_waitlists.txt
+notif_after.txt
+notif_before.txt
+room_apts.txt
+rooms.txt
+run_tests_notif.bat
+s[0-9].txt
+services.txt
+waitlist_req.json
+waitlist_result.txt
+wl_req.json
+test_output*.txt
+test_login*.json
+test_accept_tutor.json
+test_edit_other_family.json
+test_family_*.json
+test_gen_appointments.json
+test_reminder_config*.json
+test_reminder_invalid.json
+test_wl_*.json
+test_xss_family.json
+smoke-*.json
+
+# Internal docs moved out of tracking
+MANUAL_TESTING_01.md
+MANUAL_TESTING_CHECKLIST.md
+ROADMAP_IMPLEMENTACION_VINDA_V1.0.md
+TEST_PLAN_02.md
+TEST_RESULTS_01.md
+TEST_RESULTS_02.md
+UI_TEST_INSTRUCTIONS.md
+VINDA_STRATEGIC_DECISIONS.md
+VINDA_USER_PSYCHOLOGY.md
+README_GSD_CURSOR.md
+package-lock.json
+protocolos-universales/
+client_b_tok.txt
+

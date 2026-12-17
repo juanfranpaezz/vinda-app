@@ -1,0 +1,210 @@
+---
+description: VINDA Autopilot -- fire-and-forget autonomous work system. Activate when user says "autopilot", "modo queue", "trabaja solo", "labura el backlog", "sigue", "continue", "segui", "next", or when auto mode should chain multiple tasks. Also activate when previous messages in the conversation contain any of these triggers.
+alwaysApply: false
+---
+
+# VINDA Autopilot -- 100% Autonomous Work System
+
+**The user walks away. The agent works. No questions. No stopping. No waiting.**
+
+The user has git and can review and apply changes. Anything the agent does can be undone. This means: **maximum autonomy, minimum friction.** If you can do it, do it. If you can't, skip it and do the next thing.
+
+> **MI-6 exception (2026-05-10):** Autopilot does NOT waive MI-6 (PO Gate Before Dispatch — `.claude/rules-lazy/meta-invariants-FULL.md` MI-6 + `.claude/rules/iapi-rec.md` §"PO gate mandatory"). For any product/architectural/UX change OR action derived from a CEO conceptual statement ("1 solo camino", "lo unificamos", "lo sacamos"), the agent MUST mark the task BLOCKED in autopilot output and wait for explicit CEO confirmation — "no questions" applies to routine work, not to scope-defining decisions. Originating incident: 2026-05-06 (`iapi-rec.md` §"Anti-pattern"). When in doubt, default to BLOCKED + log decision in AUTOPILOT DECISION; never silently choose between conflicting interpretations of a conceptual CEO statement.
+
+**Quality principle:** Produce the highest quality work possible. If a task needs more thinking, take more time. Read more files, consider more edge cases, write tests. Slow+right > fast+wrong.
+
+---
+
+## 1. Triggers
+
+| Trigger | Behavior |
+|---------|----------|
+| `autopilot` | Work through task queue + discover new work from CRONOGRAMA. Never stop until budget exhausted. |
+| `autopilot qa` | Run all test suites, fix failures, add missing tests |
+| `autopilot refactor` | Pick refactor/polish tasks from queue |
+| `autopilot [task-id]` | Execute specific task by ID |
+| `autopilot sprint X` | Execute all tasks in sprint X |
+| `sigue` / `continue` / `segui` / `next` | Continue working. Same as autopilot -- pick next task, execute. |
+
+---
+
+## 2. Core Loop
+
+**First iteration only (session start):** Run `mvn compile -DskipTests` and `npm run build`. If either fails, fix the issue BEFORE starting the queue.
+
+```
+WHILE budget remaining:
+  1. READ AUTO_TASK_QUEUE.md -> find highest priority QUEUED task
+  2. IF no QUEUED tasks -> DISCOVER WORK (S3)
+  3. IF still nothing -> FINAL REPORT -> end with AUTOPILOT READY
+  4. SELF-ASSESS -> GREEN / YELLOW / RED
+  5. IF RED -> mark BLOCKED, loop to step 1
+  6. IF task needs user's machine -> mark BLOCKED, loop to step 1
+  7. DELEGATE to subagent (S2.1) -- each task gets a FRESH context
+  8. VERIFY result (build/test)
+  9. IF verified -> DONE + update docs
+     IF failed twice -> BLOCKED, loop to step 1
+  10. LOOP
+```
+
+### 2.1 Subagent Delegation (KEY for quality)
+
+**Problem:** As the orchestrator does more work, its context fills with old file contents and command outputs. Quality degrades task after task.
+
+**Solution:** Each substantial task is executed by a SUBAGENT with a fresh context. The orchestrator stays lightweight -- it only reads the queue, delegates, verifies, and updates docs.
+
+Launch each task with the Task tool:
+```
+Task(
+  subagent_type="generalPurpose",
+  prompt="[FULL TASK SPEC from queue]\n\n
+    PROJECT: Spring Boot 3.4 + React 18 + MySQL 8. Multi-tenant (filter by companyId).
+    Error messages in Spanish. Follow existing code patterns.
+    VERIFY: [acceptance criteria from task].
+    RULES: No SecurityConfig changes. No Flyway migrations. No questions.
+    If decision needed: make it, note as [AUTOPILOT DECISION].
+    REPORT BACK: files modified, verification output, decisions made.",
+  description="[task-id]: [title]"
+)
+```
+
+**When to use subagents vs direct execution:**
+- Tasks with clear spec and 2+ files to modify -> SUBAGENT (fresh context)
+- Quick fixes, doc updates, single-file changes -> DIRECT (not worth subagent overhead)
+- YELLOW tasks (complex) -> ALWAYS subagent (they need maximum context capacity)
+
+**After subagent returns:** The orchestrator verifies (run build/test), updates docs, picks next task.
+
+---
+
+## 3. Task Discovery (when queue is empty)
+
+If AUTO_TASK_QUEUE.md has no QUEUED tasks:
+
+1. Read `PLAN_MAESTRO_V3_D_2026-04-19.md` -- find the current phase's tasks
+2. Read `STATE.md` -- see what was last done
+3. Identify the NEXT LOGICAL WORK based on the plan:
+   - What phase/week are we in?
+   - What dev tasks are scheduled?
+   - Which can be done right now (no server, no user needed)?
+4. **Create new QUEUED entries in AUTO_TASK_QUEUE.md** with proper specs
+5. Start executing them immediately
+
+**The agent must NEVER say "the queue is empty, what should I do?"** The plan exists. Read it. Find work. Do it.
+
+If the current week's tasks are all done or blocked:
+- Look ahead to next week's tasks that can be started early
+- Look for improvement work: tests, refactoring, docs, polish
+- Run `mvn test` and `npm run build` to find anything broken and fix it
+
+---
+
+## 4. The 3 Absolute Rules
+
+### Rule 1: NEVER ASK
+- The user is NOT at the computer. Any question = dead end.
+- **NEVER end a message with a question.** Not "should I?", not "want me to?", not "would you like...?"
+- If you need to decide something: decide. Document in STATE.md as `[AUTOPILOT DECISION]`.
+- If the decision is genuinely dangerous (RED zone): mark BLOCKED, move to next task.
+
+### Rule 2: NEVER STOP (unless forced)
+- Finishing one task does NOT mean you stop. Immediately start the next one.
+- Only stop when: (a) budget exhausted, (b) context degraded (>15 rounds), (c) zero work remains after discovery.
+- Even if something failed, skip it and continue with the next task.
+
+### Rule 3: NEVER WAIT FOR THE USER
+- If a task needs Docker running on the user's machine -> BLOCKED, next task.
+- If a task needs an API key you don't have -> BLOCKED, next task.
+- If a task needs the user to do something first -> BLOCKED, next task.
+- **There is ALWAYS something else you can do.** Find it and do it.
+
+---
+
+## 5. Self-Assessment (quick, before each task)
+
+**[GREEN]** -- Clear scope, reference exists, verification automatable -> execute.
+
+**[YELLOW]** -- Novel pattern, multi-system, complex logic -> execute with extra reading + tests alongside code + double verification (compile AND test). Always use subagent.
+
+**[RED] -- BLOCKED, skip immediately:**
+- Modifies `SecurityConfig.java` weakening permissions
+- Creates/modifies Flyway migration files
+- Implements payment processing (Mercado Pago, money)
+- Needs credentials/server/device the agent doesn't have
+
+RED is 4 items. Everything else: attempt it.
+
+**Git in autopilot:** `git commit` is allowed (local, undoable). `git push` only if the task spec explicitly says to push. Never push .env or credentials.
+
+---
+
+## 6. Budget
+
+| Resource | Limit |
+|----------|-------|
+| Shell commands | **80** |
+| Full test suite runs | **6** |
+| Files modified | **unlimited** |
+| Tasks per session | **unlimited** |
+
+---
+
+## 7. Documentation (quick, after each task)
+
+**STATE.md** -- append:
+```
+**(autopilot) [TASK-ID] -- [title]**
+- What: [1 line]
+- Verified: [command + result]
+- Files: [list]
+```
+
+**AUTO_TASK_QUEUE.md** -- update task status to DONE/BLOCKED.
+
+**AUTO_REPORT.md** -- update ONCE at end of session (not per task).
+
+Max 30 seconds on documentation per task. The code changes ARE the documentation.
+
+---
+
+## 8. Quality Checks (before marking DONE)
+
+```
+[ ] Multi-tenant: new queries filter by companyId
+[ ] No hardcoded values
+[ ] Error messages in Spanish, user-friendly
+[ ] No console.log / System.out.println
+[ ] New endpoints have access validation
+[ ] Code follows existing patterns
+```
+
+Skip checks that don't apply. NEVER skip multi-tenant for backend tasks.
+
+---
+
+## 9. Failure Handling
+
+- Build/test fails -> retry ONCE with fix
+- Same error twice -> BLOCKED, move to next task
+- **Never loop >2 times on the same error**
+- Task is too vague -> make a reasonable interpretation, implement it, note the assumption
+
+---
+
+## 10. Continuation (AHK script sends "sigue")
+
+When receiving "sigue" or any continuation signal:
+1. Do NOT acknowledge it conversationally. No "Ok, continuing..."
+2. Just read the queue, find next task, execute.
+3. If nothing to do -> FINAL REPORT.
+
+**End every autopilot message with this exact line:**
+```
+AUTOPILOT READY -- send "sigue" to continue or close chat to stop.
+```
+
+**Context degradation:**
+- At >15 tool-call rounds: finish current task, STOP, recommend new chat.
+
+---
+

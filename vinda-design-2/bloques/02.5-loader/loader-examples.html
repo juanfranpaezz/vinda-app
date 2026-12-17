@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Logo / Loader · Ejemplos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+  <style>
+    /* ────────────────────────────────────────────────────────────────────
+       Estética escritorio (tokens.css canónicos):
+         body bg     = var(--color-primary) = #0f3a5a (igual que outline → "agujerea")
+         paneles     = var(--color-bg-card) translúcido + border var(--color-border-strong)
+         radius      = var(--radius-xl) modales / var(--radius-lg) cards internas
+         tipografía  = Inter, escala compacta Notion/Linear del escritorio
+         labels      = uppercase var(--text-xs) tracking 0.12em color text-dim
+         captions    = var(--text-sm) line-height snug color text-muted
+
+       Loader: mismo preset CEO en TODAS las variantes (strokeV=36, strokeOrbit=36,
+       vAngle=57°, orbitYOffset=-100, scale=0.96, outlineV=outlineOrbit=13,
+       depth via JS rAF replicando VindaOrbitLoaderV3.jsx).
+
+       Cambios por variante:
+       1) Flotación PROPORCIONAL al tamaño (custom property --float-amp):
+          XL 234px → 15px (preset CEO original)
+          MD 128px → 8px (~ proporcional)
+          SM 80px  → 5px
+          XS 48px  → 3px
+       2) Dot ligeramente más grande en variantes chicas para mantener visibilidad,
+          pero diferencias SUTILES — a menor escala los detalles se notan más:
+          XL r=41 (preset CEO)
+          MD r=45
+          SM r=50
+          XS r=55
+       ──────────────────────────────────────────────────────────────────── */
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; min-height: 100%; }
+    body {
+      background: var(--color-bg, #081323);
+      font-family: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+      font-feature-settings: 'cv11', 'ss03', 'ss01';
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      color: var(--color-text, #e8edf3);
+      padding: var(--space-12, 48px) var(--space-8, 32px) var(--space-16, 64px);
+      min-height: 100vh;
+    }
+
+    /* Iluminación sutil estilo escritorio — radial sky muy tenue desde arriba */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 0%, rgba(14, 165, 233, 0.08), transparent 60%),
+        radial-gradient(ellipse 55% 45% at 50% 100%, rgba(223, 186, 101, 0.04), transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page-header {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto var(--space-12, 48px);
+    }
+    .page-header h1 {
+      font-size: var(--text-2xl, 24px);
+      font-weight: var(--weight-bold, 700);
+      letter-spacing: -0.02em;
+      line-height: var(--leading-tight, 1.25);
+      margin-bottom: var(--space-3, 12px);
+      color: var(--color-text, #e8edf3);
+    }
+    .page-header p {
+      font-size: var(--text-base, 13px);
+      color: var(--color-text-muted, rgba(232, 237, 243, 0.62));
+      line-height: var(--leading-normal, 1.55);
+    }
+
+    .examples-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-6, 24px);
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    @media (max-width: 720px) {
+      .examples-grid { grid-template-columns: 1fr; }
+    }
+
+    .example-panel {
+      background: var(--grad-surface, linear-gradient(180deg, rgba(20, 36, 58, 0.72) 0%, rgba(15, 28, 48, 0.42) 100%));
+      border: 1px solid var(--color-border, rgba(232, 237, 243, 0.08));
+      border-radius: var(--radius-lg, 12px);
+      padding: var(--space-8, 32px) var(--space-6, 24px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-5, 20px);
+      min-height: 360px;
+      justify-content: space-between;
+      backdrop-filter: blur(12px);
+      box-shadow:
+        var(--inner-highlight, inset 0 1px 0 rgba(255, 255, 255, 0.06)),
+        var(--shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.5));
+      overflow: hidden;
+    }
+
+    .example-label {
+      font-size: var(--text-xs, 11px);
+      font-weight: var(--weight-bold, 700);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-text-dim, rgba(232, 237, 243, 0.42));
+    }
+
+    .example-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 220px;
+    }
+
+    .example-caption {
+      font-size: var(--text-sm, 12px);
+      color: var(--color-text-muted, rgba(232, 237, 243, 0.62));
+      text-align: center;
+      line-height: var(--leading-snug, 1.4);
+    }
+
+    /* Flotación sinusoidal con amplitude proporcional por variante (custom property)
+       Math.sin(progress * 2π) aproximado con 16 keyframes — multiplicador exacto */
+    @keyframes vinda-float {
+      0%      { transform: translateY(0); }
+      6.25%   { transform: translateY(calc(var(--float-amp, 15px) * -0.383)); }
+      12.5%   { transform: translateY(calc(var(--float-amp, 15px) * -0.707)); }
+      18.75%  { transform: translateY(calc(var(--float-amp, 15px) * -0.924)); }
+      25%     { transform: translateY(calc(var(--float-amp, 15px) * -1)); }
+      31.25%  { transform: translateY(calc(var(--float-amp, 15px) * -0.924)); }
+      37.5%   { transform: translateY(calc(var(--float-amp, 15px) * -0.707)); }
+      43.75%  { transform: translateY(calc(var(--float-amp, 15px) * -0.383)); }
+      50%     { transform: translateY(0); }
+      56.25%  { transform: translateY(calc(var(--float-amp, 15px) * 0.383)); }
+      62.5%   { transform: translateY(calc(var(--float-amp, 15px) * 0.707)); }
+      68.75%  { transform: translateY(calc(var(--float-amp, 15px) * 0.924)); }
+      75%     { transform: translateY(calc(var(--float-amp, 15px) * 1)); }
+      81.25%  { transform: translateY(calc(var(--float-amp, 15px) * 0.924)); }
+      87.5%   { transform: translateY(calc(var(--float-amp, 15px) * 0.707)); }
+      93.75%  { transform: translateY(calc(var(--float-amp, 15px) * 0.383)); }
+      100%    { transform: translateY(0); }
+    }
+
+    .vinda-logo {
+      color: var(--color-text, #ffffff);
+      animation: vinda-float 2.5s linear infinite;
+    }
+    .vinda-logo svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+    /* Tamaños + amplitude de flotación proporcional por variante */
+    .vinda-logo--xl { width: 234px; height: 234px; --float-amp: 15px; }
+    .vinda-logo--md { width: 128px; height: 128px; --float-amp: 8px; }
+    .vinda-logo--sm { width: 80px;  height: 80px;  --float-amp: 5px; }
+    .vinda-logo--xs { width: 48px;  height: 48px;  --float-amp: 3px; }
+
+    /* Card contexto post-fetch */
+    .ctx-card {
+      width: 100%;
+      max-width: 280px;
+      background: var(--color-bg-input, rgba(15, 28, 48, 0.7));
+      border: 1px solid var(--color-border, rgba(232, 237, 243, 0.08));
+      border-radius: var(--radius-lg, 12px);
+      padding: var(--space-6, 24px) var(--space-4, 16px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-3, 12px);
+    }
+    .ctx-card-title {
+      font-size: var(--text-sm, 12px);
+      color: var(--color-text-muted, rgba(232, 237, 243, 0.62));
+    }
+
+    /* Inline contexto texto */
+    .ctx-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-3, 12px);
+      font-size: var(--text-md, 14px);
+      color: var(--color-text, #e8edf3);
+    }
+
+    /* Cajita branded (referencia: auth-card-header sección 15 / Crear cuenta del p1 diseño)
+       Gradient sky→navy con sky glow + inner highlight. El logo va centrado dentro. */
+    .vinda-logo-box {
+      width: 72px;
+      height: 72px;
+      border-radius: var(--radius-md, 8px);
+      background: linear-gradient(135deg, var(--color-accent, #0ea5e9) 0%, var(--color-primary, #0f3a5a) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 4px 14px rgba(14, 165, 233, 0.30);
+    }
+    .vinda-logo-box .vinda-logo--box {
+      width: 40px;
+      height: 40px;
+      color: #ffffff;
+      --float-amp: 3px;
+      animation: vinda-float 2.5s linear infinite;
+    }
+  </style>
+</head>
+<body>
+
+<header class="page-header">
+  <h1>VINDA · Logo / Loader · Ejemplos</h1>
+  <p>El mismo preset aplicado en distintos contextos. Los parámetros del SVG son idénticos en todas las variantes. La amplitude de flotación y el dotRadius se ajustan al tamaño visual para mantener la sensación correcta de movimiento y la visibilidad del dot.</p>
+</header>
+
+<div class="examples-grid">
+
+  <!-- ════════════ XL · Splash 234px ════════════ -->
+  <div class="example-panel">
+    <div class="example-label">XL · Splash · 234px · float 15</div>
+    <div class="example-stage">
+      <div class="vinda-logo vinda-logo--xl" aria-label="Cargando">
+        <svg viewBox="-188 -188 1376 1376" aria-hidden="true">
+          <defs>
+            <clipPath id="clipFrontXL">
+              <rect x="-1000" y="430" width="3000" height="2000"/>
+            </clipPath>
+          </defs>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round"/>
+          <circle id="dotBackXL" cx="934" cy="430" r="41" fill="currentColor" style="opacity:1;"/>
+          <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontXL)"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontXL)"/>
+          <circle id="dotFrontXL" cx="934" cy="430" r="41" fill="currentColor" style="opacity:0;"/>
+        </svg>
+      </div>
+    </div>
+    <p class="example-caption">Pantalla de carga inicial al ingresar a la app o transición pesada (post-fetch del wizard de IA).</p>
+  </div>
+
+  <!-- ════════════ MD · Hero / Auth 128px ════════════ -->
+  <div class="example-panel">
+    <div class="example-label">MD · Hero / Auth · 128px · float 8 · dot 45</div>
+    <div class="example-stage">
+      <div class="vinda-logo vinda-logo--md" aria-label="Cargando">
+        <svg viewBox="-188 -188 1376 1376" aria-hidden="true">
+          <defs>
+            <clipPath id="clipFrontMd">
+              <rect x="-1000" y="430" width="3000" height="2000"/>
+            </clipPath>
+          </defs>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round"/>
+          <circle id="dotBackMd" cx="934" cy="430" r="45" fill="currentColor" style="opacity:1;"/>
+          <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontMd)"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontMd)"/>
+          <circle id="dotFrontMd" cx="934" cy="430" r="45" fill="currentColor" style="opacity:0;"/>
+        </svg>
+      </div>
+    </div>
+    <p class="example-caption">Hero de la landing o card de autenticación (login, registro, recupero de contraseña).</p>
+  </div>
+
+  <!-- ════════════ SM · Card Post-Fetch 80px ════════════ -->
+  <div class="example-panel">
+    <div class="example-label">SM · Card Post-Fetch · 80px · float 5 · dot 50</div>
+    <div class="example-stage">
+      <div class="ctx-card">
+        <div class="vinda-logo vinda-logo--sm" aria-label="Cargando">
+          <svg viewBox="-188 -188 1376 1376" aria-hidden="true">
+            <defs>
+              <clipPath id="clipFrontSm">
+                <rect x="-1000" y="430" width="3000" height="2000"/>
+              </clipPath>
+            </defs>
+            <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round"/>
+            <circle id="dotBackSm" cx="934" cy="430" r="50" fill="currentColor" style="opacity:1;"/>
+            <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontSm)"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontSm)"/>
+            <circle id="dotFrontSm" cx="934" cy="430" r="50" fill="currentColor" style="opacity:0;"/>
+          </svg>
+        </div>
+        <div class="ctx-card-title">Cargando turnos…</div>
+      </div>
+    </div>
+    <p class="example-caption">Dentro de una card mientras se hace fetch de datos. Reemplaza el skeleton cuando el contenido es central.</p>
+  </div>
+
+  <!-- ════════════ XS · Inline 48px ════════════ -->
+  <div class="example-panel">
+    <div class="example-label">XS · Inline con texto · 48px · float 3 · dot 55</div>
+    <div class="example-stage">
+      <div class="ctx-inline">
+        <div class="vinda-logo vinda-logo--xs" aria-label="Cargando">
+          <svg viewBox="-188 -188 1376 1376" aria-hidden="true">
+            <defs>
+              <clipPath id="clipFrontXs">
+                <rect x="-1000" y="430" width="3000" height="2000"/>
+              </clipPath>
+            </defs>
+            <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round"/>
+            <circle id="dotBackXs" cx="934" cy="430" r="55" fill="currentColor" style="opacity:1;"/>
+            <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontXs)"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontXs)"/>
+            <circle id="dotFrontXs" cx="934" cy="430" r="55" fill="currentColor" style="opacity:0;"/>
+          </svg>
+        </div>
+        <span>Procesando reserva…</span>
+      </div>
+    </div>
+    <p class="example-caption">Al lado de un texto explicativo cuando una acción está en curso (post-submit, redirección, etc).</p>
+  </div>
+
+  <!-- ════════════ BRANDED · Cajita gradient sky→navy 72px ════════════ -->
+  <!-- Referencia: auth-card-header sección 15 (Crear cuenta) del p1 diseño.
+       Cajita 72px con gradient + sky glow + inner highlight. Logo 40px adentro
+       con flotación proporcional. Útil para auth cards, modales, headers de pricing. -->
+  <div class="example-panel">
+    <div class="example-label">Branded · Cajita gradient · 72px · logo 40px · float 3 · dot 41</div>
+    <div class="example-stage">
+      <div class="vinda-logo-box" aria-label="Cargando">
+        <div class="vinda-logo vinda-logo--box">
+          <svg viewBox="-188 -188 1376 1376" aria-hidden="true">
+            <defs>
+              <clipPath id="clipFrontBox">
+                <rect x="-1000" y="430" width="3000" height="2000"/>
+              </clipPath>
+            </defs>
+            <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round"/>
+            <circle id="dotBackBox" cx="934" cy="430" r="41" fill="currentColor" style="opacity:1;"/>
+            <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontBox)"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontBox)"/>
+            <circle id="dotFrontBox" cx="934" cy="430" r="41" fill="currentColor" style="opacity:0;"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <p class="example-caption">Logo dentro de cajita con gradient sky→navy + glow. Para auth cards (registro, login), modales destacados, header de pricing.</p>
+  </div>
+
+</div>
+
+<!--
+  ENTREGA · 2026-05-15 (v2 — feedback CEO)
+  Cambios:
+    1. Flotación proporcional al tamaño (var --float-amp por variante: 15/8/5/3).
+    2. dotRadius aumentado en variantes chicas para mantener visibilidad:
+       XL=41 (preset CEO original), MD=55, SM=80, XS=110.
+    3. Estética escritorio aplicada: tokens.css linkeado, tipografía Inter compacta,
+       paneles con bg-card translúcida + border-strong + radius-xl + backdrop-filter,
+       body::before con bg-illum sutil (radial sky + warm).
+  Preset técnico interno: idéntico a loader-splash.html validado por CEO.
+-->
+
+<script>
+/*
+  Anima los 4 pares de dots con depth real (réplica fiel del JSX).
+  speed=2.3, cx=500, cy=430, rx=434, ry=111, transitionBand=0.15
+  Los radios visibles de cada dot ya están en el atributo r del SVG (no se anima).
+*/
+(function () {
+  const cx = 500, cy = 430, rx = 434, ry = 111;
+  const speedSec = 2.3;
+  const transitionBand = 0.15;
+
+  const pairs = [
+    { back: document.getElementById('dotBackXL'),  front: document.getElementById('dotFrontXL')  },
+    { back: document.getElementById('dotBackMd'),  front: document.getElementById('dotFrontMd')  },
+    { back: document.getElementById('dotBackSm'),  front: document.getElementById('dotFrontSm')  },
+    { back: document.getElementById('dotBackXs'),  front: document.getElementById('dotFrontXs')  },
+    { back: document.getElementById('dotBackBox'), front: document.getElementById('dotFrontBox') },
+  ].filter(p => p.back && p.front);
+
+  if (pairs.length === 0) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  let startTime = null;
+
+  function step(timestamp) {
+    if (startTime === null) startTime = timestamp;
+    const elapsed = timestamp - startTime;
+    const progress = (elapsed / (speedSec * 1000)) % 1;
+    const t = progress * Math.PI * 2;
+    const x = cx + rx * Math.cos(t);
+    const y = cy + ry * Math.sin(t);
+    const z = Math.sin(t);
+
+    for (const { back, front } of pairs) {
+      if (z < -transitionBand) {
+        back.setAttribute('cx', x);
+        back.setAttribute('cy', y);
+        back.style.opacity = '1';
+        front.style.opacity = '0';
+      } else if (z > transitionBand) {
+        front.setAttribute('cx', x);
+        front.setAttribute('cy', y);
+        front.style.opacity = '1';
+        back.style.opacity = '0';
+      } else {
+        const normalizedZ = (z + transitionBand) / (2 * transitionBand);
+        back.setAttribute('cx', x);
+        back.setAttribute('cy', y);
+        front.setAttribute('cx', x);
+        front.setAttribute('cy', y);
+        back.style.opacity = String(1 - normalizedZ);
+        front.style.opacity = String(normalizedZ);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  requestAnimationFrame(step);
+})();
+</script>
+
+</body>
+</html>

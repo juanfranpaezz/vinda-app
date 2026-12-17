@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<!--
+  ═══════════════════════════════════════════════════════════════════════════
+  BLOQUE 10 auxiliares · vinda-design-2 · 2026-05-17
+  cookies-policy.html — Política de Cookies
+  ═══════════════════════════════════════════════════════════════════════════
+  Layout: idéntico al privacy-policy y terms-of-service.
+  Feature adicional: tabla de cookies categorizada (esencial / preferencias /
+  analítica / marketing) — el brief lo pide explícitamente.
+  ═══════════════════════════════════════════════════════════════════════════
+-->
+<html lang="es-AR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Política de Cookies — VINDA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+<link rel="stylesheet" href="../../anexos/tokens.css">
+
+<style>
+/* ════════════════════════════════════════════════════════════════════════
+   BASE (idéntico al resto de páginas legales)
+   ════════════════════════════════════════════════════════════════════════ */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: var(--color-accent); text-decoration: none; transition: opacity var(--transition-fast); }
+a:hover { opacity: 0.8; }
+
+.topbar {
+  position: sticky; top: 0;
+  height: var(--topbar-h);
+  background: var(--color-bg-overlay);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--space-6);
+  z-index: var(--z-sticky);
+}
+.topbar-brand { display: flex; align-items: center; gap: var(--space-2); text-decoration: none; color: var(--color-text); }
+.topbar-logo { width: 28px; height: 28px; color: var(--color-accent); }
+.topbar-logo svg { width: 100%; height: 100%; }
+.topbar-name { font-size: var(--text-md); font-weight: var(--weight-semibold); letter-spacing: 0.06em; text-transform: uppercase; }
+.topbar-back {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: 0 var(--space-4); height: var(--row-md);
+  color: var(--color-text-muted); font-size: var(--text-sm); font-weight: var(--weight-medium);
+  border-radius: var(--radius-md); border: 1px solid var(--color-border-strong);
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+.topbar-back:hover { color: var(--color-text); border-color: var(--color-border-hover); opacity: 1; }
+
+.legal-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  max-width: 1100px; margin: 0 auto; width: 100%;
+  padding: var(--space-10) var(--space-6); gap: var(--space-10); align-items: start;
+}
+
+.legal-toc {
+  position: sticky; top: calc(var(--topbar-h) + var(--space-6));
+  background: var(--color-bg-card); border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg); padding: var(--space-4); backdrop-filter: blur(8px);
+}
+.toc-title { font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--color-text-dim); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: var(--space-3); }
+.toc-list { display: flex; flex-direction: column; gap: 2px; }
+.toc-list a { display: block; padding: var(--space-1) var(--space-3); font-size: var(--text-sm); color: var(--color-text-muted); border-radius: var(--radius-sm); transition: color var(--transition-fast), background var(--transition-fast); line-height: var(--leading-snug); }
+.toc-list a:hover { color: var(--color-text); background: var(--color-bg-hover); opacity: 1; }
+.toc-list a.active { color: var(--color-accent); background: var(--color-accent-soft); }
+.legal-links-footer { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--color-border); display: flex; flex-direction: column; gap: var(--space-1); }
+.legal-links-footer a { font-size: var(--text-xs); color: var(--color-text-dim); padding: 2px 0; }
+.legal-links-footer a:hover { color: var(--color-accent); opacity: 1; }
+
+.legal-content { min-width: 0; }
+.legal-header { margin-bottom: var(--space-8); padding-bottom: var(--space-6); border-bottom: 1px solid var(--color-border); }
+.legal-eyebrow { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--color-accent); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: var(--space-3); }
+.legal-title { font-size: var(--text-3xl); font-weight: var(--weight-bold); color: var(--color-text); line-height: var(--leading-tight); margin-bottom: var(--space-3); }
+.legal-meta { font-size: var(--text-sm); color: var(--color-text-dim); }
+.legal-meta span + span::before { content: ' · '; }
+
+.legal-section { margin-bottom: var(--space-10); scroll-margin-top: calc(var(--topbar-h) + var(--space-6)); }
+.legal-section-title { font-size: var(--text-xl); font-weight: var(--weight-semibold); color: var(--color-text); margin-bottom: var(--space-4); display: flex; align-items: center; gap: var(--space-2); }
+.legal-section-title svg { width: 18px; height: 18px; color: var(--color-accent); flex-shrink: 0; }
+.legal-section p { font-size: var(--text-base); color: var(--color-text-muted); line-height: var(--leading-normal); margin-bottom: var(--space-3); }
+.legal-section p:last-child { margin-bottom: 0; }
+.legal-section h3 { font-size: var(--text-md); font-weight: var(--weight-semibold); color: var(--color-text); margin-bottom: var(--space-2); margin-top: var(--space-5); }
+
+.legal-list { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-3) 0; }
+.legal-list li { display: flex; align-items: flex-start; gap: var(--space-2); font-size: var(--text-base); color: var(--color-text-muted); line-height: var(--leading-snug); }
+.legal-list li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--color-accent); flex-shrink: 0; margin-top: 6px; }
+
+.legal-note { padding: var(--space-4); background: var(--color-info-bg); border: 1px solid var(--color-info-border); border-radius: var(--radius-lg); display: flex; gap: var(--space-3); margin: var(--space-4) 0; }
+.legal-note-icon { color: var(--color-info); flex-shrink: 0; margin-top: 2px; }
+.legal-note-icon svg { width: 16px; height: 16px; }
+.legal-note p { font-size: var(--text-sm); color: var(--color-text-muted); margin: 0 !important; line-height: var(--leading-snug); }
+
+.legal-fill { color: var(--color-warning); background: var(--color-warning-bg); border-radius: var(--radius-xs); padding: 1px var(--space-1); font-size: 0.95em; font-style: italic; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   TABLA DE COOKIES — categoría + nombre + propósito + duración
+   ════════════════════════════════════════════════════════════════════════ */
+/* [R-46] La tabla de cookies está overflowed en `overflow-x: auto` para
+   no romper el layout en pantallas menores de 1100px — el contenedor
+   scrollea horizontalmente antes de que el texto colapse. */
+.cookie-table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  margin: var(--space-4) 0;
+}
+
+.cookie-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  min-width: 600px; /* evita que la tabla colapsa feo en mobile */
+}
+
+.cookie-table thead tr {
+  background: var(--color-bg-card);
+}
+
+.cookie-table th {
+  text-align: left;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--color-border-strong);
+  white-space: nowrap;
+}
+
+.cookie-table td {
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+  line-height: var(--leading-snug);
+}
+.cookie-table tr:last-child td { border-bottom: none; }
+.cookie-table tr:hover td { background: var(--color-bg-hover); }
+
+/* Badge de categoría — diferencia visual por tipo de cookie */
+.cookie-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+/* [R-46] Los 4 colores de badges usan tokens semánticos disponibles:
+   esencial → success (no se puede rechazar = "todo bien"); preferencias → accent;
+   analítica → info; marketing → warning (más sensible que analítica). */
+.cookie-badge-esencial  { background: var(--color-success-bg);  color: var(--color-success);  border: 1px solid var(--color-success-border); }
+.cookie-badge-pref      { background: var(--color-accent-soft); color: var(--color-accent);   border: 1px solid rgba(14,165,233,0.25); }
+.cookie-badge-analitica { background: var(--color-info-bg);     color: var(--color-info);     border: 1px solid var(--color-info-border); }
+.cookie-badge-marketing { background: var(--color-warning-bg);  color: var(--color-warning);  border: 1px solid var(--color-warning-border); }
+
+/* Footer */
+.footer-institutional { background: var(--color-bg-elevated); border-top: 1px solid var(--color-border); padding: var(--space-10) var(--space-6) 0; }
+.footer-main { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: var(--space-8); padding-bottom: var(--space-8); }
+.footer-brand-row { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
+.footer-logo { width: 28px; height: 28px; color: var(--color-accent); }
+.footer-logo svg { width: 100%; height: 100%; }
+.footer-brand-name { font-size: var(--text-md); font-weight: var(--weight-semibold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text); }
+.footer-tagline { font-size: var(--text-sm); color: var(--color-text-dim); line-height: var(--leading-snug); max-width: 240px; }
+.footer-col-title { font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--color-text-dim); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: var(--space-3); }
+.footer-col ul { display: flex; flex-direction: column; gap: var(--space-2); }
+.footer-col ul li a { font-size: var(--text-sm); color: var(--color-text-muted); transition: color var(--transition-fast); }
+.footer-col ul li a:hover { color: var(--color-text); opacity: 1; }
+.footer-bottom { max-width: 1200px; margin: 0 auto; padding: var(--space-4) 0; border-top: 1px solid var(--color-border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); }
+.footer-bottom-left { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; font-size: var(--text-xs); color: var(--color-text-dim); }
+.legal-placeholder { color: var(--color-text-disabled); font-style: italic; }
+.footer-bottom-right { display: flex; align-items: center; gap: var(--space-3); }
+.footer-trust-badge { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-xs); color: var(--color-text-dim); transition: color var(--transition-fast); }
+.footer-trust-badge:hover { color: var(--color-text-muted); opacity: 1; }
+.footer-trust-badge svg { width: 12px; height: 12px; }
+.footer-social { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-4); }
+.footer-social a { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); color: var(--color-text-dim); border: 1px solid var(--color-border); transition: color var(--transition-fast), border-color var(--transition-fast); }
+.footer-social a:hover { color: var(--color-accent); border-color: var(--color-border-focus); opacity: 1; }
+.footer-social a svg { width: 13px; height: 13px; }
+</style>
+</head>
+
+<body>
+<a href="#main-content" class="sr-only" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">Ir al contenido principal</a>
+
+<header class="topbar" role="banner">
+  <a href="/" class="topbar-brand" aria-label="VINDA — Inicio">
+    <div class="topbar-logo">
+      <!-- SVG canónico V2 — CEO-locked 2026-05-15 · viewBox=-114 -114 1228 1228 · cy=430 · strokeV=36 -->
+      <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+        <defs>
+          <clipPath id="clipFrontTopbarCK">
+            <rect x="-1000" y="430" width="3000" height="2000"/>
+          </clipPath>
+        </defs>
+        <path d="M 188.2 180 L 500 720 L 811.8 180"
+          fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+          stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+        <ellipse cx="500" cy="430" rx="434" ry="111"
+          fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+        <ellipse cx="500" cy="430" rx="434" ry="111"
+          fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+        <path d="M 188.2 180 L 500 720 L 811.8 180"
+          fill="none" stroke="currentColor" stroke-width="36"
+          stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="500" cy="430" rx="434" ry="111"
+          fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+          stroke-linecap="round" clip-path="url(#clipFrontTopbarCK)"/>
+        <ellipse cx="500" cy="430" rx="434" ry="111"
+          fill="none" stroke="currentColor" stroke-width="36"
+          stroke-linecap="round" clip-path="url(#clipFrontTopbarCK)"/>
+      </svg>
+    </div>
+    <span class="topbar-name">VINDA</span>
+  </a>
+  <a href="/" class="topbar-back">
+    <i data-lucide="arrow-left" aria-hidden="true"></i>
+    Volver al inicio
+  </a>
+</header>
+
+<main id="main-content" role="main">
+<div class="legal-layout">
+
+  <nav class="legal-toc" aria-label="Tabla de contenidos">
+    <div class="toc-title">En esta página</div>
+    <div class="toc-list">
+      <a href="#que-son">¿Qué son las cookies?</a>
+      <a href="#cuales-usamos">Cookies que usamos</a>
+      <a href="#tabla-cookies">Tabla completa</a>
+      <a href="#gestionar">Cómo gestionarlas</a>
+      <a href="#terceros">Cookies de terceros</a>
+      <a href="#cambios-cookies">Cambios</a>
+      <a href="#contacto-cookies">Contacto</a>
+    </div>
+    <div class="legal-links-footer">
+      <a href="privacy-policy.html">Política de privacidad</a>
+      <a href="terms-of-service.html">Términos y condiciones</a>
+    </div>
+  </nav>
+
+  <article class="legal-content">
+
+    <header class="legal-header">
+      <div class="legal-eyebrow">
+        <i data-lucide="cookie" aria-hidden="true"></i>
+        Documento legal
+      </div>
+      <h1 class="legal-title">Política de Cookies</h1>
+      <div class="legal-meta">
+        <span>Versión 1.0</span>
+        <span>Última actualización: <span class="legal-fill">[fecha pendiente]</span></span>
+        <span>Vigente desde: <span class="legal-fill">[fecha pendiente]</span></span>
+      </div>
+    </header>
+
+    <div class="legal-note">
+      <div class="legal-note-icon"><i data-lucide="info" aria-hidden="true"></i></div>
+      <p>Este es un documento de referencia visual con texto plausible en castellano. El texto legal definitivo será redactado con asesoramiento profesional antes del lanzamiento público de VINDA.</p>
+    </div>
+
+    <section class="legal-section" id="que-son">
+      <h2 class="legal-section-title">
+        <i data-lucide="help-circle" aria-hidden="true"></i>
+        ¿Qué son las cookies?
+      </h2>
+      <p>Las cookies son pequeños archivos de texto que se guardan en tu dispositivo cuando visitás un sitio web. Sirven para que el sitio recuerde tus preferencias, mantener tu sesión activa y entender cómo usás el servicio.</p>
+      <p>VINDA usa cookies propias (que nosotros instalamos) y cookies de terceros (instaladas por proveedores externos que usamos para el funcionamiento del servicio).</p>
+    </section>
+
+    <section class="legal-section" id="cuales-usamos">
+      <h2 class="legal-section-title">
+        <i data-lucide="layers" aria-hidden="true"></i>
+        Categorías de cookies que usamos
+      </h2>
+      <p>Organizamos las cookies en 4 categorías según su propósito:</p>
+
+      <h3>
+        <span class="cookie-badge cookie-badge-esencial" aria-label="Categoría: Esenciales">
+          <i data-lucide="shield-check" aria-hidden="true" style="width:10px;height:10px;"></i>
+          Esenciales
+        </span>
+      </h3>
+      <p>Necesarias para que la plataforma funcione. Sin ellas no podés iniciar sesión, completar pagos ni acceder a tu cuenta. No se pueden desactivar.</p>
+
+      <h3>
+        <span class="cookie-badge cookie-badge-pref" aria-label="Categoría: Preferencias">
+          <i data-lucide="settings" aria-hidden="true" style="width:10px;height:10px;"></i>
+          Preferencias
+        </span>
+      </h3>
+      <p>Recuerdan tus elecciones: idioma, tema dark/light, configuración de notificaciones. Sin estas cookies, tendrías que re-configurar tus preferencias cada vez que entrás.</p>
+
+      <h3>
+        <span class="cookie-badge cookie-badge-analitica" aria-label="Categoría: Analítica">
+          <i data-lucide="bar-chart-2" aria-hidden="true" style="width:10px;height:10px;"></i>
+          Analítica
+        </span>
+      </h3>
+      <p>Nos ayudan a entender cómo navegás la plataforma: qué páginas visitás, cuánto tiempo pasás en cada sección, dónde encontrás dificultades. Esta información la usamos para mejorar VINDA. Los datos son anónimos o pseudoanónimos.</p>
+
+      <h3>
+        <span class="cookie-badge cookie-badge-marketing" aria-label="Categoría: Marketing">
+          <i data-lucide="megaphone" aria-hidden="true" style="width:10px;height:10px;"></i>
+          Marketing
+        </span>
+      </h3>
+      <p>Usadas para mostrar publicidad relevante y medir la efectividad de campañas. Son las más invasivas; podés desactivarlas sin que eso afecte el funcionamiento de VINDA.</p>
+    </section>
+
+    <section class="legal-section" id="tabla-cookies">
+      <h2 class="legal-section-title">
+        <i data-lucide="table" aria-hidden="true"></i>
+        Tabla completa de cookies
+      </h2>
+      <p>A continuación listamos las cookies principales. La lista puede no estar completa: las cookies de terceros pueden cambiar sin aviso.</p>
+
+      <div class="cookie-table-wrap">
+        <table class="cookie-table">
+          <thead>
+            <tr>
+              <th>Categoría</th>
+              <th>Nombre</th>
+              <th>Propósito</th>
+              <th>Duración</th>
+              <th>Origen</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Esenciales -->
+            <tr>
+              <td><span class="cookie-badge cookie-badge-esencial">Esencial</span></td>
+              <td><code>vinda_session</code></td>
+              <td>Mantiene tu sesión activa y autenticada</td>
+              <td>Sesión</td>
+              <td>VINDA (propio)</td>
+            </tr>
+            <tr>
+              <td><span class="cookie-badge cookie-badge-esencial">Esencial</span></td>
+              <td><code>csrf_token</code></td>
+              <td>Previene ataques de falsificación de solicitudes entre sitios</td>
+              <td>Sesión</td>
+              <td>VINDA (propio)</td>
+            </tr>
+            <tr>
+              <td><span class="cookie-badge cookie-badge-esencial">Esencial</span></td>
+              <td><code>vinda_auth</code></td>
+              <td>Token JWT de autenticación para mantener el inicio de sesión</td>
+              <td>30 días</td>
+              <td>VINDA (propio)</td>
+            </tr>
+            <tr>
+              <td><span class="cookie-badge cookie-badge-esencial">Esencial</span></td>
+              <td><code>mp_session</code></td>
+              <td>Sesión de MercadoPago para completar pagos de forma segura</td>
+              <td>Sesión</td>
+              <td>MercadoPago</td>
+            </tr>
+            <tr>
+              <td><span class="cookie-badge cookie-badge-esencial">Esencial</span></td>
+              <td><code>paypal_sdk</code></td>
+              <td>Funcionalidad del botón de pago de PayPal</td>
+              <td>Sesión</td>
+              <td>PayPal</td>
+            </tr>
+            <!-- Preferencias -->
+            <tr>
+              <td><span class="cookie-badge cookie-badge-pref">Preferencias</span></td>
+              <td><code>vinda_theme</code></td>
+              <td>Guarda tu preferencia de tema (dark/light)</td>
+              <td>1 año</td>
+              <td>VINDA (propio)</td>
+            </tr>
+            <tr>
+              <td><span class="cookie-badge cookie-badge-pref">Preferencias</span></td>
+              <td><code>vinda_lang</code></td>
+              <td>Guarda tu preferencia de idioma</td>
+              <td>1 año</td>
+              <td>VINDA (propio)</td>
+            </tr>
+            <tr>
+              <td><span class="cookie-badge cookie-badge-pref">Preferencias</span></td>
+              <td><code>vinda_sidebar</code></td>
+              <td>Recuerda si el sidebar está expandido o colapsado</td>
+              <td>30 días</td>
+              <td>VINDA (propio)</td>
+            </tr>
+            <!-- Analítica -->
+            <tr>
+              <td><span class="cookie-badge cookie-badge-analitica">Analítica</span></td>
+              <td><code>_ga</code></td>
+              <td>Google Analytics: identifica usuarios únicos para estadísticas de uso</td>
+              <td>2 años</td>
+              <td>Google Analytics</td>
+            </tr>
+            <tr>
+              <td><span class="cookie-badge cookie-badge-analitica">Analítica</span></td>
+              <td><code>_ga_*</code></td>
+              <td>Google Analytics: almacena el estado de sesión</td>
+              <td>2 años</td>
+              <td>Google Analytics</td>
+            </tr>
+            <tr>
+              <td><span class="cookie-badge cookie-badge-analitica">Analítica</span></td>
+              <td><code>vinda_perf</code></td>
+              <td>Datos internos de performance (tiempo de carga, errores) — sin datos personales</td>
+              <td>1 mes</td>
+              <td>VINDA (propio)</td>
+            </tr>
+            <!-- Marketing -->
+            <tr>
+              <td><span class="cookie-badge cookie-badge-marketing">Marketing</span></td>
+              <td><code>_fbp</code></td>
+              <td>Facebook Pixel: seguimiento para anuncios de Facebook/Instagram</td>
+              <td>3 meses</td>
+              <td>Meta (Facebook)</td>
+            </tr>
+            <tr>
+              <td><span class="cookie-badge cookie-badge-marketing">Marketing</span></td>
+              <td><code>_gcl_au</code></td>
+              <td>Google Ads: conversiones de campañas de Google</td>
+              <td>3 meses</td>
+              <td>Google Ads</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Las cookies de terceros (MercadoPago, PayPal, Google, Meta) se rigen por sus propias políticas de privacidad.</p>
+    </section>
+
+    <section class="legal-section" id="gestionar">
+      <h2 class="legal-section-title">
+        <i data-lucide="sliders-horizontal" aria-hidden="true"></i>
+        Cómo gestionar tus cookies
+      </h2>
+      <p>Tenés varias opciones para controlar las cookies:</p>
+
+      <h3>Desde VINDA</h3>
+      <p>Una vez que ingresás a tu cuenta, podés ir a <strong>Configuración → Privacidad y cookies</strong> para activar o desactivar las cookies de Preferencias, Analítica y Marketing. Las cookies Esenciales no se pueden desactivar.</p>
+
+      <h3>Desde tu navegador</h3>
+      <ul class="legal-list">
+        <li><a href="https://support.google.com/chrome/answer/95647" target="_blank" rel="noopener">Chrome</a> — Configuración → Privacidad → Cookies</li>
+        <li><a href="https://support.mozilla.org/es/kb/cookies-informacion-que-los-sitios-web-guardan-en-" target="_blank" rel="noopener">Firefox</a> — Preferencias → Privacidad y seguridad</li>
+        <li><a href="https://support.apple.com/es-ar/guide/safari/sfri11471/mac" target="_blank" rel="noopener">Safari</a> — Preferencias → Privacidad</li>
+        <li><a href="https://support.microsoft.com/es-es/microsoft-edge/eliminar-cookies-en-microsoft-edge" target="_blank" rel="noopener">Microsoft Edge</a> — Configuración → Cookies y permisos del sitio</li>
+      </ul>
+      <p>Tené en cuenta que bloquear todas las cookies puede afectar el funcionamiento de algunas partes de la plataforma (especialmente las esenciales).</p>
+    </section>
+
+    <section class="legal-section" id="terceros">
+      <h2 class="legal-section-title">
+        <i data-lucide="external-link" aria-hidden="true"></i>
+        Cookies de terceros
+      </h2>
+      <p>Algunos terceros instalados en VINDA tienen sus propias políticas de cookies:</p>
+      <ul class="legal-list">
+        <li><a href="https://www.mercadopago.com.ar/privacidad" target="_blank" rel="noopener">Política de privacidad de MercadoPago</a></li>
+        <li><a href="https://www.paypal.com/ar/webapps/mpp/ua/privacy-full" target="_blank" rel="noopener">Política de privacidad de PayPal</a></li>
+        <li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de privacidad de Google</a></li>
+        <li><a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener">Política de privacidad de Meta (Facebook)</a></li>
+      </ul>
+    </section>
+
+    <section class="legal-section" id="cambios-cookies">
+      <h2 class="legal-section-title">
+        <i data-lucide="git-branch" aria-hidden="true"></i>
+        Cambios a esta política
+      </h2>
+      <p>Podemos actualizar esta política cuando agreguemos o quitemos cookies. Si los cambios son materiales, te notificaremos por correo o mediante un aviso en la plataforma. La fecha de última actualización siempre aparece al inicio.</p>
+    </section>
+
+    <section class="legal-section" id="contacto-cookies">
+      <h2 class="legal-section-title">
+        <i data-lucide="mail" aria-hidden="true"></i>
+        Contacto
+      </h2>
+      <p>Si tenés consultas sobre las cookies que usamos, escribinos a <a href="mailto:privacidad@vinda.app">privacidad@vinda.app</a>.</p>
+    </section>
+
+  </article>
+</div>
+</main>
+
+<!-- FOOTER INSTITUCIONAL -->
+<footer class="footer-institutional" role="contentinfo">
+  <div class="footer-main">
+    <div class="footer-brand">
+      <div class="footer-brand-row">
+        <div class="footer-logo">
+          <!-- SVG canónico V2 — CEO-locked 2026-05-15 · viewBox=-114 -114 1228 1228 · cy=430 · strokeV=36 -->
+          <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+            <defs><clipPath id="clipFCK"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+            <path d="M 188.2 180 L 500 720 L 811.8 180"
+              fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+              stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111"
+              fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111"
+              fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+            <path d="M 188.2 180 L 500 720 L 811.8 180"
+              fill="none" stroke="currentColor" stroke-width="36"
+              stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111"
+              fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+              stroke-linecap="round" clip-path="url(#clipFCK)"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111"
+              fill="none" stroke="currentColor" stroke-width="36"
+              stroke-linecap="round" clip-path="url(#clipFCK)"/>
+          </svg>
+        </div>
+        <span class="footer-brand-name">VINDA</span>
+      </div>
+      <p class="footer-tagline">La plataforma para gestionar tu agenda. Hecha en Argentina.</p>
+      <div class="footer-social">
+        <a href="#" aria-label="Instagram de VINDA"><i data-lucide="instagram"></i></a>
+        <a href="#" aria-label="LinkedIn de VINDA"><i data-lucide="linkedin"></i></a>
+        <a href="#" aria-label="Twitter / X de VINDA"><i data-lucide="twitter"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Producto</div>
+      <ul>
+        <li><a href="#">Para clientes</a></li>
+        <li><a href="#">Para profesionales</a></li>
+        <li><a href="#">Para negocios</a></li>
+        <li><a href="#">Para empresas</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Empresa</div>
+      <ul>
+        <li><a href="#">Nosotros</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Sumate al equipo</a></li>
+        <li><a href="#">Contacto</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Recursos</div>
+      <ul>
+        <li><a href="#">Centro de ayuda</a></li>
+        <li><a href="#">Estado del servicio</a></li>
+        <li><a href="#">Novedades</a></li>
+        <li><a href="#">Comunidad</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Legal</div>
+      <ul>
+        <li><a href="privacy-policy.html">Política de privacidad</a></li>
+        <li><a href="terms-of-service.html">Términos y condiciones</a></li>
+        <li><a href="cookies-policy.html" aria-current="page">Política de cookies</a></li>
+        <li><a href="#">Defensa al consumidor</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-bottom-left">
+      <span>© 2026 VINDA</span>
+      <span>Razón social: <span class="legal-placeholder">[completar]</span></span>
+      <span>CUIT: <span class="legal-placeholder">[completar]</span></span>
+      <span>Domicilio fiscal: <span class="legal-placeholder">[completar]</span></span>
+    </div>
+    <div class="footer-bottom-right">
+      <a href="#" class="footer-trust-badge"><i data-lucide="shield-check" aria-hidden="true"></i> Inscripción AFIP pendiente</a>
+      <a href="#" class="footer-trust-badge"><i data-lucide="credit-card" aria-hidden="true"></i> Cobros por MercadoPago</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    const links = document.querySelectorAll('.toc-list a[href^="#"]');
+    const sections = Array.from(links).map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          links.forEach(l => l.classList.remove('active'));
+          const match = document.querySelector('.toc-list a[href="#' + entry.target.id + '"]');
+          if (match) match.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-20% 0% -70% 0%' });
+    sections.forEach(s => observer.observe(s));
+  })();
+
+  if (window.lucide && window.lucide.createIcons) {
+    window.lucide.createIcons({ attrs: { 'stroke-width': 1.5 } });
+  }
+</script>
+</body>
+</html>
+
+<!-- ENTREGA
+[DECISIONES ESTÉTICAS FUERA DE TOKENS VINDA]
+- .cookie-badge usa 4 colores semánticos existentes (success/accent/info/warning)
+  para diferenciar visualmente las 4 categorías. No hay token específico para "cookie
+  category" — asigné semántica por "nivel de privacidad": esencial=verde (seguro),
+  preferencia=sky (neutral), analítica=blue-info (datos pero anónimos), marketing=warning
+  (más sensible). Patrón coherente con la tabla en Stripe's cookie policy.
+
+- .cookie-table-wrap con overflow-x:auto + min-width:600px en la tabla: previene
+  que la tabla colapse en pantallas < 800px. El contenedor scrollea horizontal en lugar
+  de forzar overflow del body.
+
+[DATOS FICTICIOS USADOS]
+- Nombres de cookies: mezcla de cookies reales (_ga, _fbp, _gcl_au) y ficticias
+  (vinda_session, vinda_auth, vinda_theme, vinda_lang, vinda_sidebar, vinda_perf).
+  Las reales están para que el CEO pueda copiar la lista directamente; las ficticias
+  son plausibles para una SPA React con JWT.
+- Links de terceros: links reales a políticas de privacidad de MP/PayPal/Google/Meta.
+
+[ASUNCIONES QUE TOMÉ]
+- JWT almacenado en cookie (vinda_auth, 30 días) en lugar de localStorage — más
+  seguro contra XSS, patrón común en SPAs con backend Spring Boot.
+- Google Analytics incluido como analítica (aunque en V1.0 puede no estar configurado
+  todavía) — es el más probable para el CEO.
+- Facebook Pixel / Google Ads en Marketing como placeholders típicos.
+- "Configuración → Privacidad y cookies" como path de gestión — el CEO puede ajustar
+  el path real cuando esté implementado.
+
+[COMPONENTES NUEVOS CREADOS]
+- .cookie-table-wrap / .cookie-table — tabla de cookies con overflow horizontal
+- .cookie-badge + .cookie-badge-esencial/pref/analitica/marketing — badges por categoría
+-->

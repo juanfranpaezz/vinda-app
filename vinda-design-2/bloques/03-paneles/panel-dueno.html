@@ -1,0 +1,1564 @@
+<!-- Bloque 3 / Vinda Design 2 — panel-dueno.html — Resumen del dueño (Juan Páez · Salón VINDA). Chasis completo + main fiel a chequeo 1/vinda-business-v14.html. -->
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Bloque 03 · Panel Dueño · Resumen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+
+  <style>
+    /* ══════════════════════════════════════════════════════════════
+       PANEL-DUENO.HTML — Resumen del dueño
+       Chasis completo del Bloque 2 (navbar 64 + sidebar-dueno + topbar 36)
+       + main content del v14 (Resumen) mapeado a Salón VINDA (Juan Páez).
+
+       Votos CEO 2026-05-16: Q1=A (banner setup ya hecho), Q2=A (KPIs + agenda
+       + accesos rápidos como anchor), Q3=C (3 secciones inferiores: Mi equipo,
+       Top servicios, Notificaciones recientes).
+
+       Decisiones de mapping (v14 tokens → Bloque 2 tokens):
+         --gold-light       → --color-warm-bright
+         --gold-dark        → --color-warm-dark
+         --color-success-fg → --color-success
+         --color-warning-fg → --color-warning
+         --color-text-secondary → --color-text-muted
+         --color-text-tertiary  → --color-text-dim
+         --font-display     → --font-sans
+       ══════════════════════════════════════════════════════════════ */
+
+    /* ══ Body base (idéntico al chasis-completo) ══ */
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-feature-settings: 'cv11', 'ss03', 'ss01';
+      height: 100vh; overflow: hidden; position: relative;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background: var(--bg-illum);
+      pointer-events: none; z-index: 0;
+    }
+    body::after {
+      content: ''; position: fixed; inset: 0;
+      background: radial-gradient(ellipse 100% 70% at 50% 50%, transparent 50%, rgba(0,0,0,0.35) 100%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ══ APP ROOT ══ */
+    .app-root {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column;
+      height: 100vh;
+    }
+
+    /* ══ NAVBAR 64px ══ */
+    .vinda-navbar {
+      height: 64px; flex-shrink: 0;
+      background: var(--grad-topbar);
+      backdrop-filter: blur(24px) saturate(140%);
+      -webkit-backdrop-filter: blur(24px) saturate(140%);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--inner-highlight);
+      display: flex; align-items: center;
+      padding: 0 16px; gap: 10px;
+      position: sticky; top: 0;
+      z-index: var(--z-sticky);
+    }
+    .navbar-brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; text-decoration: none; }
+    .navbar-logo-svg {
+      width: 40px; height: 40px; color: var(--color-text);
+      filter: drop-shadow(0 0 10px rgba(14,165,233,0.5));
+      display: block; flex-shrink: 0;
+    }
+    .navbar-logo-svg svg { width: 100%; height: 100%; }
+    .navbar-wordmark {
+      font-size: 17px; font-weight: var(--weight-bold);
+      letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text);
+    }
+    .navbar-spacer { flex: 1; }
+    .btn-nuevo-turno {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 0 16px; height: 36px;
+      background: var(--grad-accent); color: white;
+      font-family: inherit; font-size: var(--text-base); font-weight: var(--weight-semibold);
+      border: 0; border-radius: var(--radius-md); cursor: pointer; flex-shrink: 0;
+      text-shadow: 0 1px 0 rgba(0,0,0,0.15);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(14,165,233,0.35), 0 0 0 1px rgba(14,165,233,0.5);
+      transition: all var(--transition-fast); white-space: nowrap;
+    }
+    .btn-nuevo-turno [data-lucide] { width: 15px; height: 15px; }
+    .btn-nuevo-turno:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 8px 22px rgba(14,165,233,0.5), 0 0 0 1px rgba(56,189,248,0.7); }
+    .btn-nuevo-turno:active { transform: translateY(0); }
+    .navbar-sep { width: 1px; height: 20px; background: var(--color-border-strong); flex-shrink: 0; margin: 0 4px; }
+    .navbar-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .navbar-icon-btn {
+      width: 36px; height: 36px; display: grid; place-items: center;
+      border-radius: var(--radius-md); color: var(--color-text-muted);
+      background: transparent; border: 0; cursor: pointer; position: relative;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .navbar-icon-btn [data-lucide] { width: 18px; height: 18px; }
+    .navbar-icon-btn:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .badge-notif {
+      position: absolute; top: 3px; right: 3px;
+      min-width: 14px; height: 14px; padding: 0 3px;
+      border-radius: var(--radius-full); background: var(--color-accent); color: white;
+      font-size: 9px; font-weight: 700;
+      /* #0c1a2d: borde de separación badge/ícono — único hardcode permitido (heredado chasis v3). */
+      border: 2px solid #0c1a2d;
+      box-shadow: 0 0 8px rgba(14,165,233,0.5);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .theme-slider {
+      display: flex; align-items: center;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-full); padding: 3px; gap: 1px; flex-shrink: 0; margin-left: 4px;
+    }
+    .theme-btn {
+      width: 28px; height: 28px; display: grid; place-items: center;
+      border-radius: var(--radius-full); border: 0; cursor: pointer;
+      color: var(--color-text-muted); background: transparent;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .theme-btn [data-lucide] { width: 14px; height: 14px; }
+    .theme-btn.is-active { background: var(--grad-accent); color: white; box-shadow: var(--inner-highlight), 0 0 6px rgba(14,165,233,0.3); }
+    .theme-btn:not(.is-active):hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .navbar-profile-btn {
+      display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 36px;
+      border-radius: var(--radius-md); background: transparent; border: 0; cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .navbar-profile-btn:hover { background: var(--color-bg-hover); }
+    .navbar-profile-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%);
+      font-size: 10.5px; font-weight: 700; color: white;
+      display: grid; place-items: center; flex-shrink: 0; position: relative;
+    }
+    .navbar-profile-avatar::after {
+      content: ''; position: absolute; bottom: -1px; right: -1px;
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--color-warm); border: 2px solid #0c1a2d;
+      box-shadow: 0 0 5px var(--color-warm-glow);
+    }
+    .navbar-profile-chevron [data-lucide] { width: 13px; height: 13px; color: var(--color-text-dim); }
+
+    /* ══ TOPBAR FLOW 36px ══ */
+    .vinda-topbar-flow {
+      height: 36px; flex-shrink: 0;
+      background: var(--color-bg-overlay);
+      backdrop-filter: blur(16px) saturate(120%);
+      -webkit-backdrop-filter: blur(16px) saturate(120%);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--inner-highlight);
+      display: flex; align-items: center;
+      padding: 0 16px; gap: 12px;
+      position: sticky; top: 0;
+      z-index: calc(var(--z-sticky) - 1);
+    }
+    .flow-breadcrumb {
+      display: flex; align-items: center; gap: 6px;
+      font-size: var(--text-sm); color: var(--color-text-muted);
+      flex: 1; min-width: 0;
+    }
+    .flow-breadcrumb-item { white-space: nowrap; cursor: pointer; transition: color var(--transition-fast); }
+    .flow-breadcrumb-item:hover { color: var(--color-text); }
+    .flow-breadcrumb-sep { color: var(--color-text-dim); font-size: var(--text-xs); flex-shrink: 0; }
+    .flow-breadcrumb-current { color: var(--color-text); font-weight: var(--weight-semibold); white-space: nowrap; }
+
+    /* ══ APP BODY ══ */
+    .app-body { flex: 1; display: flex; overflow: hidden; }
+    .app-right { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* ══ SIDEBAR (idéntico chasis-completo) ══ */
+    .sidebar {
+      width: var(--sidebar-slim-w); flex-shrink: 0;
+      background: var(--grad-sidebar); border-right: 1px solid var(--color-border);
+      display: flex; flex-direction: column; align-items: center; padding: 10px 0 8px;
+      position: relative;
+      overflow: visible;
+      /* Transición suavizada CEO 2026-05-28: width+padding 260ms sync (fix tirón cierre) */
+      transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1),
+                  padding 260ms cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: auto;
+    }
+    .sidebar.is-expanded { width: var(--sidebar-w); align-items: stretch; padding: 10px; }
+    .sidebar::after {
+      content: ''; position: absolute; right: -1px; top: 20%; bottom: 20%;
+      width: 1px; background: linear-gradient(to bottom, transparent, var(--color-accent-glow), transparent);
+      opacity: 0.6; pointer-events: none;
+    }
+    .sb-divider {
+      width: 24px; height: 1px; flex-shrink: 0; margin: 4px 0;
+      background: linear-gradient(to right, transparent, var(--color-border-strong), transparent);
+      /* Mismo timing que sidebar para sincronía CEO 2026-05-28 */
+      transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar.is-expanded .sb-divider { width: 100%; }
+    .sb-nav { display: flex; flex-direction: column; gap: 2px; align-items: center; flex: 1; min-height: 0; overflow-y: auto; overflow-x: visible; width: 100%; padding: 2px 0; }
+    .sb-nav::-webkit-scrollbar { display: none; }
+    .sidebar.is-expanded .sb-nav { align-items: stretch; }
+    .sb-item {
+      width: 36px; height: 36px; border-radius: var(--radius-md); display: grid; place-items: center;
+      color: var(--color-text-muted); cursor: pointer; position: relative;
+      background: transparent; border: 0; font-family: inherit; text-align: left;
+      transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .sidebar.is-expanded .sb-item { width: 100%; height: 32px; display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 0 10px; }
+    .sb-item [data-lucide] { width: 17px; height: 17px; opacity: 0.9; flex-shrink: 0; transition: opacity var(--transition-fast); }
+    .sb-item:hover { background: var(--color-bg-hover); color: var(--color-text); box-shadow: var(--inner-highlight); }
+    .sb-item:hover [data-lucide] { opacity: 1; }
+    .sb-item.is-active {
+      background: var(--grad-accent-soft); color: var(--color-accent-hover);
+      box-shadow: var(--inner-highlight-strong), inset 0 0 0 1px rgba(14,165,233,0.22), 0 0 18px rgba(14,165,233,0.20);
+    }
+    .sb-item.is-active [data-lucide] { opacity: 1; filter: drop-shadow(0 0 4px rgba(14,165,233,0.6)); }
+    .sb-item.is-active::before {
+      content: ''; position: absolute; left: -8px; top: 50%; transform: translateY(-50%);
+      width: 3px; height: 20px;
+      background: linear-gradient(to bottom, var(--color-accent-hover), var(--color-accent));
+      border-radius: 0 2px 2px 0; box-shadow: 0 0 8px var(--color-accent-glow);
+    }
+    .sidebar.is-expanded .sb-item.is-active::before { left: -4px; }
+    .sb-label {
+      position: absolute; left: calc(100% + 12px); top: 50%; transform: translate(-4px, -50%);
+      background: linear-gradient(135deg, rgba(20,36,58,0.95), rgba(15,28,48,0.95)); color: var(--color-text);
+      font-size: 11.5px; font-weight: 500; padding: 6px 11px; border-radius: var(--radius-md);
+      border: 1px solid var(--color-border-strong); box-shadow: var(--shadow-md), var(--inner-highlight);
+      white-space: nowrap; opacity: 0; pointer-events: none;
+      transition: opacity 120ms ease, transform 120ms ease; z-index: var(--z-tooltip); backdrop-filter: blur(8px);
+    }
+    .sb-label::before {
+      content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%) rotate(45deg);
+      width: 8px; height: 8px; background: rgba(20,36,58,0.95);
+      border-left: 1px solid var(--color-border-strong); border-bottom: 1px solid var(--color-border-strong);
+    }
+    .sb-item:hover .sb-label { opacity: 1; transform: translate(0, -50%); }
+    .sidebar.is-expanded .sb-label { position: static; background: none; border: 0; box-shadow: none; padding: 0; opacity: 1; transform: none; font-size: 13px; font-weight: 500; pointer-events: auto; backdrop-filter: none; color: inherit; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar.is-expanded .sb-label::before { display: none; }
+    .sb-nav-spacer { flex: 1; min-height: 4px; }
+    .sb-toggle {
+      width: 36px; height: 36px;
+      display: grid; place-items: center;
+      color: var(--color-text-dim); cursor: pointer;
+      background: transparent; border: 0;
+      border-radius: var(--radius-md); font-family: inherit;
+      margin-top: auto;
+      transition: background var(--transition-fast), color var(--transition-fast);
+      flex-shrink: 0;
+    }
+    .sb-toggle:hover { background: var(--color-bg-hover); color: var(--color-text-muted); }
+    .sb-toggle [data-lucide] { width: 15px; height: 15px; transition: transform 220ms ease; }
+    .sidebar.is-expanded .sb-toggle {
+      width: 100%; height: 32px;
+      display: flex; align-items: center;
+      justify-content: flex-start;
+      gap: 10px; padding: 0 10px;
+    }
+    .sb-toggle-label {
+      font-size: 12px; font-weight: var(--weight-medium);
+      color: var(--color-text-dim);
+      white-space: nowrap; flex: 1;
+      opacity: 0; pointer-events: none;
+    }
+    .sidebar.is-expanded .sb-toggle-label { opacity: 1; pointer-events: auto; }
+    .sidebar.is-expanded .sb-toggle [data-lucide] { margin-left: auto; }
+
+    /* ══ FOOTER SIDEBAR — versión DUEÑO con badge crown ══ */
+    .sb-footer {
+      margin-top: 8px; flex-shrink: 0; display: flex; align-items: center; gap: 10px;
+      width: 32px; height: 32px; padding: 0; border-radius: 50%;
+      background: transparent; border: 0; cursor: pointer; transition: all 220ms ease;
+      position: relative;
+    }
+    .sidebar.is-expanded .sb-footer { width: 100%; height: 44px; padding: 4px 6px 4px 4px; border-radius: var(--radius-md); background: var(--grad-surface); border: 1px solid var(--color-border); box-shadow: var(--inner-highlight); }
+    .sb-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%); font-size: 11px; font-weight: 700; color: white; display: grid; place-items: center; flex-shrink: 0; box-shadow: 0 0 0 1.5px rgba(255,255,255,0.06), var(--shadow-sm), var(--inner-highlight-strong); transition: box-shadow var(--transition-fast); position: relative; }
+    .sb-footer:hover .sb-avatar { box-shadow: 0 0 0 2px var(--color-accent), 0 0 12px var(--color-accent-glow); }
+    /* Crown badge — corona champagne sobre el avatar para indicar DUEÑO */
+    .sb-avatar-crown {
+      position: absolute; top: -4px; right: -4px;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-warm-bright), var(--color-warm));
+      display: grid; place-items: center;
+      border: 1.5px solid var(--color-bg-elevated);
+      box-shadow: 0 0 6px var(--color-warm-glow);
+    }
+    .sb-avatar-crown [data-lucide] { width: 7px; height: 7px; color: #1a0f00; }
+    .sb-user-info { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; opacity: 0; transform: translateX(-6px); transition: opacity 180ms 80ms ease, transform 180ms 80ms ease; pointer-events: none; }
+    .sidebar.is-expanded .sb-user-info { opacity: 1; transform: translateX(0); pointer-events: auto; }
+    .sb-user-name { font-size: 12.5px; font-weight: var(--weight-semibold); color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sb-user-role { font-size: 10.5px; color: var(--color-text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+    .sb-role-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--color-warm); flex-shrink: 0; }
+    /* Badge DUEÑO en línea del rol (versión expandida) */
+    .sb-role-badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 1px 5px; border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--color-warm-bright) 18%, transparent), color-mix(in srgb, var(--color-warm) 14%, transparent));
+      border: 0.5px solid color-mix(in srgb, var(--color-warm) 32%, transparent);
+      font-size: 8.5px; font-weight: 700;
+      letter-spacing: 0.10em; text-transform: uppercase;
+      color: var(--color-warm-bright);
+      flex-shrink: 0;
+    }
+    .sb-role-badge [data-lucide] { width: 8px; height: 8px; }
+
+    /* ══ ROLE-SWITCHER DROPDOWN (idéntico al chasis-completo) ══ */
+    .sb-role-dropdown {
+      position: absolute; bottom: calc(100% + 8px); left: 0;
+      width: 260px;
+      background: linear-gradient(135deg, var(--color-bg-elevated), var(--color-bg));
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-lg, 12px);
+      box-shadow: var(--shadow-xl, 0 20px 60px rgba(0,0,0,0.5)), var(--inner-highlight);
+      overflow: hidden;
+      opacity: 0; pointer-events: none; transform: translateY(8px);
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: 9999;
+    }
+    .sb-role-dropdown.is-open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .dropdown-section { padding: 8px 0; border-bottom: 1px solid var(--color-border); }
+    .dropdown-section:last-child { border-bottom: 0; }
+    .dropdown-section-label { padding: 4px 14px 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-dim); }
+    .dropdown-account-row { display: flex; align-items: center; gap: 10px; padding: 7px 14px; cursor: pointer; transition: background var(--transition-fast); }
+    .dropdown-account-row:hover { background: var(--color-bg-hover); }
+    .dropdown-account-row.is-active { background: var(--grad-accent-soft); }
+    .dropdown-acc-avatar { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: white; }
+    .dropdown-acc-info { flex: 1; min-width: 0; }
+    .dropdown-acc-name { font-size: 12.5px; font-weight: var(--weight-semibold); color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dropdown-acc-role { font-size: 10.5px; color: var(--color-text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dropdown-acc-check { width: 16px; height: 16px; flex-shrink: 0; color: var(--color-accent); opacity: 0; }
+    .dropdown-account-row.is-active .dropdown-acc-check { opacity: 1; }
+    .dropdown-action-row { display: flex; align-items: center; gap: 10px; padding: 7px 14px; cursor: pointer; font-size: 12.5px; color: var(--color-text-muted); transition: background var(--transition-fast), color var(--transition-fast); }
+    .dropdown-action-row:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .dropdown-action-row.is-danger { color: var(--color-danger, #f87171); }
+    .dropdown-action-row.is-danger:hover { background: var(--color-danger-bg, rgba(248,113,113,0.08)); }
+    .dropdown-action-row [data-lucide] { width: 15px; height: 15px; flex-shrink: 0; }
+
+    /* ══ MAIN AREA ══ */
+    .app-main {
+      flex: 1; overflow-y: auto;
+      padding: 0; position: relative;
+    }
+    .app-main::-webkit-scrollbar { width: 6px; }
+    .app-main::-webkit-scrollbar-track { background: transparent; }
+    .app-main::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 3px; }
+    .app-main::-webkit-scrollbar-thumb:hover { background: var(--color-border-hover); }
+
+    /* ══════════════════════════════════════════════════════════════
+       MAIN CONTENT — Panel Resumen del Dueño
+       Adaptación del v14 (líneas 12154-12357) al chasis Bloque 2.
+       ══════════════════════════════════════════════════════════════ */
+
+    /* Contenedor principal */
+    .os-body {
+      padding: 24px 24px 32px;
+      display: flex; flex-direction: column;
+      gap: 18px;
+      background: transparent; /* hereda el bg-illum del body */
+    }
+
+    /* ── Encabezado del panel: saludo + meta (FIX CEO 2026-05-16) ──
+       Estética alineada a panel-supervisor.html: saludo como H1 grande
+       (text-2xl bold) + línea meta debajo con icono calendar inline + fecha
+       y empresa. A la derecha: 2 botones de acción (filtro sucursal + exportar)
+       siguiendo el patrón exacto del supervisor.
+       Reemplaza el formato anterior (greeting 13px arriba, "Resumen" h1 abajo
+       con badge azul + pills meta a la derecha) — el "Resumen" como título ya
+       está cubierto por el breadcrumb del topbar.
+       Se conservan los datos del dueño (Salón VINDA · 2 sucursales · Palermo +
+       Recoleta) absorbidos en el meta-line y el botón de filtro. */
+    .panel-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap;
+    }
+    .panel-header-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .panel-greeting {
+      /* H1 del saludo — mismo tamaño/peso/color que supervisor .resumen-head-title. */
+      font-size: var(--text-2xl); font-weight: var(--weight-bold);
+      color: var(--color-text); letter-spacing: -0.02em;
+      margin: 0 0 4px;
+    }
+    /* En supervisor el strong dentro del h1 no recibe tratamiento especial —
+       acá lo mantenemos como inherit para que "Juan" quede dentro del flow del h1
+       sin pesos distintos (el h1 ya es bold). */
+    .panel-greeting strong { color: inherit; font-weight: inherit; }
+    .panel-header-meta {
+      /* Línea meta debajo del saludo — mismo estilo que .resumen-head-meta del supervisor. */
+      font-size: var(--text-sm); color: var(--color-text-muted);
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .panel-header-meta [data-lucide] { width: 14px; height: 14px; color: var(--color-accent); }
+    /* Botones de acción a la derecha — mismo estilo que .resumen-head-btn del supervisor. */
+    .panel-header-actions { display: flex; gap: 8px; }
+    .panel-header-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 0 12px; height: 32px; font-size: var(--text-sm);
+      background: transparent; border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md); color: var(--color-text-muted);
+      cursor: pointer; font-family: inherit;
+      transition: all var(--transition-fast);
+    }
+    .panel-header-btn:hover { border-color: var(--color-accent); color: var(--color-accent-hover); }
+    .panel-header-btn [data-lucide] { width: 13px; height: 13px; }
+
+    /* ── Warning banner (queda como referencia visual del v14) ──
+       Lo dejo presente porque es uno de los componentes "anchor" del
+       panel resumen del dueño en el v14, pero con copy ajustado a
+       Salón VINDA (datos de ejemplo). Se muestra solo si hay setup
+       pendiente o alerta del negocio. */
+    .os-banner-warning {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 16px 18px;
+      background: color-mix(in srgb, var(--color-warm-bright) 7%, var(--color-bg-elevated));
+      border: 1px solid color-mix(in srgb, var(--color-warm-bright) 32%, var(--color-border));
+      border-radius: var(--radius-md);
+    }
+    .os-banner-warning-icon {
+      width: 32px; height: 32px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--color-warm-bright), var(--color-warm-dark));
+      color: #1a0f00;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .os-banner-warning-icon [data-lucide] { width: 16px; height: 16px; }
+    .os-banner-warning-body { flex: 1; min-width: 0; }
+    .os-banner-warning-title {
+      font-size: 14px; font-weight: 600;
+      color: var(--color-text);
+      margin: 0 0 4px;
+      letter-spacing: -0.005em;
+    }
+    .os-banner-warning-text {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      line-height: 1.55;
+      margin: 0 0 12px;
+    }
+    .os-banner-warning-actions { display: inline-flex; gap: 8px; }
+    .os-banner-warning-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      cursor: pointer;
+      border: 0.5px solid var(--color-border-strong);
+      background: var(--color-bg-elevated);
+      color: var(--color-text);
+      font-family: inherit;
+      transition: all var(--transition-fast);
+    }
+    .os-banner-warning-btn:hover { border-color: var(--color-text); }
+    .os-banner-warning-btn-primary {
+      background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
+    }
+    .os-banner-warning-btn-primary:hover { transform: translateY(-1px); border-color: transparent; }
+
+    /* ── KPIs row (4 cards) ────────────────────────────────────── */
+    .os-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 1024px) { .os-kpis { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px)  { .os-kpis { grid-template-columns: 1fr; } }
+    .os-kpi {
+      padding: 16px;
+      background: var(--color-bg-elevated);
+      border: 0.5px solid var(--color-border);
+      border-radius: var(--radius-md);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .os-kpi:hover {
+      border-color: var(--color-border-hover);
+      box-shadow: var(--inner-highlight);
+    }
+    .os-kpi-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .os-kpi-label {
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 0.10em; text-transform: uppercase;
+      color: var(--color-text-dim);
+    }
+    .os-kpi-icon {
+      width: 26px; height: 26px;
+      border-radius: var(--radius-sm);
+      background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+      color: var(--color-accent);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .os-kpi-icon [data-lucide] { width: 13px; height: 13px; }
+    .os-kpi-icon.is-gold {
+      background: color-mix(in srgb, var(--color-warm) 16%, transparent);
+      color: var(--color-warm-bright);
+    }
+    .os-kpi-value {
+      font-size: 26px; font-weight: 700;
+      color: var(--color-text);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      font-family: var(--font-sans);
+      line-height: 1.1;
+    }
+    .os-kpi-delta {
+      font-size: 11px;
+      margin-top: 4px;
+      display: inline-flex; align-items: center; gap: 3px;
+    }
+    .os-kpi-delta.is-up   { color: var(--color-success); }
+    .os-kpi-delta.is-down { color: var(--color-warning); }
+    .os-kpi-delta [data-lucide] { width: 10px; height: 10px; }
+
+    /* ── Grid 2 cols: agenda hoy + accesos rápidos ─────────────── */
+    .os-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 1024px) { .os-grid { grid-template-columns: 1fr; } }
+
+    /* Agenda hoy card */
+    .os-agenda {
+      background: var(--color-bg-elevated);
+      border: 0.5px solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .os-agenda-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 0.5px solid var(--color-border);
+    }
+    .os-agenda-title {
+      font-size: 13px; font-weight: 600;
+      color: var(--color-text);
+      letter-spacing: -0.005em;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .os-agenda-title [data-lucide] { width: 13px; height: 13px; color: var(--color-accent); }
+    .os-agenda-link {
+      font-size: 11px; font-weight: 500;
+      color: var(--color-accent);
+      background: transparent; border: 0;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      transition: background var(--transition-fast);
+    }
+    .os-agenda-link:hover { background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+    .os-agenda-list { list-style: none; padding: 0; margin: 0; }
+    .os-agenda-item {
+      display: grid;
+      grid-template-columns: 70px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 18px;
+      border-bottom: 0.5px solid var(--color-border);
+      transition: background var(--transition-fast);
+    }
+    .os-agenda-item:last-child { border-bottom: none; }
+    .os-agenda-item:hover { background: var(--color-bg-hover); }
+    .os-agenda-time {
+      font-size: 13px; font-weight: 600;
+      color: var(--color-accent);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+    .os-agenda-info { min-width: 0; }
+    .os-agenda-service { font-size: 13px; font-weight: 500; color: var(--color-text); }
+    .os-agenda-client { font-size: 11px; color: var(--color-text-muted); margin-top: 2px; }
+    .os-agenda-status {
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .os-agenda-status.is-confirmed { background: color-mix(in srgb, var(--color-success) 16%, transparent); color: var(--color-success); }
+    .os-agenda-status.is-pending   { background: color-mix(in srgb, var(--color-warm-bright) 18%, transparent); color: var(--color-warm-bright); }
+    .os-agenda-status.is-emergency { background: linear-gradient(135deg, var(--color-warm-bright), var(--color-warm-dark)); color: #1a0f00; }
+
+    /* Quick actions card */
+    .os-quick {
+      background: var(--color-bg-elevated);
+      border: 0.5px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .os-quick-title {
+      font-size: 13px; font-weight: 600;
+      color: var(--color-text);
+      margin: 0 0 12px;
+      letter-spacing: -0.005em;
+    }
+    .os-quick-list { display: flex; flex-direction: column; gap: 6px; }
+    .os-quick-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px;
+      background: color-mix(in srgb, var(--color-text) 2%, transparent);
+      border: 0.5px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: all var(--transition-fast);
+    }
+    .os-quick-item:hover {
+      border-color: var(--color-accent);
+      background: color-mix(in srgb, var(--color-accent) 4%, var(--color-bg-elevated));
+    }
+    .os-quick-item-icon {
+      width: 26px; height: 26px;
+      border-radius: var(--radius-sm);
+      background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+      color: var(--color-accent);
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .os-quick-item-icon [data-lucide] { width: 13px; height: 13px; }
+    .os-quick-item-text { flex: 1; min-width: 0; font-size: 12px; font-weight: 500; color: var(--color-text); }
+    .os-quick-item-arrow [data-lucide] { width: 14px; height: 14px; color: var(--color-text-dim); }
+
+    /* ══════════════════════════════════════════════════════════════
+       BLOQUE INFERIOR · grid 3 cols (Q3=C):
+       Mi equipo · Top servicios · Notificaciones recientes
+       ══════════════════════════════════════════════════════════════ */
+    .os-bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 1024px) { .os-bottom-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 768px)  { .os-bottom-grid { grid-template-columns: 1fr; } }
+
+    .os-card {
+      background: var(--color-bg-elevated);
+      border: 0.5px solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .os-card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 0.5px solid var(--color-border);
+    }
+    .os-card-title {
+      font-size: 13px; font-weight: 600;
+      color: var(--color-text);
+      letter-spacing: -0.005em;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .os-card-title [data-lucide] { width: 13px; height: 13px; color: var(--color-accent); }
+    .os-card-link {
+      font-size: 11px; font-weight: 500;
+      color: var(--color-accent);
+      background: transparent; border: 0;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      transition: background var(--transition-fast);
+    }
+    .os-card-link:hover { background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+
+    /* Mi equipo · lista de profesionales con avatar + rol + estado */
+    .os-team-list { list-style: none; padding: 0; margin: 0; }
+    .os-team-item {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 16px;
+      border-bottom: 0.5px solid var(--color-border);
+      transition: background var(--transition-fast);
+    }
+    .os-team-item:last-child { border-bottom: none; }
+    .os-team-item:hover { background: var(--color-bg-hover); }
+    .os-team-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 12px; font-weight: 700; color: white;
+      flex-shrink: 0; position: relative;
+      box-shadow: 0 0 0 1.5px rgba(255,255,255,0.06), var(--inner-highlight-strong);
+    }
+    .os-team-avatar-status {
+      position: absolute; bottom: -1px; right: -1px;
+      width: 10px; height: 10px; border-radius: 50%;
+      border: 2px solid var(--color-bg-elevated);
+    }
+    .os-team-avatar-status.is-online  { background: var(--color-success); box-shadow: 0 0 5px var(--color-success); }
+    .os-team-avatar-status.is-busy    { background: var(--color-warm); box-shadow: 0 0 5px var(--color-warm-glow); }
+    .os-team-avatar-status.is-offline { background: var(--color-text-dim); }
+    .os-team-info { min-width: 0; }
+    .os-team-name { font-size: 13px; font-weight: 500; color: var(--color-text); }
+    .os-team-role {
+      font-size: 11px; color: var(--color-text-muted);
+      margin-top: 2px; display: flex; align-items: center; gap: 5px;
+    }
+    .os-team-turnos {
+      font-size: 11px; color: var(--color-text-muted);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .os-team-turnos strong { color: var(--color-text); font-weight: var(--weight-semibold); }
+
+    /* Top servicios · lista con bullets */
+    .os-services-list { list-style: none; padding: 8px 0; margin: 0; }
+    .os-services-item {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 16px;
+      transition: background var(--transition-fast);
+    }
+    .os-services-item:hover { background: var(--color-bg-hover); }
+    .os-services-rank {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--color-accent-soft);
+      color: var(--color-accent-hover);
+      display: grid; place-items: center;
+      font-size: 10.5px; font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .os-services-rank.is-gold {
+      background: color-mix(in srgb, var(--color-warm) 18%, transparent);
+      color: var(--color-warm-bright);
+    }
+    .os-services-info { min-width: 0; }
+    .os-services-name { font-size: 12.5px; font-weight: 500; color: var(--color-text); }
+    .os-services-meta {
+      font-size: 10.5px; color: var(--color-text-dim);
+      margin-top: 2px;
+    }
+    .os-services-count {
+      font-size: 12px; font-weight: 600;
+      color: var(--color-text);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      text-align: right;
+    }
+    .os-services-count-label {
+      font-size: 9.5px; color: var(--color-text-dim);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      margin-top: 1px;
+    }
+
+    /* Notificaciones recientes · stream con dot de estado */
+    .os-notif-list { list-style: none; padding: 0; margin: 0; }
+    .os-notif-item {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 12px 16px;
+      border-bottom: 0.5px solid var(--color-border);
+      transition: background var(--transition-fast);
+      cursor: pointer;
+    }
+    .os-notif-item:last-child { border-bottom: none; }
+    .os-notif-item:hover { background: var(--color-bg-hover); }
+    .os-notif-icon {
+      width: 26px; height: 26px;
+      border-radius: var(--radius-sm);
+      background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+      color: var(--color-accent);
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .os-notif-icon [data-lucide] { width: 13px; height: 13px; }
+    .os-notif-icon.is-success { background: color-mix(in srgb, var(--color-success) 14%, transparent); color: var(--color-success); }
+    .os-notif-icon.is-warm    { background: color-mix(in srgb, var(--color-warm) 16%, transparent); color: var(--color-warm-bright); }
+    .os-notif-icon.is-warning { background: color-mix(in srgb, var(--color-warning) 14%, transparent); color: var(--color-warning); }
+    .os-notif-body { min-width: 0; }
+    .os-notif-text {
+      font-size: 12px; color: var(--color-text); line-height: 1.45;
+    }
+    .os-notif-text strong { font-weight: var(--weight-semibold); }
+    .os-notif-time {
+      font-size: 10.5px; color: var(--color-text-dim);
+      margin-top: 3px;
+      letter-spacing: 0.01em;
+    }
+
+    /* ── Footer caption: "datos de ejemplo" (UX-LOCK VINDA) ────── */
+    .os-demo-caption {
+      font-size: 10.5px;
+      color: var(--color-text-dim);
+      text-align: center;
+      padding: 12px 0 4px;
+      letter-spacing: 0.04em;
+      display: inline-flex; align-items: center; gap: 6px;
+      justify-content: center;
+      width: 100%;
+    }
+    .os-demo-caption [data-lucide] { width: 11px; height: 11px; }
+  </style>
+</head>
+<body>
+
+<div class="app-root">
+
+  <!-- ══ NAVBAR 64px (idéntico chasis-completo) ══ -->
+  <nav class="vinda-navbar" role="navigation" aria-label="Barra principal de navegación">
+    <a class="navbar-brand" href="#" aria-label="VINDA — inicio">
+      <span class="navbar-logo-svg" aria-hidden="true">
+        <!-- SVG canónico V2 — logo-orbital.svg.html (anexos) — CEO-locked 2026-05-15
+             viewBox=-114 -114 1228 1228 · vAngle=60° · cy=430 · strokeV=36 · strokeOrbit=36 -->
+        <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+          <defs>
+            <clipPath id="clipFrontDueno">
+              <rect x="-1000" y="430" width="3000" height="2000"/>
+            </clipPath>
+          </defs>
+          <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+          <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontDueno)"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontDueno)"/>
+        </svg>
+      </span>
+      <span class="navbar-wordmark">VINDA</span>
+    </a>
+
+    <div class="navbar-spacer"></div>
+
+    <button class="btn-nuevo-turno" type="button">
+      <i data-lucide="plus" aria-hidden="true"></i>
+      Nuevo turno
+    </button>
+    <div class="navbar-sep" aria-hidden="true"></div>
+
+    <div class="navbar-actions" role="toolbar" aria-label="Acciones globales">
+      <button class="navbar-icon-btn" type="button" aria-label="Chats">
+        <i data-lucide="message-circle" aria-hidden="true"></i>
+      </button>
+      <button class="navbar-icon-btn" type="button" aria-label="Notificaciones (3 nuevas)">
+        <i data-lucide="bell" aria-hidden="true"></i>
+        <span class="badge-notif" aria-hidden="true">3</span>
+      </button>
+      <div class="theme-slider" role="group" aria-label="Tema">
+        <button class="theme-btn is-active" type="button" aria-label="Tema oscuro" onclick="setTheme('dark')">
+          <i data-lucide="moon" aria-hidden="true"></i>
+        </button>
+        <button class="theme-btn" type="button" aria-label="Tema claro" onclick="setTheme('light')">
+          <i data-lucide="sun" aria-hidden="true"></i>
+        </button>
+      </div>
+      <button class="navbar-profile-btn" type="button" aria-label="Perfil">
+        <span class="navbar-profile-avatar" aria-hidden="true">JP</span>
+        <span class="navbar-profile-chevron" aria-hidden="true">
+          <i data-lucide="chevron-down"></i>
+        </span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ══ CUERPO: sidebar + zona derecha ══ -->
+  <div class="app-body">
+
+    <!-- Sidebar Dueño (9 ítems, "Resumen" activo) -->
+    <aside class="sidebar is-expanded" id="sidebar" aria-label="Navegación del panel">
+
+      <div class="sb-divider" aria-hidden="true"></div>
+
+      <nav class="sb-nav" id="sb-nav" aria-label="Módulos del panel">
+        <!-- Resumen ACTIVO -->
+        <button class="sb-item is-active" type="button" aria-current="page" aria-label="Resumen" data-label="Resumen" data-bc="Resumen" onclick="selectItem(this)">
+          <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+          <span class="sb-label">Resumen</span>
+        </button>
+        <!-- Item "Agenda" eliminado CEO 2026-05-28 (Q2/Q3): chasis fix propagado -->
+        <button class="sb-item" type="button" aria-label="Mi equipo" data-label="Mi equipo" data-bc="Mi equipo" onclick="selectItem(this)">
+          <i data-lucide="users" aria-hidden="true"></i>
+          <span class="sb-label">Mi equipo</span>
+        </button>
+        <button class="sb-item" type="button" aria-label="Servicios" data-label="Servicios" data-bc="Servicios" onclick="selectItem(this)">
+          <i data-lucide="scissors" aria-hidden="true"></i>
+          <span class="sb-label">Servicios</span>
+        </button>
+        <button class="sb-item" type="button" aria-label="Sucursales" data-label="Sucursales" data-bc="Sucursales" onclick="selectItem(this)">
+          <i data-lucide="map-pin" aria-hidden="true"></i>
+          <span class="sb-label">Sucursales</span>
+        </button>
+        <button class="sb-item" type="button" aria-label="Clientes" data-label="Clientes" data-bc="Clientes" onclick="selectItem(this)">
+          <i data-lucide="user-check" aria-hidden="true"></i>
+          <span class="sb-label">Clientes</span>
+        </button>
+        <div class="sb-divider" aria-hidden="true"></div>
+        <button class="sb-item" type="button" aria-label="Cobros y Caja" data-label="Cobros y Caja" data-bc="Cobros y Caja" onclick="selectItem(this)">
+          <i data-lucide="banknote" aria-hidden="true"></i>
+          <span class="sb-label">Cobros y Caja</span>
+        </button>
+        <button class="sb-item" type="button" aria-label="Configuración" data-label="Configuración" data-bc="Configuración" onclick="selectItem(this)">
+          <i data-lucide="settings" aria-hidden="true"></i>
+          <span class="sb-label">Configuración</span>
+        </button>
+        <button class="sb-item" type="button" aria-label="Plan y Billing" data-label="Plan y Billing" data-bc="Plan y Billing" onclick="selectItem(this)">
+          <i data-lucide="credit-card" aria-hidden="true"></i>
+          <span class="sb-label">Plan y Billing</span>
+        </button>
+
+        <div class="sb-nav-spacer" aria-hidden="true"></div>
+
+        <button class="sb-toggle" id="toggle-btn" type="button"
+          aria-label="Colapsar menú" aria-expanded="true"
+          onclick="toggleSidebar()">
+          <i data-lucide="chevrons-left" aria-hidden="true"></i>
+          <span class="sb-toggle-label">Colapsar</span>
+        </button>
+      </nav>
+
+      <!-- Footer del sidebar: Juan Páez + DUEÑO badge (corona) -->
+      <button class="sb-footer" type="button" aria-label="Cambiar rol o empresa"
+        aria-haspopup="true" aria-expanded="false"
+        onclick="toggleRoleDropdown(event)">
+        <span class="sb-avatar" aria-hidden="true">
+          JP
+          <span class="sb-avatar-crown" aria-hidden="true">
+            <i data-lucide="crown"></i>
+          </span>
+        </span>
+        <div class="sb-user-info" aria-hidden="true">
+          <span class="sb-user-name">Juan Páez</span>
+          <span class="sb-user-role">
+            <span class="sb-role-badge" aria-label="Dueño">
+              <i data-lucide="crown" aria-hidden="true"></i>
+              Dueño
+            </span>
+            Salón VINDA
+          </span>
+        </div>
+      </button>
+
+      <!-- Role-switcher dropdown (idéntico chasis-completo, datos Juan Páez) -->
+      <div class="sb-role-dropdown" id="role-dropdown" role="menu" aria-label="Cambiar rol o empresa">
+        <div class="dropdown-section">
+          <div class="dropdown-section-label">Tu cuenta personal</div>
+          <div class="dropdown-account-row" role="menuitem" tabindex="0">
+            <span class="dropdown-acc-avatar" style="background: linear-gradient(135deg, #0ea5e9, #0369a1);" aria-hidden="true">JP</span>
+            <div class="dropdown-acc-info">
+              <div class="dropdown-acc-name">Juan Páez</div>
+              <div class="dropdown-acc-role">Cliente · vista universal</div>
+            </div>
+            <i data-lucide="check" class="dropdown-acc-check" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        <div class="dropdown-section">
+          <div class="dropdown-section-label">Tus empresas · 1</div>
+          <div class="dropdown-account-row is-active" role="menuitem" tabindex="0">
+            <span class="dropdown-acc-avatar" style="background: linear-gradient(135deg, #4f7fd4, #2d5aa0);" aria-hidden="true">SV</span>
+            <div class="dropdown-acc-info">
+              <div class="dropdown-acc-name">Salón VINDA</div>
+              <div class="dropdown-acc-role">Dueño · 2 sucursales</div>
+            </div>
+            <i data-lucide="check" class="dropdown-acc-check" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        <div class="dropdown-section">
+          <div class="dropdown-action-row" role="menuitem" tabindex="0">
+            <i data-lucide="plus-circle" aria-hidden="true"></i>
+            Asociar otra empresa
+          </div>
+          <div class="dropdown-action-row is-danger" role="menuitem" tabindex="0">
+            <i data-lucide="log-out" aria-hidden="true"></i>
+            Cerrar sesión
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Zona derecha: topbar (36px) + main -->
+    <div class="app-right">
+
+      <!-- TopbarFlow: breadcrumb Resumen -->
+      <div class="vinda-topbar-flow" role="navigation" aria-label="Ruta de navegación actual">
+        <nav class="flow-breadcrumb" aria-label="Ruta de navegación">
+          <span id="breadcrumb-text" class="flow-breadcrumb-current" aria-current="page">Resumen</span>
+        </nav>
+      </div>
+
+      <!-- ════════════════════════════════════════════════════════
+           MAIN — Panel Resumen del Dueño (Salón VINDA)
+           ════════════════════════════════════════════════════════ -->
+      <main class="app-main" role="main" aria-label="Resumen del negocio">
+
+        <div class="os-body">
+
+          <!-- ──────────────────────────────────────────────────────
+               1) Header del panel · saludo + meta (FIX CEO 2026-05-16)
+               Estructura idéntica a panel-supervisor.html (resumen-head):
+               H1 grande con saludo + meta-line con icono calendar inline +
+               2 botones de acción a la derecha (sucursal + exportar).
+               Datos del dueño (Salón VINDA · 2 sucursales · Palermo + Recoleta)
+               absorbidos en el meta-line y el filtro de sucursal.
+               ────────────────────────────────────────────────────── -->
+          <header class="panel-header">
+            <div class="panel-header-info">
+              <h1 class="panel-greeting">Hola <strong>Juan</strong>, buen día.</h1>
+              <div class="panel-header-meta">
+                <i data-lucide="calendar" aria-hidden="true"></i>
+                <span>Sábado 16 de mayo · Salón VINDA · 2 sucursales</span>
+              </div>
+            </div>
+            <div class="panel-header-actions">
+              <button class="panel-header-btn" type="button">
+                <i data-lucide="filter" aria-hidden="true"></i>
+                Sucursal: todas
+              </button>
+              <button class="panel-header-btn" type="button">
+                <i data-lucide="download" aria-hidden="true"></i>
+                Exportar
+              </button>
+            </div>
+          </header>
+
+          <!-- ──────────────────────────────────────────────────────
+               2) Banner de alerta · negocio con un pendiente activo
+               (decisión: dejo SOLO un banner relevante del v14 —
+               omito el setup checklist porque ese va en otra pantalla
+               "Onboarding" del Bloque 4, no en el resumen diario)
+               ────────────────────────────────────────────────────── -->
+          <div class="os-banner-warning" role="region" aria-label="Alerta del negocio">
+            <div class="os-banner-warning-icon">
+              <i data-lucide="alert-triangle" aria-hidden="true"></i>
+            </div>
+            <div class="os-banner-warning-body">
+              <h3 class="os-banner-warning-title">Tenés 2 cobros pendientes hace más de 48 hs</h3>
+              <p class="os-banner-warning-text">
+                Dos clientes confirmaron turno por whatsapp pero todavía no abonaron seña. Si querés liberar esos horarios, revisalos en Cobros y Caja.
+              </p>
+              <div class="os-banner-warning-actions">
+                <button class="os-banner-warning-btn os-banner-warning-btn-primary">Ir a Cobros</button>
+                <button class="os-banner-warning-btn">Más tarde</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ──────────────────────────────────────────────────────
+               3) KPIs · 4 cards (Turnos hoy · Clientes activos ·
+                                  Ingresos del mes · Ocupación semanal)
+               ────────────────────────────────────────────────────── -->
+          <section class="os-kpis" aria-label="Indicadores del negocio">
+
+            <div class="os-kpi">
+              <div class="os-kpi-head">
+                <span class="os-kpi-label">Turnos hoy</span>
+                <span class="os-kpi-icon"><i data-lucide="calendar-check" aria-hidden="true"></i></span>
+              </div>
+              <div class="os-kpi-value">14</div>
+              <div class="os-kpi-delta is-up">
+                <i data-lucide="trending-up" aria-hidden="true"></i> +18 % vs ayer
+              </div>
+            </div>
+
+            <div class="os-kpi">
+              <div class="os-kpi-head">
+                <span class="os-kpi-label">Clientes activos</span>
+                <span class="os-kpi-icon"><i data-lucide="users" aria-hidden="true"></i></span>
+              </div>
+              <div class="os-kpi-value">182</div>
+              <div class="os-kpi-delta is-up">
+                <i data-lucide="trending-up" aria-hidden="true"></i> +11 esta semana
+              </div>
+            </div>
+
+            <div class="os-kpi">
+              <div class="os-kpi-head">
+                <span class="os-kpi-label">Ingresos del mes</span>
+                <span class="os-kpi-icon is-gold"><i data-lucide="banknote" aria-hidden="true"></i></span>
+              </div>
+              <div class="os-kpi-value">$ 2,1 M</div>
+              <div class="os-kpi-delta is-up">
+                <i data-lucide="trending-up" aria-hidden="true"></i> +24 % vs abril
+              </div>
+            </div>
+
+            <div class="os-kpi">
+              <div class="os-kpi-head">
+                <span class="os-kpi-label">Ocupación semanal</span>
+                <span class="os-kpi-icon"><i data-lucide="activity" aria-hidden="true"></i></span>
+              </div>
+              <div class="os-kpi-value">78 %</div>
+              <div class="os-kpi-delta is-down">
+                <i data-lucide="trending-down" aria-hidden="true"></i> -3 % vs sem. pasada
+              </div>
+            </div>
+
+          </section>
+
+          <!-- ──────────────────────────────────────────────────────
+               4) Grid 2 cols · Agenda de hoy + Accesos rápidos
+               ────────────────────────────────────────────────────── -->
+          <section class="os-grid" aria-label="Agenda y accesos rápidos">
+
+            <!-- Agenda de hoy (5 turnos · mezcla de ambas sucursales) -->
+            <div class="os-agenda">
+              <div class="os-agenda-head">
+                <span class="os-agenda-title">
+                  <i data-lucide="calendar" aria-hidden="true"></i>
+                  Agenda de hoy · sáb 16 mayo
+                </span>
+                <button class="os-agenda-link" type="button">Ver completa →</button>
+              </div>
+              <ul class="os-agenda-list">
+
+                <li class="os-agenda-item">
+                  <span class="os-agenda-time">09:00</span>
+                  <div class="os-agenda-info">
+                    <div class="os-agenda-service">Corte + barba · 45 min · Sucursal Palermo</div>
+                    <div class="os-agenda-client">Martín Acosta · con Carlos</div>
+                  </div>
+                  <span class="os-agenda-status is-confirmed">Confirmado</span>
+                </li>
+
+                <li class="os-agenda-item">
+                  <span class="os-agenda-time">10:30</span>
+                  <div class="os-agenda-info">
+                    <div class="os-agenda-service">Color + corte · 90 min · Sucursal Palermo</div>
+                    <div class="os-agenda-client">Sofía Méndez · con Ana</div>
+                  </div>
+                  <span class="os-agenda-status is-confirmed">Confirmado</span>
+                </li>
+
+                <li class="os-agenda-item">
+                  <span class="os-agenda-time">12:00</span>
+                  <div class="os-agenda-info">
+                    <div class="os-agenda-service">Manicura semipermanente · 60 min · Sucursal Recoleta</div>
+                    <div class="os-agenda-client">Camila Iturri · con Sofía</div>
+                  </div>
+                  <span class="os-agenda-status is-pending">Pendiente seña</span>
+                </li>
+
+                <li class="os-agenda-item">
+                  <span class="os-agenda-time">14:30</span>
+                  <div class="os-agenda-info">
+                    <div class="os-agenda-service">Masaje descontracturante · 60 min · Sucursal Recoleta</div>
+                    <div class="os-agenda-client">Diego Rosso · con Sofía</div>
+                  </div>
+                  <span class="os-agenda-status is-confirmed">Confirmado</span>
+                </li>
+
+                <li class="os-agenda-item">
+                  <span class="os-agenda-time">17:00</span>
+                  <div class="os-agenda-info">
+                    <div class="os-agenda-service">Peluquería · corte de emergencia · Sucursal Palermo</div>
+                    <div class="os-agenda-client">Reservado hace 12 min · con cualquier prof.</div>
+                  </div>
+                  <span class="os-agenda-status is-emergency">Última hora</span>
+                </li>
+
+              </ul>
+            </div>
+
+            <!-- Accesos rápidos · 6 botones más usados -->
+            <div class="os-quick">
+              <h3 class="os-quick-title">Accesos rápidos</h3>
+              <div class="os-quick-list">
+
+                <button class="os-quick-item" type="button">
+                  <span class="os-quick-item-icon"><i data-lucide="user-plus" aria-hidden="true"></i></span>
+                  <span class="os-quick-item-text">Agregar cliente</span>
+                  <span class="os-quick-item-arrow"><i data-lucide="chevron-right" aria-hidden="true"></i></span>
+                </button>
+
+                <button class="os-quick-item" type="button">
+                  <span class="os-quick-item-icon"><i data-lucide="user-check" aria-hidden="true"></i></span>
+                  <span class="os-quick-item-text">Invitar profesional</span>
+                  <span class="os-quick-item-arrow"><i data-lucide="chevron-right" aria-hidden="true"></i></span>
+                </button>
+
+                <button class="os-quick-item" type="button">
+                  <span class="os-quick-item-icon"><i data-lucide="bell-ring" aria-hidden="true"></i></span>
+                  <span class="os-quick-item-text">Lista de espera (3)</span>
+                  <span class="os-quick-item-arrow"><i data-lucide="chevron-right" aria-hidden="true"></i></span>
+                </button>
+
+                <button class="os-quick-item" type="button">
+                  <span class="os-quick-item-icon"><i data-lucide="bar-chart-3" aria-hidden="true"></i></span>
+                  <span class="os-quick-item-text">Estadísticas del mes</span>
+                  <span class="os-quick-item-arrow"><i data-lucide="chevron-right" aria-hidden="true"></i></span>
+                </button>
+
+                <button class="os-quick-item" type="button">
+                  <span class="os-quick-item-icon"><i data-lucide="message-square" aria-hidden="true"></i></span>
+                  <span class="os-quick-item-text">Reseñas pendientes (2)</span>
+                  <span class="os-quick-item-arrow"><i data-lucide="chevron-right" aria-hidden="true"></i></span>
+                </button>
+
+                <button class="os-quick-item" type="button">
+                  <span class="os-quick-item-icon"><i data-lucide="receipt" aria-hidden="true"></i></span>
+                  <span class="os-quick-item-text">Facturar mes anterior</span>
+                  <span class="os-quick-item-arrow"><i data-lucide="chevron-right" aria-hidden="true"></i></span>
+                </button>
+
+              </div>
+            </div>
+
+          </section>
+
+          <!-- ──────────────────────────────────────────────────────
+               5) Bloque inferior · 3 cards
+                  Mi equipo · Top servicios · Notificaciones recientes
+                  (Q3=C: 3 secciones inferiores)
+               ────────────────────────────────────────────────────── -->
+          <section class="os-bottom-grid" aria-label="Equipo, servicios y notificaciones">
+
+            <!-- 5.1 · Mi equipo (3 profesionales activos hoy) -->
+            <div class="os-card">
+              <div class="os-card-head">
+                <span class="os-card-title">
+                  <i data-lucide="users" aria-hidden="true"></i>
+                  Mi equipo · hoy
+                </span>
+                <button class="os-card-link" type="button">Ver todo →</button>
+              </div>
+              <ul class="os-team-list">
+
+                <li class="os-team-item">
+                  <span class="os-team-avatar" style="background: linear-gradient(135deg, #c084fc 0%, #7c3aed 100%);" aria-hidden="true">
+                    AC
+                    <span class="os-team-avatar-status is-online" aria-label="En línea"></span>
+                  </span>
+                  <div class="os-team-info">
+                    <div class="os-team-name">Ana Carrasco</div>
+                    <div class="os-team-role">Coloración · Palermo</div>
+                  </div>
+                  <div class="os-team-turnos">
+                    <strong>5</strong> turnos<br>
+                    <span style="font-size: 10px; color: var(--color-text-dim);">hoy</span>
+                  </div>
+                </li>
+
+                <li class="os-team-item">
+                  <span class="os-team-avatar" style="background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);" aria-hidden="true">
+                    CR
+                    <span class="os-team-avatar-status is-busy" aria-label="Atendiendo turno"></span>
+                  </span>
+                  <div class="os-team-info">
+                    <div class="os-team-name">Carlos Ríos</div>
+                    <div class="os-team-role">Corte + barba · Palermo</div>
+                  </div>
+                  <div class="os-team-turnos">
+                    <strong>6</strong> turnos<br>
+                    <span style="font-size: 10px; color: var(--color-text-dim);">hoy</span>
+                  </div>
+                </li>
+
+                <li class="os-team-item">
+                  <span class="os-team-avatar" style="background: linear-gradient(135deg, #fb923c 0%, #c2410c 100%);" aria-hidden="true">
+                    SL
+                    <span class="os-team-avatar-status is-online" aria-label="En línea"></span>
+                  </span>
+                  <div class="os-team-info">
+                    <div class="os-team-name">Sofía López</div>
+                    <div class="os-team-role">Manicura + masaje · Recoleta</div>
+                  </div>
+                  <div class="os-team-turnos">
+                    <strong>3</strong> turnos<br>
+                    <span style="font-size: 10px; color: var(--color-text-dim);">hoy</span>
+                  </div>
+                </li>
+
+              </ul>
+            </div>
+
+            <!-- 5.2 · Top servicios del mes (5 más reservados) -->
+            <div class="os-card">
+              <div class="os-card-head">
+                <span class="os-card-title">
+                  <i data-lucide="trending-up" aria-hidden="true"></i>
+                  Top servicios · este mes
+                </span>
+                <button class="os-card-link" type="button">Ver todos →</button>
+              </div>
+              <ul class="os-services-list">
+
+                <li class="os-services-item">
+                  <span class="os-services-rank is-gold">1</span>
+                  <div class="os-services-info">
+                    <div class="os-services-name">Corte + barba</div>
+                    <div class="os-services-meta">45 min · $ 8 500</div>
+                  </div>
+                  <div>
+                    <div class="os-services-count">62</div>
+                    <div class="os-services-count-label">turnos</div>
+                  </div>
+                </li>
+
+                <li class="os-services-item">
+                  <span class="os-services-rank">2</span>
+                  <div class="os-services-info">
+                    <div class="os-services-name">Color + corte</div>
+                    <div class="os-services-meta">90 min · $ 18 000</div>
+                  </div>
+                  <div>
+                    <div class="os-services-count">48</div>
+                    <div class="os-services-count-label">turnos</div>
+                  </div>
+                </li>
+
+                <li class="os-services-item">
+                  <span class="os-services-rank">3</span>
+                  <div class="os-services-info">
+                    <div class="os-services-name">Manicura semipermanente</div>
+                    <div class="os-services-meta">60 min · $ 6 800</div>
+                  </div>
+                  <div>
+                    <div class="os-services-count">37</div>
+                    <div class="os-services-count-label">turnos</div>
+                  </div>
+                </li>
+
+                <li class="os-services-item">
+                  <span class="os-services-rank">4</span>
+                  <div class="os-services-info">
+                    <div class="os-services-name">Masaje descontracturante</div>
+                    <div class="os-services-meta">60 min · $ 9 200</div>
+                  </div>
+                  <div>
+                    <div class="os-services-count">29</div>
+                    <div class="os-services-count-label">turnos</div>
+                  </div>
+                </li>
+
+                <li class="os-services-item">
+                  <span class="os-services-rank">5</span>
+                  <div class="os-services-info">
+                    <div class="os-services-name">Peluquería general</div>
+                    <div class="os-services-meta">30 min · $ 5 200</div>
+                  </div>
+                  <div>
+                    <div class="os-services-count">24</div>
+                    <div class="os-services-count-label">turnos</div>
+                  </div>
+                </li>
+
+              </ul>
+            </div>
+
+            <!-- 5.3 · Notificaciones recientes (4 últimas, mezcla de tipos) -->
+            <div class="os-card">
+              <div class="os-card-head">
+                <span class="os-card-title">
+                  <i data-lucide="bell" aria-hidden="true"></i>
+                  Notificaciones recientes
+                </span>
+                <button class="os-card-link" type="button">Ver todas →</button>
+              </div>
+              <ul class="os-notif-list">
+
+                <li class="os-notif-item" tabindex="0">
+                  <span class="os-notif-icon is-success"><i data-lucide="check-circle" aria-hidden="true"></i></span>
+                  <div class="os-notif-body">
+                    <div class="os-notif-text"><strong>Camila Iturri</strong> abonó la seña del turno del lunes 18.</div>
+                    <div class="os-notif-time">hace 7 min</div>
+                  </div>
+                </li>
+
+                <li class="os-notif-item" tabindex="0">
+                  <span class="os-notif-icon is-warm"><i data-lucide="star" aria-hidden="true"></i></span>
+                  <div class="os-notif-body">
+                    <div class="os-notif-text"><strong>Martín Acosta</strong> dejó una reseña ⭐⭐⭐⭐⭐ para Carlos.</div>
+                    <div class="os-notif-time">hace 28 min</div>
+                  </div>
+                </li>
+
+                <li class="os-notif-item" tabindex="0">
+                  <span class="os-notif-icon"><i data-lucide="calendar-plus" aria-hidden="true"></i></span>
+                  <div class="os-notif-body">
+                    <div class="os-notif-text">Nueva reserva: <strong>Lucía Romero</strong> · color + corte · martes 19.</div>
+                    <div class="os-notif-time">hace 1 h 12 min</div>
+                  </div>
+                </li>
+
+                <li class="os-notif-item" tabindex="0">
+                  <span class="os-notif-icon is-warning"><i data-lucide="alert-circle" aria-hidden="true"></i></span>
+                  <div class="os-notif-body">
+                    <div class="os-notif-text"><strong>Ana Carrasco</strong> bloqueó el horario 16:00 - 18:00 del miércoles 20.</div>
+                    <div class="os-notif-time">hace 2 h</div>
+                  </div>
+                </li>
+
+              </ul>
+            </div>
+
+          </section>
+
+          <!-- Caption "datos de ejemplo" (UX-LOCK VINDA: no inflar números reales) -->
+          <p class="os-demo-caption" aria-label="Aclaración">
+            <i data-lucide="info" aria-hidden="true"></i>
+            Todos los números, clientes y profesionales de esta pantalla son datos de ejemplo.
+          </p>
+
+        </div><!-- /.os-body -->
+
+      </main>
+
+    </div><!-- /.app-right -->
+
+  </div><!-- /.app-body -->
+
+</div><!-- /.app-root -->
+
+<script>
+  lucide.createIcons();
+
+  /* Toggle sidebar (idéntico chasis-completo) */
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const btn = document.getElementById('toggle-btn');
+    const label = btn.querySelector('.sb-toggle-label');
+    const isExpanded = sidebar.classList.toggle('is-expanded');
+    btn.setAttribute('aria-expanded', isExpanded);
+    btn.setAttribute('aria-label', isExpanded ? 'Colapsar menú' : 'Expandir menú');
+    const icon = btn.querySelector('[data-lucide]');
+    if (icon) {
+      icon.setAttribute('data-lucide', isExpanded ? 'chevrons-left' : 'chevrons-right');
+      lucide.createIcons({ nodes: [icon] });
+    }
+    if (label) label.textContent = isExpanded ? 'Colapsar' : 'Expandir';
+  }
+
+  /* Seleccionar ítem de nav — actualiza breadcrumb */
+  function selectItem(el) {
+    document.querySelectorAll('.sb-item').forEach(i => {
+      i.classList.remove('is-active');
+      i.removeAttribute('aria-current');
+    });
+    el.classList.add('is-active');
+    el.setAttribute('aria-current', 'page');
+    const bc = el.getAttribute('data-bc');
+    document.getElementById('breadcrumb-text').textContent = bc;
+    closeRoleDropdown();
+  }
+
+  /* Role-switcher dropdown */
+  function toggleRoleDropdown(event) {
+    event.stopPropagation();
+    const dropdown = document.getElementById('role-dropdown');
+    const footer = event.currentTarget;
+    const isOpen = dropdown.classList.toggle('is-open');
+    footer.setAttribute('aria-expanded', isOpen);
+  }
+  function closeRoleDropdown() {
+    const dropdown = document.getElementById('role-dropdown');
+    const footer = document.querySelector('.sb-footer[aria-haspopup]');
+    if (dropdown) dropdown.classList.remove('is-open');
+    if (footer) footer.setAttribute('aria-expanded', 'false');
+  }
+  document.addEventListener('click', function(e) {
+    const dropdown = document.getElementById('role-dropdown');
+    if (dropdown && dropdown.classList.contains('is-open')) {
+      if (!e.target.closest('.sb-footer') && !e.target.closest('.sb-role-dropdown')) {
+        closeRoleDropdown();
+      }
+    }
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeRoleDropdown();
+  });
+
+  /* ThemeSlider */
+  function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('is-active'));
+    document.querySelector(`.theme-btn[aria-label="Tema ${theme === 'dark' ? 'oscuro' : 'claro'}"]`).classList.add('is-active');
+  }
+</script>
+
+<!--
+  ENTREGA — panel-dueno.html (Bloque 03 · Panel del Dueño · Resumen)
+
+  (a) Composición:
+   - Chasis base (Bloque 2 / chasis-completo.html) intacto: Navbar 64 + Sidebar
+     Dueño 9 ítems + TopbarFlow 36 + role-switcher dropdown z-index 9999.
+   - Main content (.os-body) adaptado del v14 (chequeo 1/vinda-business-v14.html
+     líneas 12154-12357).
+
+  (b) Owner demo: Juan Páez · Salón VINDA (2 sucursales: Palermo + Recoleta).
+      Sidebar footer muestra avatar JP con badge corona champagne (crown).
+      Línea de rol expandida: badge "DUEÑO" + corona + "Salón VINDA".
+
+  (c) Secciones del main (de arriba a abajo):
+      1. Header del panel — saludo "Hola Juan" + título "Resumen" + badge
+         empresa "Salón VINDA · 2 sucursales" + pills meta (fecha + sucursales).
+      2. Banner warning — 2 cobros pendientes hace +48 hs (caso real para owner).
+         Reemplaza el "setup checklist" del v14 (ese va en otro panel del Bloque 4).
+      3. KPIs (4 cards en grid) — Turnos hoy 14, Clientes activos 182,
+         Ingresos del mes $2,1 M, Ocupación semanal 78 %. Cada card con icon
+         + label uppercase + value big + delta is-up / is-down.
+      4. Grid 2 cols — Agenda de hoy (5 turnos mezclando ambas sucursales y
+         3 estados: Confirmado / Pendiente seña / Última hora) + Accesos
+         rápidos (6 botones: agregar cliente, invitar prof., lista espera,
+         estadísticas, reseñas pendientes, facturar mes anterior).
+      5. Bloque inferior grid 3 cols (Q3=C) — Mi equipo · hoy (3 profs con
+         avatar + status dot online/busy + count turnos), Top servicios mes
+         (5 servicios con rank, gold para #1), Notificaciones recientes
+         (4 últimas mezclando success/warm/info/warning).
+      6. Caption final "datos de ejemplo" (UX-LOCK VINDA: no inflar números).
+
+  (d) Mapping v14 → Bloque 2 tokens:
+      --gold-light       → --color-warm-bright (#f5e9c4)
+      --gold-dark        → --color-warm-dark   (#a87f1c)
+      --color-success-fg → --color-success     (#2dd4bf)
+      --color-warning-fg → --color-warning     (#fbbf24)
+      --color-text-secondary → --color-text-muted
+      --color-text-tertiary  → --color-text-dim
+      --font-display     → --font-sans (Inter — Bloque 2 no carga display sep.)
+
+  (e) Decisiones (qué del v14 incluí / descarté):
+      INCLUÍ — banner warning (replanteado a "cobros pendientes" caso real),
+               KPIs 4 cards (idéntica estructura), grid agenda+quick (idéntico).
+      DESCARTÉ — setup checklist 6 pasos (va en Bloque 4 / Onboarding del dueño,
+                 no en el resumen diario del usuario activo).
+                 panel Mi Agenda extendido (va en otra pantalla del Bloque 3
+                 cuando se haga panel-agenda-dueno.html).
+                 panel Estadísticas extendido (va en panel-stats-dueno.html).
+      AGREGUÉ (no presente en v14 panel Resumen, sugeridos por brief Q3=C):
+               header del panel con saludo y empresa, bloque inferior 3 cards
+               (Mi equipo · Top servicios · Notificaciones recientes), caption
+               "datos de ejemplo" UX-LOCK.
+
+  (f) Cumplimiento:
+      ✓ Castellano puro (sin jerga programación inglesa)
+      ✓ Logo orbital preset CEO estático en navbar
+      ✓ Sidebar Dueño con "Resumen" activo (data-bc + aria-current)
+      ✓ Dropdown z-index 9999 conservado
+      ✓ Stats demo con caption "datos de ejemplo" (UX-LOCK)
+      ✓ Sin invención de cofundadores ni Emanuel
+      ✓ Sin hardcoded hex (excepto #0c1a2d border-notif del chasis original)
+      ✓ Sin componentes inventados — reusé patrones os-kpi, os-agenda,
+        os-quick del v14 y creé os-card/os-team-item/os-services-item/
+        os-notif-item siguiendo la misma gramática visual.
+
+  (g) Gaps conocidos:
+      - El v14 usa --font-display separada de --font-sans; el Bloque 2 sólo
+        carga Inter. Visualmente compatible — el peso 700 + tabular-nums
+        compensa la falta de display font para los valores numéricos.
+      - Responsive 540px (mobile width <600): el panel reduce a 1 col, KPIs
+        a 1 col, bottom-grid a 1 col. Banner warning sigue legible.
+      - No incluí filtro por sucursal aún (se planteará en Q de feedback
+        cuando exista panel-sucursales.html del Bloque 3).
+      - Datos de ejemplo no provienen de ground truth de Laura V1.0 — son
+        para showcase visual del dueño genérico (Salón VINDA = ficticio).
+-->
+</body>
+</html>

@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Espacio Mente Plena — VINDA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── TOPBAR GLOBAL ── */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      height: 60px;
+      background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--color-border);
+      display: flex; align-items: center;
+      padding: 0 40px; gap: 16px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; color: var(--color-text); flex-shrink: 0;
+    }
+    .brand__orbit {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--color-primary-light, rgba(15,58,90,0.18));
+      border: 1px solid var(--color-border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; color: var(--color-text-tertiary);
+    }
+    .brand__name {
+      font-size: var(--text-sm); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      background: var(--gradient-text-brand);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .topbar__spacer { flex: 1; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 40px; padding: 0 18px;
+      border: none; border-radius: var(--radius-md);
+      font-family: var(--font-sans); font-size: var(--text-sm); font-weight: 500;
+      cursor: pointer; text-decoration: none; white-space: nowrap; transition: all 150ms;
+    }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .btn--primary {
+      background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+      color: #fff; box-shadow: 0 1px 3px rgba(14,165,233,0.25);
+    }
+    .btn--primary:hover { background: linear-gradient(135deg, #38bdf8 0%, #1a4f7a 100%); }
+    .btn--ghost { background: transparent; color: var(--color-text-secondary); border: none; }
+    .btn--ghost:hover { color: var(--color-text); }
+    .btn--icon {
+      width: 40px; height: 40px; padding: 0;
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      color: var(--color-text-secondary); border-radius: var(--radius-md);
+    }
+    .btn--icon:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .btn--sm { height: 36px; padding: 0 14px; font-size: var(--text-xs); }
+
+    /* ── MURO SHELL ── */
+    .muro {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 0 80px;
+    }
+
+    /* ── HERO ilustrado 240px ── */
+    .muro-hero {
+      height: 240px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--color-primary) 0%, #081323 100%);
+    }
+    /* SVG corporativo de fondo */
+    .muro-hero__svg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+    }
+    .muro-hero__overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--color-bg) 75%, transparent) 100%);
+    }
+
+    /* ── HEADER empresa ── */
+    .muro-header {
+      display: flex; align-items: flex-end;
+      gap: 24px;
+      padding: 0 32px;
+      margin-top: -60px;
+      position: relative; z-index: 2;
+    }
+    /* Logo cuadrado empresa (distinto al avatar circular del profesional independiente) */
+    .muro-logo {
+      width: 120px; height: 120px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 48px;
+      border: 4px solid var(--color-bg);
+      box-shadow: var(--shadow-lg);
+      flex-shrink: 0;
+    }
+    .muro-logo svg { width: 56px; height: 56px; }
+
+    .muro-header-text { flex: 1; min-width: 0; padding-bottom: 8px; }
+    .muro-name {
+      font-size: 2rem; font-weight: 700; letter-spacing: -0.02em;
+      color: var(--color-text);
+      margin-bottom: 4px;
+    }
+    .muro-tagline {
+      font-size: var(--text-sm); color: var(--color-text-secondary);
+      margin-bottom: 8px;
+    }
+    /* Rating dorado — tokens gold aprobados (guion-ficticio.md §9) */
+    .muro-rating {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: var(--text-sm); font-weight: 600;
+      color: #dfba65; /* --gold-light */
+    }
+    .muro-rating svg { width: 14px; height: 14px; fill: #dfba65; }
+    .muro-rating span { color: var(--color-text-tertiary); font-weight: 400; margin-left: 2px; }
+
+    .muro-header-actions {
+      display: flex; align-items: flex-end; gap: 10px; padding-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    /* ── STAT PILLS ── */
+    .muro-stats {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 20px 32px;
+    }
+    .muro-stat-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: 5px 14px;
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      white-space: nowrap;
+    }
+    .muro-stat-pill svg { width: 13px; height: 13px; color: var(--color-accent); flex-shrink: 0; }
+    .muro-stat-pill strong { color: var(--color-text); font-weight: 600; }
+
+    /* ── TABS STICKY ── */
+    .muro-tabs-wrapper {
+      position: sticky;
+      top: 60px; /* debajo del topbar global */
+      z-index: 50;
+      background: color-mix(in srgb, var(--color-bg) 95%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--color-border);
+      padding: 0 32px;
+    }
+    .muro-tabs {
+      display: flex; gap: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .muro-tabs::-webkit-scrollbar { display: none; }
+    .muro-tab {
+      padding: 14px 20px;
+      font-size: var(--text-sm); font-weight: 500;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: all 150ms;
+      background: none; border-top: none; border-left: none; border-right: none;
+      font-family: var(--font-sans);
+    }
+    .muro-tab:hover { color: var(--color-text); }
+    .muro-tab.active {
+      color: var(--color-accent);
+      border-bottom-color: var(--color-accent);
+    }
+
+    /* ── TAB CONTENT ── */
+    .muro-content { padding: 32px; }
+    .muro-tab-panel { display: none; }
+    .muro-tab-panel.active { display: block; }
+
+    /* Equipo — cards de profesionales */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .team-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .team-card__header {
+      display: flex; align-items: flex-start; gap: 14px;
+    }
+    .team-avatar {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: linear-gradient(135deg, #0ea5e9, #0f3a5a);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: var(--text-base); font-weight: 700; flex-shrink: 0;
+    }
+    .team-card__info { flex: 1; min-width: 0; }
+    .team-card__name {
+      font-size: var(--text-base); font-weight: 600;
+      color: var(--color-text); margin-bottom: 2px;
+    }
+    .team-card__role {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+    }
+    .team-card__bio {
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+    }
+    .team-card__services {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .tag {
+      display: inline-flex; align-items: center;
+      background: var(--color-primary-light, rgba(15,58,90,0.18));
+      color: var(--color-accent);
+      border-radius: var(--radius-full);
+      padding: 2px 10px;
+      font-size: var(--text-xs); font-weight: 500;
+    }
+    .team-card__reserve {
+      margin-top: auto;
+    }
+
+    /* Servicios */
+    .services-list { display: flex; flex-direction: column; gap: 12px; }
+    .service-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .service-card__icon {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: var(--color-primary-light, rgba(15,58,90,0.18));
+      display: flex; align-items: center; justify-content: center;
+      color: var(--color-accent); flex-shrink: 0;
+    }
+    .service-card__icon svg { width: 20px; height: 20px; }
+    .service-card__info { flex: 1; min-width: 0; }
+    .service-card__name {
+      font-size: var(--text-sm); font-weight: 600; color: var(--color-text);
+      margin-bottom: 2px;
+    }
+    .service-card__meta {
+      font-size: var(--text-xs); color: var(--color-text-tertiary);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .service-card__price {
+      font-size: var(--text-sm); font-weight: 600; color: var(--color-text);
+      text-align: right; flex-shrink: 0;
+    }
+    .service-card__price small {
+      display: block; font-size: var(--text-xs); font-weight: 400;
+      color: var(--color-text-secondary);
+    }
+
+    /* Sucursales */
+    .branch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .branch-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+    .branch-card__header {
+      display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px;
+    }
+    .branch-card__icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--color-primary-light, rgba(15,58,90,0.18));
+      display: flex; align-items: center; justify-content: center;
+      color: var(--color-accent); flex-shrink: 0;
+    }
+    .branch-card__icon svg { width: 18px; height: 18px; }
+    .branch-card__name { font-size: var(--text-base); font-weight: 600; color: var(--color-text); }
+    .branch-card__addr { font-size: var(--text-xs); color: var(--color-text-secondary); margin-top: 2px; }
+    .branch-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--color-info-bg); color: var(--color-info);
+      border: 1px solid var(--color-info-border);
+      border-radius: var(--radius-full); padding: 2px 10px;
+      font-size: var(--text-xs); font-weight: 500;
+      margin-top: 10px;
+    }
+    .branch-badge svg { width: 12px; height: 12px; }
+
+    /* Reseñas */
+    .reviews-list { display: flex; flex-direction: column; gap: 16px; }
+    .review-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+    .review-card__header {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+    }
+    .review-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, #0ea5e9, #0f3a5a);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: var(--text-xs); font-weight: 700; flex-shrink: 0;
+    }
+    .review-card__name { font-size: var(--text-sm); font-weight: 600; color: var(--color-text); }
+    .review-card__meta { font-size: var(--text-xs); color: var(--color-text-tertiary); }
+    .review-stars { display: flex; gap: 2px; margin-bottom: 10px; }
+    .review-stars svg { width: 14px; height: 14px; fill: #dfba65; color: #dfba65; }
+    .review-card__text {
+      font-size: var(--text-sm); color: var(--color-text-secondary); line-height: 1.65;
+    }
+
+    /* Footer */
+    .muro-footer {
+      background: var(--color-bg-footer);
+      border-top: 1px solid var(--color-border);
+      padding: 32px 40px;
+      margin-top: 60px;
+    }
+    .muro-footer__inner {
+      max-width: 1100px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+    }
+    .muro-footer__legal {
+      font-size: var(--text-xs); color: var(--color-text-tertiary);
+    }
+    .muro-footer__links {
+      display: flex; gap: 20px;
+    }
+    .muro-footer__links a {
+      font-size: var(--text-xs); color: var(--color-text-tertiary);
+      text-decoration: none; transition: color 150ms;
+    }
+    .muro-footer__links a:hover { color: var(--color-text); }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR GLOBAL -->
+  <header class="topbar">
+    <a href="landing.html" class="brand">
+      <div class="brand__orbit">[V]</div>
+      <!-- [VindaOrbitLoaderV3 — preset VINDA LOGO, 32px] -->
+      <span class="brand__name">VINDA</span>
+    </a>
+    <div class="topbar__spacer"></div>
+    <a href="busqueda-publica.html" class="btn btn--ghost" style="font-size:var(--text-sm);">Buscar</a>
+    <a href="../04-auth-onboarding/login.html" class="btn btn--ghost" style="font-size:var(--text-sm);">Iniciar sesión</a>
+    <a href="#" class="btn btn--primary" style="font-size:var(--text-sm);">Registrate gratis</a>
+  </header>
+
+  <!-- HERO ILUSTRADO 240px -->
+  <div class="muro-hero">
+    <!-- SVG corporativo de fondo: pattern abstracto navy+sky -->
+    <svg class="muro-hero__svg" viewBox="0 0 1440 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#0f3a5a;stop-opacity:1"/>
+          <stop offset="100%" style="stop-color:#081323;stop-opacity:1"/>
+        </linearGradient>
+        <radialGradient id="glow1" cx="30%" cy="50%" r="40%">
+          <stop offset="0%" style="stop-color:#0ea5e9;stop-opacity:0.25"/>
+          <stop offset="100%" style="stop-color:#0ea5e9;stop-opacity:0"/>
+        </radialGradient>
+        <radialGradient id="glow2" cx="75%" cy="30%" r="35%">
+          <stop offset="0%" style="stop-color:#38bdf8;stop-opacity:0.15"/>
+          <stop offset="100%" style="stop-color:#38bdf8;stop-opacity:0"/>
+        </radialGradient>
+      </defs>
+      <rect width="1440" height="240" fill="url(#heroGrad)"/>
+      <rect width="1440" height="240" fill="url(#glow1)"/>
+      <rect width="1440" height="240" fill="url(#glow2)"/>
+      <!-- Líneas decorativas abstractas -->
+      <path d="M0 120 Q360 80 720 130 Q1080 180 1440 100" stroke="rgba(14,165,233,0.12)" stroke-width="1.5" fill="none"/>
+      <path d="M0 160 Q400 100 800 150 Q1200 200 1440 140" stroke="rgba(14,165,233,0.07)" stroke-width="1" fill="none"/>
+      <circle cx="200" cy="80" r="3" fill="rgba(14,165,233,0.3)"/>
+      <circle cx="600" cy="50" r="2" fill="rgba(14,165,233,0.2)"/>
+      <circle cx="1100" cy="120" r="2.5" fill="rgba(14,165,233,0.25)"/>
+      <circle cx="1300" cy="60" r="2" fill="rgba(14,165,233,0.15)"/>
+    </svg>
+    <div class="muro-hero__overlay"></div>
+  </div>
+
+  <!-- MURO SHELL -->
+  <div class="muro">
+
+    <!-- HEADER EMPRESA -->
+    <div class="muro-header">
+      <!-- Logo cuadrado empresa (variante C: empresa usa logo cuadrado, no avatar circular — flujos-criticos.md §6.1) -->
+      <div class="muro-logo" aria-label="Logo Espacio Mente Plena">
+        <i data-lucide="brain-circuit"></i>
+      </div>
+
+      <div class="muro-header-text">
+        <h1 class="muro-name">Espacio Mente Plena</h1>
+        <p class="muro-tagline">Psicología consciente · Online & Presencial</p>
+        <div class="muro-rating" aria-label="Rating 4.9 estrellas de 327 reseñas">
+          <i data-lucide="star"></i>
+          4.9
+          <span>(327 reseñas)</span>
+        </div>
+      </div>
+
+      <div class="muro-header-actions">
+        <!-- Compartir por WhatsApp — #25D366 UX-LOCK -->
+        <button class="btn btn--icon" aria-label="Compartir por WhatsApp"
+          style="color:#25D366; border-color:rgba(37,211,102,0.3);">
+          <i data-lucide="message-circle"></i>
+        </button>
+        <button class="btn btn--icon" aria-label="Ver en mapa">
+          <i data-lucide="map-pin"></i>
+        </button>
+        <button class="btn btn--primary">
+          <i data-lucide="calendar-plus"></i>
+          Reservar
+        </button>
+      </div>
+    </div>
+
+    <!-- STAT PILLS HORIZONTALES — datos del guion-ficticio.md §1 -->
+    <div class="muro-stats" aria-label="Estadísticas de Espacio Mente Plena">
+      <div class="muro-stat-pill">
+        <i data-lucide="users"></i>
+        <strong>4</strong> profesionales
+      </div>
+      <div class="muro-stat-pill">
+        <i data-lucide="map-pin"></i>
+        <strong>3</strong> sucursales
+      </div>
+      <div class="muro-stat-pill">
+        <i data-lucide="layout-grid"></i>
+        <strong>6</strong> servicios
+      </div>
+      <div class="muro-stat-pill">
+        <i data-lucide="calendar"></i>
+        desde <strong>03/2024</strong>
+      </div>
+      <div class="muro-stat-pill" style="color:#dfba65; border-color:rgba(223,186,101,0.25);">
+        <i data-lucide="star" style="color:#dfba65;"></i>
+        <strong>4.9</strong> ★ 327 reseñas
+      </div>
+    </div>
+
+    <!-- TABS STICKY bajo topbar (top: 60px) -->
+    <div class="muro-tabs-wrapper">
+      <nav class="muro-tabs" role="tablist" aria-label="Secciones del muro">
+        <button class="muro-tab active" role="tab" aria-selected="true" data-panel="equipo">Equipo</button>
+        <button class="muro-tab" role="tab" aria-selected="false" data-panel="servicios">Servicios</button>
+        <button class="muro-tab" role="tab" aria-selected="false" data-panel="sucursales">Sucursales</button>
+        <button class="muro-tab" role="tab" aria-selected="false" data-panel="resenas">Reseñas</button>
+      </nav>
+    </div>
+
+    <!-- CONTENIDO DE TABS -->
+    <div class="muro-content">
+
+      <!-- TAB: EQUIPO (activo por default) — 4 profesionales del guion §1 -->
+      <div class="muro-tab-panel active" id="panel-equipo" role="tabpanel">
+        <div class="team-grid">
+
+          <!-- Sofía Robles: Dueño + Profesional -->
+          <div class="team-card">
+            <div class="team-card__header">
+              <div class="team-avatar" aria-label="Avatar Sofía Robles">SR</div>
+              <div class="team-card__info">
+                <div class="team-card__name">Sofía Robles</div>
+                <div class="team-card__role">Dueño · Profesional</div>
+              </div>
+            </div>
+            <p class="team-card__bio">Psicóloga clínica · 12 años de experiencia · Habla ES/EN/PT. Especializada en terapia cognitivo-conductual y bienestar emocional.</p>
+            <div class="team-card__services">
+              <span class="tag">Sesión individual</span>
+              <span class="tag">Sesión de pareja</span>
+              <span class="tag">Primera consulta</span>
+            </div>
+            <div class="team-card__reserve">
+              <button class="btn btn--primary btn--sm" style="width:100%; justify-content:center;">
+                <i data-lucide="calendar-plus"></i>
+                Reservar con Sofía
+              </button>
+            </div>
+          </div>
+
+          <!-- Martín Sosa: Supervisor -->
+          <div class="team-card">
+            <div class="team-card__header">
+              <div class="team-avatar" style="background:linear-gradient(135deg,#38bdf8,#0f3a5a);" aria-label="Avatar Martín Sosa">MS</div>
+              <div class="team-card__info">
+                <div class="team-card__name">Martín Sosa</div>
+                <div class="team-card__role">Supervisor</div>
+              </div>
+            </div>
+            <p class="team-card__bio">Coordinador clínico · 8 años de experiencia · Ex Hospital Italiano. Gestiona la operación del equipo y la atención de calidad.</p>
+            <div class="team-card__services">
+              <span class="tag">Coordinación</span>
+            </div>
+          </div>
+
+          <!-- Camila Ruiz: Profesional — nota: el guion dice "Camila Ruiz" (iniciales CR) -->
+          <div class="team-card">
+            <div class="team-card__header">
+              <div class="team-avatar" style="background:linear-gradient(135deg,#0ea5e9,#1a4f7a);" aria-label="Avatar Camila Ruiz">CR</div>
+              <div class="team-card__info">
+                <div class="team-card__name">Camila Ruiz</div>
+                <div class="team-card__role">Profesional</div>
+              </div>
+            </div>
+            <p class="team-card__bio">Psicóloga clínica · 5 años de experiencia · TCC (Terapia Cognitivo-Conductual). Atención en Recoleta y Online.</p>
+            <div class="team-card__services">
+              <span class="tag">Sesión individual</span>
+              <span class="tag">Terapia infantil</span>
+              <span class="tag">Workshop grupal</span>
+            </div>
+            <div class="team-card__reserve">
+              <button class="btn btn--primary btn--sm" style="width:100%; justify-content:center;">
+                <i data-lucide="calendar-plus"></i>
+                Reservar con Camila
+              </button>
+            </div>
+          </div>
+
+          <!-- Tomás Bermúdez: Profesional -->
+          <div class="team-card">
+            <div class="team-card__header">
+              <div class="team-avatar" style="background:linear-gradient(135deg,#0ea5e9,#0a2d47);" aria-label="Avatar Tomás Bermúdez">TB</div>
+              <div class="team-card__info">
+                <div class="team-card__name">Tomás Bermúdez</div>
+                <div class="team-card__role">Profesional</div>
+              </div>
+            </div>
+            <p class="team-card__bio">Psicólogo clínico · 3 años de experiencia · Especializado en ansiedad y trastornos del estado de ánimo. Atención presencial Belgrano.</p>
+            <div class="team-card__services">
+              <span class="tag">Sesión individual</span>
+              <span class="tag">Sesión familiar</span>
+            </div>
+            <div class="team-card__reserve">
+              <button class="btn btn--primary btn--sm" style="width:100%; justify-content:center;">
+                <i data-lucide="calendar-plus"></i>
+                Reservar con Tomás
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- TAB: SERVICIOS — 6 servicios del guion §1 con multi-currency -->
+      <div class="muro-tab-panel" id="panel-servicios" role="tabpanel">
+        <div class="services-list">
+          <div class="service-card">
+            <div class="service-card__icon"><i data-lucide="heart-pulse"></i></div>
+            <div class="service-card__info">
+              <div class="service-card__name">Sesión individual</div>
+              <div class="service-card__meta">
+                <span><i data-lucide="clock" style="width:12px;height:12px;display:inline;"></i> 50 min</span>
+                <span>Online + Presencial</span>
+              </div>
+            </div>
+            <div class="service-card__price">
+              $35.000 ARS
+              <small>/ $35 USD</small>
+            </div>
+          </div>
+          <div class="service-card">
+            <div class="service-card__icon"><i data-lucide="users"></i></div>
+            <div class="service-card__info">
+              <div class="service-card__name">Sesión de pareja</div>
+              <div class="service-card__meta">
+                <span><i data-lucide="clock" style="width:12px;height:12px;display:inline;"></i> 75 min</span>
+                <span>Online + Presencial</span>
+              </div>
+            </div>
+            <div class="service-card__price">
+              $55.000 ARS
+              <small>/ $55 USD</small>
+            </div>
+          </div>
+          <div class="service-card">
+            <div class="service-card__icon"><i data-lucide="home"></i></div>
+            <div class="service-card__info">
+              <div class="service-card__name">Sesión familiar</div>
+              <div class="service-card__meta">
+                <span><i data-lucide="clock" style="width:12px;height:12px;display:inline;"></i> 90 min</span>
+                <span>Presencial</span>
+              </div>
+            </div>
+            <div class="service-card__price">
+              $70.000 ARS
+              <small>/ $70 USD</small>
+            </div>
+          </div>
+          <div class="service-card">
+            <div class="service-card__icon"><i data-lucide="baby"></i></div>
+            <div class="service-card__info">
+              <div class="service-card__name">Terapia infantil</div>
+              <div class="service-card__meta">
+                <span><i data-lucide="clock" style="width:12px;height:12px;display:inline;"></i> 45 min</span>
+                <span>Presencial</span>
+              </div>
+            </div>
+            <div class="service-card__price">
+              $30.000 ARS
+              <small>/ $30 USD</small>
+            </div>
+          </div>
+          <div class="service-card">
+            <div class="service-card__icon"><i data-lucide="calendar-check"></i></div>
+            <div class="service-card__info">
+              <div class="service-card__name">Primera consulta</div>
+              <div class="service-card__meta">
+                <span><i data-lucide="clock" style="width:12px;height:12px;display:inline;"></i> 60 min</span>
+                <span>Online + Presencial</span>
+              </div>
+            </div>
+            <div class="service-card__price">
+              $25.000 ARS
+              <small>/ $25 USD</small>
+            </div>
+          </div>
+          <div class="service-card">
+            <div class="service-card__icon"><i data-lucide="presentation"></i></div>
+            <div class="service-card__info">
+              <div class="service-card__name">Workshop grupal</div>
+              <div class="service-card__meta">
+                <span><i data-lucide="clock" style="width:12px;height:12px;display:inline;"></i> 120 min</span>
+                <span>Online · por persona</span>
+              </div>
+            </div>
+            <div class="service-card__price">
+              $20.000 ARS
+              <small>/ $20 USD</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: SUCURSALES — 3 sucursales del guion §1 -->
+      <div class="muro-tab-panel" id="panel-sucursales" role="tabpanel">
+        <div class="branch-grid">
+          <div class="branch-card">
+            <div class="branch-card__header">
+              <div class="branch-card__icon"><i data-lucide="video"></i></div>
+              <div>
+                <div class="branch-card__name">Online</div>
+                <div class="branch-card__addr">Sesiones virtuales vía Zoom/Meet</div>
+              </div>
+            </div>
+            <div class="branch-badge">
+              <i data-lucide="wifi"></i>
+              100% Virtual
+            </div>
+          </div>
+          <div class="branch-card">
+            <div class="branch-card__header">
+              <div class="branch-card__icon"><i data-lucide="map-pin"></i></div>
+              <div>
+                <div class="branch-card__name">Recoleta</div>
+                <div class="branch-card__addr">Av. Santa Fe 9999, 5° Piso, CABA</div>
+              </div>
+            </div>
+          </div>
+          <div class="branch-card">
+            <div class="branch-card__header">
+              <div class="branch-card__icon"><i data-lucide="map-pin"></i></div>
+              <div>
+                <div class="branch-card__name">Belgrano</div>
+                <div class="branch-card__addr">Av. Cabildo 9876, 2° A, CABA</div>
+              </div>
+            </div>
+            <div class="branch-badge" style="background:var(--color-warning-bg);color:var(--color-warning);border-color:var(--color-warning-border);">
+              <i data-lucide="calendar"></i>
+              2 días por semana
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: RESEÑAS — del guion §4 -->
+      <div class="muro-tab-panel" id="panel-resenas" role="tabpanel">
+        <div class="reviews-list">
+          <div class="review-card">
+            <div class="review-card__header">
+              <div class="review-avatar">CS</div>
+              <div>
+                <div class="review-card__name">Camila S.</div>
+                <div class="review-card__meta">Hace 2 semanas</div>
+              </div>
+            </div>
+            <div class="review-stars">
+              <i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i>
+            </div>
+            <p class="review-card__text">"Sofía es excelente, me ayudó muchísimo a manejar mi ansiedad. Recomendado 100%."</p>
+          </div>
+          <div class="review-card">
+            <div class="review-card__header">
+              <div class="review-avatar">JF</div>
+              <div>
+                <div class="review-card__name">Joaquín F.</div>
+                <div class="review-card__meta">Hace 1 mes</div>
+              </div>
+            </div>
+            <div class="review-stars">
+              <i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i>
+            </div>
+            <p class="review-card__text">"Las sesiones online son muy cómodas, Camila es muy profesional y empática."</p>
+          </div>
+          <div class="review-card">
+            <div class="review-card__header">
+              <div class="review-avatar">MA</div>
+              <div>
+                <div class="review-card__name">Mateo Á.</div>
+                <div class="review-card__meta">Hace 3 días</div>
+              </div>
+            </div>
+            <div class="review-stars">
+              <i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i>
+            </div>
+            <p class="review-card__text">"Vine para una consulta inicial y la atención fue impecable desde la recepción hasta la sesión."</p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /muro-content -->
+  </div><!-- /muro -->
+
+  <!-- FOOTER -->
+  <footer class="muro-footer">
+    <div class="muro-footer__inner">
+      <!-- Datos fiscales DEMO guion §8 — intencionalmente ficticios -->
+      <div class="muro-footer__legal">
+        Espacio Mente Plena DEMO S.A.S. · CUIT: 30-71456789-3 · Av. Santa Fe 9999, 5° Piso, CABA · IVA: Responsable Inscripto
+      </div>
+      <div class="muro-footer__links">
+        <a href="#">Privacidad</a>
+        <a href="#">Términos</a>
+        <a href="#">Cookies</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    // Rellenar estrellas de rating con fill
+    document.querySelectorAll('.review-stars svg, .muro-rating svg').forEach(svg => {
+      svg.style.fill = svg.closest('.muro-rating') ? '#dfba65' : '#dfba65';
+    });
+
+    // Tabs interactivos
+    const tabs = document.querySelectorAll('.muro-tab');
+    const panels = document.querySelectorAll('.muro-tab-panel');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const panelId = tab.dataset.panel;
+
+        tabs.forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+        panels.forEach(p => p.classList.remove('active'));
+
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+        document.getElementById('panel-' + panelId)?.classList.add('active');
+      });
+    });
+  </script>
+
+<!-- ENTREGA
+[DECISIONES ESTÉTICAS FUERA DE TOKENS VINDA]
+- Hero SVG inline con gradientes navy+sky — patrón abstracto con curvas y puntos decorativos. Decisión estética nueva: reportar al CEO. Alternativa: foto de consultorio.
+- Tokens gold (--gold-light: #dfba65) para estrellas rating — aprobados en guion-ficticio.md §9.
+- Stat pill rating con border-color rgba(223,186,101,0.25) — extensión del gold theme para ese pill.
+- Logo empresa: usa ícono lucide "brain-circuit" centrado en logo cuadrado. Reportar al CEO (el logo real de Espacio Mente Plena sería un asset propio).
+- team-avatar: variaciones de gradiente sky→navy para distinguir entre miembros del equipo visualmente.
+
+[DATOS FICTICIOS USADOS]
+- Empresa: Espacio Mente Plena (guion §1)
+- Tagline: "Psicología consciente · Online & Presencial" (guion §1)
+- Rating: 4.9 / 327 reseñas (guion §1)
+- Profesionales: Sofía Robles (SR), Martín Sosa (MS), Camila Ruiz (CR), Tomás Bermúdez (TB) (guion §1)
+- Servicios: 6 servicios con precios ARS+USD (guion §1)
+- Sucursales: Online + Recoleta + Belgrano (guion §1)
+- Reseñas: Camila S., Joaquín F., Mateo Á. (guion §4)
+- Footer: datos fiscales DEMO guion §8
+
+[ASUNCIONES QUE TOMÉ]
+- Tab "Equipo" activo por default (brief lo indica explícitamente).
+- Martín Sosa (Supervisor) no tiene botón "Reservar" porque su rol es coordinador, no atiende clientes — decisión de UX lógica.
+- Logo cuadrado para empresa (variante C del audit, flujos-criticos.md §6.1): logo cuadrado vs avatar circular del profesional independiente.
+- Hero ilustrado: reutilizable SVG inline dado que no hay assets de foto reales en DESIGN.
+- Formato multi-currency: "$35.000 ARS / $35 USD" confirmado como formato ilustrativo (componentes-core.md MultiCurrencyDisplay).
+- Sticky tabs: top: 60px (debajo del topbar de 60px de altura).
+
+[COMPONENTES NUEVOS CREADOS]
+- .muro-hero — hero ilustrado 240px con SVG inline + overlay gradient
+- .muro-logo — logo cuadrado empresa (distinto de .muro-avatar circular del profesional)
+- .muro-stats + .muro-stat-pill — pills horizontales de métricas empresa
+- .muro-tabs-wrapper + .muro-tabs + .muro-tab — tabs sticky bajo topbar
+- .team-grid + .team-card — cards de equipo
+- .services-list + .service-card — lista de servicios con precio multi-currency
+- .branch-grid + .branch-card — cards de sucursales
+- .reviews-list + .review-card — cards de reseñas
+-->
+</body>
+</html>

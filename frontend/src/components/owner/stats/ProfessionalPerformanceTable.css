@@ -1,0 +1,54 @@
+/* ProfessionalPerformanceTable — design tokens */
+
+.ppt-empty {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.ppt-wrapper {
+  background: var(--color-surface);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.ppt-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  margin: 0 0 12px;
+  color: var(--color-text);
+}
+
+.ppt-scroll {
+  overflow-x: auto;
+}
+
+.ppt-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 500px;
+}
+
+.ppt-table thead th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ppt-table thead th.ppt-col-right {
+  text-align: right;
+}
+
+.ppt-table tbody td {
+  font-size: 0.875rem;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.ppt-table tbody td.ppt-col-right {
+  text-align: right;
+}

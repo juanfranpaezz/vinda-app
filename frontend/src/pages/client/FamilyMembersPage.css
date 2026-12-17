@@ -1,0 +1,743 @@
+/* ============================================================
+   FamilyMembersPage.css — Gestión de familiares dependientes
+   VINDA V1.0 — #8 Hijos/Familiares
+   ============================================================ */
+
+/* ── Page layout ── */
+.fm-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.fm-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.fm-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0 0 0.25rem 0;
+}
+
+.fm-subtitle {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+/* ── Info box ── */
+.fm-info-box {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  background: var(--color-surface-hover);
+  border: 1px solid var(--color-surface-raised);
+  border-radius: 8px;
+  padding: 0.875rem 1rem;
+  font-size: 0.85rem;
+  color: var(--color-primary);
+  margin-bottom: 2rem;
+  line-height: 1.5;
+}
+
+.fm-info-icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+/* ── States ── */
+.fm-loading {
+  text-align: center;
+  color: var(--color-text-secondary);
+  padding: 3rem;
+}
+
+.fm-empty {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--color-text-secondary);
+}
+
+.fm-empty__icon {
+  font-size: 3rem;
+  margin-bottom: 0.5rem;
+}
+
+.fm-empty__text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin: 0.25rem 0;
+}
+
+.fm-empty__hint {
+  font-size: 0.875rem;
+  color: var(--color-text-disabled);
+}
+
+/* ── Grid de cards ── */
+.fm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 1.25rem;
+}
+
+/* ── Card ── */
+.fm-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07);
+  transition: box-shadow 0.2s;
+}
+
+.fm-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.fm-card__header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.fm-card__name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  flex: 1;
+}
+
+.fm-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+}
+
+.fm-badge--linked-account {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+.fm-badge--no-account {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+.fm-badge--minor {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.fm-badge--linked {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.fm-badge--dependent {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.fm-badge--view-only {
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+}
+
+.fm-badge--private {
+  background: var(--color-surface-raised);
+  color: var(--color-accent);
+}
+
+.fm-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1.25rem;
+}
+
+.fm-card__row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  gap: 0.5rem;
+}
+
+.fm-card__label {
+  color: var(--color-text-disabled);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.fm-card__actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+/* ── Buttons ── */
+.fm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1.1rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: background 0.15s, opacity 0.15s;
+  white-space: nowrap;
+}
+
+.fm-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.fm-btn--primary {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.fm-btn--primary:hover:not(:disabled) {
+  background: var(--color-primary);
+}
+
+.fm-btn--ghost {
+  background: transparent;
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text-secondary);
+}
+
+.fm-btn--ghost:hover:not(:disabled) {
+  background: var(--color-surface-raised);
+}
+
+.fm-btn--danger {
+  background: var(--color-error);
+  color: var(--color-surface);
+}
+
+.fm-btn--danger:hover:not(:disabled) {
+  background: var(--color-error);
+}
+
+/* ── Modal overlay ── */
+.fm-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.fm-modal {
+  background: var(--color-surface);
+  border-radius: 12px;
+  padding: 1.75rem;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.fm-modal--small {
+  max-width: 380px;
+}
+
+.fm-modal__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.fm-modal__header h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.fm-modal__close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  line-height: 1;
+  padding: 0;
+}
+
+.fm-modal__close:hover {
+  color: var(--color-text);
+}
+
+/* ── Form ── */
+.fm-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.fm-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.fm-form__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.fm-form__group label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.fm-form__group input,
+.fm-form__group select {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: var(--color-text);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  background: var(--color-surface);
+}
+
+.fm-form__group input:focus,
+.fm-form__group select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.fm-form__hint {
+  font-size: 0.78rem;
+  color: var(--color-text-disabled);
+}
+
+.fm-form__error {
+  font-size: 0.78rem;
+  color: var(--color-error);
+  font-weight: 500;
+}
+
+.fm-input--error {
+  border-color: var(--color-error) !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1) !important;
+}
+
+.fm-input--readonly {
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+}
+
+.fm-form__label-hint {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--color-text-disabled);
+  margin-left: 4px;
+}
+
+.fm-form__linked-notice {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: var(--color-surface-hover);
+  border: 1px solid var(--color-surface-raised);
+  color: var(--color-primary);
+  font-size: 0.83rem;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+/* ── Selector de modo (Con cuenta / Sin cuenta) ── */
+.fm-mode-selector {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  background: var(--color-surface-raised);
+  border-radius: 10px;
+  padding: 4px;
+}
+
+.fm-mode-btn {
+  flex: 1;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 7px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  background: transparent;
+  color: var(--color-text-secondary);
+  transition: all 0.15s ease;
+}
+
+.fm-mode-btn:hover:not(.fm-mode-btn--active) {
+  background: var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+.fm-mode-btn--active {
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+.fm-form__checkbox {
+  display: flex;
+  align-items: center;
+}
+
+.fm-form__checkbox label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.fm-form__checkbox input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: var(--color-primary);
+}
+
+.fm-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+/* ── Confirm dialog ── */
+.fm-confirm__text {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  margin: 0 0 1.25rem 0;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   FASE 3 — Solicitudes de tutela entrantes
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── Sección contenedora ── */
+.fm-incoming {
+  background: var(--color-surface-hover);
+  border: 1px solid var(--color-surface-raised);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.fm-incoming__header {
+  margin-bottom: 1rem;
+}
+
+.fm-incoming__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  margin: 0 0 0.25rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fm-incoming__badge {
+  background: var(--color-error);
+  color: var(--color-surface);
+  font-size: 0.7rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 0.1rem 0.45rem;
+  min-width: 18px;
+  text-align: center;
+}
+
+.fm-incoming__subtitle {
+  font-size: 0.85rem;
+  color: var(--color-primary);
+  margin: 0;
+}
+
+/* ── Lista de solicitudes ── */
+.fm-ir-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* ── Tarjeta de una solicitud ── */
+.fm-ir-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-text-secondary);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.fm-ir-card--pending  { border-left-color: var(--color-warning); }
+.fm-ir-card--accepted { border-left-color: var(--color-success); }
+.fm-ir-card--rejected { border-left-color: var(--color-error); opacity: 0.85; }
+.fm-ir-card--revoked  { border-left-color: var(--color-text-secondary); opacity: 0.75; }
+
+/* ── Badges de estado ── */
+.fm-ir-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.fm-ir-badge--pending  { background: var(--color-warning-bg); color: var(--color-warning); }
+.fm-ir-badge--accepted { background: var(--color-success-bg); color: var(--color-success); }
+.fm-ir-badge--rejected { background: var(--color-error-bg); color: var(--color-error); }
+.fm-ir-badge--revoked  { background: var(--color-surface-raised); color: var(--color-text-secondary); }
+
+/* ── Info de la solicitud ── */
+.fm-ir-card__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.fm-ir-card__tutor {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 0.25rem 0;
+}
+
+.fm-ir-card__email {
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.fm-ir-card__meta {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  margin: 0 0 0.2rem 0;
+}
+
+.fm-ir-card__date {
+  font-size: 0.78rem;
+  color: var(--color-text-disabled);
+  margin: 0;
+}
+
+/* ── Acciones de la solicitud ── */
+.fm-ir-card__actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* ── Extra badges en tarjetas de familiares ── */
+.fm-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.fm-badge--pending {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  font-size: 0.72rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+
+/* ── Aviso de pendiente dentro de la tarjeta ── */
+.fm-card__pending-notice {
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.82rem;
+  color: var(--color-warning);
+  margin-bottom: 0.5rem;
+}
+
+/* ── Botón success ── */
+.fm-btn--success {
+  background: var(--color-success);
+  color: var(--color-surface);
+  border: none;
+  padding: 0.45rem 1rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.fm-btn--success:hover:not(:disabled) { background: var(--color-success); }
+.fm-btn--success:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ────────────────────────────────────────────────────────────
+   Sección "Quién me tutela"
+   ──────────────────────────────────────────────────────────── */
+.fm-tutors-section {
+  margin-bottom: 2rem;
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success-border);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+}
+
+.fm-tutors-empty {
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 1rem 0;
+}
+
+/* Fila superior de la card con estado + modo de acceso */
+.fm-ir-card__top-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* Badge indicador del modo de acceso actual */
+.fm-access-mode-badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--color-info-bg);
+  color: var(--color-accent);
+}
+
+/* ── Botón secondary (modificar acceso) ── */
+.fm-btn--secondary {
+  background: var(--color-info-bg);
+  color: var(--color-accent);
+  border: 1px solid var(--color-border);
+  padding: 0.45rem 1rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.fm-btn--secondary:hover:not(:disabled) { background: var(--color-info-bg); }
+.fm-btn--secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ────────────────────────────────────────────────────────────
+   Modal de opciones de acceso (aceptar / modificar)
+   ──────────────────────────────────────────────────────────── */
+.fm-access-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 1.2rem 0;
+}
+
+.fm-access-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--color-border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.18s, background 0.18s;
+  user-select: none;
+}
+
+.fm-access-option:hover {
+  border-color: var(--color-border);
+  background: var(--color-surface-raised);
+}
+
+.fm-access-option--selected {
+  border-color: var(--color-primary);
+  background: var(--color-surface-hover);
+}
+
+.fm-access-option input[type="radio"] {
+  margin-top: 0.3rem;
+  accent-color: var(--color-primary);
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.fm-access-option__content {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.fm-access-option__icon {
+  font-size: 1.4rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.fm-access-option__content div strong {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--color-text);
+  margin-bottom: 0.2rem;
+}
+
+.fm-access-option__content div p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .fm-form__row {
+    grid-template-columns: 1fr;
+  }
+
+  .fm-header {
+    flex-direction: column;
+  }
+
+  .fm-header .fm-btn--primary {
+    width: 100%;
+  }
+}
+

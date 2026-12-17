@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA — Modal Crear Sala Virtual</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans); font-size: var(--text-sm);
+      color: var(--color-text); background: var(--color-bg);
+      line-height: var(--leading-normal);
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; padding: var(--space-6);
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+      display: flex; align-items: center; justify-content: center;
+      padding: var(--space-4); z-index: var(--z-modal);
+    }
+    .vinda-modal {
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl); box-shadow: var(--shadow-xl);
+      width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto;
+    }
+    .vinda-modal__header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-5) var(--space-6) var(--space-4);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .vinda-modal__title-group { display: flex; align-items: center; gap: var(--space-3); }
+    .vinda-modal__title { font-size: var(--text-base); font-weight: var(--font-semibold); color: var(--color-text); }
+    .vinda-modal__close {
+      width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+      background: transparent; border: none; border-radius: var(--radius-md);
+      color: var(--color-text-secondary); cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .vinda-modal__close:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-modal__body { padding: var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+    .vinda-modal__footer {
+      padding: var(--space-4) var(--space-6) var(--space-5);
+      border-top: 1px solid var(--color-border);
+      display: flex; justify-content: flex-end; gap: var(--space-3);
+    }
+
+    .form-field { display: flex; flex-direction: column; gap: var(--space-2); }
+    .field-label { font-size: var(--text-sm); font-weight: var(--font-medium); color: var(--color-text); }
+    .field-label--required::after { content: ' *'; color: var(--color-error); }
+    .field-helper { font-size: var(--text-xs); color: var(--color-text-tertiary); }
+
+    .vinda-input {
+      width: 100%; padding: 10px var(--space-4);
+      background: var(--color-bg); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); color: var(--color-text);
+      font-family: var(--font-sans); font-size: var(--text-sm); outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+      resize: none;
+    }
+    .vinda-input::placeholder { color: var(--color-text-tertiary); }
+    .vinda-input:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent);
+    }
+    .vinda-input--error { border-color: var(--color-error); }
+    .field-error { font-size: var(--text-xs); color: var(--color-error); display: none; }
+    .field-error--visible { display: block; }
+
+    .vinda-btn {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      padding: 10px var(--space-5); border-radius: var(--radius-md); border: none;
+      font-family: var(--font-sans); font-size: var(--text-sm); font-weight: var(--font-semibold);
+      cursor: pointer; transition: opacity var(--transition-fast), background var(--transition-fast);
+    }
+    .vinda-btn--primary { background: var(--gradient-primary); color: #fff; }
+    .vinda-btn--primary:hover { opacity: 0.88; }
+    .vinda-btn--secondary {
+      background: transparent; border: 1px solid var(--color-border-strong); color: var(--color-text-secondary);
+    }
+    .vinda-btn--secondary:hover { background: var(--color-surface-hover); color: var(--color-text); }
+
+    /* Ícono de sala virtual en el header */
+    .modal-icon {
+      width: 36px; height: 36px; border-radius: var(--radius-md);
+      background: color-mix(in srgb, #0ea5e9 15%, transparent);
+      display: flex; align-items: center; justify-content: center;
+      color: #38bdf8; flex-shrink: 0;
+    }
+
+    /* Proveedores aceptados */
+    .providers-hint {
+      display: flex; flex-wrap: wrap; gap: var(--space-2);
+      padding: var(--space-3) var(--space-4);
+      background: var(--color-surface-raised); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+    .providers-hint__title { width: 100%; font-size: var(--text-xs); color: var(--color-text-tertiary); margin-bottom: var(--space-1); }
+    .provider-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; background: var(--color-bg); border: 1px solid var(--color-border);
+      border-radius: var(--radius-full); font-size: 11px; color: var(--color-text-secondary);
+    }
+  </style>
+</head>
+<body>
+
+<div class="modal-backdrop">
+  <div class="vinda-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+
+    <div class="vinda-modal__header">
+      <div class="vinda-modal__title-group">
+        <div class="modal-icon"><i data-lucide="video" style="width:18px;height:18px;"></i></div>
+        <h2 class="vinda-modal__title" id="modal-title">Crear Sala Virtual</h2>
+      </div>
+      <button class="vinda-modal__close" aria-label="Cerrar">
+        <i data-lucide="x" style="width:16px;height:16px;"></i>
+      </button>
+    </div>
+
+    <div class="vinda-modal__body">
+
+      <!-- Nombre de la sala -->
+      <div class="form-field">
+        <label class="field-label field-label--required" for="sala-nombre">Nombre de la sala</label>
+        <input type="text" id="sala-nombre" class="vinda-input" placeholder="ej. Sala Online Espacio Mente Plena">
+      </div>
+
+      <!-- Link de la sala — OBLIGATORIO -->
+      <!-- R-46: el link es OBLIGATORIO con asterisco (flujos §4.2).
+           Los proveedores aceptados están en MeetingUrlValidator.java:
+           zoom.us, meet.google.com, teams.microsoft.com, meet.jit.si, whereby.com -->
+      <div class="form-field">
+        <label class="field-label field-label--required" for="sala-link">Link de la sala</label>
+        <input
+          type="url" id="sala-link" class="vinda-input"
+          placeholder="https://meet.google.com/tu-sala"
+          oninput="validateLink(this)"
+        >
+        <span class="field-helper">
+          <i data-lucide="info" style="width:10px;height:10px; vertical-align: middle;"></i>
+          Pegá el link de tu sala virtual. El cliente lo verá al confirmar el turno.
+        </span>
+        <span class="field-error" id="link-error">
+          Ingresá un link válido de Zoom, Google Meet, Teams, Jitsi o Whereby.
+        </span>
+
+        <!-- Proveedores aceptados -->
+        <div class="providers-hint">
+          <span class="providers-hint__title">Proveedores aceptados por VINDA:</span>
+          <span class="provider-chip"><i data-lucide="video" style="width:10px;height:10px;"></i> Zoom</span>
+          <span class="provider-chip"><i data-lucide="video" style="width:10px;height:10px;"></i> Google Meet</span>
+          <span class="provider-chip"><i data-lucide="video" style="width:10px;height:10px;"></i> Teams</span>
+          <span class="provider-chip"><i data-lucide="video" style="width:10px;height:10px;"></i> Jitsi</span>
+          <span class="provider-chip"><i data-lucide="video" style="width:10px;height:10px;"></i> Whereby</span>
+        </div>
+      </div>
+
+      <!-- Descripción (opcional) -->
+      <div class="form-field">
+        <label class="field-label" for="sala-desc">
+          Descripción <span style="color: var(--color-text-tertiary); font-weight: var(--font-normal);">(opcional)</span>
+        </label>
+        <textarea id="sala-desc" class="vinda-input" rows="2"
+          placeholder="ej. Sala principal para sesiones online. El link se envía automáticamente al confirmar el turno.">
+        </textarea>
+      </div>
+
+    </div>
+
+    <div class="vinda-modal__footer">
+      <button class="vinda-btn vinda-btn--secondary">Cancelar</button>
+      <button class="vinda-btn vinda-btn--primary">
+        <i data-lucide="video" style="width:14px;height:14px;"></i>
+        Crear sala virtual
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  const ACCEPTED_DOMAINS = [
+    'zoom.us', 'meet.google.com', 'teams.microsoft.com',
+    'meet.jit.si', 'whereby.com'
+  ];
+
+  function validateLink(input) {
+    const val = input.value.trim();
+    const errEl = document.getElementById('link-error');
+    if (!val) {
+      input.classList.remove('vinda-input--error');
+      errEl.classList.remove('field-error--visible');
+      return;
+    }
+    try {
+      const url = new URL(val);
+      const domain = url.hostname.replace(/^www\./, '');
+      // R-46: validación igual a MeetingUrlValidator.java — acepta subdomains
+      const isAccepted = ACCEPTED_DOMAINS.some(d => domain === d || domain.endsWith('.' + d));
+      if (isAccepted) {
+        input.classList.remove('vinda-input--error');
+        errEl.classList.remove('field-error--visible');
+      } else {
+        input.classList.add('vinda-input--error');
+        errEl.classList.add('field-error--visible');
+      }
+    } catch {
+      input.classList.add('vinda-input--error');
+      errEl.classList.add('field-error--visible');
+    }
+  }
+</script>
+
+<!-- ENTREGA
+  Archivo: mis-sucursales-modal-sala-virtual.html
+  Bloque: 05-panel-dueno
+  Fecha: 2026-05-15
+
+  DECISIONES ESTÉTICAS:
+  - Modal más simple que el físico: solo 3 campos (nombre, link, descripción)
+  - SIN campos dirección/ciudad/provincia/país/teléfono (flujos §4.2 — "SIN campos de ubicación física")
+  - Ícono de video en header para diferenciarlo visualmente del modal físico
+  - Lista de proveedores aceptados visible en el formulario (no solo en tooltip)
+    → Ayuda al usuario a entender qué links funcionan antes de pegar uno incorrecto
+  - Validación client-side del dominio del link replicando lógica de MeetingUrlValidator.java
+
+  DATOS FICTICIOS USADOS: ninguno (formulario vacío, estado "crear nuevo").
+
+  COMPONENTES NUEVOS CREADOS:
+  - .providers-hint: caja de chips con proveedores aceptados. Nuevo — proponer para DS.
+
+  ASUNCIONES:
+  - La validación de URL acepta subdominios (ej. us04web.zoom.us) como el backend
+  - La descripción es visible para el dueño/profesional, no necesariamente para el cliente
+  - El link se envía automáticamente al cliente al confirmar turno (texto del placeholder lo informa)
+-->
+</body>
+</html>

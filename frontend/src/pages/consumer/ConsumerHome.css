@@ -1,0 +1,128 @@
+.consumer-home-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--background-secondary);
+}
+
+.consumer-home-container {
+  max-width: 600px;
+  width: 100%;
+}
+
+.consumer-home-card {
+  padding: 40px 32px;
+}
+
+.consumer-home-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.consumer-home-icon {
+  color: var(--success-color, #10b981);
+}
+
+.consumer-home-title {
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.consumer-home-subtitle {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  text-align: center;
+  margin: 0;
+}
+
+.consumer-home-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.consumer-home-text {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  text-align: center;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.consumer-home-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.consumer-home-action-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 2px solid transparent;
+}
+
+.consumer-home-action-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary-color);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.action-icon {
+  color: var(--primary-color);
+  flex-shrink: 0;
+}
+
+.action-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.action-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.action-description {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.action-arrow {
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+
+.consumer-home-action-card:hover .action-arrow {
+  transform: translateX(4px);
+}
+
+@media (max-width: 640px) {
+  .consumer-home-card {
+    padding: 32px 24px;
+  }
+
+  .consumer-home-title {
+    font-size: 1.75rem;
+  }
+
+  .consumer-home-subtitle {
+    font-size: 1rem;
+  }
+}

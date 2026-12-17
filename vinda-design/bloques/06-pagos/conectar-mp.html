@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA — Conectar Mercado Pago</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family:var(--font-sans); font-size:var(--text-sm); color:var(--color-text); background:var(--color-bg); line-height:var(--leading-normal); overflow-x:hidden; }
+    ::-webkit-scrollbar { width:5px; }
+    ::-webkit-scrollbar-track { background:var(--scrollbar-track); }
+    ::-webkit-scrollbar-thumb { background:var(--scrollbar-thumb); border-radius:var(--radius-full); }
+
+    /* ── DEMO ── */
+    .demo-control { position:fixed; top:0; left:0; right:0; z-index:9999; background:var(--color-primary); border-bottom:2px solid var(--color-accent); display:flex; align-items:center; gap:var(--space-3); padding:8px var(--space-6); }
+    .demo-control__label { font-size:var(--text-xs); font-weight:var(--font-semibold); color:rgba(255,255,255,0.7); text-transform:uppercase; letter-spacing:0.08em; }
+    .demo-state-btn { padding:5px 12px; border-radius:var(--radius-full); font-size:var(--text-xs); font-weight:var(--font-semibold); cursor:pointer; border:1px solid rgba(255,255,255,0.25); background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.75); transition:background var(--transition-fast); }
+    .demo-state-btn:hover { background:rgba(255,255,255,0.15); color:#fff; }
+    .demo-state-btn.active { background:var(--color-accent); border-color:var(--color-accent); color:#fff; }
+    .demo-sep { width:1px; height:18px; background:rgba(255,255,255,0.2); flex-shrink:0; }
+    .demo-theme-btn { padding:5px 12px; border-radius:var(--radius-full); font-size:var(--text-xs); cursor:pointer; border:1px solid rgba(255,255,255,0.25); background:transparent; color:rgba(255,255,255,0.7); transition:background var(--transition-fast); }
+    .demo-theme-btn:hover { background:rgba(255,255,255,0.12); color:#fff; }
+
+    /* ── CHASIS COMPACTO ── */
+    .vinda-layout { display:flex; flex-direction:column; min-height:100vh; margin-top:40px; }
+    .vinda-navbar { position:sticky; top:40px; z-index:var(--z-sticky); height:56px; background:var(--color-bg-elevated); border-bottom:1px solid var(--color-border); display:flex; align-items:center; padding:0 var(--space-6); gap:var(--space-4); }
+    .vinda-navbar__brand { display:flex; align-items:center; gap:var(--space-3); flex-shrink:0; }
+    .vinda-navbar__logo-placeholder { width:40px; height:40px; display:flex; align-items:center; justify-content:center; background:var(--color-surface-raised); border:2px dashed var(--color-border-strong); border-radius:var(--radius-md); font-size:8px; color:var(--color-text-tertiary); font-family:var(--font-mono); text-align:center; flex-shrink:0; }
+    .vinda-navbar__wordmark { font-size:var(--text-xl); font-weight:var(--font-bold); letter-spacing:0.06em; text-transform:uppercase; background:var(--gradient-text-brand); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; flex-shrink:0; }
+    .vinda-navbar__actions { display:flex; align-items:center; gap:var(--space-2); flex-shrink:0; margin-left:auto; }
+    .vinda-navbar__icon-btn { position:relative; width:36px; height:36px; display:flex; align-items:center; justify-content:center; background:transparent; border:none; border-radius:var(--radius-md); color:var(--color-text-secondary); cursor:pointer; transition:background var(--transition-fast); }
+    .vinda-navbar__icon-btn:hover { background:var(--color-surface-hover); color:var(--color-text); }
+    .vinda-navbar__divider { width:1px; height:24px; background:var(--color-border); margin:0 var(--space-1); }
+    .vinda-theme-toggle { width:36px; height:36px; display:flex; align-items:center; justify-content:center; background:transparent; border:1px solid var(--color-border); border-radius:var(--radius-md); color:var(--color-text-secondary); cursor:pointer; transition:background var(--transition-fast); }
+    .vinda-theme-toggle:hover { background:var(--color-surface-hover); }
+    .vinda-navbar__avatar { width:32px; height:32px; border-radius:var(--radius-full); display:flex; align-items:center; justify-content:center; font-size:var(--text-xs); font-weight:var(--font-semibold); color:#fff; background:var(--color-accent); cursor:pointer; }
+
+    .vinda-topbar { position:sticky; top:96px; z-index:calc(var(--z-sticky) - 1); height:44px; background:var(--color-bg-elevated); border-bottom:1px solid var(--color-border); display:flex; align-items:center; padding:0 var(--space-6); gap:var(--space-4); }
+    .vinda-mode-toggle { display:flex; background:var(--color-surface); border-radius:var(--radius-full); padding:3px; gap:2px; }
+    .vinda-mode-toggle__btn { padding:3px 12px; border-radius:var(--radius-full); font-size:var(--text-xs); font-weight:var(--font-medium); background:transparent; border:none; color:var(--color-text-secondary); cursor:pointer; transition:background var(--transition-fast); white-space:nowrap; }
+    .vinda-mode-toggle__btn.active { background:var(--color-accent); color:#fff; }
+    .vinda-breadcrumb { display:flex; align-items:center; gap:var(--space-1); font-size:var(--text-xs); color:var(--color-text-tertiary); }
+    .vinda-breadcrumb__sep { color:var(--color-border-strong); }
+    .vinda-breadcrumb__item--current { color:var(--color-text); font-weight:var(--font-medium); }
+
+    .vinda-body { display:flex; flex:1; min-height:0; }
+
+    .vinda-sidebar { width:220px; flex-shrink:0; background:var(--color-bg-elevated); border-right:1px solid var(--color-border); padding:var(--space-4) var(--space-3); display:flex; flex-direction:column; gap:var(--space-1); height:calc(100vh - 140px); position:sticky; top:140px; overflow-y:auto; }
+    .vinda-sidebar__section-label { font-size:var(--text-xs); font-weight:var(--font-semibold); color:var(--color-text-tertiary); text-transform:uppercase; letter-spacing:0.08em; padding:var(--space-2) var(--space-3) var(--space-1); margin-top:var(--space-2); }
+    .vinda-sidebar__item { display:flex; align-items:center; gap:var(--space-3); padding:7px var(--space-3); border-radius:var(--radius-md); font-size:var(--text-sm); font-weight:var(--font-medium); color:var(--color-text-secondary); cursor:pointer; background:transparent; border:none; text-align:left; width:100%; transition:background var(--transition-fast), color var(--transition-fast); }
+    .vinda-sidebar__item:hover { background:var(--color-surface-hover); color:var(--color-text); }
+    .vinda-sidebar__item.active { background:var(--color-primary-light); color:var(--color-accent); }
+
+    /* ── TABS de configuración ── */
+    .vinda-main { flex:1; padding:0; overflow-y:auto; min-width:0; }
+
+    .settings-tabs { display:flex; border-bottom:1px solid var(--color-border); padding:0 var(--space-8); background:var(--color-bg-elevated); position:sticky; top:140px; z-index:calc(var(--z-sticky) - 2); }
+    .settings-tab { padding:var(--space-4) var(--space-5); font-size:var(--text-sm); font-weight:var(--font-medium); color:var(--color-text-secondary); cursor:pointer; border:none; background:transparent; border-bottom:2px solid transparent; transition:color var(--transition-fast), border-color var(--transition-fast); margin-bottom:-1px; white-space:nowrap; }
+    .settings-tab:hover { color:var(--color-text); }
+    .settings-tab.active { color:var(--color-accent); border-bottom-color:var(--color-accent); font-weight:var(--font-semibold); }
+
+    .settings-content { padding:var(--space-8); }
+
+    /* ── TARJETA DE INTEGRACIÓN ── */
+    .integration-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      margin-bottom: var(--space-4);
+    }
+
+    .integration-card__header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-6);
+    }
+
+    /* R-46: #009ee2 = color oficial de marca Mercado Pago — identidad externa licenciada */
+    .mp-logo {
+      width: 56px; height: 56px;
+      border-radius: var(--radius-lg);
+      background: #009ee2;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: var(--font-bold);
+      color: #fff; letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+
+    .integration-card__info { flex: 1; }
+    .integration-card__nombre { font-size:var(--text-lg); font-weight:var(--font-bold); color:var(--color-text); }
+    .integration-card__desc { font-size:var(--text-sm); color:var(--color-text-secondary); margin-top:4px; }
+
+    .integration-card__status { display:flex; flex-direction:column; align-items:flex-end; gap:var(--space-2); flex-shrink:0; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+    }
+    .status-badge--connected { background:var(--color-success-bg); color:var(--color-success); border:1px solid var(--color-success-border); }
+    .status-badge--disconnected { background:var(--color-surface-raised); color:var(--color-text-secondary); border:1px solid var(--color-border); }
+    .status-badge--error { background:var(--color-error-bg); color:var(--color-error); border:1px solid var(--color-error-border); }
+    .status-badge--warning { background:var(--color-warning-bg); color:var(--color-warning); border:1px solid var(--color-warning-border); }
+
+    /* ── ESTADO: NO CONECTADO ── */
+    .connect-body {
+      border-top: 1px solid var(--color-border);
+      padding: var(--space-6);
+    }
+    .connect-explain { font-size:var(--text-sm); color:var(--color-text-secondary); line-height:var(--leading-relaxed); margin-bottom:var(--space-5); }
+    .connect-steps { display:flex; flex-direction:column; gap:var(--space-3); margin-bottom:var(--space-6); }
+    .connect-step { display:flex; align-items:flex-start; gap:var(--space-3); }
+    .connect-step__num { width:24px; height:24px; border-radius:var(--radius-full); background:rgba(14,165,233,0.15); border:1px solid rgba(14,165,233,0.3); display:flex; align-items:center; justify-content:center; font-size:var(--text-xs); font-weight:var(--font-bold); color:var(--color-accent); flex-shrink:0; }
+    .connect-step__text { font-size:var(--text-sm); color:var(--color-text-secondary); padding-top:3px; }
+    .connect-step__text strong { color:var(--color-text); }
+
+    .vinda-btn--mp {
+      height:48px; padding:0 var(--space-8);
+      border-radius:var(--radius-md);
+      font-size:var(--text-base); font-weight:var(--font-bold);
+      cursor:pointer; border:none;
+      /* R-46: #009ee2 = color oficial de marca Mercado Pago — identidad externa licenciada */
+      background:#009ee2; color:#fff;
+      display:inline-flex; align-items:center; gap:var(--space-3);
+      transition:filter var(--transition-fast);
+    }
+    .vinda-btn--mp:hover { filter:brightness(1.1); }
+
+    /* ── ESTADO: CONECTADO ── */
+    .connected-body { border-top:1px solid var(--color-border); padding:var(--space-6); }
+    .connected-info { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-3); margin-bottom:var(--space-5); }
+    .info-chip { background:var(--color-surface-raised); border:1px solid var(--color-border); border-radius:var(--radius-md); padding:var(--space-3) var(--space-4); }
+    .info-chip__label { font-size:var(--text-xs); color:var(--color-text-tertiary); font-weight:var(--font-semibold); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; }
+    .info-chip__value { font-size:var(--text-sm); color:var(--color-text); font-weight:var(--font-medium); }
+
+    .webhook-warning { display:flex; align-items:flex-start; gap:var(--space-3); padding:var(--space-4); background:var(--color-warning-bg); border:1px solid var(--color-warning-border); border-radius:var(--radius-md); margin-bottom:var(--space-4); }
+    .webhook-warning__icon { color:var(--color-warning); flex-shrink:0; margin-top:2px; }
+    .webhook-warning__text { font-size:var(--text-sm); color:var(--color-text); }
+
+    .oauth-expired-banner { display:flex; align-items:flex-start; gap:var(--space-3); padding:var(--space-4); background:var(--color-error-bg); border:1px solid var(--color-error-border); border-radius:var(--radius-md); margin-bottom:var(--space-4); }
+    .oauth-expired-banner__icon { color:var(--color-error); flex-shrink:0; margin-top:2px; }
+    .oauth-expired-banner__text { font-size:var(--text-sm); color:var(--color-text); }
+
+    .connected-actions { display:flex; gap:var(--space-3); flex-wrap:wrap; }
+
+    .vinda-btn--secondary { height:40px; padding:0 var(--space-5); border-radius:var(--radius-md); font-size:var(--text-sm); font-weight:var(--font-semibold); cursor:pointer; background:transparent; border:1px solid var(--color-border); color:var(--color-text-secondary); display:flex; align-items:center; gap:var(--space-2); transition:background var(--transition-fast), color var(--transition-fast); }
+    .vinda-btn--secondary:hover { background:var(--color-surface-hover); color:var(--color-text); }
+    .vinda-btn--danger { height:40px; padding:0 var(--space-5); border-radius:var(--radius-md); font-size:var(--text-sm); font-weight:var(--font-semibold); cursor:pointer; background:var(--color-error-bg); border:1px solid var(--color-error-border); color:var(--color-error); display:flex; align-items:center; gap:var(--space-2); transition:background var(--transition-fast); }
+    .vinda-btn--danger:hover { background:rgba(239,68,68,0.2); }
+  </style>
+</head>
+<body>
+
+<div class="demo-control">
+  <span class="demo-control__label">Bloque 06 · Conectar Mercado Pago</span>
+  <button class="demo-state-btn active" onclick="showState('desconectado')" id="btn-desc">No conectado</button>
+  <button class="demo-state-btn" onclick="showState('conectado')" id="btn-conn">Conectado</button>
+  <button class="demo-state-btn" onclick="showState('error-webhook')" id="btn-webhook">Webhook error</button>
+  <button class="demo-state-btn" onclick="showState('oauth-expirado')" id="btn-oauth">OAuth expirado</button>
+  <div class="demo-sep" aria-hidden="true"></div>
+  <button class="demo-theme-btn" onclick="toggleTheme()">
+    <i data-lucide="sun" style="width:12px;height:12px;"></i>
+    Modo claro
+  </button>
+</div>
+
+<div class="vinda-layout">
+  <nav class="vinda-navbar" role="navigation" aria-label="Navegación principal">
+    <div class="vinda-navbar__brand">
+      <div class="vinda-navbar__logo-placeholder" aria-label="[VindaOrbitLoaderV3 — preset VINDA LOGO, 40px]">LOGO</div>
+      <span class="vinda-navbar__wordmark">VINDA</span>
+    </div>
+    <div class="vinda-navbar__actions">
+      <button class="vinda-navbar__icon-btn" aria-label="Notificaciones"><i data-lucide="bell" style="width:18px;height:18px;"></i></button>
+      <div class="vinda-navbar__divider" aria-hidden="true"></div>
+      <button class="vinda-theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema"><i data-lucide="sun" style="width:16px;height:16px;"></i></button>
+      <div class="vinda-navbar__avatar" role="img" aria-label="Sofía Robles, Dueña">SR</div>
+    </div>
+  </nav>
+
+  <div class="vinda-topbar">
+    <div class="vinda-mode-toggle" role="group" aria-label="Modo de uso">
+      <button class="vinda-mode-toggle__btn" aria-pressed="false">Personal</button>
+      <button class="vinda-mode-toggle__btn active" aria-pressed="true">Mi Negocio</button>
+    </div>
+    <nav class="vinda-breadcrumb" aria-label="Ubicación">
+      <span class="vinda-breadcrumb__item">Espacio Mente Plena</span>
+      <span class="vinda-breadcrumb__sep" aria-hidden="true">›</span>
+      <span class="vinda-breadcrumb__item">Configuración</span>
+      <span class="vinda-breadcrumb__sep" aria-hidden="true">›</span>
+      <span class="vinda-breadcrumb__item vinda-breadcrumb__item--current">Cómo cobro</span>
+    </nav>
+  </div>
+
+  <div class="vinda-body">
+    <aside class="vinda-sidebar" aria-label="Menú Mi Negocio">
+      <span class="vinda-sidebar__section-label">Mi negocio</span>
+      <button class="vinda-sidebar__item"><i data-lucide="layout-dashboard" style="width:16px;height:16px;" aria-hidden="true"></i>Resumen</button>
+      <button class="vinda-sidebar__item"><i data-lucide="calendar" style="width:16px;height:16px;" aria-hidden="true"></i>Turnos</button>
+      <button class="vinda-sidebar__item"><i data-lucide="users" style="width:16px;height:16px;" aria-hidden="true"></i>Mi equipo</button>
+      <button class="vinda-sidebar__item"><i data-lucide="scissors" style="width:16px;height:16px;" aria-hidden="true"></i>Servicios</button>
+      <button class="vinda-sidebar__item"><i data-lucide="map-pin" style="width:16px;height:16px;" aria-hidden="true"></i>Sucursales</button>
+      <span class="vinda-sidebar__section-label">Finanzas</span>
+      <button class="vinda-sidebar__item"><i data-lucide="banknote" style="width:16px;height:16px;" aria-hidden="true"></i>Cobros / Caja</button>
+      <button class="vinda-sidebar__item"><i data-lucide="credit-card" style="width:16px;height:16px;" aria-hidden="true"></i>Billing / Plan</button>
+      <span class="vinda-sidebar__section-label">Configuración</span>
+      <button class="vinda-sidebar__item active" aria-current="page"><i data-lucide="settings" style="width:16px;height:16px;" aria-hidden="true"></i>Configuración</button>
+    </aside>
+
+    <main class="vinda-main">
+      <!-- TABS DE CONFIGURACIÓN -->
+      <div class="settings-tabs" role="tablist" aria-label="Secciones de configuración">
+        <button class="settings-tab" role="tab" aria-selected="false">Mi empresa</button>
+        <button class="settings-tab active" role="tab" aria-selected="true" aria-controls="tab-cobro">Cómo cobro</button>
+        <button class="settings-tab" role="tab" aria-selected="false">Notificaciones</button>
+        <button class="settings-tab" role="tab" aria-selected="false">Seguridad</button>
+      </div>
+
+      <div class="settings-content" id="tab-cobro" role="tabpanel" aria-label="Configuración de cómo cobro">
+
+        <!-- ═══════════════ ESTADO: NO CONECTADO ═══════════════ -->
+        <div id="state-desconectado" class="integration-card">
+          <div class="integration-card__header">
+            <!-- R-46: #009ee2 = color oficial de marca Mercado Pago — identidad externa licenciada -->
+            <div class="mp-logo" aria-hidden="true">MP</div>
+            <div class="integration-card__info">
+              <div class="integration-card__nombre">Mercado Pago</div>
+              <div class="integration-card__desc">Cobrá en pesos argentinos con tarjeta, transferencia o efectivo</div>
+            </div>
+            <div class="integration-card__status">
+              <span class="status-badge status-badge--disconnected">
+                <i data-lucide="circle" style="width:8px;height:8px;" aria-hidden="true"></i>
+                No conectado
+              </span>
+            </div>
+          </div>
+          <div class="connect-body">
+            <p class="connect-explain">
+              Para que tus clientes paguen con Mercado Pago al reservar, necesitás conectar tu cuenta.
+              Te vamos a redirigir al sitio de MP para que autoricés el cobro de forma segura.
+              El proceso tarda menos de 2 minutos.
+            </p>
+            <div class="connect-steps">
+              <div class="connect-step">
+                <div class="connect-step__num" aria-hidden="true">1</div>
+                <div class="connect-step__text">Hacé clic en el botón y te vamos a redirigir a <strong>Mercado Pago</strong></div>
+              </div>
+              <div class="connect-step">
+                <div class="connect-step__num" aria-hidden="true">2</div>
+                <div class="connect-step__text">Autorizás a VINDA a cobrar en tu nombre (sin compartir tu contraseña)</div>
+              </div>
+              <div class="connect-step">
+                <div class="connect-step__num" aria-hidden="true">3</div>
+                <div class="connect-step__text">Volvés a VINDA con la cuenta conectada. Tus clientes ya pueden pagar con MP.</div>
+              </div>
+            </div>
+            <!-- R-46: color #009ee2 de Mercado Pago — identidad externa, no token VINDA -->
+            <button class="vinda-btn--mp" aria-label="Conectar con Mercado Pago — te redirige al sitio de MP">
+              <i data-lucide="link" style="width:20px;height:20px;" aria-hidden="true"></i>
+              Conectar con Mercado Pago
+            </button>
+          </div>
+        </div>
+
+        <!-- ═══════════════ ESTADO: CONECTADO ═══════════════ -->
+        <div id="state-conectado" class="integration-card" style="display:none;">
+          <div class="integration-card__header">
+            <div class="mp-logo" aria-hidden="true">MP</div>
+            <div class="integration-card__info">
+              <div class="integration-card__nombre">Mercado Pago</div>
+              <div class="integration-card__desc">Tus clientes pueden pagar en pesos con cualquier método de MP</div>
+            </div>
+            <div class="integration-card__status">
+              <span class="status-badge status-badge--connected">
+                <i data-lucide="check-circle" style="width:10px;height:10px;" aria-hidden="true"></i>
+                Conectado
+              </span>
+            </div>
+          </div>
+          <div class="connected-body">
+            <div class="connected-info">
+              <div class="info-chip">
+                <div class="info-chip__label">Cuenta conectada</div>
+                <div class="info-chip__value">sofia.robles@gmail.com</div>
+              </div>
+              <div class="info-chip">
+                <div class="info-chip__label">Conectado desde</div>
+                <div class="info-chip__value">01/03/2026</div>
+              </div>
+            </div>
+            <div class="connected-actions">
+              <button class="vinda-btn--secondary" aria-label="Reconectar Mercado Pago">
+                <i data-lucide="refresh-cw" style="width:15px;height:15px;" aria-hidden="true"></i>
+                Reconectar
+              </button>
+              <button class="vinda-btn--danger" aria-label="Desconectar Mercado Pago">
+                <i data-lucide="unlink" style="width:15px;height:15px;" aria-hidden="true"></i>
+                Desconectar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════ ESTADO: WEBHOOK ERROR ═══════════════ -->
+        <div id="state-error-webhook" class="integration-card" style="display:none;">
+          <div class="integration-card__header">
+            <div class="mp-logo" aria-hidden="true">MP</div>
+            <div class="integration-card__info">
+              <div class="integration-card__nombre">Mercado Pago</div>
+              <div class="integration-card__desc">Tus clientes pueden pagar en pesos con cualquier método de MP</div>
+            </div>
+            <div class="integration-card__status">
+              <span class="status-badge status-badge--warning">
+                <i data-lucide="alert-triangle" style="width:10px;height:10px;" aria-hidden="true"></i>
+                Webhook con error
+              </span>
+            </div>
+          </div>
+          <div class="connected-body">
+            <div class="webhook-warning" role="alert">
+              <div class="webhook-warning__icon" aria-hidden="true">
+                <i data-lucide="alert-triangle" style="width:18px;height:18px;"></i>
+              </div>
+              <div class="webhook-warning__text">
+                <strong>Los cobros funcionan, pero no estamos recibiendo las confirmaciones automáticas de MP.</strong><br>
+                Algunos pagos pueden quedar en estado "pendiente" más tiempo de lo normal.
+                Reconectá tu cuenta para resolver esto.
+              </div>
+            </div>
+            <div class="connected-info">
+              <div class="info-chip">
+                <div class="info-chip__label">Cuenta conectada</div>
+                <div class="info-chip__value">sofia.robles@gmail.com</div>
+              </div>
+              <div class="info-chip">
+                <div class="info-chip__label">Último webhook exitoso</div>
+                <div class="info-chip__value">Hace 3 días</div>
+              </div>
+            </div>
+            <div class="connected-actions">
+              <button class="vinda-btn--secondary" aria-label="Reconectar Mercado Pago para reparar el webhook">
+                <i data-lucide="refresh-cw" style="width:15px;height:15px;" aria-hidden="true"></i>
+                Reconectar para reparar
+              </button>
+              <button class="vinda-btn--danger" aria-label="Desconectar Mercado Pago">
+                <i data-lucide="unlink" style="width:15px;height:15px;" aria-hidden="true"></i>
+                Desconectar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════ ESTADO: OAUTH EXPIRADO ═══════════════ -->
+        <div id="state-oauth-expirado" class="integration-card" style="display:none;">
+          <div class="integration-card__header">
+            <div class="mp-logo" aria-hidden="true">MP</div>
+            <div class="integration-card__info">
+              <div class="integration-card__nombre">Mercado Pago</div>
+              <div class="integration-card__desc">El acceso expiró — los clientes no pueden pagar hasta que reconectés</div>
+            </div>
+            <div class="integration-card__status">
+              <span class="status-badge status-badge--error">
+                <i data-lucide="alert-circle" style="width:10px;height:10px;" aria-hidden="true"></i>
+                Acceso expirado
+              </span>
+            </div>
+          </div>
+          <div class="connected-body">
+            <div class="oauth-expired-banner" role="alert">
+              <div class="oauth-expired-banner__icon" aria-hidden="true">
+                <i data-lucide="alert-circle" style="width:18px;height:18px;"></i>
+              </div>
+              <div class="oauth-expired-banner__text">
+                <strong>La autorización de Mercado Pago expiró.</strong><br>
+                Tus clientes no van a poder pagar hasta que reconectés tu cuenta.
+                Esto pasa cuando MP revoca el acceso (por ejemplo, si cambiaste la contraseña de MP).
+              </div>
+            </div>
+            <div class="connect-explain" style="margin-bottom:var(--space-5);">
+              Hacé clic en "Reconectar" para volver a autorizar a VINDA. El proceso es el mismo que cuando conectaste por primera vez.
+            </div>
+            <button class="vinda-btn--mp" aria-label="Reconectar Mercado Pago">
+              <i data-lucide="link" style="width:20px;height:20px;" aria-hidden="true"></i>
+              Reconectar con Mercado Pago
+            </button>
+          </div>
+        </div>
+
+      </div><!-- /settings-content -->
+    </main>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  function showState(state) {
+    ['desconectado', 'conectado', 'error-webhook', 'oauth-expirado'].forEach(s => {
+      const el = document.getElementById('state-' + s);
+      if (el) el.style.display = s === state ? 'block' : 'none';
+    });
+    ['desc', 'conn', 'webhook', 'oauth'].forEach(id => {
+      document.getElementById('btn-' + id).classList.remove('active');
+    });
+    const map = { desconectado:'desc', conectado:'conn', 'error-webhook':'webhook', 'oauth-expirado':'oauth' };
+    document.getElementById('btn-' + map[state]).classList.add('active');
+  }
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    lucide.createIcons();
+  }
+</script>
+
+<!-- ENTREGA
+[DECISIONES ESTÉTICAS FUERA DE TOKENS VINDA]
+- #009ee2 = color oficial de marca Mercado Pago. Identidad externa licenciada, comentado con R-46. NO token VINDA.
+- "MP" en el logo placeholder como texto — el logo real de MP no puede replicarse en texto; el placeholder visual es suficiente para el mock.
+- 4 estados cargados en el mismo HTML con JS de cambio (no fetch) — para que el revisor/CEO vea todos los casos borde sin navegar
+
+[DATOS FICTICIOS USADOS]
+- Empresa: Espacio Mente Plena / Dueña: Sofía Robles
+- Email MP ficticio: sofia.robles@gmail.com
+- Fecha de conexión: 01/03/2026
+- "Último webhook exitoso: Hace 3 días" (estado webhook-error)
+
+[ASUNCIONES QUE TOMÉ]
+- La pantalla está dentro de Configuración → tab "Cómo cobro" (flujo real del backend: company-settings?tab=integrations)
+- Botón "Conectar con Mercado Pago" dispara OAuth redirect — en el mock es pasivo
+- Estado "webhook con error" muestra advertencia no bloqueante (sigue conectado pero con advertencia)
+- Estado "OAuth expirado" muestra error bloqueante (los clientes no pueden pagar)
+- 4 estados en demo: no conectado / conectado / webhook error / oauth expirado
+
+[COMPONENTES NUEVOS CREADOS]
+- .integration-card — tarjeta de integración con header + cuerpo por estado
+- .mp-logo — placeholder logo Mercado Pago (color marca #009ee2)
+- .status-badge--connected / --disconnected / --error / --warning — badges de estado de integración
+- .connect-steps — pasos numerados con círculo accent
+- .vinda-btn--mp — botón de acción de Mercado Pago (color marca)
+- .connected-info / .info-chip — grid de info cuando está conectado
+- .webhook-warning / .oauth-expired-banner — banners de advertencia/error
+- .settings-tabs / .settings-tab — tabs de configuración (Cómo cobro, etc.)
+-->
+</body>
+</html>

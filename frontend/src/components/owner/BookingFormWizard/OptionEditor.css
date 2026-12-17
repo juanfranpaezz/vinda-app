@@ -1,0 +1,11 @@
+/* OptionEditor — inline editor (EJE 17 — 2026-05-22).
+   Estilos mayormente inline en JSX. Reservo este file para ajustes responsive.
+*/
+
+@media (max-width: 600px) {
+  /* En mobile: stack vertical de los inputs de cada opción para evitar truncate. */
+  .bfw-option-row-mobile {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+}

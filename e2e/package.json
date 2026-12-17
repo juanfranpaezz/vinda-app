@@ -1,0 +1,26 @@
+{
+  "name": "vinda-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright E2E tests para VINDA",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "test:smoke": "playwright test tests/smoke.spec.ts",
+    "test:auth": "playwright test tests/auth.spec.ts",
+    "test:booking": "playwright test tests/booking.spec.ts",
+    "test:ci": "playwright test",
+    "test:notifications": "playwright test tests/notifications.spec.ts",
+    "test:family": "playwright test tests/family-members.spec.ts",
+    "test:waitlist": "playwright test tests/waitlist.spec.ts",
+    "test:company-faq": "playwright test tests/company-faq-presets.spec.ts",
+    "test:company-faq:local": "powershell -NoProfile -ExecutionPolicy Bypass -File ./run-company-faq.ps1",
+    "test:golden": "playwright test tests/smoke.spec.ts tests/auth.spec.ts tests/booking.spec.ts",
+    "report": "playwright show-report",
+    "codegen": "playwright codegen"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.1"
+  }
+}

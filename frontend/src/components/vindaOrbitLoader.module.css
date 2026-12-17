@@ -1,0 +1,55 @@
+.loader {
+  color: var(--loader-color, var(--color-primary));
+  display: inline-block;
+}
+
+.orbitBack {
+  opacity: 0.35;
+  stroke-width: 7;
+}
+
+.orbitFront {
+  stroke-dasharray: 850 150;
+  animation: orbitSpin var(--loader-speed, 2.5s) linear infinite;
+}
+
+.vShape {
+  /* V permanece estática */
+}
+
+@keyframes orbitSpin {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -1000;
+  }
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(6px);
+  z-index: 9999;
+}
+
+/* Accesibilidad: prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .orbitFront {
+    animation: none;
+    stroke-dasharray: 1000 0;
+    opacity: 0.6;
+  }
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  .overlay {
+    background-color: rgba(15, 23, 42, 0.97);
+  }
+}
+

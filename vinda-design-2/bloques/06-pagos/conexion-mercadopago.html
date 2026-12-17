@@ -1,0 +1,428 @@
+<!--
+  BLOQUE 6 pagos · vinda-design-2 · 2026-05-17
+  conexion-mercadopago.html — OAuth Mercado Pago del dueño + status.
+  Composición: chasis Bloque 2 + tabs sub-página + cards estado conectado/desconectado.
+  Flujo MP: OAuth redirect (callback /api/integrations/mercadopago/callback).
+  Aplica solo a cobros ARS (Mercado Pago Argentina).
+-->
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Bloque 06 · Conexión Mercado Pago</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+
+  <style>
+    body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-feature-settings: 'cv11', 'ss03', 'ss01'; height: 100vh; overflow: hidden; position: relative; }
+    body::before { content: ''; position: fixed; inset: 0; background: var(--bg-illum); pointer-events: none; z-index: 0; }
+    body::after { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse 100% 70% at 50% 50%, transparent 50%, rgba(0,0,0,0.35) 100%); pointer-events: none; z-index: 0; }
+    .app-root { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100vh; }
+
+    .vinda-navbar { height: 64px; background: var(--grad-topbar); backdrop-filter: blur(24px) saturate(140%); border-bottom: 1px solid var(--color-border); box-shadow: var(--inner-highlight); display: flex; align-items: center; padding: 0 16px; gap: 10px; position: sticky; top: 0; z-index: var(--z-sticky); }
+    .navbar-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .navbar-logo-svg { width: 40px; height: 40px; color: var(--color-text); filter: drop-shadow(0 0 10px rgba(14,165,233,0.5)); }
+    .navbar-logo-svg svg { width: 100%; height: 100%; }
+    .navbar-wordmark { font-size: 17px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text); }
+    .navbar-spacer { flex: 1; }
+    .btn-nuevo-turno { display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; height: 36px; background: var(--grad-accent); color: white; font-family: inherit; font-size: 13px; font-weight: 600; border: 0; border-radius: var(--radius-md); cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(14,165,233,0.35); }
+    .btn-nuevo-turno [data-lucide] { width: 15px; height: 15px; }
+    .navbar-sep { width: 1px; height: 20px; background: var(--color-border-strong); margin: 0 4px; }
+    .navbar-actions { display: flex; align-items: center; gap: 2px; }
+    .navbar-icon-btn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--radius-md); color: var(--color-text-muted); background: transparent; border: 0; cursor: pointer; position: relative; }
+    .navbar-icon-btn [data-lucide] { width: 18px; height: 18px; }
+    .navbar-icon-btn:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .badge-notif { position: absolute; top: 3px; right: 3px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 9999px; background: var(--color-accent); color: white; font-size: 9px; font-weight: 700; border: 2px solid #0c1a2d; display: flex; align-items: center; justify-content: center; }
+    .theme-slider { display: flex; align-items: center; background: rgba(255,255,255,0.05); border: 1px solid var(--color-border-strong); border-radius: 9999px; padding: 3px; gap: 1px; margin-left: 4px; }
+    .theme-btn { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9999px; border: 0; cursor: pointer; color: var(--color-text-muted); background: transparent; }
+    .theme-btn [data-lucide] { width: 14px; height: 14px; }
+    .theme-btn.is-active { background: var(--grad-accent); color: white; }
+    .navbar-profile-btn { display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 36px; border-radius: var(--radius-md); background: transparent; border: 0; cursor: pointer; }
+    .navbar-profile-avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%); font-size: 10.5px; font-weight: 700; color: white; display: grid; place-items: center; }
+    .navbar-profile-chevron [data-lucide] { width: 13px; height: 13px; color: var(--color-text-dim); }
+
+    .vinda-topbar-flow { height: 36px; background: var(--color-bg-overlay); backdrop-filter: blur(16px); border-bottom: 1px solid var(--color-border); display: flex; align-items: center; padding: 0 16px; gap: 12px; position: sticky; top: 0; z-index: calc(var(--z-sticky) - 1); }
+    .flow-breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-muted); flex: 1; }
+    .flow-breadcrumb-item { text-decoration: none; color: inherit; }
+    .flow-breadcrumb-item:hover { color: var(--color-text); }
+    .flow-breadcrumb-sep { color: var(--color-text-dim); font-size: 11px; }
+    .flow-breadcrumb-current { color: var(--color-text); font-weight: 600; }
+
+    .app-body { flex: 1; display: flex; overflow: hidden; }
+    .app-right { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Transición suavizada CEO 2026-05-28: width+padding 260ms cubic-bezier sync */
+    .sidebar { width: var(--sidebar-w); flex-shrink: 0; background: var(--grad-sidebar); border-right: 1px solid var(--color-border); display: flex; flex-direction: column; padding: 10px; position: relative; transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1), padding 260ms cubic-bezier(0.4, 0, 0.2, 1); }
+    .sidebar.is-collapsed { width: var(--sidebar-slim-w); align-items: center; padding: 10px 0 8px; }
+    .sidebar::after { content: ''; position: absolute; right: -1px; top: 20%; bottom: 20%; width: 1px; background: linear-gradient(to bottom, transparent, var(--color-accent-glow), transparent); opacity: 0.6; }
+    .sb-divider { width: 100%; height: 1px; margin: 4px 0; background: linear-gradient(to right, transparent, var(--color-border-strong), transparent); }
+    .sb-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; width: 100%; padding: 2px 0; }
+    .sb-nav::-webkit-scrollbar { display: none; }
+    .sb-item { width: 100%; height: 32px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 10px; padding: 0 10px; color: var(--color-text-muted); cursor: pointer; position: relative; background: transparent; border: 0; font-family: inherit; text-decoration: none; }
+    .sidebar.is-collapsed .sb-item { width: 36px; height: 36px; justify-content: center; padding: 0; gap: 0; }
+    .sb-item [data-lucide] { width: 17px; height: 17px; opacity: 0.9; }
+    .sb-item:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .sb-item.is-active { background: var(--grad-accent-soft); color: var(--color-accent-hover); box-shadow: var(--inner-highlight-strong), inset 0 0 0 1px rgba(14,165,233,0.22), 0 0 18px rgba(14,165,233,0.20); }
+    .sb-item.is-active [data-lucide] { opacity: 1; filter: drop-shadow(0 0 4px rgba(14,165,233,0.6)); }
+    .sb-item.is-active::before { content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%); width: 3px; height: 20px; background: linear-gradient(to bottom, var(--color-accent-hover), var(--color-accent)); border-radius: 0 2px 2px 0; box-shadow: 0 0 8px var(--color-accent-glow); }
+    .sb-label { font-size: 13px; font-weight: 500; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar.is-collapsed .sb-label { display: none; }
+    .sb-nav-spacer { flex: 1; min-height: 4px; }
+    .sb-toggle { width: 100%; height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 10px; color: var(--color-text-dim); cursor: pointer; background: transparent; border: 0; border-radius: var(--radius-md); font-family: inherit; }
+    .sb-toggle [data-lucide] { width: 15px; height: 15px; }
+    .sb-toggle-label { font-size: 12px; font-weight: 500; color: var(--color-text-dim); flex: 1; }
+    .sb-footer { margin-top: 8px; display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 4px 6px 4px 4px; border-radius: var(--radius-md); background: var(--grad-surface); border: 1px solid var(--color-border); box-shadow: var(--inner-highlight); cursor: pointer; }
+    .sb-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%); font-size: 11px; font-weight: 700; color: white; display: grid; place-items: center; }
+    .sb-user-info { flex: 1; display: flex; flex-direction: column; line-height: 1.2; }
+    .sb-user-name { font-size: 12.5px; font-weight: 600; color: var(--color-text); }
+    .sb-user-role { font-size: 10.5px; color: var(--color-text-dim); display: flex; align-items: center; gap: 4px; }
+    .sb-role-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--color-warm); }
+
+    .app-main { flex: 1; overflow-y: auto; }
+    .app-main::-webkit-scrollbar { width: 6px; }
+    .app-main::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 3px; }
+
+    /* ══ CONEXIONES — contenido específico ══ */
+    .os-body { padding: 24px 24px 32px; display: flex; flex-direction: column; gap: 18px; max-width: 900px; }
+    .panel-title { font-size: var(--text-2xl); font-weight: 700; color: var(--color-text); letter-spacing: -0.02em; margin: 0; }
+    .panel-subtitle { font-size: 12px; color: var(--color-text-muted); margin-top: 4px; }
+
+    /* Tabs horizontales — MP / PayPal / Multi-currency. Patrón Bloque 5. */
+    .tabs-bar { display: flex; gap: 0; border-bottom: 1px solid var(--color-border); margin-top: 4px; }
+    .tab-item { padding: 10px 14px; font-size: 13px; font-weight: 500; color: var(--color-text-muted); border: 0; background: transparent; cursor: pointer; font-family: inherit; position: relative; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+    .tab-item [data-lucide] { width: 14px; height: 14px; opacity: 0.8; }
+    .tab-item:hover { color: var(--color-text); }
+    .tab-item.is-active { color: var(--color-accent-hover); }
+    .tab-item.is-active::after { content: ''; position: absolute; bottom: -1px; left: 12px; right: 12px; height: 2px; background: linear-gradient(90deg, var(--color-accent), var(--color-accent-hover)); border-radius: 2px 2px 0 0; box-shadow: 0 0 8px var(--color-accent-glow); }
+
+    /* Card de estado conectado — destacada con accent (cuando is-connected). */
+    .conn-card {
+      background: linear-gradient(135deg, rgba(15, 58, 90, 0.42) 0%, rgba(8, 19, 35, 0.55) 100%);
+      border: 1px solid var(--color-success-border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--inner-highlight), var(--glow-success);
+      display: grid; grid-template-columns: 64px 1fr auto; gap: 18px; align-items: center;
+    }
+    @media (max-width: 640px) { .conn-card { grid-template-columns: 1fr; text-align: center; } }
+    .conn-logo {
+      width: 64px; height: 64px; border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #009ee3 0%, #00b1ea 100%);
+      display: grid; place-items: center; box-shadow: var(--shadow-md);
+    }
+    .conn-logo-text { color: white; font-weight: 800; font-size: 11px; letter-spacing: 0.04em; }
+    .conn-info { display: flex; flex-direction: column; gap: 4px; }
+    .conn-name { font-size: 18px; font-weight: 700; color: var(--color-text); display: flex; align-items: center; gap: 8px; }
+    .conn-status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); border-radius: 9999px; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .conn-status-pill [data-lucide] { width: 11px; height: 11px; }
+    .conn-meta { font-size: 12px; color: var(--color-text-muted); display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+    .conn-meta-row { display: flex; align-items: center; gap: 6px; }
+    .conn-meta-row [data-lucide] { width: 13px; height: 13px; color: var(--color-text-dim); }
+    .conn-meta-row strong { color: var(--color-text); }
+
+    .btn-primary { display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; height: 36px; background: var(--grad-accent); color: white; font-family: inherit; font-size: 13px; font-weight: 600; border: 0; border-radius: var(--radius-md); cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(14,165,233,0.35); }
+    .btn-primary [data-lucide] { width: 14px; height: 14px; }
+    .btn-ghost { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; height: 36px; background: transparent; border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); color: var(--color-text-muted); font-family: inherit; font-size: 13px; cursor: pointer; }
+    .btn-ghost:hover { border-color: var(--color-accent); color: var(--color-accent-hover); }
+    .btn-ghost [data-lucide] { width: 13px; height: 13px; }
+    .btn-danger { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; height: 32px; background: transparent; border: 1px solid var(--color-danger-border); border-radius: var(--radius-md); color: var(--color-danger); font-family: inherit; font-size: 12px; cursor: pointer; }
+    .btn-danger:hover { background: var(--color-danger-bg); }
+    .btn-danger [data-lucide] { width: 13px; height: 13px; }
+
+    /* MP-branded big CTA — color real Mercado Pago azul. */
+    .btn-mp { display: inline-flex; align-items: center; gap: 8px; padding: 0 20px; height: 42px; background: linear-gradient(135deg, #009ee3 0%, #007eb8 100%); color: white; font-family: inherit; font-size: 14px; font-weight: 600; border: 0; border-radius: var(--radius-md); cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 4px 14px rgba(0, 158, 227, 0.35); }
+    .btn-mp:hover { transform: translateY(-1px); }
+    .btn-mp [data-lucide] { width: 16px; height: 16px; }
+
+    /* Card section genérica — empty state grande + secciones de info. */
+    .section-card { background: var(--color-bg-elevated); border: 0.5px solid var(--color-border); border-radius: var(--radius-md); padding: 18px 20px; }
+    .section-title { font-size: 14px; font-weight: 600; color: var(--color-text); margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .section-title [data-lucide] { width: 16px; height: 16px; color: var(--color-accent); }
+    .section-subtitle { font-size: 12px; color: var(--color-text-muted); margin-top: -8px; margin-bottom: 14px; line-height: 1.55; }
+
+    /* Empty state grande (cuando MP no conectado). */
+    .empty-conn { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 40px 24px; text-align: center; }
+    .empty-conn-logo { width: 96px; height: 96px; border-radius: var(--radius-lg); background: linear-gradient(135deg, #009ee3 0%, #00b1ea 100%); display: grid; place-items: center; box-shadow: var(--shadow-md); margin-bottom: 4px; }
+    .empty-conn-logo-text { color: white; font-weight: 800; font-size: 14px; letter-spacing: 0.04em; }
+    .empty-conn-title { font-size: 18px; font-weight: 600; color: var(--color-text); margin: 0; }
+    .empty-conn-text { font-size: 13px; color: var(--color-text-muted); max-width: 440px; line-height: 1.55; }
+
+    /* Rows de detalle — patrón data list. */
+    .data-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 0.5px solid var(--color-border); }
+    .data-row:last-child { border-bottom: 0; }
+    .data-row-label { font-size: 12px; color: var(--color-text-muted); display: flex; align-items: center; gap: 6px; }
+    .data-row-label [data-lucide] { width: 13px; height: 13px; color: var(--color-text-dim); }
+    .data-row-value { font-size: 13px; color: var(--color-text); font-weight: 500; font-variant-numeric: tabular-nums; }
+    .data-row-value.is-mono { font-family: var(--font-mono); font-size: 11.5px; color: var(--color-text-muted); }
+
+    /* Webhook status indicator. */
+    .webhook-status { display: flex; align-items: center; gap: 8px; padding: 12px; background: var(--color-bg-card); border: 0.5px solid var(--color-border); border-radius: var(--radius-md); margin-bottom: 12px; }
+    .webhook-status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .webhook-status-dot.is-ok { background: var(--color-success); box-shadow: 0 0 10px var(--color-success); animation: pulse-ok 2s infinite; }
+    .webhook-status-dot.is-warn { background: var(--color-warning); box-shadow: 0 0 8px var(--color-warning); }
+    .webhook-status-dot.is-err { background: var(--color-danger); box-shadow: 0 0 8px var(--color-danger); }
+    @keyframes pulse-ok { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .webhook-status-text { flex: 1; }
+    .webhook-status-label { font-size: 12px; font-weight: 600; color: var(--color-text); }
+    .webhook-status-detail { font-size: 11px; color: var(--color-text-muted); margin-top: 2px; }
+
+    /* Currency badge ARS. */
+    .currency-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: var(--radius-sm); background: var(--color-info-bg); color: var(--color-info); border: 1px solid var(--color-info-border); font-size: 11px; font-weight: 600; }
+
+    /* Cancel section discreta. */
+    .cancel-section { padding: 16px 20px; border: 0.5px dashed var(--color-border-strong); border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 4px; }
+    .cancel-info { flex: 1; min-width: 200px; }
+    .cancel-title { font-size: 13px; font-weight: 600; color: var(--color-text); }
+    .cancel-text { font-size: 12px; color: var(--color-text-muted); margin-top: 2px; }
+
+    /* Modal confirmación desconectar. */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(8, 19, 35, 0.72); backdrop-filter: blur(8px); z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; padding: 16px; opacity: 0; pointer-events: none; transition: opacity 220ms ease; }
+    .modal-overlay.is-open { opacity: 1; pointer-events: auto; }
+    .modal-panel { width: 100%; max-width: 460px; background: linear-gradient(180deg, var(--color-bg-elevated), var(--color-bg)); border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); transform: translateY(8px); transition: transform 220ms ease; }
+    .modal-overlay.is-open .modal-panel { transform: translateY(0); }
+    .modal-head { padding: 18px 20px 14px; border-bottom: 1px solid var(--color-danger-border); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .modal-title { font-size: 16px; font-weight: 600; color: var(--color-danger); margin: 0; }
+    .modal-close { background: transparent; border: 0; color: var(--color-text-muted); cursor: pointer; }
+    .modal-close [data-lucide] { width: 18px; height: 18px; }
+    .modal-body { padding: 18px 20px; font-size: 13px; color: var(--color-text-muted); line-height: 1.65; }
+    .modal-body ul { margin: 8px 0 0; padding-left: 18px; }
+    .modal-foot { padding: 12px 20px 18px; border-top: 1px solid var(--color-border); display: flex; justify-content: flex-end; gap: 8px; }
+
+    @media (max-width: 480px) {
+      .os-body { padding: 16px 12px 24px; }
+      .sidebar { width: var(--sidebar-slim-w); }
+      .sidebar .sb-label, .sidebar .sb-user-info, .sidebar .sb-toggle-label { display: none; }
+      .sb-item { width: 36px; justify-content: center; padding: 0; }
+      .tabs-bar { overflow-x: auto; }
+      .tab-item { white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-root">
+
+  <nav class="vinda-navbar" role="navigation" aria-label="Barra principal">
+    <a class="navbar-brand" href="#" aria-label="VINDA — inicio">
+      <span class="navbar-logo-svg" aria-hidden="true">
+        <!-- SVG canónico V2 — logo-orbital.svg.html (anexos) — CEO-locked 2026-05-15
+             viewBox=-114 -114 1228 1228 · vAngle=60° · cy=430 · strokeV=36 · strokeOrbit=36 -->
+        <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+          <defs><clipPath id="clipFront03"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" clip-path="url(#clipFront03)"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" clip-path="url(#clipFront03)"/>
+        </svg>
+      </span>
+      <span class="navbar-wordmark">VINDA</span>
+    </a>
+    <div class="navbar-spacer"></div>
+    <button class="btn-nuevo-turno" type="button"><i data-lucide="plus"></i> Nuevo turno</button>
+    <div class="navbar-sep"></div>
+    <div class="navbar-actions">
+      <button class="navbar-icon-btn" type="button" aria-label="Mensajes"><i data-lucide="message-circle"></i></button>
+      <button class="navbar-icon-btn" type="button" aria-label="Avisos"><i data-lucide="bell"></i><span class="badge-notif">2</span></button>
+      <div class="theme-slider" role="group" aria-label="Tema visual">
+        <button class="theme-btn is-active" type="button" aria-label="Tema oscuro" onclick="setTheme('dark')"><i data-lucide="moon"></i></button>
+        <button class="theme-btn" type="button" aria-label="Tema claro" onclick="setTheme('light')"><i data-lucide="sun"></i></button>
+      </div>
+      <button class="navbar-profile-btn" type="button" aria-label="Mi cuenta">
+        <span class="navbar-profile-avatar">JP</span>
+        <span class="navbar-profile-chevron"><i data-lucide="chevron-down"></i></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="app-body">
+
+    <aside class="sidebar" id="sidebar" aria-label="Navegación del panel del dueño">
+      <div class="sb-divider"></div>
+      <nav class="sb-nav">
+        <a class="sb-item" href="../05-panel-dueno/dashboard-dueno.html"><i data-lucide="layout-dashboard"></i><span class="sb-label">Panel principal</span></a>
+        <!-- Item "Agenda" eliminado CEO 2026-05-28 (Q2/Q3) -->
+        <a class="sb-item" href="../05-panel-dueno/mi-equipo.html"><i data-lucide="users"></i><span class="sb-label">Mi equipo</span></a>
+        <a class="sb-item" href="../05-panel-dueno/servicios.html"><i data-lucide="scissors"></i><span class="sb-label">Servicios</span></a>
+        <a class="sb-item" href="../05-panel-dueno/sucursales.html"><i data-lucide="map-pin"></i><span class="sb-label">Sucursales</span></a>
+        <a class="sb-item" href="../05-panel-dueno/clientes.html"><i data-lucide="user-check"></i><span class="sb-label">Clientes</span></a>
+        <div class="sb-divider"></div>
+        <a class="sb-item" href="cobros-caja.html"><i data-lucide="banknote"></i><span class="sb-label">Cobros y caja</span></a>
+        <!-- ITEM ACTIVO — sub-card MP del hub. El padre lleva a conexiones-de-pago.html. CEO 2026-05-17: hub centralizado. -->
+        <a class="sb-item is-active" href="conexiones-de-pago.html" aria-current="page"><i data-lucide="link"></i><span class="sb-label">Conexiones de pago</span></a>
+        <a class="sb-item" href="multi-currency-config.html"><i data-lucide="globe"></i><span class="sb-label">Monedas</span></a>
+        <a class="sb-item" href="billing-plan-vinda.html"><i data-lucide="credit-card"></i><span class="sb-label">Plan y facturación</span></a>
+        <div class="sb-divider"></div>
+        <a class="sb-item" href="../05-panel-dueno/configuracion-empresa.html"><i data-lucide="settings"></i><span class="sb-label">Configuración</span></a>
+        <div class="sb-nav-spacer"></div>
+        <button class="sb-toggle" id="toggle-btn" type="button" aria-label="Colapsar menú" onclick="toggleSidebar()"><i data-lucide="chevrons-left"></i><span class="sb-toggle-label">Colapsar</span></button>
+      </nav>
+      <button class="sb-footer" type="button">
+        <span class="sb-avatar">JP</span>
+        <div class="sb-user-info"><span class="sb-user-name">Juan Páez</span><span class="sb-user-role"><span class="sb-role-dot"></span>Dueño · Salón VINDA</span></div>
+      </button>
+    </aside>
+
+    <div class="app-right">
+
+      <div class="vinda-topbar-flow">
+        <nav class="flow-breadcrumb">
+          <a class="flow-breadcrumb-item" href="../05-panel-dueno/dashboard-dueno.html">Salón VINDA</a>
+          <span class="flow-breadcrumb-sep">›</span>
+          <a class="flow-breadcrumb-item" href="conexiones-de-pago.html">Conexiones de pago</a>
+          <span class="flow-breadcrumb-sep">›</span>
+          <a class="flow-breadcrumb-item" href="conexiones-de-pago.html#empresa">De empresa</a>
+          <span class="flow-breadcrumb-sep">›</span>
+          <span class="flow-breadcrumb-current" aria-current="page">Mercado Pago</span>
+        </nav>
+      </div>
+
+      <main class="app-main" role="main" aria-label="Conexión con Mercado Pago">
+        <div class="os-body">
+
+          <div>
+            <a href="conexiones-de-pago.html" style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-muted); text-decoration: none; margin-bottom: 8px;">
+              <i data-lucide="arrow-left" style="width: 14px; height: 14px;"></i> Volver a Conexiones de pago
+            </a>
+            <h1 class="panel-title">Mercado Pago de empresa</h1>
+            <div class="panel-subtitle">Cuenta MP a la que llegan los cobros generales de tu negocio en pesos argentinos.</div>
+          </div>
+
+          <!-- CARD CONECTADO — estado is-connected. Cuenta MP + email + currencies. -->
+          <section class="conn-card" aria-label="Estado de la conexión Mercado Pago">
+            <div class="conn-logo"><span class="conn-logo-text">MP</span></div>
+            <div class="conn-info">
+              <div class="conn-name">Mercado Pago <span class="conn-status-pill"><i data-lucide="check"></i> Conectado</span></div>
+              <div class="conn-meta">
+                <div class="conn-meta-row"><i data-lucide="mail"></i> Cuenta: <strong>juan.paez@salonvinda.com.ar</strong></div>
+                <div class="conn-meta-row"><i data-lucide="map-pin"></i> País: <strong>Argentina</strong></div>
+                <div class="conn-meta-row"><i data-lucide="dollar-sign"></i> Moneda habilitada: <span class="currency-badge">ARS</span></div>
+                <div class="conn-meta-row"><i data-lucide="hash"></i> ID de comercio: <strong>123456789</strong></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- COMISIONES MP — info real (cuanto cobra MP) + cómo afecta el split. -->
+          <section class="section-card" aria-label="Comisiones de Mercado Pago">
+            <h3 class="section-title"><i data-lucide="percent"></i> Comisiones de Mercado Pago</h3>
+            <p class="section-subtitle">Mercado Pago cobra una comisión por cada cobro acreditado. La comisión se descuenta del monto que recibís, no se la cobra al cliente.</p>
+            <div class="data-row">
+              <span class="data-row-label"><i data-lucide="zap"></i> Acreditación inmediata</span>
+              <span class="data-row-value">5,99 % + IVA</span>
+            </div>
+            <div class="data-row">
+              <span class="data-row-label"><i data-lucide="clock"></i> Acreditación en 14 días</span>
+              <span class="data-row-value">3,49 % + IVA</span>
+            </div>
+            <div class="data-row">
+              <span class="data-row-label"><i data-lucide="credit-card"></i> Cuotas con tarjeta</span>
+              <span class="data-row-value">Comisión adicional según plan</span>
+            </div>
+            <div style="margin-top: 14px; padding: 12px; background: var(--color-info-bg); border: 1px solid var(--color-info-border); border-radius: var(--radius-sm); font-size: 12px; color: var(--color-info); display: flex; gap: 8px;">
+              <i data-lucide="info" style="width: 14px; height: 14px; flex-shrink: 0; margin-top: 1px;"></i>
+              <span>En el modo de cobro con seña + saldo, la comisión MP se descuenta de cada cobro por separado.</span>
+            </div>
+          </section>
+
+          <!-- WEBHOOK STATUS — visual indicator último evento. -->
+          <section class="section-card" aria-label="Estado del webhook">
+            <h3 class="section-title"><i data-lucide="webhook"></i> Estado del webhook</h3>
+            <p class="section-subtitle">El webhook es el canal por el que Mercado Pago nos avisa que se acreditó un cobro. Si está caído, los cobros pueden quedar en estado "pendiente" más tiempo del normal.</p>
+            <!-- 3 estados: ok (verde pulsante), warn (amarillo), err (rojo). Default = ok. -->
+            <div class="webhook-status">
+              <span class="webhook-status-dot is-ok" aria-label="Funcionando bien"></span>
+              <div class="webhook-status-text">
+                <div class="webhook-status-label">Funcionando bien</div>
+                <div class="webhook-status-detail">Último evento recibido: hoy 11:31 hs · webhook activo desde marzo 2026</div>
+              </div>
+            </div>
+            <div class="data-row">
+              <span class="data-row-label"><i data-lucide="link-2"></i> URL del webhook</span>
+              <span class="data-row-value is-mono">https://api.vinda.app/api/integrations/mercadopago/webhook</span>
+            </div>
+            <div class="data-row">
+              <span class="data-row-label"><i data-lucide="check-check"></i> Eventos recibidos (30 d)</span>
+              <span class="data-row-value">142 · 0 rechazados</span>
+            </div>
+          </section>
+
+          <!-- DESCONECTAR — sección discreta. -->
+          <section class="cancel-section" aria-label="Desconectar Mercado Pago">
+            <div class="cancel-info">
+              <div class="cancel-title">¿Querés desconectar Mercado Pago?</div>
+              <div class="cancel-text">Los cobros pendientes siguen llegando, pero no vas a poder generar cobros nuevos hasta volver a conectar.</div>
+            </div>
+            <button class="btn-danger" type="button" onclick="openDisconnectModal()"><i data-lucide="link-2-off"></i> Desconectar</button>
+          </section>
+
+        </div>
+      </main>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL DESCONECTAR MP ══ -->
+<div class="modal-overlay" id="modal-disconnect" role="dialog" aria-modal="true" aria-labelledby="disconn-title">
+  <div class="modal-panel">
+    <header class="modal-head">
+      <div>
+        <h2 class="modal-title" id="disconn-title">Desconectar Mercado Pago</h2>
+      </div>
+      <button class="modal-close" type="button" aria-label="Cerrar" onclick="closeDisconnectModal()"><i data-lucide="x"></i></button>
+    </header>
+    <div class="modal-body">
+      <p style="margin: 0 0 10px;">Si desconectás Mercado Pago vas a quedar sin opción de cobro online en pesos. Tené en cuenta que:</p>
+      <ul>
+        <li>Los cobros ya hechos siguen sin cambios.</li>
+        <li>No vas a poder generar links de cobro nuevos.</li>
+        <li>Tus clientes verán "Pago no disponible" al reservar.</li>
+        <li>Podés volver a conectar en cualquier momento desde acá.</li>
+      </ul>
+    </div>
+    <footer class="modal-foot">
+      <button class="btn-ghost" type="button" onclick="closeDisconnectModal()">Mejor lo dejo conectado</button>
+      <button class="btn-danger" type="button" style="height: 36px;"><i data-lucide="link-2-off"></i> Sí, desconectar</button>
+    </footer>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+  function toggleSidebar() {
+    const s = document.getElementById('sidebar');
+    const b = document.getElementById('toggle-btn');
+    const isCollapsed = s.classList.toggle('is-collapsed');
+    const ic = b.querySelector('[data-lucide]');
+    if (ic) { ic.setAttribute('data-lucide', isCollapsed ? 'chevrons-right' : 'chevrons-left'); lucide.createIcons({ nodes: [ic] }); }
+    const lbl = b.querySelector('.sb-toggle-label');
+    if (lbl) lbl.textContent = isCollapsed ? 'Expandir' : 'Colapsar';
+  }
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('is-active'));
+    document.querySelector(`.theme-btn[aria-label="Tema ${t === 'dark' ? 'oscuro' : 'claro'}"]`).classList.add('is-active');
+  }
+  function openDisconnectModal() { document.getElementById('modal-disconnect').classList.add('is-open'); }
+  function closeDisconnectModal() { document.getElementById('modal-disconnect').classList.remove('is-open'); }
+  document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('is-open'); }));
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay').forEach(o => o.classList.remove('is-open')); });
+</script>
+
+</body>
+</html>

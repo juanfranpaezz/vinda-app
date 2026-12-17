@@ -1,0 +1,1454 @@
+<!--
+  BLOQUE 5 panel-dueno · vinda-design-2 · 2026-05-17
+  sucursales.html — gestión de sucursales físicas y salas virtuales.
+  Composición: chasis Bloque 2 + grid de cards de sucursal + diferenciación
+  física vs virtual (badge "Sala virtual" + meetingUrl visible).
+  Spec flujos-criticos.md §4: Crear sucursal física / Crear sala virtual.
+
+  REVISION 2026-05-17: accordion de salas internas + modales sala (agregar /
+  editar / ver horarios). Clonado del patrón DashboardBranches.jsx prod:
+   - Card física = clickable expand bajo header → grid de cards de sala.
+   - Card virtual = NO expand (la sala virtual ES la sala, sin sub-rooms).
+   - Empty state cuando branch sin salas (copy: "atendés en un solo espacio").
+   - Modal agregar sala = form Room (name + description + capacity + equipment).
+   - Modal ver horarios sala = grid 7 días × franjas (mock visual).
+-->
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Bloque 05 · Panel · Sucursales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+
+  <style>
+    /* Chasis base — compartido con los demás archivos del Bloque 5. */
+    body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-feature-settings: 'cv11', 'ss03', 'ss01'; height: 100vh; overflow: hidden; position: relative; }
+    body::before { content: ''; position: fixed; inset: 0; background: var(--bg-illum); pointer-events: none; z-index: 0; }
+    body::after { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse 100% 70% at 50% 50%, transparent 50%, rgba(0,0,0,0.35) 100%); pointer-events: none; z-index: 0; }
+    .app-root { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100vh; }
+
+    .vinda-navbar { height: 64px; flex-shrink: 0; background: var(--grad-topbar); backdrop-filter: blur(24px) saturate(140%); border-bottom: 1px solid var(--color-border); box-shadow: var(--inner-highlight); display: flex; align-items: center; padding: 0 16px; gap: 10px; position: sticky; top: 0; z-index: var(--z-sticky); }
+    .navbar-brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; text-decoration: none; }
+    .navbar-logo-svg { width: 40px; height: 40px; color: var(--color-text); filter: drop-shadow(0 0 10px rgba(14,165,233,0.5)); display: block; flex-shrink: 0; }
+    .navbar-logo-svg svg { width: 100%; height: 100%; }
+    .navbar-wordmark { font-size: 17px; font-weight: var(--weight-bold); letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text); }
+    .navbar-spacer { flex: 1; }
+    .btn-nuevo-turno { display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; height: 36px; background: var(--grad-accent); color: white; font-family: inherit; font-size: var(--text-base); font-weight: var(--weight-semibold); border: 0; border-radius: var(--radius-md); cursor: pointer; flex-shrink: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(14,165,233,0.35); }
+    .btn-nuevo-turno [data-lucide] { width: 15px; height: 15px; }
+    .navbar-sep { width: 1px; height: 20px; background: var(--color-border-strong); flex-shrink: 0; margin: 0 4px; }
+    .navbar-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .navbar-icon-btn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--radius-md); color: var(--color-text-muted); background: transparent; border: 0; cursor: pointer; position: relative; }
+    .navbar-icon-btn [data-lucide] { width: 18px; height: 18px; }
+    .navbar-icon-btn:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .badge-notif { position: absolute; top: 3px; right: 3px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: var(--radius-full); background: var(--color-accent); color: white; font-size: 9px; font-weight: 700; border: 2px solid #0c1a2d; display: flex; align-items: center; justify-content: center; }
+    .theme-slider { display: flex; align-items: center; background: rgba(255,255,255,0.05); border: 1px solid var(--color-border-strong); border-radius: var(--radius-full); padding: 3px; gap: 1px; flex-shrink: 0; margin-left: 4px; }
+    .theme-btn { width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-full); border: 0; cursor: pointer; color: var(--color-text-muted); background: transparent; }
+    .theme-btn [data-lucide] { width: 14px; height: 14px; }
+    .theme-btn.is-active { background: var(--grad-accent); color: white; }
+    .navbar-profile-btn { display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 36px; border-radius: var(--radius-md); background: transparent; border: 0; cursor: pointer; }
+    .navbar-profile-btn:hover { background: var(--color-bg-hover); }
+    .navbar-profile-avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%); font-size: 10.5px; font-weight: 700; color: white; display: grid; place-items: center; flex-shrink: 0; }
+    .navbar-profile-chevron [data-lucide] { width: 13px; height: 13px; color: var(--color-text-dim); }
+
+    .vinda-topbar-flow { height: 36px; flex-shrink: 0; background: var(--color-bg-overlay); backdrop-filter: blur(16px); border-bottom: 1px solid var(--color-border); display: flex; align-items: center; padding: 0 16px; position: sticky; top: 0; z-index: calc(var(--z-sticky) - 1); }
+    .flow-breadcrumb { display: flex; align-items: center; gap: 6px; font-size: var(--text-sm); color: var(--color-text-muted); flex: 1; }
+    .flow-breadcrumb-item { text-decoration: none; color: inherit; cursor: pointer; }
+    .flow-breadcrumb-item:hover { color: var(--color-text); }
+    .flow-breadcrumb-sep { color: var(--color-text-dim); font-size: var(--text-xs); }
+    .flow-breadcrumb-current { color: var(--color-text); font-weight: var(--weight-semibold); }
+
+    .app-body { flex: 1; display: flex; overflow: hidden; }
+    .app-right { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Transición suavizada CEO 2026-05-28: width+padding 260ms sync */
+    .sidebar { width: var(--sidebar-w); flex-shrink: 0; background: var(--grad-sidebar); border-right: 1px solid var(--color-border); display: flex; flex-direction: column; padding: 10px; position: relative; overflow: visible; z-index: auto; transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1), padding 260ms cubic-bezier(0.4, 0, 0.2, 1); }
+    .sidebar.is-collapsed { width: var(--sidebar-slim-w); align-items: center; padding: 10px 0 8px; }
+    .sidebar::after { content: ''; position: absolute; right: -1px; top: 20%; bottom: 20%; width: 1px; background: linear-gradient(to bottom, transparent, var(--color-accent-glow), transparent); opacity: 0.6; }
+    .sb-divider { width: 100%; height: 1px; flex-shrink: 0; margin: 4px 0; background: linear-gradient(to right, transparent, var(--color-border-strong), transparent); }
+    .sidebar.is-collapsed .sb-divider { width: 24px; }
+    .sb-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; min-height: 0; overflow-y: auto; overflow-x: visible; width: 100%; padding: 2px 0; }
+    .sb-nav::-webkit-scrollbar { display: none; }
+    .sb-item { width: 100%; height: 32px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 10px; padding: 0 10px; color: var(--color-text-muted); cursor: pointer; position: relative; background: transparent; border: 0; font-family: inherit; text-align: left; text-decoration: none; transition: background var(--transition-fast), color var(--transition-fast); }
+    .sidebar.is-collapsed .sb-item { width: 36px; height: 36px; justify-content: center; padding: 0; gap: 0; }
+    .sb-item [data-lucide] { width: 17px; height: 17px; opacity: 0.9; flex-shrink: 0; }
+    .sb-item:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .sb-item.is-active { background: var(--grad-accent-soft); color: var(--color-accent-hover); box-shadow: var(--inner-highlight-strong), inset 0 0 0 1px rgba(14,165,233,0.22), 0 0 18px rgba(14,165,233,0.20); }
+    .sb-item.is-active [data-lucide] { opacity: 1; filter: drop-shadow(0 0 4px rgba(14,165,233,0.6)); }
+    .sb-item.is-active::before { content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%); width: 3px; height: 20px; background: linear-gradient(to bottom, var(--color-accent-hover), var(--color-accent)); border-radius: 0 2px 2px 0; box-shadow: 0 0 8px var(--color-accent-glow); }
+    .sidebar.is-collapsed .sb-item.is-active::before { left: -8px; }
+    .sb-label { font-size: 13px; font-weight: 500; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar.is-collapsed .sb-label { display: none; }
+    .sb-nav-spacer { flex: 1; min-height: 4px; }
+    .sb-toggle { width: 100%; height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 10px; color: var(--color-text-dim); cursor: pointer; background: transparent; border: 0; border-radius: var(--radius-md); font-family: inherit; margin-top: auto; flex-shrink: 0; }
+    .sb-toggle:hover { background: var(--color-bg-hover); color: var(--color-text-muted); }
+    .sb-toggle [data-lucide] { width: 15px; height: 15px; }
+    .sidebar.is-collapsed .sb-toggle { width: 36px; height: 36px; justify-content: center; padding: 0; gap: 0; }
+    .sb-toggle-label { font-size: 12px; font-weight: var(--weight-medium); color: var(--color-text-dim); flex: 1; }
+    .sidebar.is-collapsed .sb-toggle-label { display: none; }
+    .sb-footer { margin-top: 8px; flex-shrink: 0; display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 4px 6px 4px 4px; border-radius: var(--radius-md); background: var(--grad-surface); border: 1px solid var(--color-border); box-shadow: var(--inner-highlight); cursor: pointer; position: relative; }
+    .sidebar.is-collapsed .sb-footer { width: 32px; height: 32px; padding: 0; border-radius: 50%; background: transparent; border: 0; box-shadow: none; }
+    .sb-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%); font-size: 11px; font-weight: 700; color: white; display: grid; place-items: center; flex-shrink: 0; box-shadow: 0 0 0 1.5px rgba(255,255,255,0.06), var(--shadow-sm); }
+    .sb-user-info { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+    .sidebar.is-collapsed .sb-user-info { display: none; }
+    .sb-user-name { font-size: 12.5px; font-weight: var(--weight-semibold); color: var(--color-text); }
+    .sb-user-role { font-size: 10.5px; color: var(--color-text-dim); display: flex; align-items: center; gap: 4px; }
+    .sb-role-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--color-warm); }
+    .sb-role-dropdown { position: absolute; bottom: calc(100% + 8px); left: 0; width: 260px; background: linear-gradient(135deg, var(--color-bg-elevated), var(--color-bg)); border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden; opacity: 0; pointer-events: none; transform: translateY(8px); transition: all 180ms ease; z-index: 9999; }
+    .sb-role-dropdown.is-open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .dropdown-section { padding: 8px 0; border-bottom: 1px solid var(--color-border); }
+    .dropdown-section:last-child { border-bottom: 0; }
+    .dropdown-section-label { padding: 4px 14px 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-dim); }
+    .dropdown-account-row { display: flex; align-items: center; gap: 10px; padding: 7px 14px; cursor: pointer; }
+    .dropdown-account-row:hover { background: var(--color-bg-hover); }
+    .dropdown-account-row.is-active { background: var(--grad-accent-soft); }
+    .dropdown-acc-avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: white; flex-shrink: 0; }
+    .dropdown-acc-info { flex: 1; min-width: 0; }
+    .dropdown-acc-name { font-size: 12.5px; font-weight: var(--weight-semibold); color: var(--color-text); }
+    .dropdown-acc-role { font-size: 10.5px; color: var(--color-text-dim); }
+    .dropdown-acc-check { width: 16px; height: 16px; color: var(--color-accent); opacity: 0; }
+    .dropdown-account-row.is-active .dropdown-acc-check { opacity: 1; }
+    .dropdown-action-row { display: flex; align-items: center; gap: 10px; padding: 7px 14px; cursor: pointer; font-size: 12.5px; color: var(--color-text-muted); }
+    .dropdown-action-row:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .dropdown-action-row.is-danger { color: var(--color-danger); }
+    .dropdown-action-row [data-lucide] { width: 15px; height: 15px; }
+
+    .app-main { flex: 1; overflow-y: auto; }
+    .app-main::-webkit-scrollbar { width: 6px; }
+    .app-main::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 3px; }
+
+    /* ══════════════════════════════════════════════════════════════
+       SUCURSALES — contenido específico
+       ══════════════════════════════════════════════════════════════ */
+    .os-body { padding: 24px 24px 32px; display: flex; flex-direction: column; gap: 18px; }
+
+    .panel-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .panel-header-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .panel-title { font-size: var(--text-2xl); font-weight: var(--weight-bold); color: var(--color-text); letter-spacing: -0.02em; margin: 0; }
+    .panel-subtitle { font-size: var(--text-sm); color: var(--color-text-muted); display: flex; align-items: center; gap: 8px; }
+    .panel-subtitle [data-lucide] { width: 14px; height: 14px; color: var(--color-accent); }
+    .panel-header-actions { display: flex; gap: 8px; }
+    .btn-primary { display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; height: 36px; background: var(--grad-accent); color: white; font-family: inherit; font-size: var(--text-sm); font-weight: var(--weight-semibold); border: 0; border-radius: var(--radius-md); cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(14,165,233,0.35); transition: all var(--transition-fast); }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-primary [data-lucide] { width: 14px; height: 14px; }
+    .btn-ghost { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; height: 36px; background: transparent; border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); color: var(--color-text-muted); font-family: inherit; font-size: var(--text-sm); cursor: pointer; transition: all var(--transition-fast); }
+    .btn-ghost:hover { border-color: var(--color-accent); color: var(--color-accent-hover); }
+    .btn-ghost [data-lucide] { width: 13px; height: 13px; }
+
+    /* Grid de sucursales — autosize 320px mínimo.
+       La card NO cambia de grid-column al expandir (CEO 2026-05-17): mantiene su
+       posición top en el grid, el accordion crece HACIA ABAJO dentro de la card.
+       Patrón anterior con grid-column:1/-1 causaba "salta del medio" porque
+       re-layouteaba la card al ancho completo de la fila. */
+    .branches-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; align-items: start; }
+    .branch-card {
+      background: var(--color-bg-elevated);
+      border: 0.5px solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      transition: border-color var(--transition-fast), transform 120ms ease-out, box-shadow 120ms ease-out;
+    }
+    /* Solo cards con accordion (presenciales) son clicables para toggle: la virtual
+       no tiene accordion y debe mantenerse "no clicable" globalmente. JS agrega
+       role=button + tabindex=0 a las que tienen .rooms-accordion adentro. */
+    .branch-card[role="button"] { cursor: pointer; }
+    .branch-card:hover { border-color: var(--color-border-hover); box-shadow: var(--inner-highlight); }
+    /* Feedback de click — :active scale sutil SOLO en cards toggleables.
+       NO uso :hover porque ya está en uso para borde+shadow; el :active confirma
+       el toggle de la card sin competir con el hover state. */
+    .branch-card[role="button"]:active { transform: scale(0.995); }
+    .branch-card[role="button"]:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+    .branch-card.is-expanded { border-color: var(--color-accent-soft); }
+    /* Diferenciador visual: virtual = borde sky soft. */
+    .branch-card.is-virtual { border-color: rgba(14, 165, 233, 0.22); }
+    .branch-card.is-virtual:hover { border-color: rgba(14, 165, 233, 0.42); }
+
+    .branch-head {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 16px;
+      border-bottom: 0.5px solid var(--color-border);
+    }
+    .branch-icon {
+      width: 36px; height: 36px; border-radius: var(--radius-md);
+      background: var(--color-accent-soft); color: var(--color-accent);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .branch-icon [data-lucide] { width: 18px; height: 18px; }
+    /* Virtual: warm icon (sala digital es premium). */
+    .branch-card.is-virtual .branch-icon {
+      background: var(--color-warm-soft);
+      color: var(--color-warm-bright);
+    }
+    .branch-card.is-virtual .branch-icon [data-lucide] { filter: drop-shadow(0 0 4px rgba(223, 186, 101, 0.4)); }
+    .branch-meta { flex: 1; min-width: 0; }
+    .branch-name {
+      font-size: 15px; font-weight: 600; color: var(--color-text);
+      letter-spacing: -0.01em; margin: 0;
+    }
+    .branch-mode {
+      display: inline-flex; align-items: center; gap: 4px;
+      margin-top: 4px;
+      font-size: 11px; font-weight: 500;
+      padding: 2px 8px; border-radius: var(--radius-full);
+      background: var(--color-bg-hover); color: var(--color-text-muted);
+      border: 1px solid var(--color-border);
+    }
+    .branch-mode.is-virtual {
+      background: var(--color-warm-soft); color: var(--color-warm-bright);
+      border-color: rgba(223, 186, 101, 0.28);
+    }
+    .branch-mode [data-lucide] { width: 11px; height: 11px; }
+
+    .branch-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .branch-data-row {
+      display: flex; align-items: flex-start; gap: 8px;
+      font-size: 12.5px; color: var(--color-text-muted);
+    }
+    .branch-data-row [data-lucide] { width: 13px; height: 13px; color: var(--color-accent); flex-shrink: 0; margin-top: 2px; }
+    .branch-data-row strong { color: var(--color-text); font-weight: 500; }
+    /* meetingUrl — chip clicable */
+    .branch-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: var(--radius-full);
+      background: var(--color-accent-soft); border: 1px solid rgba(14, 165, 233, 0.22);
+      font-size: 12px; color: var(--color-accent-hover); text-decoration: none;
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      transition: all var(--transition-fast);
+    }
+    .branch-link:hover { background: var(--color-accent); color: white; }
+    .branch-link [data-lucide] { width: 11px; height: 11px; flex-shrink: 0; }
+
+    .branch-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px;
+      border-top: 0.5px solid var(--color-border);
+      background: var(--color-bg-hover);
+    }
+    .branch-status-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 500;
+      padding: 3px 8px; border-radius: var(--radius-full);
+    }
+    .branch-status-tag.is-on { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+    .branch-status-tag.is-off { background: var(--color-bg-active); color: var(--color-text-dim); border: 1px solid var(--color-border); }
+    .branch-status-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+    .branch-actions { display: flex; gap: 4px; align-items: center; }
+    .branch-action-btn {
+      width: 30px; height: 30px; display: grid; place-items: center;
+      background: transparent; border: 0; cursor: pointer;
+      color: var(--color-text-muted); border-radius: var(--radius-sm);
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .branch-action-btn:hover { background: var(--color-bg-active); color: var(--color-text); }
+    .branch-action-btn [data-lucide] { width: 14px; height: 14px; }
+    /* Botón "Ver salas internas" con contador inline.
+       Clonado del patrón DashboardBranches.jsx: badge contador + chevron
+       que rota cuando el accordion está expandido. */
+    .branch-rooms-toggle {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 0 10px; height: 30px;
+      background: transparent; border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      color: var(--color-text-muted); font-family: inherit; font-size: 12px;
+      font-weight: var(--weight-medium); cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .branch-rooms-toggle:hover { border-color: var(--color-accent); color: var(--color-accent-hover); background: var(--color-accent-soft); }
+    /* Chevron sync con accordion: 600ms cubic-bezier(0.22,1,0.36,1) = ease-out-expo
+       (más suave/Apple-like que el material 0.4/0/0.2/1). Misma curva y duración
+       que .rooms-accordion para que la rotación termine al mismo tiempo que el expand. */
+    .branch-rooms-toggle [data-lucide] { width: 13px; height: 13px; }
+    .branch-rooms-toggle [data-lucide].chevron { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .branch-card.is-expanded .branch-rooms-toggle [data-lucide].chevron { transform: rotate(180deg); }
+    .branch-rooms-count {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 18px; height: 18px; padding: 0 5px;
+      border-radius: var(--radius-full);
+      background: var(--color-accent-soft); color: var(--color-accent-hover);
+      font-size: 10.5px; font-weight: 700;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       ACCORDION DE SALAS INTERNAS — visible solo en cards físicas expandidas
+       ══════════════════════════════════════════════════════════════ */
+    .rooms-accordion {
+      /* Anim de expand/collapse SUAVE (CEO 2026-05-17 "más suave"):
+         600ms cubic-bezier(0.22, 1, 0.36, 1) = ease-out-expo, sensación Apple-like
+         (deceleración pronunciada hacia el final, menos mecánica que material standard).
+         opacity con delay 100ms al expandir = fade-in arranca cuando el contenido ya
+         tiene altura visible. Al colapsar, opacity 0 sin delay = desaparece primero
+         el contenido y después se cierra la altura (evita "flash" de salas chocando
+         contra el footer mientras max-height baja). */
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 600ms cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 380ms ease-out,
+                  padding 600ms cubic-bezier(0.22, 1, 0.36, 1);
+      border-top: 0 solid var(--color-border);
+      background: linear-gradient(180deg, var(--color-bg-overlay), transparent);
+    }
+    .branch-card.is-expanded .rooms-accordion {
+      /* Estado expandido: override transition para AGREGAR delay 100ms a opacity
+         (fade-in arranca cuando el contenido ya tiene altura visible). En colapsar
+         vuelve al transition base (sin delay) para que el fade-out sea inmediato. */
+      transition: max-height 600ms cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 380ms ease-out 100ms,
+                  padding 600ms cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 2400px; /* alcanza para ~20 salas + header — Laura V1.0 nunca llegará. */
+      opacity: 1;
+      padding: 18px;
+      border-top-width: 0.5px;
+    }
+    .rooms-accordion-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 14px;
+    }
+    .rooms-accordion-title {
+      font-size: 13px; font-weight: var(--weight-semibold); color: var(--color-text);
+      display: inline-flex; align-items: center; gap: 8px;
+      letter-spacing: -0.005em;
+    }
+    .rooms-accordion-title [data-lucide] { width: 14px; height: 14px; color: var(--color-accent); }
+    .btn-add-room {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 0 10px; height: 30px;
+      background: var(--color-accent-soft); border: 1px solid rgba(14, 165, 233, 0.28);
+      border-radius: var(--radius-sm);
+      color: var(--color-accent-hover); font-family: inherit; font-size: 12px;
+      font-weight: var(--weight-medium); cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .btn-add-room:hover { background: var(--color-accent); color: white; border-color: var(--color-accent); }
+    .btn-add-room [data-lucide] { width: 12px; height: 12px; }
+
+    .rooms-grid {
+      /* Como la card NO se expande a full-width (CEO 2026-05-17), el accordion vive
+         dentro del ancho original de la card (~320-400px). Auto-fill con minmax 240px
+         colapsa a 1 columna en ese ancho → lista vertical de room-cards. En sucursales
+         que ocupan más de una columna del grid principal (caso edge), auto-fill puede
+         dar 2 columnas. Ambos comportamientos son válidos. */
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .room-card {
+      background: var(--color-bg);
+      border: 0.5px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+      transition: border-color var(--transition-fast);
+      position: relative;
+    }
+    .room-card:hover { border-color: var(--color-border-hover); }
+    .room-card-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+    }
+    .room-card-name {
+      font-size: 13.5px; font-weight: var(--weight-semibold); color: var(--color-text);
+      margin: 0; letter-spacing: -0.005em;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .room-card-name [data-lucide] { width: 13px; height: 13px; color: var(--color-accent); }
+    .room-status-mini {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10px; font-weight: var(--weight-medium);
+      padding: 2px 6px; border-radius: var(--radius-full);
+    }
+    .room-status-mini.is-on { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+    .room-status-mini.is-off { background: var(--color-bg-active); color: var(--color-text-dim); border: 1px solid var(--color-border); }
+    .room-status-dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+    .room-card-desc {
+      font-size: 11.5px; color: var(--color-text-muted); line-height: 1.4;
+      margin: 0;
+    }
+    .room-card-meta {
+      display: flex; flex-wrap: wrap; gap: 4px 10px;
+      font-size: 11px; color: var(--color-text-dim);
+    }
+    .room-card-meta span { display: inline-flex; align-items: center; gap: 3px; }
+    .room-card-meta [data-lucide] { width: 11px; height: 11px; }
+    /* Chips de equipamiento — strings parseados desde Room.equipment JSON. */
+    .room-equipment {
+      display: flex; flex-wrap: wrap; gap: 4px;
+      margin-top: 2px;
+    }
+    .equip-chip {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 7px;
+      background: var(--color-bg-hover);
+      border: 0.5px solid var(--color-border);
+      border-radius: var(--radius-full);
+      font-size: 10.5px; color: var(--color-text-muted);
+    }
+    .equip-chip [data-lucide] { width: 9px; height: 9px; }
+    .room-card-actions {
+      display: flex; align-items: center; gap: 4px;
+      margin-top: 6px; padding-top: 8px;
+      border-top: 0.5px dashed var(--color-border);
+    }
+    .room-action-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 0 10px; height: 28px;
+      background: transparent; border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      color: var(--color-text-muted); font-family: inherit; font-size: 11.5px;
+      font-weight: var(--weight-medium); cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .room-action-btn:hover { border-color: var(--color-accent); color: var(--color-accent-hover); background: var(--color-accent-soft); }
+    .room-action-btn [data-lucide] { width: 12px; height: 12px; }
+    .room-action-btn.is-primary { flex: 1; justify-content: center; }
+    .room-action-icon {
+      width: 28px; height: 28px; display: grid; place-items: center;
+      background: transparent; border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      color: var(--color-text-muted); cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .room-action-icon:hover { border-color: var(--color-accent); color: var(--color-accent-hover); background: var(--color-accent-soft); }
+    .room-action-icon.is-danger:hover { border-color: var(--color-danger); color: var(--color-danger); background: rgba(220, 38, 38, 0.08); }
+    .room-action-icon [data-lucide] { width: 13px; height: 13px; }
+
+    /* Empty state interno del accordion. Copy CEO: "atendés en un solo espacio". */
+    .rooms-empty {
+      padding: 28px 20px;
+      border: 0.5px dashed var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--color-bg-overlay);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      text-align: center;
+    }
+    .rooms-empty-icon {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--color-accent-soft); color: var(--color-accent);
+      display: grid; place-items: center;
+    }
+    .rooms-empty-icon [data-lucide] { width: 20px; height: 20px; }
+    .rooms-empty-title { font-size: 13.5px; font-weight: var(--weight-semibold); color: var(--color-text); margin: 0; }
+    .rooms-empty-text { font-size: 12px; color: var(--color-text-muted); max-width: 420px; line-height: 1.5; margin: 0; }
+
+    /* Estados */
+    .empty-state { background: var(--color-bg-elevated); border: 0.5px dashed var(--color-border-strong); border-radius: var(--radius-md); padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+    .empty-state-icon { width: 56px; height: 56px; border-radius: 50%; background: var(--color-accent-soft); color: var(--color-accent); display: grid; place-items: center; }
+    .empty-state-icon [data-lucide] { width: 28px; height: 28px; }
+    .empty-state-title { font-size: 16px; font-weight: 600; color: var(--color-text); margin: 0; }
+    .empty-state-text { font-size: 13px; color: var(--color-text-muted); max-width: 380px; line-height: 1.5; }
+
+    /* Modal base — compartido entre Crear sucursal / Agregar sala / Editar sala / Ver horarios. */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(8, 19, 35, 0.72); backdrop-filter: blur(8px); z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; padding: 16px; opacity: 0; pointer-events: none; transition: opacity 220ms ease; }
+    .modal-overlay.is-open { opacity: 1; pointer-events: auto; }
+    .modal-panel { width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; background: linear-gradient(180deg, var(--color-bg-elevated), var(--color-bg)); border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg), var(--inner-highlight); transform: translateY(8px); transition: transform 220ms ease; }
+    .modal-overlay.is-open .modal-panel { transform: translateY(0); }
+    .modal-panel.is-wide { max-width: 720px; }
+    .modal-head { padding: 18px 20px 14px; border-bottom: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 12px; position: sticky; top: 0; background: var(--color-bg-elevated); z-index: 1; }
+    .modal-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .modal-title { font-size: 16px; font-weight: 600; color: var(--color-text); margin: 0; }
+    .modal-subtitle { font-size: 12px; color: var(--color-text-muted); margin: 4px 0 0; }
+    .modal-close { background: transparent; border: 0; color: var(--color-text-muted); cursor: pointer; padding: 4px; border-radius: var(--radius-sm); }
+    .modal-close [data-lucide] { width: 18px; height: 18px; }
+    /* Tabs física/virtual dentro del modal. */
+    .modal-tabs { display: flex; gap: 4px; padding: 4px; background: var(--color-bg-hover); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+    .modal-tab { flex: 1; padding: 8px 10px; border-radius: var(--radius-sm); background: transparent; border: 0; color: var(--color-text-muted); font-family: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all var(--transition-fast); }
+    .modal-tab.is-active { background: var(--color-bg-elevated); color: var(--color-text); box-shadow: var(--inner-highlight); }
+    .modal-tab [data-lucide] { width: 13px; height: 13px; }
+    .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { font-size: 11.5px; font-weight: 600; color: var(--color-text); }
+    .field-label .required { color: var(--color-danger); }
+    .field-hint { font-size: 11px; color: var(--color-text-dim); }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .input, .textarea { width: 100%; padding: 0 12px; height: 36px; background: var(--color-bg-input); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); color: var(--color-text); font-family: inherit; font-size: 13px; transition: all var(--transition-fast); box-sizing: border-box; }
+    .textarea { height: auto; min-height: 72px; padding: 10px 12px; resize: vertical; line-height: 1.5; }
+    .input:focus, .textarea:focus { outline: none; border-color: var(--color-border-focus); box-shadow: var(--shadow-focus); }
+    .input::placeholder, .textarea::placeholder { color: var(--color-text-dim); }
+    /* Toggle bloque física vs virtual usa display switch via JS. */
+    .field-physical, .field-virtual { display: contents; }
+    .modal-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 20px 18px; border-top: 1px solid var(--color-border); position: sticky; bottom: 0; background: var(--color-bg); }
+
+    /* Equipment multi-chip input — replica AddRoomModal pero con UX mejorada. */
+    .chip-input-wrap {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      padding: 8px 10px; min-height: 44px;
+      background: var(--color-bg-input);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      transition: all var(--transition-fast);
+    }
+    .chip-input-wrap:focus-within { border-color: var(--color-border-focus); box-shadow: var(--shadow-focus); }
+    .chip-input-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 4px 3px 9px;
+      background: var(--color-accent-soft);
+      border: 1px solid rgba(14, 165, 233, 0.28);
+      border-radius: var(--radius-full);
+      font-size: 11.5px; color: var(--color-accent-hover);
+    }
+    .chip-input-chip button {
+      width: 16px; height: 16px; display: grid; place-items: center;
+      background: transparent; border: 0; cursor: pointer;
+      color: inherit; opacity: 0.7;
+      border-radius: 50%;
+    }
+    .chip-input-chip button:hover { background: rgba(14, 165, 233, 0.25); opacity: 1; }
+    .chip-input-chip [data-lucide] { width: 11px; height: 11px; }
+    .chip-input-field {
+      flex: 1; min-width: 100px; border: 0; background: transparent;
+      color: var(--color-text); font-family: inherit; font-size: 13px;
+      outline: none;
+    }
+    .chip-input-field::placeholder { color: var(--color-text-dim); }
+
+    /* ══════════════════════════════════════════════════════════════
+       MODAL "VER HORARIOS DE SALA" — mock visual del weekly grid
+       (patrón clonado de configuracion-empresa.html § horarios, simplificado).
+       ══════════════════════════════════════════════════════════════ */
+    .schedule-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .schedule-day {
+      display: flex; flex-direction: column; gap: 4px;
+      padding: 10px 8px;
+      background: var(--color-bg);
+      border: 0.5px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      min-height: 90px;
+    }
+    .schedule-day-name {
+      font-size: 10.5px; font-weight: var(--weight-bold);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--color-text-muted); text-align: center;
+      padding-bottom: 4px; border-bottom: 0.5px solid var(--color-border);
+    }
+    .schedule-slot {
+      display: block; width: 100%;
+      padding: 4px 6px;
+      background: var(--color-accent-soft);
+      border: 1px solid rgba(14, 165, 233, 0.22);
+      border-radius: var(--radius-sm);
+      font-size: 10.5px; color: var(--color-accent-hover);
+      font-weight: var(--weight-medium); text-align: center;
+      cursor: pointer;
+    }
+    .schedule-slot:hover { background: var(--color-accent); color: white; }
+    .schedule-day-empty {
+      flex: 1; display: grid; place-items: center;
+      font-size: 10px; color: var(--color-text-dim);
+      font-style: italic;
+    }
+    .schedule-summary {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 12px;
+      background: var(--color-bg-overlay);
+      border: 0.5px dashed var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 12px; color: var(--color-text-muted);
+    }
+    .schedule-summary [data-lucide] { width: 14px; height: 14px; color: var(--color-accent); flex-shrink: 0; }
+
+    @media (max-width: 480px) {
+      .os-body { padding: 16px 12px 24px; gap: 14px; }
+      .panel-header { flex-direction: column; align-items: stretch; }
+      .panel-header-actions { width: 100%; }
+      .btn-primary, .btn-ghost { flex: 1; justify-content: center; }
+      .sidebar { width: var(--sidebar-slim-w); }
+      .sidebar .sb-label, .sidebar .sb-user-info, .sidebar .sb-toggle-label { display: none; }
+      .sb-item { width: 36px; justify-content: center; padding: 0; }
+      .branches-grid { grid-template-columns: 1fr; }
+      .field-row { grid-template-columns: 1fr; }
+      .rooms-grid { grid-template-columns: 1fr; }
+      .schedule-grid { grid-template-columns: repeat(2, 1fr); }
+      .modal-overlay { padding: 0; align-items: flex-end; }
+      .modal-panel { max-height: 92vh; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-root">
+
+  <nav class="vinda-navbar" role="navigation" aria-label="Barra principal de navegación">
+    <a class="navbar-brand" href="#" aria-label="VINDA — inicio">
+      <span class="navbar-logo-svg" aria-hidden="true">
+        <!-- SVG canónico V2 — logo-orbital.svg.html (anexos) — CEO-locked 2026-05-15
+             viewBox=-114 -114 1228 1228 · vAngle=60° · cy=430 · strokeV=36 · strokeOrbit=36 -->
+        <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+          <defs><clipPath id="clipFrontSuc"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" clip-path="url(#clipFrontSuc)"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" clip-path="url(#clipFrontSuc)"/>
+        </svg>
+      </span>
+      <span class="navbar-wordmark">VINDA</span>
+    </a>
+    <div class="navbar-spacer"></div>
+    <button class="btn-nuevo-turno" type="button"><i data-lucide="plus"></i> Nuevo turno</button>
+    <div class="navbar-sep"></div>
+    <div class="navbar-actions">
+      <button class="navbar-icon-btn" type="button" aria-label="Mensajes"><i data-lucide="message-circle"></i></button>
+      <button class="navbar-icon-btn" type="button" aria-label="Avisos"><i data-lucide="bell"></i><span class="badge-notif">3</span></button>
+      <div class="theme-slider" role="group" aria-label="Tema visual">
+        <button class="theme-btn is-active" type="button" aria-label="Tema oscuro" onclick="setTheme('dark')"><i data-lucide="moon"></i></button>
+        <button class="theme-btn" type="button" aria-label="Tema claro" onclick="setTheme('light')"><i data-lucide="sun"></i></button>
+      </div>
+      <button class="navbar-profile-btn" type="button" aria-label="Mi cuenta">
+        <span class="navbar-profile-avatar">JP</span>
+        <span class="navbar-profile-chevron"><i data-lucide="chevron-down"></i></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="app-body">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-divider"></div>
+      <nav class="sb-nav">
+        <a class="sb-item" href="dashboard-dueno.html" aria-label="Panel principal"><i data-lucide="layout-dashboard"></i><span class="sb-label">Panel principal</span></a>
+        <!-- Item "Agenda" eliminado CEO 2026-05-28 (Q2/Q3) -->
+        <a class="sb-item" href="mi-equipo.html" aria-label="Mi equipo"><i data-lucide="users"></i><span class="sb-label">Mi equipo</span></a>
+        <a class="sb-item" href="servicios.html" aria-label="Servicios"><i data-lucide="scissors"></i><span class="sb-label">Servicios</span></a>
+        <a class="sb-item is-active" href="sucursales.html" aria-current="page" aria-label="Sucursales"><i data-lucide="map-pin"></i><span class="sb-label">Sucursales</span></a>
+        <a class="sb-item" href="clientes.html" aria-label="Clientes"><i data-lucide="user-check"></i><span class="sb-label">Clientes</span></a>
+        <div class="sb-divider"></div>
+        <a class="sb-item" href="#" aria-label="Cobros y caja"><i data-lucide="banknote"></i><span class="sb-label">Cobros y caja</span></a>
+        <a class="sb-item" href="configuracion-empresa.html" aria-label="Configuración"><i data-lucide="settings"></i><span class="sb-label">Configuración</span></a>
+        <a class="sb-item" href="#" aria-label="Plan y suscripción"><i data-lucide="credit-card"></i><span class="sb-label">Plan y suscripción</span></a>
+        <div class="sb-nav-spacer"></div>
+        <button class="sb-toggle" id="toggle-btn" type="button" aria-label="Colapsar menú" aria-expanded="true" onclick="toggleSidebar()"><i data-lucide="chevrons-left"></i><span class="sb-toggle-label">Colapsar</span></button>
+      </nav>
+      <button class="sb-footer" type="button" aria-label="Cambiar de rol o empresa" aria-haspopup="true" aria-expanded="false" onclick="toggleRoleDropdown(event)">
+        <span class="sb-avatar">JP</span>
+        <div class="sb-user-info"><span class="sb-user-name">Juan Páez</span><span class="sb-user-role"><span class="sb-role-dot"></span>Dueño · Salón VINDA</span></div>
+      </button>
+      <div class="sb-role-dropdown" id="role-dropdown" role="menu">
+        <div class="dropdown-section">
+          <div class="dropdown-section-label">Tu cuenta personal</div>
+          <div class="dropdown-account-row" role="menuitem" tabindex="0">
+            <span class="dropdown-acc-avatar" style="background: linear-gradient(135deg, #0ea5e9, #0369a1);">JP</span>
+            <div class="dropdown-acc-info"><div class="dropdown-acc-name">Juan Páez</div><div class="dropdown-acc-role">Cliente · vista universal</div></div>
+            <i data-lucide="check" class="dropdown-acc-check"></i>
+          </div>
+        </div>
+        <div class="dropdown-section">
+          <div class="dropdown-section-label">Tus empresas · 1</div>
+          <div class="dropdown-account-row is-active" role="menuitem" tabindex="0">
+            <span class="dropdown-acc-avatar" style="background: linear-gradient(135deg, #4f7fd4, #2d5aa0);">SV</span>
+            <div class="dropdown-acc-info"><div class="dropdown-acc-name">Salón VINDA</div><div class="dropdown-acc-role">Dueño · 2 sucursales</div></div>
+            <i data-lucide="check" class="dropdown-acc-check"></i>
+          </div>
+        </div>
+        <div class="dropdown-section">
+          <div class="dropdown-action-row" role="menuitem" tabindex="0"><i data-lucide="plus-circle"></i> Asociar otra empresa</div>
+          <div class="dropdown-action-row is-danger" role="menuitem" tabindex="0"><i data-lucide="log-out"></i> Cerrar sesión</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="app-right">
+
+      <div class="vinda-topbar-flow">
+        <nav class="flow-breadcrumb">
+          <a class="flow-breadcrumb-item" href="dashboard-dueno.html">Salón VINDA</a>
+          <span class="flow-breadcrumb-sep">›</span>
+          <span class="flow-breadcrumb-current" aria-current="page">Sucursales</span>
+        </nav>
+      </div>
+
+      <main class="app-main" role="main" aria-label="Sucursales y salas virtuales">
+        <div class="os-body">
+
+          <div class="panel-header">
+            <div class="panel-header-info">
+              <h1 class="panel-title">Sucursales y salas virtuales</h1>
+              <div class="panel-subtitle">
+                <i data-lucide="map-pin" aria-hidden="true"></i>
+                <span>2 sucursales físicas · 1 sala virtual · 5 salas internas</span>
+              </div>
+            </div>
+            <div class="panel-header-actions">
+              <button class="btn-ghost" type="button" onclick="openCreateModal('virtual')" aria-label="Crear una sala virtual">
+                <i data-lucide="video"></i> Crear sala virtual
+              </button>
+              <button class="btn-primary" type="button" onclick="openCreateModal('physical')" aria-label="Agregar una sucursal física">
+                <i data-lucide="plus"></i> Agregar sucursal
+              </button>
+            </div>
+          </div>
+
+          <!-- Grid de sucursales. 3 cards demo: 2 físicas (Palermo / Recoleta) + 1 virtual.
+               Ambas físicas arrancan COLAPSADAS: CEO clickea "Ver salas internas" para
+               chequear la animación expand/collapse en vivo. La virtual no tiene accordion. -->
+          <div class="branches-grid" role="list" aria-label="Lista de sucursales">
+
+            <!-- ═══════════════════════════════════════════════════════════════
+                 SUCURSAL PALERMO — física, 3 salas (Sala A / Sala B / Sala C).
+                 Arranca COLAPSADA: CEO clickea "Ver salas internas" para ver la animación.
+                 ═══════════════════════════════════════════════════════════════ -->
+            <article class="branch-card" role="listitem" data-branch-id="palermo">
+              <header class="branch-head">
+                <span class="branch-icon" aria-hidden="true"><i data-lucide="store"></i></span>
+                <div class="branch-meta">
+                  <h2 class="branch-name">Palermo</h2>
+                  <span class="branch-mode"><i data-lucide="building"></i> Presencial</span>
+                </div>
+              </header>
+              <div class="branch-body">
+                <div class="branch-data-row">
+                  <i data-lucide="map-pin" aria-hidden="true"></i>
+                  <span><strong>Av. Santa Fe 3210</strong> · CABA · Argentina</span>
+                </div>
+                <div class="branch-data-row">
+                  <i data-lucide="clock" aria-hidden="true"></i>
+                  <span>Lun a Vie · 09:00 a 19:00 · Sáb · 09:00 a 14:00</span>
+                </div>
+                <div class="branch-data-row">
+                  <i data-lucide="phone" aria-hidden="true"></i>
+                  <span>+54 11 5555-1234</span>
+                </div>
+              </div>
+              <footer class="branch-foot">
+                <span class="branch-status-tag is-on"><span class="branch-status-dot"></span> Activa</span>
+                <div class="branch-actions">
+                  <!-- Botón "Ver salas internas": clickeable, toggle accordion. Badge contador con # salas. -->
+                  <button class="branch-rooms-toggle" type="button"
+                          onclick="toggleRoomsAccordion('palermo')"
+                          aria-expanded="false" aria-controls="rooms-palermo"
+                          aria-label="Ver salas internas de Palermo">
+                    <i data-lucide="layout-grid"></i>
+                    Salas internas
+                    <span class="branch-rooms-count">3</span>
+                    <i data-lucide="chevron-down" class="chevron"></i>
+                  </button>
+                  <button class="branch-action-btn" type="button" aria-label="Editar Palermo"><i data-lucide="pencil"></i></button>
+                  <button class="branch-action-btn" type="button" aria-label="Más opciones de Palermo"><i data-lucide="more-horizontal"></i></button>
+                </div>
+              </footer>
+
+              <!-- Accordion de salas internas — visible solo cuando .is-expanded. -->
+              <section class="rooms-accordion" id="rooms-palermo" role="region" aria-label="Salas internas de Palermo">
+                <header class="rooms-accordion-head">
+                  <h3 class="rooms-accordion-title">
+                    <i data-lucide="layout-grid"></i>
+                    Salas dentro de Palermo · 3 activas
+                  </h3>
+                  <button class="btn-add-room" type="button"
+                          onclick="openAddRoomModal('Palermo')"
+                          aria-label="Agregar una sala a Palermo">
+                    <i data-lucide="plus"></i> Agregar sala
+                  </button>
+                </header>
+
+                <div class="rooms-grid" role="list" aria-label="Lista de salas de Palermo">
+
+                  <!-- Sala A — capacidad 1, equipamiento de peluquería estándar. -->
+                  <article class="room-card" role="listitem">
+                    <div class="room-card-head">
+                      <h4 class="room-card-name"><i data-lucide="door-open"></i> Sala A</h4>
+                      <span class="room-status-mini is-on"><span class="room-status-dot"></span> Activa</span>
+                    </div>
+                    <p class="room-card-desc">Estación principal con espejo grande y lava-cabezas dedicado.</p>
+                    <div class="room-card-meta">
+                      <span><i data-lucide="users"></i> Capacidad 1 persona</span>
+                    </div>
+                    <div class="room-equipment" aria-label="Equipamiento de la Sala A">
+                      <span class="equip-chip"><i data-lucide="check"></i> Secador profesional</span>
+                      <span class="equip-chip"><i data-lucide="check"></i> Plancha</span>
+                      <span class="equip-chip"><i data-lucide="check"></i> Lava-cabezas</span>
+                    </div>
+                    <div class="room-card-actions">
+                      <button class="room-action-btn is-primary" type="button"
+                              onclick="openScheduleModal('Sala A · Palermo')"
+                              aria-label="Ver horarios de Sala A">
+                        <i data-lucide="calendar"></i> Ver horarios
+                      </button>
+                      <button class="room-action-icon" type="button"
+                              onclick="openAddRoomModal('Palermo', 'edit', 'Sala A')"
+                              aria-label="Editar Sala A">
+                        <i data-lucide="pencil"></i>
+                      </button>
+                      <button class="room-action-icon is-danger" type="button" aria-label="Eliminar Sala A">
+                        <i data-lucide="trash-2"></i>
+                      </button>
+                    </div>
+                  </article>
+
+                  <!-- Sala B — capacidad 2, equipamiento de manicura. -->
+                  <article class="room-card" role="listitem">
+                    <div class="room-card-head">
+                      <h4 class="room-card-name"><i data-lucide="door-open"></i> Sala B</h4>
+                      <span class="room-status-mini is-on"><span class="room-status-dot"></span> Activa</span>
+                    </div>
+                    <p class="room-card-desc">Espacio para manicura y pedicura. Dos puestos simultáneos.</p>
+                    <div class="room-card-meta">
+                      <span><i data-lucide="users"></i> Capacidad 2 personas</span>
+                    </div>
+                    <div class="room-equipment" aria-label="Equipamiento de la Sala B">
+                      <span class="equip-chip"><i data-lucide="check"></i> Mesa de manicura</span>
+                      <span class="equip-chip"><i data-lucide="check"></i> Lámpara UV</span>
+                      <span class="equip-chip"><i data-lucide="check"></i> Sillón pedicura</span>
+                    </div>
+                    <div class="room-card-actions">
+                      <button class="room-action-btn is-primary" type="button"
+                              onclick="openScheduleModal('Sala B · Palermo')"
+                              aria-label="Ver horarios de Sala B">
+                        <i data-lucide="calendar"></i> Ver horarios
+                      </button>
+                      <button class="room-action-icon" type="button" aria-label="Editar Sala B">
+                        <i data-lucide="pencil"></i>
+                      </button>
+                      <button class="room-action-icon is-danger" type="button" aria-label="Eliminar Sala B">
+                        <i data-lucide="trash-2"></i>
+                      </button>
+                    </div>
+                  </article>
+
+                  <!-- Sala C — capacidad 1, dedicada a cortes. -->
+                  <article class="room-card" role="listitem">
+                    <div class="room-card-head">
+                      <h4 class="room-card-name"><i data-lucide="door-open"></i> Sala C</h4>
+                      <span class="room-status-mini is-on"><span class="room-status-dot"></span> Activa</span>
+                    </div>
+                    <p class="room-card-desc">Estación de corte con sillón hidráulico de altura regulable.</p>
+                    <div class="room-card-meta">
+                      <span><i data-lucide="users"></i> Capacidad 1 persona</span>
+                    </div>
+                    <div class="room-equipment" aria-label="Equipamiento de la Sala C">
+                      <span class="equip-chip"><i data-lucide="check"></i> Sillón hidráulico</span>
+                      <span class="equip-chip"><i data-lucide="check"></i> Tijeras profesionales</span>
+                    </div>
+                    <div class="room-card-actions">
+                      <button class="room-action-btn is-primary" type="button"
+                              onclick="openScheduleModal('Sala C · Palermo')"
+                              aria-label="Ver horarios de Sala C">
+                        <i data-lucide="calendar"></i> Ver horarios
+                      </button>
+                      <button class="room-action-icon" type="button" aria-label="Editar Sala C">
+                        <i data-lucide="pencil"></i>
+                      </button>
+                      <button class="room-action-icon is-danger" type="button" aria-label="Eliminar Sala C">
+                        <i data-lucide="trash-2"></i>
+                      </button>
+                    </div>
+                  </article>
+
+                </div>
+              </section>
+            </article>
+
+            <!-- ═══════════════════════════════════════════════════════════════
+                 SUCURSAL RECOLETA — física, 2 salas. Arranca COLAPSADA para
+                 mostrar que el accordion tiene estado independiente por card.
+                 ═══════════════════════════════════════════════════════════════ -->
+            <article class="branch-card" role="listitem" data-branch-id="recoleta">
+              <header class="branch-head">
+                <span class="branch-icon" aria-hidden="true"><i data-lucide="store"></i></span>
+                <div class="branch-meta">
+                  <h2 class="branch-name">Recoleta</h2>
+                  <span class="branch-mode"><i data-lucide="building"></i> Presencial</span>
+                </div>
+              </header>
+              <div class="branch-body">
+                <div class="branch-data-row">
+                  <i data-lucide="map-pin" aria-hidden="true"></i>
+                  <span><strong>Av. Las Heras 2890</strong> · CABA · Argentina</span>
+                </div>
+                <div class="branch-data-row">
+                  <i data-lucide="clock" aria-hidden="true"></i>
+                  <span>Lun a Sáb · 10:00 a 20:00</span>
+                </div>
+                <div class="branch-data-row">
+                  <i data-lucide="phone" aria-hidden="true"></i>
+                  <span>+54 11 5555-5678</span>
+                </div>
+              </div>
+              <footer class="branch-foot">
+                <span class="branch-status-tag is-on"><span class="branch-status-dot"></span> Activa</span>
+                <div class="branch-actions">
+                  <button class="branch-rooms-toggle" type="button"
+                          onclick="toggleRoomsAccordion('recoleta')"
+                          aria-expanded="false" aria-controls="rooms-recoleta"
+                          aria-label="Ver salas internas de Recoleta">
+                    <i data-lucide="layout-grid"></i>
+                    Salas internas
+                    <span class="branch-rooms-count">2</span>
+                    <i data-lucide="chevron-down" class="chevron"></i>
+                  </button>
+                  <button class="branch-action-btn" type="button" aria-label="Editar Recoleta"><i data-lucide="pencil"></i></button>
+                  <button class="branch-action-btn" type="button" aria-label="Más opciones de Recoleta"><i data-lucide="more-horizontal"></i></button>
+                </div>
+              </footer>
+
+              <section class="rooms-accordion" id="rooms-recoleta" role="region" aria-label="Salas internas de Recoleta">
+                <header class="rooms-accordion-head">
+                  <h3 class="rooms-accordion-title">
+                    <i data-lucide="layout-grid"></i>
+                    Salas dentro de Recoleta · 2 activas
+                  </h3>
+                  <button class="btn-add-room" type="button"
+                          onclick="openAddRoomModal('Recoleta')"
+                          aria-label="Agregar una sala a Recoleta">
+                    <i data-lucide="plus"></i> Agregar sala
+                  </button>
+                </header>
+
+                <div class="rooms-grid" role="list" aria-label="Lista de salas de Recoleta">
+                  <article class="room-card" role="listitem">
+                    <div class="room-card-head">
+                      <h4 class="room-card-name"><i data-lucide="door-open"></i> Sala 1</h4>
+                      <span class="room-status-mini is-on"><span class="room-status-dot"></span> Activa</span>
+                    </div>
+                    <p class="room-card-desc">Estación general — corte, color y peinado.</p>
+                    <div class="room-card-meta">
+                      <span><i data-lucide="users"></i> Capacidad 1 persona</span>
+                    </div>
+                    <div class="room-equipment">
+                      <span class="equip-chip"><i data-lucide="check"></i> Secador</span>
+                      <span class="equip-chip"><i data-lucide="check"></i> Lava-cabezas</span>
+                    </div>
+                    <div class="room-card-actions">
+                      <button class="room-action-btn is-primary" type="button"
+                              onclick="openScheduleModal('Sala 1 · Recoleta')">
+                        <i data-lucide="calendar"></i> Ver horarios
+                      </button>
+                      <button class="room-action-icon" type="button" aria-label="Editar Sala 1"><i data-lucide="pencil"></i></button>
+                      <button class="room-action-icon is-danger" type="button" aria-label="Eliminar Sala 1"><i data-lucide="trash-2"></i></button>
+                    </div>
+                  </article>
+
+                  <article class="room-card" role="listitem">
+                    <div class="room-card-head">
+                      <h4 class="room-card-name"><i data-lucide="door-open"></i> Sala 2</h4>
+                      <span class="room-status-mini is-on"><span class="room-status-dot"></span> Activa</span>
+                    </div>
+                    <p class="room-card-desc">Estación de tratamientos capilares y coloración.</p>
+                    <div class="room-card-meta">
+                      <span><i data-lucide="users"></i> Capacidad 1 persona</span>
+                    </div>
+                    <div class="room-equipment">
+                      <span class="equip-chip"><i data-lucide="check"></i> Vaporizador</span>
+                      <span class="equip-chip"><i data-lucide="check"></i> Mesa de mezclas</span>
+                    </div>
+                    <div class="room-card-actions">
+                      <button class="room-action-btn is-primary" type="button"
+                              onclick="openScheduleModal('Sala 2 · Recoleta')">
+                        <i data-lucide="calendar"></i> Ver horarios
+                      </button>
+                      <button class="room-action-icon" type="button" aria-label="Editar Sala 2"><i data-lucide="pencil"></i></button>
+                      <button class="room-action-icon is-danger" type="button" aria-label="Eliminar Sala 2"><i data-lucide="trash-2"></i></button>
+                    </div>
+                  </article>
+                </div>
+              </section>
+            </article>
+
+            <!-- ═══════════════════════════════════════════════════════════════
+                 SALA VIRTUAL · Asesoría — sin accordion. La sala virtual ES
+                 la sala (Branch.isVirtual=true + meetingUrl). No tiene Rooms
+                 nesteadas en el modelo (confirmado por DashboardBranches.jsx
+                 línea 311 y 367, Issue 4 CEO 2026-05-14).
+                 ═══════════════════════════════════════════════════════════════ -->
+            <article class="branch-card is-virtual" role="listitem" data-branch-id="virtual">
+              <header class="branch-head">
+                <span class="branch-icon" aria-hidden="true"><i data-lucide="video"></i></span>
+                <div class="branch-meta">
+                  <h2 class="branch-name">Sala virtual · Asesoría</h2>
+                  <span class="branch-mode is-virtual"><i data-lucide="video"></i> Sala virtual</span>
+                </div>
+              </header>
+              <div class="branch-body">
+                <div class="branch-data-row">
+                  <i data-lucide="link" aria-hidden="true"></i>
+                  <!-- Link Zoom — la lista blanca de MeetingUrlValidator acepta zoom.us. -->
+                  <a class="branch-link" href="https://zoom.us/j/123456789" target="_blank" rel="noopener" aria-label="Link de la sala virtual de Zoom">
+                    <i data-lucide="external-link"></i>
+                    zoom.us/j/123456789
+                  </a>
+                </div>
+                <div class="branch-data-row">
+                  <i data-lucide="globe" aria-hidden="true"></i>
+                  <span>Zona horaria <strong>Buenos Aires · GMT-3</strong></span>
+                </div>
+                <div class="branch-data-row">
+                  <i data-lucide="info" aria-hidden="true"></i>
+                  <span>Las sesiones virtuales no requieren dirección física.</span>
+                </div>
+              </div>
+              <footer class="branch-foot">
+                <span class="branch-status-tag is-on"><span class="branch-status-dot"></span> Activa</span>
+                <div class="branch-actions">
+                  <!-- Sala virtual = directo a "Ver horarios" porque la sala virtual ES la sala. -->
+                  <button class="room-action-btn is-primary" type="button"
+                          style="height: 30px; font-size: 12px;"
+                          onclick="openScheduleModal('Sala virtual · Asesoría')"
+                          aria-label="Gestionar horarios de la sala virtual">
+                    <i data-lucide="calendar"></i> Horarios
+                  </button>
+                  <button class="branch-action-btn" type="button" aria-label="Editar link de Zoom"><i data-lucide="pencil"></i></button>
+                  <button class="branch-action-btn" type="button" aria-label="Más opciones de la sala virtual"><i data-lucide="more-horizontal"></i></button>
+                </div>
+              </footer>
+            </article>
+
+          </div>
+
+          <!-- Estado alterno: sucursal sin salas. Se muestra dentro del accordion cuando
+               branch.rooms.length === 0 (caso Laura V1.0 muy frecuente — atiende en un
+               solo espacio y no necesita sub-salas). Render mental: clonar este bloque
+               adentro del .rooms-accordion en lugar del .rooms-grid. -->
+          <template id="tpl-rooms-empty">
+            <div class="rooms-empty">
+              <span class="rooms-empty-icon"><i data-lucide="door-closed"></i></span>
+              <h4 class="rooms-empty-title">Esta sucursal aún no tiene salas internas</h4>
+              <p class="rooms-empty-text">Si atendés en un solo espacio, no es necesario crearlas — los turnos se asignan a la sucursal directamente. Si querés dividir por consultorio o por equipamiento, agregá tu primera sala.</p>
+              <button class="btn-add-room" type="button" onclick="openAddRoomModal('')">
+                <i data-lucide="plus"></i> Agregar primera sala
+              </button>
+            </div>
+          </template>
+
+          <!-- Empty state global (sucursales = 0). -->
+          <div class="empty-state" hidden>
+            <span class="empty-state-icon"><i data-lucide="map-pin"></i></span>
+            <h3 class="empty-state-title">Todavía no tenés sucursales</h3>
+            <p class="empty-state-text">Creá tu primera sucursal o sala virtual para empezar a recibir turnos.</p>
+            <button class="btn-primary" type="button" onclick="openCreateModal('physical')">
+              <i data-lucide="plus"></i> Agregar primera sucursal
+            </button>
+          </div>
+
+        </div>
+      </main>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL CREAR SUCURSAL / SALA VIRTUAL (toggle interno) ══ -->
+<div class="modal-overlay" id="modal-create" role="dialog" aria-modal="true" aria-labelledby="modal-create-title">
+  <div class="modal-panel">
+    <header class="modal-head">
+      <div class="modal-head-row">
+        <div>
+          <h2 class="modal-title" id="modal-create-title">Nueva sucursal o sala virtual</h2>
+          <p class="modal-subtitle">Elegí el tipo y completá los datos. Después podés agregar más.</p>
+        </div>
+        <button class="modal-close" type="button" aria-label="Cerrar" onclick="closeCreateModal()"><i data-lucide="x"></i></button>
+      </div>
+      <!-- Tabs de tipo — toggle físico vs virtual. -->
+      <div class="modal-tabs" role="tablist" aria-label="Tipo">
+        <button class="modal-tab is-active" type="button" role="tab" aria-selected="true" onclick="switchType('physical')" id="tab-physical">
+          <i data-lucide="building"></i> Sucursal física
+        </button>
+        <button class="modal-tab" type="button" role="tab" aria-selected="false" onclick="switchType('virtual')" id="tab-virtual">
+          <i data-lucide="video"></i> Sala virtual
+        </button>
+      </div>
+    </header>
+    <div class="modal-body">
+
+      <!-- Bloque común. -->
+      <div class="field">
+        <label class="field-label" for="b-name">Nombre <span class="required" aria-hidden="true">*</span></label>
+        <input class="input" type="text" id="b-name" placeholder="Ej. Palermo" required>
+      </div>
+
+      <!-- Bloque física (oculto si tab=virtual). -->
+      <div id="block-physical">
+        <div class="field" style="margin-bottom: 14px;">
+          <label class="field-label" for="b-addr">Dirección <span class="required" aria-hidden="true">*</span></label>
+          <input class="input" type="text" id="b-addr" placeholder="Av. Santa Fe 3210" required>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="b-city">Ciudad</label>
+            <input class="input" type="text" id="b-city" placeholder="CABA">
+          </div>
+          <div class="field">
+            <label class="field-label" for="b-prov">Provincia</label>
+            <input class="input" type="text" id="b-prov" placeholder="Buenos Aires">
+          </div>
+        </div>
+        <div class="field" style="margin-top: 14px;">
+          <label class="field-label" for="b-country">País</label>
+          <input class="input" type="text" id="b-country" placeholder="Argentina" value="Argentina">
+        </div>
+        <div class="field" style="margin-top: 14px;">
+          <label class="field-label" for="b-phone">Teléfono de contacto</label>
+          <input class="input" type="tel" id="b-phone" placeholder="+54 11 5555-1234">
+        </div>
+      </div>
+
+      <!-- Bloque virtual (oculto si tab=physical). -->
+      <div id="block-virtual" hidden>
+        <div class="field">
+          <label class="field-label" for="b-url">Link de la sala <span class="required" aria-hidden="true">*</span></label>
+          <input class="input" type="url" id="b-url" placeholder="https://zoom.us/j/123456789">
+          <span class="field-hint">Aceptamos Zoom, Google Meet, Microsoft Teams, Jit.si, Whereby.</span>
+        </div>
+        <div class="field" style="margin-top: 14px;">
+          <label class="field-label" for="b-tz">Zona horaria</label>
+          <input class="input" type="text" id="b-tz" placeholder="Buenos Aires · GMT-3" value="Buenos Aires · GMT-3">
+        </div>
+      </div>
+
+    </div>
+    <footer class="modal-foot">
+      <button class="btn-ghost" type="button" onclick="closeCreateModal()">Cancelar</button>
+      <button class="btn-primary" type="button"><i data-lucide="check"></i> Crear</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ══ MODAL AGREGAR / EDITAR SALA INTERNA ═══════════════════════════════
+     Form coherente con AddRoomModal.jsx prod (name + description + capacity)
+     + extensión equipment como chips (campo opcional que existe en Room.java
+     línea 75 como TEXT/JSON). El título cambia según mode 'add' o 'edit'.
+     ═══════════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-room" role="dialog" aria-modal="true" aria-labelledby="modal-room-title">
+  <div class="modal-panel">
+    <header class="modal-head">
+      <div class="modal-head-row">
+        <div>
+          <h2 class="modal-title" id="modal-room-title">Agregar sala a Palermo</h2>
+          <p class="modal-subtitle" id="modal-room-subtitle">Una sala es un espacio físico dentro de la sucursal. Útil cuando atendés en varios consultorios o estaciones.</p>
+        </div>
+        <button class="modal-close" type="button" aria-label="Cerrar" onclick="closeRoomModal()"><i data-lucide="x"></i></button>
+      </div>
+    </header>
+    <div class="modal-body">
+
+      <div class="field">
+        <label class="field-label" for="r-name">Nombre de la sala <span class="required" aria-hidden="true">*</span></label>
+        <input class="input" type="text" id="r-name" placeholder="Ej. Sala A, Consultorio Principal, Estación 1" maxlength="100" required>
+        <span class="field-hint">Máximo 100 caracteres. Se ve en la agenda y los turnos.</span>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="r-desc">Descripción <span style="color: var(--color-text-dim); font-weight: 400;">(opcional)</span></label>
+        <textarea class="textarea" id="r-desc" rows="3" maxlength="500" placeholder="Ej. Sala con equipamiento completo de peluquería y lava-cabezas dedicado."></textarea>
+        <span class="field-hint">Máximo 500 caracteres. Sólo la ves vos y tu equipo.</span>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label" for="r-capacity">Capacidad <span style="color: var(--color-text-dim); font-weight: 400;">(opcional)</span></label>
+          <input class="input" type="number" id="r-capacity" min="1" max="100" placeholder="1">
+          <span class="field-hint">Personas simultáneas. Por defecto: 1.</span>
+        </div>
+        <div class="field">
+          <label class="field-label">Estado</label>
+          <div style="display: flex; align-items: center; gap: 8px; height: 36px;">
+            <span class="room-status-mini is-on"><span class="room-status-dot"></span> Activa</span>
+            <span class="field-hint" style="margin: 0;">Recibe turnos.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Equipamiento como chips. Stored en Room.equipment como JSON string array. -->
+      <div class="field">
+        <label class="field-label" for="r-equip-input">Equipamiento <span style="color: var(--color-text-dim); font-weight: 400;">(opcional)</span></label>
+        <div class="chip-input-wrap" onclick="document.getElementById('r-equip-input').focus()">
+          <span class="chip-input-chip" data-equip="Secador profesional">
+            Secador profesional
+            <button type="button" aria-label="Quitar Secador profesional" onclick="removeEquipChip(this)"><i data-lucide="x"></i></button>
+          </span>
+          <span class="chip-input-chip" data-equip="Plancha">
+            Plancha
+            <button type="button" aria-label="Quitar Plancha" onclick="removeEquipChip(this)"><i data-lucide="x"></i></button>
+          </span>
+          <span class="chip-input-chip" data-equip="Lava-cabezas">
+            Lava-cabezas
+            <button type="button" aria-label="Quitar Lava-cabezas" onclick="removeEquipChip(this)"><i data-lucide="x"></i></button>
+          </span>
+          <input type="text" id="r-equip-input" class="chip-input-field"
+                 placeholder="Escribí un equipo y apretá Enter — ej. Tijeras profesionales"
+                 onkeydown="if(event.key==='Enter'){event.preventDefault();addEquipChip(this);}">
+        </div>
+        <span class="field-hint">Aparecen como etiquetas en la card de la sala. Útil para identificar qué hay en cada espacio.</span>
+      </div>
+
+    </div>
+    <footer class="modal-foot">
+      <button class="btn-ghost" type="button" onclick="closeRoomModal()">Cancelar</button>
+      <button class="btn-primary" type="button" id="btn-save-room"><i data-lucide="check"></i> Crear sala</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ══ MODAL VER HORARIOS DE SALA — mock visual ═══════════════════════════
+     Patrón clonado de configuracion-empresa.html § horarios (Bloque 5 ya
+     validado). Mock simple: 7 columnas (Lun-Dom) con franjas como chips.
+     Acción real "agregar slot" queda pendiente del componente real de horarios.
+     ═══════════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-schedule" role="dialog" aria-modal="true" aria-labelledby="modal-schedule-title">
+  <div class="modal-panel is-wide">
+    <header class="modal-head">
+      <div class="modal-head-row">
+        <div>
+          <h2 class="modal-title" id="modal-schedule-title">Horarios de Sala A · Palermo</h2>
+          <p class="modal-subtitle">Definí los bloques horarios en los que esta sala recibe turnos. Lun-Vie 9-19, Sáb 9-14.</p>
+        </div>
+        <button class="modal-close" type="button" aria-label="Cerrar" onclick="closeScheduleModal()"><i data-lucide="x"></i></button>
+      </div>
+    </header>
+    <div class="modal-body">
+
+      <div class="schedule-summary">
+        <i data-lucide="info"></i>
+        <span>Esta vista es de sólo lectura por ahora. Para crear o modificar bloques, andá a <strong>Configuración</strong> · Horarios de la empresa.</span>
+      </div>
+
+      <div class="schedule-grid" role="grid" aria-label="Vista semanal de horarios">
+        <div class="schedule-day" role="row">
+          <div class="schedule-day-name">Lun</div>
+          <button class="schedule-slot" type="button">09:00–13:00</button>
+          <button class="schedule-slot" type="button">14:00–19:00</button>
+        </div>
+        <div class="schedule-day" role="row">
+          <div class="schedule-day-name">Mar</div>
+          <button class="schedule-slot" type="button">09:00–13:00</button>
+          <button class="schedule-slot" type="button">14:00–19:00</button>
+        </div>
+        <div class="schedule-day" role="row">
+          <div class="schedule-day-name">Mié</div>
+          <button class="schedule-slot" type="button">09:00–13:00</button>
+          <button class="schedule-slot" type="button">14:00–19:00</button>
+        </div>
+        <div class="schedule-day" role="row">
+          <div class="schedule-day-name">Jue</div>
+          <button class="schedule-slot" type="button">09:00–13:00</button>
+          <button class="schedule-slot" type="button">14:00–19:00</button>
+        </div>
+        <div class="schedule-day" role="row">
+          <div class="schedule-day-name">Vie</div>
+          <button class="schedule-slot" type="button">09:00–13:00</button>
+          <button class="schedule-slot" type="button">14:00–19:00</button>
+        </div>
+        <div class="schedule-day" role="row">
+          <div class="schedule-day-name">Sáb</div>
+          <button class="schedule-slot" type="button">09:00–14:00</button>
+        </div>
+        <div class="schedule-day" role="row">
+          <div class="schedule-day-name">Dom</div>
+          <div class="schedule-day-empty">Cerrado</div>
+        </div>
+      </div>
+
+    </div>
+    <footer class="modal-foot">
+      <button class="btn-ghost" type="button" onclick="closeScheduleModal()">Cerrar</button>
+      <button class="btn-primary" type="button"><i data-lucide="settings"></i> Ir a configuración</button>
+    </footer>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  function toggleSidebar() {
+    const s = document.getElementById('sidebar');
+    const b = document.getElementById('toggle-btn');
+    const isCollapsed = s.classList.toggle('is-collapsed');
+    b.setAttribute('aria-expanded', !isCollapsed);
+    b.setAttribute('aria-label', isCollapsed ? 'Expandir menú' : 'Colapsar menú');
+    const ic = b.querySelector('[data-lucide]');
+    if (ic) { ic.setAttribute('data-lucide', isCollapsed ? 'chevrons-right' : 'chevrons-left'); lucide.createIcons({ nodes: [ic] }); }
+    const lbl = b.querySelector('.sb-toggle-label');
+    if (lbl) lbl.textContent = isCollapsed ? 'Expandir' : 'Colapsar';
+  }
+  function toggleRoleDropdown(e) {
+    e.stopPropagation();
+    const d = document.getElementById('role-dropdown');
+    const f = e.currentTarget;
+    const isOpen = d.classList.toggle('is-open');
+    f.setAttribute('aria-expanded', isOpen);
+  }
+  function closeRoleDropdown() {
+    const d = document.getElementById('role-dropdown');
+    const f = document.querySelector('.sb-footer[aria-haspopup]');
+    if (d) d.classList.remove('is-open');
+    if (f) f.setAttribute('aria-expanded', 'false');
+  }
+  document.addEventListener('click', function(e) {
+    const d = document.getElementById('role-dropdown');
+    if (d && d.classList.contains('is-open') && !e.target.closest('.sb-footer') && !e.target.closest('.sb-role-dropdown')) closeRoleDropdown();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') { closeRoleDropdown(); closeCreateModal(); closeRoomModal(); closeScheduleModal(); }
+  });
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('is-active'));
+    document.querySelector(`.theme-btn[aria-label="Tema ${t === 'dark' ? 'oscuro' : 'claro'}"]`).classList.add('is-active');
+  }
+
+  /* ════ Modal CREAR sucursal/sala virtual ════ */
+  function openCreateModal(type) {
+    document.getElementById('modal-create').classList.add('is-open');
+    switchType(type || 'physical');
+    setTimeout(() => document.getElementById('b-name').focus(), 200);
+  }
+  function closeCreateModal() {
+    document.getElementById('modal-create').classList.remove('is-open');
+  }
+  document.getElementById('modal-create').addEventListener('click', function(e) {
+    if (e.target === this) closeCreateModal();
+  });
+  /* Switch tabs física/virtual — oculta el bloque alternativo. */
+  function switchType(type) {
+    const isPhysical = type === 'physical';
+    document.getElementById('tab-physical').classList.toggle('is-active', isPhysical);
+    document.getElementById('tab-virtual').classList.toggle('is-active', !isPhysical);
+    document.getElementById('tab-physical').setAttribute('aria-selected', isPhysical);
+    document.getElementById('tab-virtual').setAttribute('aria-selected', !isPhysical);
+    document.getElementById('block-physical').hidden = !isPhysical;
+    document.getElementById('block-virtual').hidden = isPhysical;
+  }
+
+  /* ════ Accordion de salas internas — toggle independiente por card ════
+     Usa data-branch-id en el <article> para encontrar la card a togglear.
+     [UX-LOCK] aria-expanded sincronizado con .is-expanded (a11y). */
+  function toggleRoomsAccordion(branchId) {
+    const card = document.querySelector(`.branch-card[data-branch-id="${branchId}"]`);
+    if (!card) return;
+    const isOpen = card.classList.toggle('is-expanded');
+    const toggleBtn = card.querySelector('.branch-rooms-toggle');
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', isOpen);
+  }
+
+  /* Click en TODA la card toggle el accordion (CEO 2026-05-17), excepto:
+     - cualquier <button>/<a>/<input>/<select>/<textarea>/[role="button"] (incluye
+       kebab "more-horizontal", lápiz "pencil", botón "Salas internas" — éste último
+       ya tiene su onclick, lo ignoramos acá para evitar doble-fire)
+     - clicks dentro del .rooms-accordion ya expandido (queremos que el user
+       interactúe con las salas, no colapsar al primer click adentro)
+     - cards SIN data-branch-id de toggle (ej. sala virtual: no tiene accordion).
+     A11y: role=button + tabindex=0 + Enter/Space para usuarios de teclado. */
+  document.querySelectorAll('.branch-card[data-branch-id]').forEach(card => {
+    const branchId = card.dataset.branchId;
+    // Solo cards con accordion real adentro reciben el comportamiento toggle.
+    const hasAccordion = card.querySelector('.rooms-accordion');
+    if (!hasAccordion) return;
+
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-expanded', 'false');
+
+    card.addEventListener('click', (e) => {
+      // Buscar el control interactivo más cercano al click. Si existe Y NO es la
+      // propia card (que también tiene role=button), entonces el click vino de un
+      // botón interno (kebab "more-horizontal", lápiz "pencil", "Salas internas",
+      // o cualquier <a>/<input>/<select>/<textarea>/<label>) — dejar que ese control
+      // haga su trabajo y NO togglear. Si el closest es la card misma, significa
+      // que el click cayó en el área "muerta" → OK, togglear.
+      const interactive = e.target.closest('button, a, input, select, textarea, label, [role="button"]');
+      if (interactive && interactive !== card) return;
+      // Ignorar clicks dentro del accordion ya abierto (no queremos cerrar al
+      // interactuar con una sala interna; el usuario cierra clickeando el chevron
+      // o el área de la card head/body/foot afuera del accordion).
+      if (e.target.closest('.rooms-accordion')) return;
+      toggleRoomsAccordion(branchId);
+      card.setAttribute('aria-expanded', card.classList.contains('is-expanded'));
+    });
+
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        // Evitar scroll de página con Space.
+        e.preventDefault();
+        // Solo si el foco está en la card MISMA, no en un botón interno.
+        if (e.target !== card) return;
+        toggleRoomsAccordion(branchId);
+        card.setAttribute('aria-expanded', card.classList.contains('is-expanded'));
+      }
+    });
+  });
+
+  /* ════ Modal AGREGAR / EDITAR sala interna ════
+     branchName + mode ('add'|'edit') + roomName (cuando edit) configuran
+     el título y el botón del footer. Form vacío en add, pre-poblado en edit. */
+  function openAddRoomModal(branchName, mode, roomName) {
+    const m = mode || 'add';
+    const title = document.getElementById('modal-room-title');
+    const subtitle = document.getElementById('modal-room-subtitle');
+    const btnSave = document.getElementById('btn-save-room');
+    if (m === 'edit') {
+      title.textContent = `Editar ${roomName || 'sala'}${branchName ? ' · ' + branchName : ''}`;
+      subtitle.textContent = 'Modificá los datos de la sala. Los cambios se aplican a los turnos futuros.';
+      btnSave.innerHTML = '<i data-lucide="check"></i> Guardar cambios';
+      // Pre-poblar form en edit. En real, vendría del backend.
+      document.getElementById('r-name').value = roomName || '';
+      document.getElementById('r-desc').value = 'Estación principal con espejo grande y lava-cabezas dedicado.';
+      document.getElementById('r-capacity').value = '1';
+    } else {
+      title.textContent = `Agregar sala${branchName ? ' a ' + branchName : ''}`;
+      subtitle.textContent = 'Una sala es un espacio físico dentro de la sucursal. Útil cuando atendés en varios consultorios o estaciones.';
+      btnSave.innerHTML = '<i data-lucide="check"></i> Crear sala';
+      document.getElementById('r-name').value = '';
+      document.getElementById('r-desc').value = '';
+      document.getElementById('r-capacity').value = '';
+    }
+    lucide.createIcons({ nodes: [btnSave.querySelector('[data-lucide]')] });
+    document.getElementById('modal-room').classList.add('is-open');
+    setTimeout(() => document.getElementById('r-name').focus(), 200);
+  }
+  function closeRoomModal() {
+    document.getElementById('modal-room').classList.remove('is-open');
+  }
+  document.getElementById('modal-room').addEventListener('click', function(e) {
+    if (e.target === this) closeRoomModal();
+  });
+  /* Chips de equipamiento — agregar/quitar dinámico. */
+  function addEquipChip(inputEl) {
+    const val = inputEl.value.trim();
+    if (!val) return;
+    const wrap = inputEl.parentElement;
+    const chip = document.createElement('span');
+    chip.className = 'chip-input-chip';
+    chip.dataset.equip = val;
+    chip.innerHTML = `${val} <button type="button" aria-label="Quitar ${val}" onclick="removeEquipChip(this)"><i data-lucide="x"></i></button>`;
+    wrap.insertBefore(chip, inputEl);
+    inputEl.value = '';
+    lucide.createIcons({ nodes: [chip.querySelector('[data-lucide]')] });
+  }
+  function removeEquipChip(btn) {
+    btn.closest('.chip-input-chip').remove();
+  }
+
+  /* ════ Modal VER HORARIOS de sala — mock visual ════ */
+  function openScheduleModal(roomLabel) {
+    document.getElementById('modal-schedule-title').textContent = `Horarios de ${roomLabel}`;
+    document.getElementById('modal-schedule').classList.add('is-open');
+  }
+  function closeScheduleModal() {
+    document.getElementById('modal-schedule').classList.remove('is-open');
+  }
+  document.getElementById('modal-schedule').addEventListener('click', function(e) {
+    if (e.target === this) closeScheduleModal();
+  });
+</script>
+
+</body>
+</html>

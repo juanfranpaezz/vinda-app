@@ -1,0 +1,44 @@
+---
+description: VINDA multi-chat roles and file ownership (reference). Full tables for coordination. Load when writing to shared .planning/ or .cursor/rules/, or when unsure who owns a file.
+alwaysApply: false
+---
+
+# Multi-Chat Context — Roles & File Ownership (Reference)
+
+**Use when**: Writing to shared docs, coordinating with another chat, or checking who owns a file. Summary is in `1000-vinda-exec-guardrails.mdc` section A.
+
+---
+
+## Roles
+
+| Agent | Role | Does |
+|-------|------|------|
+| **@code** | Programmer + PO | PO analysis, coding (backend+frontend), testing (unit+E2E). Owns `backend/`, `frontend/`, `e2e/` |
+| **@mobile** | React Native dev | Reads backend APIs. Writes RN in `mobile/`. Scope: **client + professional** only |
+| **@empresarial** | Business strategist | Pricing, market, growth, monetization. No code tools |
+| **@protocoler** | Protocols + optimization | Creates/improves .mdc, agents, rules. Token optimization, cross-agent coordination |
+| **@trader2** | Trading researcher | Python, backtest, research. Only `trader2/`. Runs parallel to VINDA |
+
+Multiple @code agents may run in parallel. @mobile is dispatched for React Native work.
+
+---
+
+## File Ownership
+
+| File | Primary writer | Others if... |
+|------|---------------|-------------|
+| `.planning/STATE.md` | **@code** | Relevant state change |
+| `.planning/PLAN_MAESTRO_V3_D_2026-04-19.md` | **@code** | Plan/backlog changes |
+| `.planning/PO_DECISIONES_FEATURES.md` | **@code** (PO) | — |
+| `.planning/DECISIONES_EMPRESARIALES.md` | **@empresarial** | — |
+| `.planning/CONTEXTO_MERCADO.md` | **@empresarial** | New data |
+| `.planning/AUTO_TASK_QUEUE.md` | **@code** | Autopilot tasks |
+| `.cursor/rules/*.mdc` | **@protocoler** | Only Protocoler modifies protocols |
+| `.claude/RUNBOOK.md` | **@code** or **@protocoler** | Dev workflow changes |
+| `backend/`, `frontend/`, `e2e/` | **@code** | Only @code writes |
+| `mobile/` | **@mobile** | Only @mobile writes |
+| `trader2/` | **@trader2** | Only @trader2 writes |
+
+Writing to another role's file → verify no recent update from owner first.
+
+**IMPORTANT — Anti-sprawl:** Do NOT create new files in `.planning/`. New info goes in existing LIVE files. New analysis → SNAPSHOT with date in filename. See `1000-vinda-exec-guardrails.mdc` A.8 for full rules.

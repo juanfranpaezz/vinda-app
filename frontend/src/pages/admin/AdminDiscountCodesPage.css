@@ -1,0 +1,281 @@
+/* Admin Discount Codes Page */
+
+.adc-page {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.adc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.adc-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #111827);
+  margin: 0;
+}
+
+/* ── Buttons ── */
+.adc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  min-height: 36px;
+  padding: 0 16px;
+  transition: background 150ms ease-out, color 150ms ease-out, opacity 150ms ease-out;
+}
+
+.adc-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.adc-btn--primary {
+  background: var(--color-primary, #6366f1);
+  color: #fff;
+}
+.adc-btn--primary:hover:not(:disabled) {
+  background: var(--color-primary-dark, #4f46e5);
+}
+
+.adc-btn--secondary {
+  background: var(--color-surface-raised, #f3f4f6);
+  color: var(--color-text-primary, #111827);
+  border: 1px solid var(--color-border, #e5e7eb);
+}
+.adc-btn--secondary:hover:not(:disabled) {
+  background: var(--color-surface-elevated, #e5e7eb);
+}
+
+.adc-btn--ghost {
+  background: transparent;
+  color: var(--color-text-secondary, #6b7280);
+}
+.adc-btn--ghost:hover:not(:disabled) {
+  background: var(--color-surface-raised, #f3f4f6);
+}
+
+.adc-btn--danger {
+  background: var(--color-error-bg, #fef2f2);
+  color: var(--color-error, #dc2626);
+  border: 1px solid var(--color-error, #dc2626);
+}
+.adc-btn--danger:hover:not(:disabled) {
+  background: var(--color-error, #dc2626);
+  color: #fff;
+}
+
+.adc-btn--sm { min-height: 30px; padding: 0 10px; font-size: 0.8125rem; }
+.adc-btn--xs { min-height: 22px; padding: 0 6px; font-size: 0.75rem; margin-left: 8px; }
+
+/* ── Form ── */
+.adc-form {
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.adc-form__title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 20px;
+  color: var(--color-text-primary, #111827);
+}
+
+.adc-form__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.adc-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.adc-form__field--full {
+  grid-column: 1 / -1;
+}
+
+.adc-form__field label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-secondary, #6b7280);
+}
+
+.adc-input {
+  height: 40px;
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 0.875rem;
+  background: var(--color-surface, #fff);
+  color: var(--color-text-primary, #111827);
+  transition: border-color 150ms ease-out;
+}
+.adc-input:focus {
+  outline: none;
+  border-color: var(--color-primary, #6366f1);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
+}
+
+.adc-form__hint {
+  font-size: 0.75rem;
+  color: var(--color-text-tertiary, #9ca3af);
+}
+
+.adc-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* ── Table ── */
+.adc-table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 12px;
+}
+
+.adc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.adc-table thead tr {
+  background: var(--color-surface-raised, #f9fafb);
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+}
+
+.adc-table th {
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-text-secondary, #6b7280);
+  white-space: nowrap;
+}
+
+.adc-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+  color: var(--color-text-primary, #111827);
+}
+
+.adc-table tr:last-child td { border-bottom: none; }
+.adc-table__row--inactive td { opacity: 0.5; }
+.adc-table__actions { display: flex; gap: 8px; align-items: center; }
+
+/* ── Badges ── */
+.adc-code-badge {
+  font-family: 'Courier New', monospace;
+  font-weight: 700;
+  font-size: 0.875rem;
+  background: var(--color-surface-raised, #f3f4f6);
+  padding: 2px 6px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.adc-code-desc {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--color-text-tertiary, #9ca3af);
+  margin-top: 2px;
+}
+
+.adc-status-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.adc-status-badge--active {
+  background: var(--color-success-bg, #ecfdf5);
+  color: var(--color-success, #059669);
+}
+.adc-status-badge--inactive {
+  background: var(--color-surface-raised, #f3f4f6);
+  color: var(--color-text-tertiary, #9ca3af);
+}
+
+/* ── Usages sub-table ── */
+.adc-usages-row td { background: var(--color-surface-raised, #f9fafb); padding: 12px 16px 12px 32px; }
+.adc-usages-loading, .adc-usages-empty { font-size: 0.8125rem; color: var(--color-text-tertiary, #9ca3af); }
+
+.adc-usages-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+.adc-usages-table th {
+  padding: 8px 12px;
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border, #e5e7eb);
+  font-weight: 600;
+  color: var(--color-text-secondary, #6b7280);
+}
+.adc-usages-table td {
+  padding: 8px 12px;
+  border: 1px solid var(--color-border, #e5e7eb);
+}
+
+/* ── Pagination ── */
+.adc-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+.adc-pagination__info { font-size: 0.875rem; color: var(--color-text-secondary, #6b7280); }
+
+/* ── Empty state ── */
+.adc-empty {
+  text-align: center;
+  padding: 48px;
+  color: var(--color-text-tertiary, #9ca3af);
+  font-size: 0.9375rem;
+}
+
+/* ── Plan checkboxes (P2 FIX-1 2026-04-24) ── */
+.adc-plans-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+.adc-plan-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  color: var(--color-text-primary, #111827);
+  cursor: pointer;
+  user-select: none;
+}
+.adc-plan-checkbox-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .adc-form__grid { grid-template-columns: 1fr; }
+  .adc-page { padding: 16px; }
+}

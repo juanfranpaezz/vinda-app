@@ -1,0 +1,1753 @@
+/* ============================================
+   BRANCH BOOKING MODAL - STYLES
+   Migrated to design tokens 2026-04-08
+   ============================================ */
+
+/* ── Selector de familiar (shared con BookingModal) ── */
+.booking-for-selector {
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success-border);
+  border-radius: var(--radius-sm);
+  padding: 0.875rem 1rem;
+  margin-bottom: var(--space-5);
+}
+.booking-for-selector__label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-success);
+  margin-bottom: var(--space-2);
+}
+.booking-for-selector__select {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  min-height: var(--min-touch-target);
+  border: 1px solid var(--color-success-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+.booking-for-selector__select:focus {
+  outline: none;
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+}
+.booking-for-selector__hint {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: var(--text-xs);
+  color: var(--color-success);
+}
+
+/* Overlay */
+.branch-booking-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--color-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-modal);
+  padding: 1rem;
+}
+
+/* Modal Content */
+.branch-booking-modal-content {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  max-width: 800px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-lg);
+}
+
+/* Header */
+.branch-booking-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.branch-booking-modal-header-text {
+  flex: 1;
+}
+
+.branch-booking-modal-title {
+  margin: 0 0 0.25rem 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+}
+
+.branch-booking-modal-subtitle {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.branch-booking-modal-close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--transition-fast);
+}
+
+.branch-booking-modal-close:hover {
+  background-color: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+/* Body */
+.branch-booking-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-6);
+}
+
+/* ============================================
+   SERVICE SELECTOR
+   ============================================ */
+
+.service-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.service-selector-loading,
+.service-selector-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1rem;
+  text-align: center;
+}
+
+.service-selector-empty .empty-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.service-selector-search-input {
+  width: 100%;
+  padding: 0.625rem 1rem;
+  min-height: var(--min-touch-target);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition: border-color var(--transition-fast);
+}
+
+.service-selector-search-input:focus {
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+}
+
+.service-selector-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.service-category-chip {
+  padding: 0.375rem 0.875rem;
+  font-size: var(--text-sm);
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  color: var(--color-text);
+}
+
+.service-category-chip:hover {
+  background-color: var(--color-surface-hover);
+  border-color: var(--color-border-strong);
+}
+
+.service-selector-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.service-selector-no-results {
+  text-align: center;
+  padding: var(--space-8);
+  color: var(--color-text-secondary);
+}
+
+.service-card {
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.service-card:hover {
+  border-color: var(--color-accent);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.service-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+
+.service-card-name {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+}
+
+.service-badge-most-requested {
+  padding: 0.25rem 0.5rem;
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
+  border-radius: var(--radius-sm);
+}
+
+.service-card-details {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.service-detail {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+/* LF-7: Header derecho agrupa badge + botón (i) sin romper el flex existente */
+.service-card-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* LF-7: Botón de información — círculo discreto al lado del badge.
+   min-width/min-height = 44px (WCAG min touch target, frontend.md rule). */
+.service-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  min-width: 44px;  /* touch target WCAG AA */
+  min-height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-accent);
+  background: transparent;
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  font-style: italic;
+  font-weight: var(--font-semibold);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+  line-height: 1;
+  padding: 0;
+}
+.service-info-btn:hover {
+  background: var(--color-accent);
+  color: #fff;
+}
+.service-info-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* LF-7: Overlay del modal de información */
+.service-info-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9000;
+  padding: var(--space-4);
+}
+
+/* LF-7: Modal de información — max-width 520px para legibilidad */
+.service-info-modal {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  width: 100%;
+  max-width: 520px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.service-info-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-5) var(--space-5) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.service-info-modal__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+}
+
+.service-info-modal__close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.service-info-modal__close:hover {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+/* LF-7: Contenido HTML sanitizado — estilos permisivos para los tags del allowlist */
+.service-info-modal__content {
+  padding: var(--space-5);
+  overflow-y: auto;
+  flex: 1;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--color-text);
+}
+.service-info-modal__content p { margin: 0 0 0.75rem; }
+.service-info-modal__content ul,
+.service-info-modal__content ol { padding-left: 1.5rem; margin: 0 0 0.75rem; }
+.service-info-modal__content li { margin-bottom: 0.25rem; }
+.service-info-modal__content a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+.service-info-modal__content strong,
+.service-info-modal__content b { font-weight: var(--font-semibold); }
+.service-info-modal__content em,
+.service-info-modal__content i { font-style: italic; }
+
+.service-info-modal__footer {
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.service-info-modal__select-btn {
+  background: var(--color-accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 0.625rem 1.25rem;
+  min-height: 44px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+.service-info-modal__select-btn:hover {
+  background: var(--color-accent-dark, var(--color-accent));
+  filter: brightness(0.9);
+}
+
+.service-category {
+  font-size: var(--text-xs);
+  padding: 0.25rem 0.5rem;
+  background-color: var(--color-surface-raised);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-tertiary);
+}
+
+/* ============================================
+   AVAILABILITY VIEW
+   ============================================ */
+
+.availability-view {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.availability-view-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1rem;
+}
+
+.availability-empty {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
+.availability-empty .empty-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+/* Control Bar */
+.control-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.control-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.service-chip {
+  padding: 0.5rem 1rem;
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text);
+}
+
+.service-chip:hover {
+  background-color: var(--color-surface-hover);
+  border-color: var(--color-border-strong);
+}
+
+.chip-close {
+  color: var(--color-text-secondary);
+}
+
+.control-dropdown {
+  flex: 1;
+  min-width: 200px;
+}
+
+.professional-select {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  font-size: var(--text-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.view-toggle {
+  display: flex;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.view-toggle-btn {
+  padding: 0.5rem 1rem;
+  font-size: var(--text-sm);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.view-toggle-btn:not(:last-child) {
+  border-right: 1px solid var(--color-border);
+}
+
+.view-toggle-btn.active {
+  background-color: var(--color-accent);
+  color: var(--color-text-inverse);
+  font-weight: var(--font-semibold);
+}
+
+.control-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.control-toggle input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+/* Availability List */
+.availability-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.cta-turbo {
+  padding: 1.5rem;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--color-text-inverse);
+}
+
+.cta-turbo-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.cta-turbo-label {
+  font-size: var(--text-sm);
+  opacity: 0.9;
+  color: var(--color-text-inverse);
+}
+
+.cta-turbo-time {
+  font-size: var(--text-2xl);
+  font-weight: var(--font-bold);
+  color: var(--color-text-inverse);
+}
+
+.cta-turbo-btn {
+  padding: 0.75rem 1.5rem;
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  background-color: var(--color-accent);
+  color: var(--color-text-inverse);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: transform var(--transition-fast);
+  white-space: nowrap;
+}
+
+.cta-turbo-btn:hover {
+  transform: scale(1.05);
+}
+
+.availability-list-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.availability-day-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.day-label {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+  text-transform: capitalize;
+}
+
+.day-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+
+/* Slot Card */
+.slot-card {
+  padding: 1rem;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: var(--color-surface);
+}
+
+.slot-card:hover {
+  border-color: var(--color-accent);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.slot-card-time {
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+  color: var(--color-text);
+}
+
+/* Multi-TZ V1.0: dual-display de horas. La hora del negocio queda destacada;
+   la hora del cliente aparece secundaria debajo para no enredar al lector,
+   pero suficientemente legible para evitar no-shows por confusión de TZ. */
+.slot-card-time-business {
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+  color: var(--color-text);
+  line-height: 1.1;
+}
+
+.slot-card-time-client {
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+  line-height: 1.2;
+}
+
+.slot-card-time-daydiff {
+  color: var(--color-warning, var(--color-text-secondary));
+  font-weight: var(--font-semibold);
+}
+
+.slot-card-status {
+  font-size: var(--text-sm);
+}
+
+.slot-status-text {
+  color: var(--color-text-secondary);
+}
+
+.slot-badge {
+  padding: 0.25rem 0.5rem;
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  border-radius: var(--radius-sm);
+  display: inline-block;
+}
+
+.slot-badge-multiple {
+  background-color: var(--color-info-bg);
+  color: var(--color-primary);
+}
+
+/* Última hora — badge en slot card */
+.slot-card-last-minute {
+  border-color: #f97316;
+  background: var(--color-warning-bg);
+}
+
+.slot-card-last-minute:hover {
+  border-color: #ea580c;
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.15);
+}
+
+.slot-badge-last-minute {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.7rem;
+  font-weight: var(--font-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-sm);
+  vertical-align: middle;
+}
+
+.slot-badge-conflict {
+  background-color: var(--color-error);
+  color: #fff;
+  font-weight: var(--font-semibold);
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  /* Bug 3b: Make conflict badge more visible */
+  animation: pulse-warning 2s ease-in-out infinite;
+}
+
+@keyframes pulse-warning {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* Past slot styling — disabled, greyed out */
+.slot-card-past {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+  background-color: var(--color-surface-disabled, #f3f4f6);
+  border-color: var(--color-border);
+}
+
+.slot-card-past:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--color-border);
+}
+
+.slot-badge-past {
+  background-color: var(--color-text-tertiary, #9ca3af);
+  color: #fff;
+  font-size: var(--text-xs);
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--radius-sm);
+}
+
+/* Enhanced conflict card styling — more visible warning (Bug 3b) */
+.slot-card-conflict {
+  border-color: var(--color-error);
+  border-width: 2px;
+  /* Stronger background color for visibility */
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(239, 68, 68, 0.08) 100%);
+  position: relative;
+  /* Subtle pulsing border effect */
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.3), inset 0 0 0 1px rgba(239, 68, 68, 0.1);
+}
+
+.slot-card-conflict:hover {
+  border-color: var(--color-error);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(239, 68, 68, 0.12) 100%);
+}
+
+.slot-card-conflict::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background-color: var(--color-error);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+
+/* Availability Calendar */
+.availability-calendar {
+  padding: 3rem 1rem;
+  text-align: center;
+}
+
+.availability-calendar-placeholder {
+  color: var(--color-text-secondary);
+}
+
+.text-muted {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+}
+
+/* ============================================
+   BOOKING CONFIRMATION
+   ============================================ */
+
+.booking-confirmation {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.confirmation-title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+}
+
+.confirmation-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.confirmation-item {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.confirmation-icon {
+  font-size: 1.5rem;
+}
+
+.confirmation-content {
+  flex: 1;
+}
+
+.confirmation-label {
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+  margin-bottom: 0.25rem;
+  letter-spacing: var(--tracking-wide);
+}
+
+.confirmation-value {
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+  margin-bottom: 0.25rem;
+}
+
+.confirmation-detail {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+/* Multi-TZ V1.0: estilos del dual-display en la pantalla de confirmación.
+   - confirmation-tz-business: sufijo "hora Argentina" pegado al valor principal, en peso normal.
+   - confirmation-tz-client: línea aparte con la hora local del cliente, más prominente que un detail
+     normal porque es info crítica para que el cliente NO falte (no-show por TZ es el riesgo a prevenir). */
+.confirmation-tz-business {
+  font-weight: var(--font-normal);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.confirmation-tz-client {
+  margin-top: 0.25rem;
+  padding: 0.4rem 0.6rem;
+  background-color: var(--color-info-bg, rgba(59, 130, 246, 0.08));
+  border-left: 3px solid var(--color-info-border, var(--color-primary));
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+.confirmation-tz-client strong {
+  font-weight: var(--font-bold);
+}
+
+.confirmation-policies {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem;
+  background-color: var(--color-info-bg);
+  border: 1px solid var(--color-info-border);
+  border-radius: var(--radius-md);
+}
+
+.policy-icon {
+  font-size: 1.25rem;
+}
+
+.policy-text {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-primary);
+}
+
+.confirmation-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+}
+
+/* Última hora (emergencia) */
+.booking-confirmation--emergency {
+  border-top: 4px solid #f97316;
+}
+
+.emergency-badge {
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-full);
+  padding: 0.4rem 1rem;
+  font-size: var(--text-sm);
+  color: var(--color-warning);
+  font-weight: var(--font-semibold);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.emergency-badge__surcharge {
+  background: var(--color-warning);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-full);
+  padding: 0.15rem 0.6rem;
+  font-size: var(--text-xs);
+}
+
+.emergency-confirm-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+
+.emergency-icon {
+  font-size: 3.5rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 8px rgba(255, 165, 0, 0.6));
+}
+
+.emergency-title {
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+  color: var(--color-warning);
+  margin: 0;
+}
+
+.emergency-description {
+  color: var(--color-text-secondary);
+  font-size: var(--text-base);
+  max-width: 380px;
+  line-height: var(--leading-relaxed);
+  margin: 0;
+}
+
+.emergency-surcharge-box {
+  background: var(--color-warning-bg);
+  border: 2px solid var(--color-warning-border);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-weight: var(--font-semibold);
+}
+
+.surcharge-label {
+  color: var(--color-warning);
+  font-size: var(--text-base);
+}
+
+.surcharge-value {
+  color: var(--color-warning);
+  font-size: var(--text-xl);
+}
+
+.emergency-pending-notice {
+  background: var(--color-warning-bg);
+  border-left: 4px solid var(--color-warning);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+  font-size: var(--text-sm);
+  color: var(--color-warning);
+  text-align: left;
+  max-width: 380px;
+  margin: 0;
+}
+
+.btn-confirm--emergency {
+  background: #ea580c !important;
+  color: var(--color-text-inverse) !important;
+  border: none !important;
+}
+
+.btn-confirm--emergency:hover:not(:disabled) {
+  background: #c2410c !important;
+}
+
+/* ============================================
+   AVAILABILITY CALENDAR
+   ============================================ */
+
+.availability-calendar {
+  padding: 1rem 0;
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  padding: 0 0.5rem;
+}
+
+.calendar-nav-btn {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.calendar-nav-btn:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.calendar-week-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.calendar-month {
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+  text-transform: capitalize;
+}
+
+.calendar-today-btn {
+  background: transparent;
+  border: none;
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  transition: background var(--transition-fast);
+}
+
+.calendar-today-btn:hover {
+  background: var(--color-info-bg);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.5rem;
+  min-height: 400px;
+}
+
+.calendar-day {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.calendar-day-today {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+.calendar-day-header {
+  background: var(--color-bg-elevated);
+  padding: 0.75rem 0.5rem;
+  text-align: center;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.calendar-day-name {
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+  margin-bottom: 0.25rem;
+}
+
+.calendar-day-number {
+  font-size: var(--text-xl);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+}
+
+.today-marker {
+  color: var(--color-accent);
+}
+
+.calendar-day-slots {
+  padding: 0.5rem;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.calendar-agenda-events {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.calendar-agenda-event {
+  background: var(--color-surface-raised);
+  border-left: 3px solid var(--color-border-strong);
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.agenda-time {
+  font-weight: var(--font-medium);
+}
+
+.calendar-slot {
+  background: var(--color-surface);
+  border: 1px solid var(--color-success-border);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem;
+  font-size: var(--text-sm);
+  color: var(--color-success);
+  font-weight: var(--font-medium);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.calendar-slot:hover {
+  background: var(--color-success-bg);
+  border-color: var(--color-success);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.calendar-slot-conflict {
+  background: var(--color-warning-bg);
+  border-color: var(--color-warning-border);
+  color: var(--color-warning);
+}
+
+.calendar-slot-conflict:hover {
+  background: var(--color-warning-bg);
+  border-color: var(--color-warning);
+}
+
+.calendar-slot-time {
+  font-weight: var(--font-semibold);
+}
+
+.calendar-slot-count {
+  background: var(--color-success);
+  color: var(--color-text-inverse);
+  font-size: var(--text-xs);
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--radius-full);
+  font-weight: var(--font-semibold);
+}
+
+.calendar-no-slots {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-disabled);
+  font-size: var(--text-xs);
+  text-align: center;
+  padding: 1rem 0.5rem;
+}
+
+.text-muted-small {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+/* Responsive calendar */
+@media (max-width: 768px) {
+  .calendar-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.375rem;
+  }
+
+  .calendar-day-header {
+    padding: 0.5rem 0.25rem;
+  }
+
+  .calendar-day-number {
+    font-size: var(--text-base);
+  }
+
+  .calendar-slot {
+    padding: 0.375rem;
+    font-size: var(--text-xs);
+  }
+}
+
+/* ============================================
+   MODALS (Conflict & Slot Occupied)
+   ============================================ */
+
+/* Bug 3b: Conflict/nested modal must stack above parent modal (z-modal=400) */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--color-overlay-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Higher than parent modal (400) to ensure proper stacking */
+  z-index: 2000;
+  /* Ensure modal is not clipped by parent overflow */
+  isolation: isolate;
+}
+
+.modal-content {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  max-width: 450px;
+  width: 90%;
+  padding: 2rem;
+  text-align: center;
+  box-shadow: var(--shadow-xl);
+}
+
+.modal-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.modal-title {
+  margin: 0 0 1rem 0;
+  font-size: var(--text-xl);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+}
+
+.modal-text {
+  margin: 0 0 1rem 0;
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-normal);
+}
+
+.modal-question {
+  margin: 0 0 1.5rem 0;
+  font-size: var(--text-base);
+  font-weight: var(--font-medium);
+  color: var(--color-text);
+}
+
+.modal-alternatives {
+  margin-bottom: 1.5rem;
+}
+
+.alternatives-label {
+  margin: 0 0 0.75rem 0;
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+}
+
+.alternatives-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.btn-alternative {
+  padding: 0.75rem 1.5rem;
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  background-color: var(--color-surface-raised);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  color: var(--color-text);
+}
+
+.btn-alternative:hover {
+  background-color: var(--color-accent);
+  color: var(--color-text-inverse);
+  border-color: var(--color-accent);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+/* ============================================
+   BUTTONS
+   ============================================ */
+
+.btn-primary,
+.btn-secondary {
+  padding: 0.75rem 1.5rem;
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  border-radius: var(--radius-md);
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  min-height: var(--min-touch-target);
+}
+
+.btn-primary {
+  background-color: var(--color-accent);
+  color: var(--color-text-inverse);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--color-accent-hover);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 2px solid var(--color-border);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--color-surface-hover);
+  border-color: var(--color-border-strong);
+}
+
+.btn-warning {
+  background-color: var(--color-error);
+}
+
+.btn-warning:hover:not(:disabled) {
+  background-color: var(--color-error);
+  opacity: 0.85;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+  .branch-booking-modal-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .branch-booking-modal-content {
+    max-width: 100%;
+    max-height: 95vh;
+    border-radius: 16px 16px 0 0;
+    width: 100%;
+  }
+
+  .branch-booking-modal-header {
+    padding: 1rem 1rem 0.75rem;
+  }
+
+  .branch-booking-modal-title {
+    font-size: var(--text-lg);
+  }
+
+  .branch-booking-modal-body {
+    padding: 1rem;
+  }
+
+  .cta-turbo {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .cta-turbo-btn {
+    width: 100%;
+  }
+
+  .day-slots {
+    grid-template-columns: 1fr;
+  }
+
+  .confirmation-actions {
+    flex-direction: column;
+  }
+
+  .confirmation-actions button {
+    width: 100%;
+  }
+
+  .modal-actions {
+    flex-direction: column;
+  }
+
+  .modal-actions button {
+    width: 100%;
+  }
+
+  .control-bar-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .service-chip {
+    justify-content: space-between;
+  }
+}
+
+/* ── Deposit payment panel ──────────────────────────── */
+.booking-confirmation--deposit {
+  text-align: center;
+}
+
+.deposit-success-icon {
+  font-size: 3rem;
+  margin-bottom: 0.75rem;
+}
+
+/* F-01 fix (2026-05-29) — variant PENDING manual confirm: ícono reloj/clock en color warning.
+   El font-size hereda del success-icon para mantener alineación visual; el cambio es semántico
+   (reloj vs check) + color (warning vs success). Si el design system agrega un set de íconos SVG
+   en V1.1, reemplazar este pseudo-ícono por <Icon name="clock" /> directamente en el JSX. */
+.deposit-pending-icon {
+  font-size: 3rem;
+  margin-bottom: 0.75rem;
+  width: 3rem;
+  height: 3rem;
+  margin-left: auto;
+  margin-right: auto;
+  border-radius: 50%;
+  background: var(--color-warning-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-warning);
+}
+
+.deposit-pending-icon::before {
+  /* Símbolo reloj minimalista — escoge "⏱" para evitar dependencia de SVG inline en este iter.
+     Soporte universal en Win/Mac/Android/iOS. Si el cliente está en SO sin ese glyph, cae a "○". */
+  content: "⏱";
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+/* Variant warning del panel completo cuando es PENDING manual.
+   Aumenta padding superior leve para acomodar el ícono más prominente. */
+.booking-confirmation--pending {
+  /* Hereda layout del --deposit; solo agrega un sutil borde top warning para señalizar variant. */
+  border-top: 2px solid var(--color-warning-border);
+  padding-top: 0.5rem;
+}
+
+/* Info coordinador en panel de seña PENDING — mismo estilo que BookingSuccessTentative
+   pero adaptado para el contexto deposit (texto centrado, info card más compacta). */
+.deposit-coordinator {
+  background: var(--color-info-bg);
+  border: 1px solid var(--color-info-border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  text-align: left;
+}
+
+.deposit-coordinator__text {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  line-height: var(--leading-normal);
+  margin: 0;
+}
+
+.deposit-coordinator__wa {
+  display: inline-block;
+  margin-top: 0.25rem;
+  font-weight: var(--font-semibold);
+  color: var(--color-info);
+}
+
+.deposit-description {
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+  margin-bottom: 1.25rem;
+  line-height: var(--leading-normal);
+}
+
+.deposit-amount-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success-border);
+  border-radius: var(--radius-md);
+  padding: 0.875rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.deposit-amount-label {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-success);
+}
+
+.deposit-amount-value {
+  font-size: var(--text-lg);
+  font-weight: var(--font-bold);
+  color: var(--color-success);
+}
+
+.deposit-hint {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  margin-bottom: 1.5rem;
+  line-height: var(--leading-normal);
+}
+
+.btn-pay-deposit {
+  background: #009ee3;
+  border-color: #009ee3;
+}
+
+.btn-pay-deposit:hover:not(:disabled) {
+  background: #0082c1;
+  border-color: #0082c1;
+}
+
+/* ── Step 4: Booking success screen ────────────────── */
+.bbm-success {
+  text-align: center;
+  padding: 2rem 1.5rem;
+}
+
+.bbm-success__emoji {
+  font-size: 3.5rem;
+  margin-bottom: 12px;
+}
+
+.bbm-success__title {
+  margin: 0 0 8px;
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.bbm-success__detail-box {
+  margin: 16px 0 24px;
+  padding: 16px;
+  background: var(--color-surface-raised);
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.bbm-success__detail-row {
+  margin-bottom: 8px;
+  display: flex;
+  gap: 8px;
+}
+
+.bbm-success__detail-row:last-child {
+  margin-bottom: 0;
+}
+
+.bbm-success__detail-label {
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  min-width: 80px;
+}
+
+.bbm-success__detail-value {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.bbm-success__cta {
+  display: inline-block;
+  padding: 11px 28px;
+  border-radius: 8px;
+  background: var(--color-text);
+  color: var(--color-text-inverse);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+/* Inline-style replacements — ServiceSelector */
+.bbm-owner-hint {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background-color: var(--color-surface-raised, #f0f9ff);
+  border-radius: var(--radius-sm, 8px);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.bbm-owner-hint__title {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+.bbm-owner-hint__body {
+  margin: 0;
+}
+
+/* ============================================
+   VIRTUAL SESSION CARD (sesión virtual)
+   Muestra el link Zoom/Meet/Teams antes y
+   después de confirmar un turno virtual.
+   ============================================ */
+
+.virtual-session-card {
+  background: var(--color-info-bg);
+  border: 1.5px solid var(--color-info-border);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.125rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.virtual-session-card__header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* El SVG de cámara hereda el color del texto de información */
+.virtual-session-card__icon {
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.virtual-session-card__title {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-primary);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+}
+
+.virtual-session-card__description {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-normal);
+}
+
+/* Fila con el link y el botón copiar alineados en horizontal.
+   En mobile se apilan verticalmente para evitar overflow del link. */
+.virtual-session-card__link-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.virtual-session-card__link {
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--color-accent);
+  word-break: break-all;
+  text-decoration: underline;
+  flex: 1;
+  min-width: 0;
+  /* Truncar con ellipsis en una línea en pantallas grandes; en mobile se rompe con break-all */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* En mobile el link no trunca — se parte en líneas para ser copiable */
+@media (max-width: 480px) {
+  .virtual-session-card__link {
+    white-space: normal;
+    flex-basis: 100%;
+  }
+}
+
+.virtual-session-card__copy-btn {
+  flex-shrink: 0;
+  padding: 0.375rem 0.875rem;
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  color: var(--color-accent);
+  background: transparent;
+  border: 1.5px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+  min-height: var(--min-touch-target);
+  white-space: nowrap;
+}
+
+.virtual-session-card__copy-btn:hover {
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+}
+
+.virtual-session-card__copy-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Estado vacío: link aún no configurado por el owner */
+.virtual-session-card__pending {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  font-style: italic;
+  line-height: var(--leading-normal);
+}
+
+/* Recurring booking panel CSS ELIMINADO 2026-05-29 (CEO directive) — bloque .recurring-booking-panel__*
+   removido junto con el componente RecurringBookingPanel.jsx. Si V1.1 reintroduce el feature,
+   restaurar este bloque (~180 líneas). Git history: ver commit anterior a 2026-05-29. */

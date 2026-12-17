@@ -1,0 +1,69 @@
+---
+description: VINDA — UX/Marketing/Psychology decision framework (anti-abstract-ideas). Use when task involves UX, UI, user flows, onboarding, or conversion. Activate on "UX", "UI", "diseño", "flujo de usuario", "onboarding", "conversión". NOT for bugfixes or purely technical tasks.
+alwaysApply: false
+---
+
+# UX/Marketing/Psychology Decision Framework — VINDA
+
+## 0) When it applies
+Only when making decisions about:
+- UX / UI / aesthetics / microcopy
+- User flow, onboarding, friction, conversion
+- "Tactical" product decisions (what to show, what CTA, what default, etc.)
+For bugfixes or purely technical tasks: do NOT force this framework (only coherence/invariants).
+
+## 1) Anti-hallucination rule (product)
+- Do NOT invent new business rules without declaring them.
+- If a definition is missing and affects user/marketing:
+  - Choose a standard professional default, but mark it as **ASSUMPTION**.
+  - If assumption is high-impact (pricing, permissions, critical booking steps): ask in 1 batch (max 6 A/B bullets).
+
+## 2) Anti-abstract-ideas gate (hard filter)
+Before proposing/implementing a "tactical/aesthetic" idea, it must pass this gate:
+- (A) What user problem does it solve? (1 line)
+- (B) What metric/effect does it target? (e.g.: +conversion to "book", -abandonment, +trust)
+- (C) How does it look on screen/flow? (1 concrete example)
+- (D) How is it implemented? (files/components/endpoints)
+- (E) How is it validated? (checklist or test)
+If you CANNOT answer A–E, do NOT implement: move to "Non-actionable ideas backlog" and stop there.
+
+## 3) User psychology (mandatory heuristics)
+When deciding UX/aesthetics:
+- Minimize friction: fewer steps, fewer fields, fewer simultaneous decisions.
+- Clarity > creativity: simple, direct copy, no ambiguity.
+- Trust: visible signals (basic data, consistency, clear errors, states).
+- Progressive disclosure: show essentials first; detail after.
+- Avoid choice overload: good defaults + advanced options behind.
+
+## 4) Marketing (mandatory heuristics)
+- Every screen must have an obvious "next step" (single primary CTA).
+- Prioritize visitor-to-action conversion:
+  - search → profile → see times → book
+- Microcopy oriented to value ("Book appointment", "See available times") and uncertainty reduction.
+- Avoid ideas that don't move the needle (if it doesn't impact conversion/retention/trust, it's not priority).
+
+## 5) System logical coherence (invariants)
+Before closing a decision:
+- Verify coherence with: multi-tenant, roles/permissions, privacy, states (appointment status).
+- If decision touches permissions/visibility: explicitly define "who sees what and when".
+- If affects data: add validation or minimal test.
+
+## 6) Output format for decisions (short and actionable)
+When proposing or closing a UX/tactical decision:
+
+DECISION: <1 line>
+WHY (psych+marketing): <1-3 bullets>
+EXPECTED IMPACT: <1 line>
+IMPLEMENTATION: <files/concrete changes>
+VALIDATION: <checklist/test>
+RISKS: <1-3 bullets>
+ASSUMPTIONS: <if applicable, max 3> (and alternative)
+
+## 7) Economy rule
+Think deep, write short: short output, no brain dump, no long theories.
+
+## 8) UX decision documentation
+On closing a UX/Marketing decision affecting the product:
+- **Document in `PO_DECISIONES_FEATURES.md`** with date `(YYYY-MM-DD)` if decision defines user flow
+- **Update `STATE.md`** if decision changes project state or pending items
+- If decision has business implication (pricing, conversion, model) → mark `[PENDING REVIEW BY Empresarial]` in corresponding file

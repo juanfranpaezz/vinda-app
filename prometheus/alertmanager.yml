@@ -1,0 +1,72 @@
+# Alertmanager config (D-18 fix, 2026-04-25)
+# Routes Prometheus alerts to NTFY (CEO phone push notification).
+# NTFY is the same channel used by backend NtfyAlertService — single notification path.
+#
+# CEO action required:
+#   1) Set NTFY_TOPIC env var in VPS .env (same value already used by backend NtfyAlertService).
+#   2) Subscribe NTFY app on phone to that topic.
+# Without NTFY_TOPIC, Alertmanager logs alerts only — graceful fallback.
+#
+# Alert routing:
+#   severity=critical -> ntfy_critical (priority 5, vibration)
+#   severity=warning  -> ntfy_warning  (priority 3)
+#   default           -> ntfy_default  (priority 3)
+
+global:
+  resolve_timeout: 5m
+
+route:
+  group_by: ['alertname', 'severity']
+  group_wait: 10s
+  group_interval: 5m
+  repeat_interval: 4h
+  receiver: ntfy_default
+  routes:
+    - matchers:
+        - severity = critical
+      receiver: ntfy_critical
+      group_wait: 5s     # critical: notify fast
+      repeat_interval: 1h
+    - matchers:
+        - severity = warning
+      receiver: ntfy_warning
+      repeat_interval: 4h
+
+receivers:
+
+  # Default receiver — for alerts without explicit severity (rare).
+  - name: ntfy_default
+    webhook_configs:
+      # NTFY accepts plain JSON POST. URL contains topic; if NTFY_TOPIC empty,
+      # alertmanager send fails silently (visible in alertmanager logs).
+      # CEO action: set NTFY_TOPIC in .env (same as backend NtfyAlertService).
+      - url: 'https://ntfy.sh/${NTFY_TOPIC}'
+        send_resolved: true
+        http_config:
+          # NTFY public service — no auth needed for public topics.
+          # If NTFY_TOPIC is sufficiently random (e.g. vinda-alerts-abc123xyz), it's effectively private.
+          follow_redirects: true
+
+  # Warning receiver — non-blocking issues (slow responses, GC pause, partial failures).
+  - name: ntfy_warning
+    webhook_configs:
+      - url: 'https://ntfy.sh/${NTFY_TOPIC}'
+        send_resolved: true
+        http_config:
+          follow_redirects: true
+
+  # Critical receiver — backend down, high error rate. Fast notification, repeat hourly.
+  - name: ntfy_critical
+    webhook_configs:
+      - url: 'https://ntfy.sh/${NTFY_TOPIC}'
+        send_resolved: true
+        http_config:
+          follow_redirects: true
+
+# Inhibition rules — suppress duplicate noise (e.g. if backend is down, don't also fire SlowResponses).
+inhibit_rules:
+  - source_matchers:
+      - alertname = BackendDown
+    target_matchers:
+      - severity = warning
+    equal: ['job']

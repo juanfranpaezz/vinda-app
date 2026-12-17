@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vinda — Crear cuenta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="../../anexos/tokens.css">
+
+<style>
+/* [R-46] Fiel a .auth-screen y .auth-card de p1 diseño.html líneas 6984-7366
+   (v33 · Pantalla pública /register para clientes finales — consumer-only) */
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: var(--space-8) var(--space-4) var(--space-8);
+  background: var(--color-bg);
+  background-image: var(--bg-illum);
+}
+
+/* ── Logo orbital estático (preset CEO) ── */
+.vinda-orbit {
+  --logo-color: var(--color-text, #e8edf3);
+  --logo-glow-color: rgba(14, 165, 233, 0.45);
+  --logo-glow-radius: 12px;
+  display: inline-block;
+  color: var(--logo-color);
+  filter: drop-shadow(0 0 var(--logo-glow-radius) var(--logo-glow-color));
+  vertical-align: middle;
+}
+.vinda-orbit svg { width: 100%; height: 100%; display: block; }
+.vinda-orbit--static { animation: none; }
+
+/* Contenedor auth screen — fiel a .auth-screen */
+.auth-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 32px 16px 24px;
+}
+
+/* Card auth — fiel a .auth-card (max-width 480, bg-elevated, border 0.5px, padding 40/36/32) */
+.auth-card {
+  width: 100%;
+  max-width: 480px;
+  background: var(--color-bg-elevated);
+  border: 0.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 40px 36px 32px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* Header con logo + brand + título + tagline */
+.auth-card-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+/* [R-46] Logo 44px: en p1 diseño.html la .auth-logo del register es 44px (no 56px del login).
+   Mantenemos 44px para fidelidad al original — diferencia intencionada por versión de pantalla */
+.auth-logo-wrap {
+  width: 44px;
+  height: 44px;
+  color: var(--color-text, #e8edf3);
+  display: block;
+  filter: drop-shadow(0 0 10px rgba(14, 165, 233, 0.45));
+}
+.auth-logo-wrap svg { width: 100%; height: 100%; }
+
+.auth-brand {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+.auth-title {
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--color-text);
+  letter-spacing: -0.02em;
+  margin: 4px 0 0;
+}
+.auth-tagline {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  text-align: center;
+  margin: 2px 0 0;
+  max-width: 340px;
+  line-height: 1.5;
+}
+
+/* ── Formulario ── */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.auth-field { display: flex; flex-direction: column; gap: 6px; }
+
+.auth-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.auth-required { color: var(--color-danger); font-weight: 600; letter-spacing: 0; }
+.auth-optional {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--color-text-dim);
+  margin-left: 4px;
+  opacity: 0.7;
+}
+
+/* Input wrapper */
+.auth-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  background: var(--color-bg-input);
+  border: 0.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+  overflow: hidden;
+}
+.auth-input-wrap:hover { border-color: var(--color-border-strong); }
+.auth-input-wrap:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+  background: var(--color-bg-elevated);
+}
+
+.auth-input {
+  flex: 1;
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 12px 14px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--color-text);
+  letter-spacing: -0.005em;
+}
+.auth-input::placeholder { color: var(--color-text-dim); opacity: 0.7; }
+
+/* Prefix editable (código de país) */
+.auth-input-prefix {
+  flex-shrink: 0;
+  width: 56px;
+  background: rgba(255, 255, 255, 0.03);
+  border: none;
+  border-right: 0.5px solid var(--color-border);
+  padding: 0 8px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.auth-input-prefix:hover { color: var(--color-text); }
+.auth-input-prefix:focus { background: var(--color-accent-soft); color: var(--color-text); }
+
+/* Toggle ojo contraseña */
+.auth-input-eye {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  background: transparent;
+  border: none;
+  border-left: 0.5px solid var(--color-border);
+  color: var(--color-text-dim);
+  cursor: pointer;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+.auth-input-eye:hover { color: var(--color-text); background: var(--color-bg-hover); }
+.auth-input-eye:focus-visible { outline: none; background: var(--color-accent-soft); color: var(--color-accent); }
+.auth-input-eye svg { width: 16px; height: 16px; }
+.auth-input-eye .eye-hide { display: none; }
+.auth-input-eye[aria-pressed="true"] .eye-show { display: none; }
+.auth-input-eye[aria-pressed="true"] .eye-hide { display: block; }
+
+/* Hint text */
+.auth-hint {
+  font-size: 11px;
+  color: var(--color-text-dim);
+  letter-spacing: 0.01em;
+  padding-left: 2px;
+}
+
+/* Medidor de fuerza contraseña — 4 barras */
+/* [R-46] auth-strength con data-level: 1=rojo(débil), 2=warning(media), 3=sky(fuerte), 4=success(muy fuerte) */
+.auth-strength {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 4px;
+}
+.auth-strength-bars {
+  display: flex;
+  gap: 3px;
+  flex: 1;
+}
+.auth-strength-bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--color-border);
+  transition: background var(--transition);
+}
+.auth-strength[data-level="1"] .auth-strength-bar:nth-child(-n+1) { background: var(--color-danger); }
+.auth-strength[data-level="2"] .auth-strength-bar:nth-child(-n+2) { background: var(--color-warning); }
+.auth-strength[data-level="3"] .auth-strength-bar:nth-child(-n+3) { background: var(--color-accent); }
+.auth-strength[data-level="4"] .auth-strength-bar { background: var(--color-success); }
+.auth-strength-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+  min-width: 60px;
+  text-align: right;
+}
+
+/* Términos checkbox — inline con texto legal */
+.auth-terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+  padding: 4px 2px;
+}
+.auth-terms a {
+  color: var(--color-accent);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--transition-fast);
+}
+.auth-terms a:hover { border-bottom-color: var(--color-accent); }
+
+/* Checkbox accesible */
+.auth-check-wrap {
+  flex-shrink: 0;
+  margin-top: 2px;
+  width: 16px;
+  height: 16px;
+  position: relative;
+}
+.auth-check-wrap input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+/* Botón submit — fiel a .auth-submit de p1 diseño.html */
+/* [R-46] gradiente sky→navy idéntico al .btn-primary-block del login — consistencia */
+.auth-submit {
+  width: 100%;
+  height: 48px;
+  margin-top: 4px;
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 1px 2px rgba(15, 58, 90, 0.10);
+  transition: all var(--transition);
+}
+.auth-submit:hover {
+  background: linear-gradient(135deg, #38bdf8 0%, #1e4a72 100%);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 6px 16px rgba(14, 165, 233, 0.30),
+    0 2px 4px rgba(15, 58, 90, 0.12);
+}
+.auth-submit:active {
+  transform: translateY(0);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 1px 2px rgba(15, 58, 90, 0.10);
+}
+.auth-submit:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+
+/* Estados loading del submit */
+.auth-submit .btn-loader { display: none; }
+.auth-submit.is-loading .btn-text { display: none; }
+.auth-submit.is-loading .btn-loader { display: inline-flex; align-items: center; gap: 8px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.auth-submit.is-loading .spin-icon { animation: spin 0.8s linear infinite; }
+
+/* Divider */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 0 18px;
+  color: var(--color-text-dim);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.auth-divider::before,
+.auth-divider::after { content: ''; flex: 1; height: 0.5px; background: var(--color-border); }
+
+/* Botón social (Google) */
+.auth-social-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: var(--row-lg);
+  background: rgba(255, 255, 255, 0.04);
+  border: 0.5px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.auth-social-btn:hover { background: rgba(255, 255, 255, 0.07); border-color: var(--color-border-hover); }
+.auth-social-btn:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+
+/* Link row (¿ya tenés cuenta?) */
+.auth-link-row {
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-text-muted);
+  margin-top: 18px;
+}
+.auth-link-row a {
+  color: var(--color-accent);
+  text-decoration: none;
+  font-weight: 600;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+  margin-left: 4px;
+}
+.auth-link-row a:hover { color: var(--color-accent-hover); border-bottom-color: currentColor; }
+
+/* Fine print legal */
+.auth-fine {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--color-text-dim);
+  text-align: center;
+  max-width: 480px;
+  letter-spacing: 0.01em;
+  padding: 0 16px;
+}
+.auth-fine a {
+  color: var(--color-text-muted);
+  text-decoration: none;
+  border-bottom: 1px solid var(--color-border-strong);
+  transition: color var(--transition-fast);
+}
+.auth-fine a:hover { color: var(--color-text); }
+
+/* Nota de negocio — decisión CEO 2026-05-06: registro = consumer único */
+/* [R-46] El registro es consumer-only. Owner se crea post-login en el panel.
+   Este footer-note comunica esa decisión sin toggle visual */
+.business-note {
+  font-size: 12px;
+  color: var(--color-text-dim);
+  text-align: center;
+  margin-top: 16px;
+  line-height: 1.4;
+}
+.business-note a {
+  color: var(--color-text-muted);
+  text-decoration: none;
+  border-bottom: 1px solid var(--color-border-strong);
+  font-weight: 500;
+  transition: color var(--transition-fast);
+}
+.business-note a:hover { color: var(--color-text); }
+
+/* ── Banner alert global (error email-exists, password-weak, network) ── */
+/* [R-46] auth-alert: banner rojo arriba del form para errores no-de-campo
+   (ej: 409 "ya existe una cuenta con ese email", 500 "no pudimos contactar
+   el servidor"). Patrón clonado de auth.css y aplicado consistentemente
+   con login.html (.login-alert). */
+.auth-alert {
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 12.5px;
+  font-weight: 500;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid;
+  animation: alert-slide-down 220ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.auth-alert.is-visible { display: flex; }
+.auth-alert--error {
+  background: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
+}
+.auth-alert--success {
+  background: var(--color-success-bg);
+  border-color: var(--color-success-border);
+  color: var(--color-success);
+}
+.auth-alert svg { width: 15px; height: 15px; flex-shrink: 0; }
+@keyframes alert-slide-down {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Variante invitationToken: email lockeado + banner verde ─────────── */
+/* [R-46] Cuando llega ?invitationToken=UUID, el flow saltea verify-email
+   (el email ya fue validado por el dueño que envió la invitación). El
+   ícono candado + el readonly visual comunican que el email viene fijado
+   desde el link de invitación — el usuario no debe cambiarlo. */
+.auth-invitation-banner {
+  display: none;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success-border);
+  border-radius: var(--radius-md);
+  color: var(--color-success);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+body.has-invitation .auth-invitation-banner { display: flex; }
+.auth-invitation-banner svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; }
+.auth-invitation-banner strong { color: var(--color-text); font-weight: 600; }
+
+/* Input lockeado por invitación */
+body.has-invitation .auth-input-wrap.is-locked {
+  background: rgba(45, 212, 191, 0.04);
+  border-color: var(--color-success-border);
+  pointer-events: none;
+}
+body.has-invitation .auth-input-wrap.is-locked .auth-input {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+/* Ícono candado al final del input lockeado */
+.auth-input-lock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  background: transparent;
+  border-left: 0.5px solid var(--color-success-border);
+  color: var(--color-success);
+  pointer-events: none;
+}
+.auth-input-lock svg { width: 15px; height: 15px; }
+
+/* Responsive 375px */
+@media (max-width: 540px) {
+  .auth-card { padding: 28px 22px 24px; }
+  .auth-title { font-size: 22px; }
+  .auth-screen { padding: 16px 0 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="auth-screen">
+  <div class="auth-card">
+    <header class="auth-card-header">
+      <!-- Logo orbital estático preset CEO -->
+      <!-- [R-46] clipFrontRegister — id único para esta página -->
+      <span class="auth-logo-wrap vinda-orbit vinda-orbit--static" aria-label="Vinda">
+        <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+          <defs>
+            <clipPath id="clipFrontRegister">
+              <rect x="-1000" y="430" width="3000" height="2000"/>
+            </clipPath>
+          </defs>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="var(--color-bg-elevated, #0c1a2d)" stroke-width="62"
+            stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg-elevated, #0c1a2d)" stroke-width="62" stroke-linecap="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg-elevated, #0c1a2d)" stroke-width="62"
+            stroke-linecap="round" clip-path="url(#clipFrontRegister)"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" clip-path="url(#clipFrontRegister)"/>
+        </svg>
+      </span>
+      <span class="auth-brand">vinda</span>
+      <h1 class="auth-title">Crear cuenta</h1>
+      <p class="auth-tagline">Reservá turnos con tus profesionales favoritos.</p>
+    </header>
+
+    <!-- [R-46] Banner visible SOLO cuando URL tiene ?invitationToken=<UUID>.
+         Comunica al invitado que el email ya está confirmado por el dueño
+         y va a entrar directo sin pasar por verificación de código. -->
+    <div class="auth-invitation-banner" role="status" aria-live="polite">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+      <div>
+        <strong>Tu email ya está confirmado por la invitación.</strong>
+        Vas a entrar directo después de crear la cuenta — saltamos el paso de verificación.
+      </div>
+    </div>
+
+    <!-- [R-46] Alert banner global oculto por default. Demos del state:
+         agregar class "is-visible" + modifier (--error/--success) para verlo. -->
+    <div class="auth-alert auth-alert--error" id="register-alert" role="alert" aria-live="polite">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span>Ya existe una cuenta con ese email. ¿Quisiste <a href="login.html" style="color:inherit;text-decoration:underline;">iniciar sesión</a>?</span>
+    </div>
+
+    <form class="auth-form" id="auth-register-form" novalidate>
+
+      <div class="auth-field">
+        <label class="auth-label" for="ar-name">
+          Nombre completo <span class="auth-required" aria-hidden="true">*</span>
+        </label>
+        <div class="auth-input-wrap">
+          <input id="ar-name" type="text" class="auth-input"
+            placeholder="Ej: María González" autocomplete="name" required
+            aria-required="true">
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <label class="auth-label" for="ar-email">
+          Email <span class="auth-required" aria-hidden="true">*</span>
+        </label>
+        <!-- [R-46] auth-input-wrap recibe class .is-locked vía JS cuando hay
+             invitationToken: el input pasa a readonly + aparece candado +
+             border verde. El JS prefilla con el email enviado en el query. -->
+        <div class="auth-input-wrap" id="ar-email-wrap">
+          <input id="ar-email" type="email" class="auth-input"
+            placeholder="tu@email.com" autocomplete="email" required
+            aria-required="true">
+          <span class="auth-input-lock" aria-hidden="true" id="ar-email-lock" style="display:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </span>
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <label class="auth-label" for="ar-pwd">
+          Contraseña <span class="auth-required" aria-hidden="true">*</span>
+        </label>
+        <div class="auth-input-wrap">
+          <input id="ar-pwd" type="password" class="auth-input"
+            placeholder="Mínimo 8 caracteres" autocomplete="new-password"
+            required minlength="8" aria-required="true"
+            aria-describedby="ar-strength-label">
+          <button type="button" class="auth-input-eye"
+            aria-label="Mostrar contraseña" aria-pressed="false" aria-controls="ar-pwd"
+            onclick="const i=document.getElementById('ar-pwd');const p=this.getAttribute('aria-pressed')==='true';i.type=p?'password':'text';this.setAttribute('aria-pressed',String(!p));">
+            <svg class="eye-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+          </button>
+        </div>
+        <!-- Medidor de fuerza — data-level demo en 2 (Media) -->
+        <div class="auth-strength" data-level="2" aria-hidden="true">
+          <div class="auth-strength-bars">
+            <div class="auth-strength-bar"></div>
+            <div class="auth-strength-bar"></div>
+            <div class="auth-strength-bar"></div>
+            <div class="auth-strength-bar"></div>
+          </div>
+          <span id="ar-strength-label" class="auth-strength-label">Media</span>
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <label class="auth-label" for="ar-pwd2">
+          Confirmar contraseña <span class="auth-required" aria-hidden="true">*</span>
+        </label>
+        <div class="auth-input-wrap">
+          <input id="ar-pwd2" type="password" class="auth-input"
+            placeholder="Repetí la contraseña" autocomplete="new-password" required
+            aria-required="true">
+          <button type="button" class="auth-input-eye"
+            aria-label="Mostrar confirmación" aria-pressed="false" aria-controls="ar-pwd2"
+            onclick="const i=document.getElementById('ar-pwd2');const p=this.getAttribute('aria-pressed')==='true';i.type=p?'password':'text';this.setAttribute('aria-pressed',String(!p));">
+            <svg class="eye-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <label class="auth-label" for="ar-phone">
+          Teléfono <span class="auth-optional">opcional</span>
+        </label>
+        <div class="auth-input-wrap">
+          <input class="auth-input-prefix" type="text" value="+54" maxlength="4"
+            pattern="\+[0-9]{1,3}" aria-label="Código de país" inputmode="numeric">
+          <input id="ar-phone" type="tel" class="auth-input"
+            placeholder="11 1234-5678" autocomplete="tel-national">
+        </div>
+        <div class="auth-hint">Solo lo usamos para recordarte tus turnos. Nunca recibirás publicidad.</div>
+      </div>
+
+      <label class="auth-terms">
+        <span class="auth-check-wrap">
+          <input type="checkbox" id="ar-terms" required aria-required="true">
+        </span>
+        <span>Acepto los <a href="#">términos y condiciones</a> y la <a href="#">política de privacidad</a>.</span>
+      </label>
+
+      <button type="submit" class="auth-submit" id="ar-submit">
+        <span class="btn-text">
+          Crear cuenta
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="16" height="16"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </span>
+        <span class="btn-loader" aria-hidden="true">
+          <svg class="spin-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          Creando tu cuenta…
+        </span>
+      </button>
+
+    </form>
+
+    <div class="auth-divider"><span>o</span></div>
+
+    <button type="button" class="auth-social-btn" aria-label="Continuar con Google">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Continuar con Google
+    </button>
+
+    <div class="auth-link-row">
+      ¿Ya tenés cuenta? <a href="login.html">Iniciá sesión</a>
+    </div>
+
+    <!-- Nota: registro consumer-only — decisión CEO 2026-05-06 -->
+    <div class="business-note">
+      ¿Tenés un negocio? <a href="login.html">Iniciá sesión</a> y crealo desde el panel.
+    </div>
+
+  </div>
+
+  <p class="auth-fine">
+    Al crear tu cuenta aceptás nuestros <a href="#">términos</a> y <a href="#">privacidad</a>. Vinda nunca compartirá tu email ni teléfono con los negocios sin tu consentimiento.
+  </p>
+</div>
+
+<script>
+if (typeof lucide !== 'undefined') lucide.createIcons();
+
+// [R-46] Variante invitación: si la URL trae ?invitationToken=<UUID> + email,
+// lockeamos el campo email + activamos banner verde. El UUID es single-use
+// (validado server-side) — acá solo aplicamos el estado visual.
+// Probá la variante abriendo: register.html?invitationToken=abc-123&email=laura@ejemplo.com
+(function applyInvitationVariant() {
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get('invitationToken');
+  if (!token) return;
+
+  document.body.classList.add('has-invitation');
+
+  const emailInput = document.getElementById('ar-email');
+  const emailWrap = document.getElementById('ar-email-wrap');
+  const emailLock = document.getElementById('ar-email-lock');
+  const prefillEmail = params.get('email');
+
+  if (emailInput && emailWrap && emailLock) {
+    if (prefillEmail) emailInput.value = prefillEmail;
+    emailInput.setAttribute('readonly', 'true');
+    emailInput.setAttribute('aria-readonly', 'true');
+    emailWrap.classList.add('is-locked');
+    emailLock.style.display = 'inline-flex';
+  }
+
+  // El submit en variante invitación NO va a verify-email — va directo al panel
+  const submitBtn = document.getElementById('ar-submit');
+  if (submitBtn) {
+    const btnText = submitBtn.querySelector('.btn-text');
+    if (btnText) btnText.firstChild.textContent = 'Crear cuenta y entrar ';
+  }
+})();
+
+const form = document.getElementById('auth-register-form');
+if (form) {
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('ar-submit');
+    btn.classList.add('is-loading');
+    btn.setAttribute('disabled', '');
+    setTimeout(() => {
+      btn.classList.remove('is-loading');
+      btn.removeAttribute('disabled');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>

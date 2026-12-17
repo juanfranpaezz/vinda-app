@@ -1,0 +1,23 @@
+============================================================
+DAILY SUMMARY -- 2026-04-03 18:13
+============================================================
+
+  Regime:       RISK_ON
+  Equity:       $  100,000.00
+  Cash:         $  100,000.00
+  Drawdown:            0.0%
+  Peak equity:  $  100,000.00
+  Positions:    0
+
+  Actions this cycle:
+    Opened:     0
+    Closed:     0  (stops: 0)
+
+  Watch list (near breakout):
+    USO          @    137.92  Score 6/7 near breakout (137.92 vs 129.83)
+    DBA          @     27.16  Score 5/7 near breakout (27.16 vs 27.32)
+
+  >> ALL FLAT -- waiting for signals
+
+============================================================
+

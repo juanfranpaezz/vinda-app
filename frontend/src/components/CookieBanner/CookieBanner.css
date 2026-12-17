@@ -1,0 +1,344 @@
+/* CookieBanner.css — Cookie consent bottom-sheet (Ley 25.326 / OR-06 AAIP compliance) */
+
+/* Entry/exit animation — respects prefers-reduced-motion per WCAG 2.1 */
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+/* ── Overlay backdrop ── */
+.cookie-banner-overlay {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 9999; /* Above all content, modals sit at 1000-9998 */
+  display: flex;
+  justify-content: center;
+  pointer-events: none; /* Let clicks through the transparent area above banner */
+}
+
+/* ── Main banner container ── */
+.cookie-banner {
+  pointer-events: all;
+  width: 100%;
+  max-width: 860px;
+  background: var(--bg-card, #1e1e2e);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  border-bottom: none;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.4);
+  padding: 24px 24px 20px;
+  animation: slideUp 0.35s ease-out forwards;
+}
+
+.cookie-banner.closing {
+  animation: slideDown 0.25s ease-in forwards;
+}
+
+/* Reduced motion: no slide animation, just fade */
+@media (prefers-reduced-motion: reduce) {
+  .cookie-banner,
+  .cookie-banner.closing {
+    animation: none;
+    transition: opacity 0.15s ease;
+  }
+}
+
+/* ── Header row ── */
+.cookie-banner__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.cookie-banner__title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary, #e2e8f0);
+  margin: 0;
+}
+
+.cookie-banner__close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-secondary, #94a3b8);
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 4px;
+  border-radius: 4px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+  flex-shrink: 0;
+}
+
+.cookie-banner__close:hover,
+.cookie-banner__close:focus-visible {
+  color: var(--text-primary, #e2e8f0);
+  background-color: rgba(255, 255, 255, 0.08);
+  outline: 2px solid var(--accent-primary, #6366f1);
+  outline-offset: 2px;
+}
+
+/* ── Description text ── */
+.cookie-banner__description {
+  font-size: 0.875rem;
+  color: var(--text-secondary, #94a3b8);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.cookie-banner__description a {
+  color: var(--accent-primary, #6366f1);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.cookie-banner__description a:hover,
+.cookie-banner__description a:focus-visible {
+  color: var(--accent-hover, #818cf8);
+  outline: 2px solid var(--accent-primary, #6366f1);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ── Categories list (shown in "Personalizar" mode) ── */
+.cookie-banner__categories {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+  border-top: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  padding-top: 16px;
+}
+
+/* ── Single category row ── */
+.cookie-category {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cookie-category__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cookie-category__name {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary, #e2e8f0);
+  margin-bottom: 2px;
+}
+
+.cookie-category__desc {
+  font-size: 0.8125rem;
+  color: var(--text-secondary, #94a3b8);
+  line-height: 1.4;
+}
+
+.cookie-category__badge {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-secondary, #94a3b8);
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.06));
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+/* ── Toggle switch ── */
+.cookie-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.cookie-toggle input[type="checkbox"] {
+  /* Visually hidden but accessible to screen readers */
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.cookie-toggle input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+}
+
+.cookie-toggle__track {
+  width: 44px;
+  height: 24px;
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.1));
+  border-radius: 12px;
+  position: relative;
+  transition: background-color 0.2s ease;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.15));
+}
+
+.cookie-toggle input:checked ~ .cookie-toggle__track {
+  background: var(--accent-primary, #6366f1);
+  border-color: var(--accent-primary, #6366f1);
+}
+
+.cookie-toggle input:disabled ~ .cookie-toggle__track {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cookie-toggle__track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.cookie-toggle input:checked ~ .cookie-toggle__track::after {
+  transform: translateX(20px);
+}
+
+/* Focus ring on keyboard nav — shows on the track when input has focus */
+.cookie-toggle input:focus-visible ~ .cookie-toggle__track {
+  outline: 2px solid var(--accent-primary, #6366f1);
+  outline-offset: 2px;
+}
+
+/* ── Action buttons row ── */
+.cookie-banner__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Primary: accept all */
+.cookie-btn {
+  height: 40px;
+  min-width: 44px; /* Accessibility: min 44px touch target */
+  padding: 0 20px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: background-color 0.15s ease, opacity 0.15s ease, outline 0.1s ease;
+  white-space: nowrap;
+}
+
+.cookie-btn:focus-visible {
+  outline: 2px solid var(--accent-primary, #6366f1);
+  outline-offset: 2px;
+}
+
+.cookie-btn--primary {
+  background: var(--accent-primary, #6366f1);
+  color: #fff;
+}
+
+.cookie-btn--primary:hover {
+  background: var(--accent-hover, #4f46e5);
+}
+
+.cookie-btn--secondary {
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.08));
+  color: var(--text-primary, #e2e8f0);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
+}
+
+.cookie-btn--secondary:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.cookie-btn--ghost {
+  background: transparent;
+  color: var(--text-secondary, #94a3b8);
+  border: none;
+  padding: 0 12px;
+  font-size: 0.8125rem;
+}
+
+.cookie-btn--ghost:hover {
+  color: var(--text-primary, #e2e8f0);
+  text-decoration: underline;
+}
+
+/* Save custom preferences button */
+.cookie-btn--save {
+  background: var(--accent-primary, #6366f1);
+  color: #fff;
+  margin-left: auto;
+}
+
+.cookie-btn--save:hover {
+  background: var(--accent-hover, #4f46e5);
+}
+
+/* FIX-F6: storage unavailable warning — shown only in strict incognito / content-blocked contexts */
+.cookie-banner__storage-warning {
+  font-size: 0.75rem;
+  color: var(--color-warning, #b45309);
+  background: var(--color-warning-bg, rgba(251, 191, 36, 0.1));
+  border: 1px solid var(--color-warning-border, rgba(251, 191, 36, 0.3));
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+}
+
+/* ── Responsive adjustments ── */
+@media (max-width: 600px) {
+  .cookie-banner {
+    padding: 20px 16px 16px;
+  }
+
+  .cookie-banner__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cookie-btn {
+    width: 100%;
+    justify-content: center;
+    display: flex;
+    align-items: center;
+  }
+
+  .cookie-btn--ghost {
+    width: auto;
+    align-self: center;
+  }
+
+  .cookie-btn--save {
+    margin-left: 0;
+  }
+}

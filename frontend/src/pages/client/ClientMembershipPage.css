@@ -1,0 +1,157 @@
+.client-membership-page {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+}
+
+.client-membership-page .page-header {
+  margin-bottom: 1.5rem;
+}
+
+.client-membership-page .page-header h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text-primary, var(--color-surface));
+  margin: 0 0 0.25rem;
+}
+
+.client-membership-page .subtitle {
+  color: var(--text-secondary, var(--color-text-secondary));
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+.page-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
+/* Empty state */
+.cm-empty-card {
+  text-align: center;
+  padding: 2rem 1rem;
+}
+
+.cm-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cm-empty-icon {
+  font-size: 2.5rem;
+}
+
+.cm-empty p {
+  margin: 0;
+  color: var(--text-secondary, var(--color-text-secondary));
+}
+
+.cm-empty-hint {
+  font-size: 0.85rem;
+}
+
+/* List */
+.cm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Card */
+.cm-card {
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  transition: box-shadow 0.15s ease;
+}
+
+.cm-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.cm-card-header {
+  margin-bottom: 0.5rem;
+}
+
+.cm-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.2rem;
+}
+
+.cm-card-title h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary, var(--color-surface));
+  margin: 0;
+}
+
+.cm-company-name {
+  font-size: 0.85rem;
+  color: var(--text-secondary, var(--color-text-secondary));
+  margin: 0;
+}
+
+.cm-plan-desc {
+  font-size: 0.9rem;
+  color: var(--text-secondary, var(--color-text-secondary));
+  margin: 0.5rem 0;
+}
+
+.cm-dates {
+  display: flex;
+  gap: 1.5rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary, var(--color-text-secondary));
+  margin-top: 0.75rem;
+}
+
+.cm-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-light, var(--color-surface-raised));
+}
+
+.cm-qr-hint {
+  font-size: 0.85rem;
+  color: var(--primary, var(--color-primary));
+  font-weight: 500;
+}
+
+.cm-arrow {
+  font-size: 1.2rem;
+  color: var(--text-secondary, var(--color-text-disabled));
+}
+
+/* Status badges */
+.cm-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cm-badge.active {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.cm-badge.suspended {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.cm-badge.expired {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}

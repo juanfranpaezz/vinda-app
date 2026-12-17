@@ -1,0 +1,296 @@
+/* OwnerClientDetailPage.css — Design tokens, dark-mode ready */
+
+.ocdp-root {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-12);
+}
+
+/* ── Back button ── */
+.ocdp-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-5);
+  padding: 0;
+}
+
+/* ── Client header card ── */
+.ocdp-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.ocdp-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-info-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.3rem;
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.ocdp-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ocdp-name-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.ocdp-name {
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+  margin: 0;
+  color: var(--color-text);
+}
+
+.ocdp-badge--blocked {
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  background: var(--color-error-bg);
+  color: var(--color-error);
+  border-radius: var(--radius-sm);
+  padding: 0.2rem var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.ocdp-badge--visited {
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  background: var(--color-surface-raised);
+  color: var(--color-text-tertiary);
+  border-radius: var(--radius-sm);
+  padding: 0.2rem var(--space-2);
+}
+
+.ocdp-contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.ocdp-contact-item {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.ocdp-visited-note {
+  font-size: 0.8rem;
+  color: var(--color-text-tertiary);
+  margin: var(--space-2) 0 0;
+  font-style: italic;
+}
+
+/* ── Stats cards ── */
+.ocdp-stats {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-6);
+}
+
+.ocdp-stat-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.625rem;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 100px;
+  flex: 1;
+}
+
+.ocdp-stat-value {
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.ocdp-stat-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  text-align: center;
+}
+
+/* ── Section headings ── */
+.ocdp-section-title-icon {
+  color: var(--color-accent);
+}
+
+.ocdp-section-title {
+  font-size: var(--text-base);
+  font-weight: var(--font-bold);
+  margin: 0 0 var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text);
+}
+
+.ocdp-section-count {
+  font-weight: var(--font-normal);
+  font-size: 0.85rem;
+  color: var(--color-text-tertiary);
+}
+
+/* ── Membership / credit rows ── */
+.ocdp-item-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ocdp-membership-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem var(--space-3);
+  background: var(--color-success-bg);
+  border-radius: var(--radius-sm);
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.ocdp-membership-name {
+  font-weight: var(--font-semibold);
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.ocdp-membership-dates {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.ocdp-credit-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem var(--space-3);
+  background: var(--color-info-bg);
+  border-radius: var(--radius-sm);
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.ocdp-credit-name {
+  font-weight: var(--font-semibold);
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.ocdp-credit-expiry {
+  font-size: 0.8rem;
+  color: var(--color-text-tertiary);
+}
+
+.ocdp-credit-count {
+  text-align: right;
+}
+
+.ocdp-credit-count-value {
+  font-size: 0.9rem;
+  font-weight: var(--font-bold);
+  color: var(--color-text);
+}
+
+.ocdp-credit-count-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+/* ── Appointment table ── */
+.ocdp-table-empty {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+  text-align: center;
+  padding: var(--space-4) 0;
+}
+
+.ocdp-table-wrapper {
+  overflow-x: auto;
+}
+
+.ocdp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.ocdp-thead-row {
+  border-bottom: 2px solid var(--color-border);
+}
+
+.ocdp-th {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.ocdp-tr {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ocdp-tr--alt {
+  background: var(--color-surface-raised);
+}
+
+.ocdp-td {
+  padding: 0.6rem var(--space-3);
+  color: var(--color-text);
+}
+
+.ocdp-td--nowrap {
+  padding: 0.6rem var(--space-3);
+  white-space: nowrap;
+  color: var(--color-text);
+}
+
+.ocdp-status-badge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+}
+
+/* Inline-style replacements */
+.ocdp-card {
+  margin-bottom: 1.25rem;
+  padding: 1.25rem;
+}
+
+.ocdp-card--no-mb {
+  padding: 1.25rem;
+}
+
+.ocdp-contact-item--muted {
+  color: var(--color-text-muted, var(--color-text-secondary));
+}

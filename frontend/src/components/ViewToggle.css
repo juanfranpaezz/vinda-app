@@ -1,0 +1,10 @@
+/* ViewToggle — inline-style replacements */
+
+.vt-wrapper {
+  position: relative;
+}
+
+.vt-arrow {
+  margin-left: 0.5rem;
+  font-size: 0.75rem;
+}

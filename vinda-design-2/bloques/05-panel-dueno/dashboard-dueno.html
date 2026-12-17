@@ -1,0 +1,993 @@
+<!--
+  BLOQUE 5 panel-dueno · vinda-design-2 · 2026-05-17
+  dashboard-dueno.html — pantalla raíz del modo dueño.
+  Composición: chasis Bloque 2 (navbar+topbar+sidebar dueño con role-switcher)
+  + 4 stat pills + mini-calendario hoy + próximos turnos + acciones rápidas
+  + avisos del equipo.
+  Guion ficticio: Juan Páez · Salón VINDA · 2 sucursales.
+  Reglas: castellano puro · sin datos legales inventados · stats con caption
+  "datos de ejemplo" · logo orbital preset CEO.
+-->
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Bloque 05 · Panel · Dashboard del dueño</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+
+  <style>
+    /* ══════════════════════════════════════════════════════════════
+       DASHBOARD-DUENO.HTML — root del modo dueño
+       Chasis idéntico al Bloque 2 chasis-completo.html. Solo cambia
+       el contenido del .app-main.
+       ══════════════════════════════════════════════════════════════ */
+
+    /* Body base + iluminación del chasis */
+    body {
+      margin: 0; background: var(--color-bg); color: var(--color-text);
+      font-family: var(--font-sans);
+      font-feature-settings: 'cv11', 'ss03', 'ss01';
+      height: 100vh; overflow: hidden; position: relative;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background: var(--bg-illum); pointer-events: none; z-index: 0;
+    }
+    body::after {
+      content: ''; position: fixed; inset: 0;
+      background: radial-gradient(ellipse 100% 70% at 50% 50%, transparent 50%, rgba(0,0,0,0.35) 100%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .app-root { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100vh; }
+
+    /* ══ NAVBAR 64px (idéntico al Bloque 2) ══ */
+    .vinda-navbar {
+      height: 64px; flex-shrink: 0; background: var(--grad-topbar);
+      backdrop-filter: blur(24px) saturate(140%);
+      -webkit-backdrop-filter: blur(24px) saturate(140%);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--inner-highlight);
+      display: flex; align-items: center; padding: 0 16px; gap: 10px;
+      position: sticky; top: 0; z-index: var(--z-sticky);
+    }
+    .navbar-brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; text-decoration: none; }
+    .navbar-logo-svg {
+      width: 40px; height: 40px; color: var(--color-text);
+      filter: drop-shadow(0 0 10px rgba(14,165,233,0.5)); display: block; flex-shrink: 0;
+    }
+    .navbar-logo-svg svg { width: 100%; height: 100%; }
+    .navbar-wordmark {
+      font-size: 17px; font-weight: var(--weight-bold);
+      letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text);
+    }
+    .navbar-spacer { flex: 1; }
+    .btn-nuevo-turno {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 0 16px; height: 36px;
+      background: var(--grad-accent); color: white;
+      font-family: inherit; font-size: var(--text-base); font-weight: var(--weight-semibold);
+      border: 0; border-radius: var(--radius-md); cursor: pointer; flex-shrink: 0;
+      text-shadow: 0 1px 0 rgba(0,0,0,0.15);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(14,165,233,0.35), 0 0 0 1px rgba(14,165,233,0.5);
+      transition: all var(--transition-fast); white-space: nowrap;
+    }
+    .btn-nuevo-turno [data-lucide] { width: 15px; height: 15px; }
+    .btn-nuevo-turno:hover { transform: translateY(-1px); }
+    .navbar-sep { width: 1px; height: 20px; background: var(--color-border-strong); flex-shrink: 0; margin: 0 4px; }
+    .navbar-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .navbar-icon-btn {
+      width: 36px; height: 36px; display: grid; place-items: center;
+      border-radius: var(--radius-md); color: var(--color-text-muted);
+      background: transparent; border: 0; cursor: pointer; position: relative;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .navbar-icon-btn [data-lucide] { width: 18px; height: 18px; }
+    .navbar-icon-btn:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .badge-notif {
+      position: absolute; top: 3px; right: 3px;
+      min-width: 14px; height: 14px; padding: 0 3px;
+      border-radius: var(--radius-full); background: var(--color-accent); color: white;
+      font-size: 9px; font-weight: 700;
+      border: 2px solid #0c1a2d; /* único hardcode permitido: borde separación badge/ícono */
+      display: flex; align-items: center; justify-content: center;
+    }
+    .theme-slider {
+      display: flex; align-items: center;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-full); padding: 3px; gap: 1px; flex-shrink: 0; margin-left: 4px;
+    }
+    .theme-btn {
+      width: 28px; height: 28px; display: grid; place-items: center;
+      border-radius: var(--radius-full); border: 0; cursor: pointer;
+      color: var(--color-text-muted); background: transparent;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .theme-btn [data-lucide] { width: 14px; height: 14px; }
+    .theme-btn.is-active { background: var(--grad-accent); color: white; box-shadow: var(--inner-highlight); }
+    .navbar-profile-btn {
+      display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 36px;
+      border-radius: var(--radius-md); background: transparent; border: 0; cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .navbar-profile-btn:hover { background: var(--color-bg-hover); }
+    .navbar-profile-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%);
+      font-size: 10.5px; font-weight: 700; color: white;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .navbar-profile-chevron [data-lucide] { width: 13px; height: 13px; color: var(--color-text-dim); }
+
+    /* ══ TOPBAR FLOW 36px ══ */
+    .vinda-topbar-flow {
+      height: 36px; flex-shrink: 0;
+      background: var(--color-bg-overlay);
+      backdrop-filter: blur(16px) saturate(120%);
+      border-bottom: 1px solid var(--color-border);
+      display: flex; align-items: center; padding: 0 16px; gap: 12px;
+      position: sticky; top: 0; z-index: calc(var(--z-sticky) - 1);
+    }
+    .flow-breadcrumb {
+      display: flex; align-items: center; gap: 6px;
+      font-size: var(--text-sm); color: var(--color-text-muted);
+      flex: 1; min-width: 0;
+    }
+    .flow-breadcrumb-item { white-space: nowrap; cursor: pointer; transition: color var(--transition-fast); }
+    .flow-breadcrumb-item:hover { color: var(--color-text); }
+    .flow-breadcrumb-sep { color: var(--color-text-dim); font-size: var(--text-xs); flex-shrink: 0; }
+    .flow-breadcrumb-current { color: var(--color-text); font-weight: var(--weight-semibold); }
+
+    .app-body { flex: 1; display: flex; overflow: hidden; }
+    .app-right { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* ══ SIDEBAR DUEÑO 232px expandido (idéntico al Bloque 2) ══ */
+    .sidebar {
+      width: var(--sidebar-w); flex-shrink: 0;
+      background: var(--grad-sidebar); border-right: 1px solid var(--color-border);
+      display: flex; flex-direction: column; padding: 10px;
+      position: relative; overflow: visible; z-index: auto;
+      /* Transición suavizada CEO 2026-05-28: width+padding 260ms sync (fix tirón cierre) */
+      transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1),
+                  padding 260ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar.is-collapsed { width: var(--sidebar-slim-w); align-items: center; padding: 10px 0 8px; }
+    .sidebar::after {
+      content: ''; position: absolute; right: -1px; top: 20%; bottom: 20%;
+      width: 1px; background: linear-gradient(to bottom, transparent, var(--color-accent-glow), transparent);
+      opacity: 0.6; pointer-events: none;
+    }
+    .sb-divider {
+      width: 100%; height: 1px; flex-shrink: 0; margin: 4px 0;
+      background: linear-gradient(to right, transparent, var(--color-border-strong), transparent);
+    }
+    .sidebar.is-collapsed .sb-divider { width: 24px; }
+    .sb-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; min-height: 0; overflow-y: auto; overflow-x: visible; width: 100%; padding: 2px 0; }
+    .sb-nav::-webkit-scrollbar { display: none; }
+    .sb-item {
+      width: 100%; height: 32px; border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 0 10px;
+      color: var(--color-text-muted); cursor: pointer; position: relative;
+      background: transparent; border: 0; font-family: inherit; text-align: left;
+      /* text-decoration:none — los .sb-item de este chasis son <a href> (NO <button>); el browser
+         default aplica underline a anchors y se veía en TODOS los ítems del sidebar (CEO bug
+         2026-05-29 tarde). Los chasis donde .sb-item es <button> (chasis-completo-cliente,
+         chasis-completo-profesional, etc.) NO necesitan esta línea, pero acá sí. El estado activo
+         queda visible por glow sky + barra lateral ::before + fondo grad-accent-soft — no
+         dependemos de underline para señalar selección, ni para focus. */
+      text-decoration: none;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .sidebar.is-collapsed .sb-item { width: 36px; height: 36px; justify-content: center; padding: 0; gap: 0; }
+    .sb-item [data-lucide] { width: 17px; height: 17px; opacity: 0.9; flex-shrink: 0; }
+    .sb-item:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    /* Activo con glow sky (O-10) */
+    .sb-item.is-active {
+      background: var(--grad-accent-soft); color: var(--color-accent-hover);
+      box-shadow: var(--inner-highlight-strong), inset 0 0 0 1px rgba(14,165,233,0.22), 0 0 18px rgba(14,165,233,0.20);
+    }
+    .sb-item.is-active [data-lucide] { opacity: 1; filter: drop-shadow(0 0 4px rgba(14,165,233,0.6)); }
+    .sb-item.is-active::before {
+      content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%);
+      width: 3px; height: 20px;
+      background: linear-gradient(to bottom, var(--color-accent-hover), var(--color-accent));
+      border-radius: 0 2px 2px 0; box-shadow: 0 0 8px var(--color-accent-glow);
+    }
+    .sidebar.is-collapsed .sb-item.is-active::before { left: -8px; }
+    .sb-label {
+      font-size: 13px; font-weight: 500;
+      flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sidebar.is-collapsed .sb-label { display: none; }
+    .sb-nav-spacer { flex: 1; min-height: 4px; }
+
+    /* Toggle expand/collapse */
+    .sb-toggle {
+      width: 100%; height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 10px;
+      color: var(--color-text-dim); cursor: pointer; background: transparent; border: 0;
+      border-radius: var(--radius-md); font-family: inherit; margin-top: auto;
+      transition: background var(--transition-fast), color var(--transition-fast); flex-shrink: 0;
+    }
+    .sb-toggle:hover { background: var(--color-bg-hover); color: var(--color-text-muted); }
+    .sb-toggle [data-lucide] { width: 15px; height: 15px; }
+    .sidebar.is-collapsed .sb-toggle { width: 36px; height: 36px; justify-content: center; padding: 0; gap: 0; }
+    .sb-toggle-label { font-size: 12px; font-weight: var(--weight-medium); color: var(--color-text-dim); flex: 1; }
+    .sidebar.is-collapsed .sb-toggle-label { display: none; }
+    .sidebar.is-collapsed .sb-toggle [data-lucide] { margin: 0; }
+
+    /* Footer del sidebar — abre role-switcher dropdown */
+    .sb-footer {
+      margin-top: 8px; flex-shrink: 0; display: flex; align-items: center; gap: 10px;
+      width: 100%; height: 44px; padding: 4px 6px 4px 4px; border-radius: var(--radius-md);
+      background: var(--grad-surface); border: 1px solid var(--color-border);
+      box-shadow: var(--inner-highlight); cursor: pointer; transition: all 220ms ease;
+      position: relative;
+    }
+    .sidebar.is-collapsed .sb-footer { width: 32px; height: 32px; padding: 0; border-radius: 50%; background: transparent; border: 0; box-shadow: none; }
+    .sb-avatar { width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%);
+      font-size: 11px; font-weight: 700; color: white; display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: 0 0 0 1.5px rgba(255,255,255,0.06), var(--shadow-sm);
+    }
+    .sb-user-info { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+    .sidebar.is-collapsed .sb-user-info { display: none; }
+    .sb-user-name { font-size: 12.5px; font-weight: var(--weight-semibold); color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sb-user-role { font-size: 10.5px; color: var(--color-text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+    .sb-role-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--color-warm); flex-shrink: 0; }
+
+    /* Role-switcher dropdown (clonado del Bloque 2 chasis) */
+    .sb-role-dropdown {
+      position: absolute; bottom: calc(100% + 8px); left: 0;
+      width: 260px;
+      background: linear-gradient(135deg, var(--color-bg-elevated), var(--color-bg));
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg), var(--inner-highlight);
+      overflow: hidden;
+      opacity: 0; pointer-events: none; transform: translateY(8px);
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: 9999;
+    }
+    .sb-role-dropdown.is-open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .dropdown-section { padding: 8px 0; border-bottom: 1px solid var(--color-border); }
+    .dropdown-section:last-child { border-bottom: 0; }
+    .dropdown-section-label { padding: 4px 14px 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-dim); }
+    .dropdown-account-row { display: flex; align-items: center; gap: 10px; padding: 7px 14px; cursor: pointer; transition: background var(--transition-fast); }
+    .dropdown-account-row:hover { background: var(--color-bg-hover); }
+    .dropdown-account-row.is-active { background: var(--grad-accent-soft); }
+    .dropdown-acc-avatar { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: white; }
+    .dropdown-acc-info { flex: 1; min-width: 0; }
+    .dropdown-acc-name { font-size: 12.5px; font-weight: var(--weight-semibold); color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dropdown-acc-role { font-size: 10.5px; color: var(--color-text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dropdown-acc-check { width: 16px; height: 16px; flex-shrink: 0; color: var(--color-accent); opacity: 0; }
+    .dropdown-account-row.is-active .dropdown-acc-check { opacity: 1; }
+    .dropdown-action-row { display: flex; align-items: center; gap: 10px; padding: 7px 14px; cursor: pointer; font-size: 12.5px; color: var(--color-text-muted); transition: background var(--transition-fast); }
+    .dropdown-action-row:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .dropdown-action-row.is-danger { color: var(--color-danger); }
+    .dropdown-action-row.is-danger:hover { background: var(--color-danger-bg); }
+    .dropdown-action-row [data-lucide] { width: 15px; height: 15px; flex-shrink: 0; }
+
+    /* ══ MAIN AREA (panel-dueno scroll) ══ */
+    .app-main { flex: 1; overflow-y: auto; padding: 0; position: relative; }
+    .app-main::-webkit-scrollbar { width: 6px; }
+    .app-main::-webkit-scrollbar-track { background: transparent; }
+    .app-main::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 3px; }
+
+    /* ══════════════════════════════════════════════════════════════
+       CONTENIDO ESPECÍFICO — DASHBOARD DUEÑO
+       Layout: padding 24 + gap 18 entre bloques. Igual al panel-dueno.html
+       del Bloque 3 para mantener consistencia visual.
+       ══════════════════════════════════════════════════════════════ */
+    .os-body { padding: 24px 24px 32px; display: flex; flex-direction: column; gap: 18px; background: transparent; }
+
+    /* Header del panel (saludo + acciones) */
+    .panel-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .panel-header-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .panel-greeting {
+      font-size: var(--text-2xl); font-weight: var(--weight-bold);
+      color: var(--color-text); letter-spacing: -0.02em; margin: 0 0 4px;
+    }
+    .panel-header-meta {
+      font-size: var(--text-sm); color: var(--color-text-muted);
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .panel-header-meta [data-lucide] { width: 14px; height: 14px; color: var(--color-accent); }
+    .panel-header-actions { display: flex; gap: 8px; }
+    .panel-header-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 0 12px; height: 32px; font-size: var(--text-sm);
+      background: transparent; border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md); color: var(--color-text-muted);
+      cursor: pointer; font-family: inherit;
+      transition: all var(--transition-fast);
+    }
+    .panel-header-btn:hover { border-color: var(--color-accent); color: var(--color-accent-hover); }
+    .panel-header-btn [data-lucide] { width: 13px; height: 13px; }
+
+    /* Caption "datos de ejemplo" — obligatorio en stats demo */
+    .demo-caption {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--color-text-dim);
+      padding: 3px 8px; border-radius: var(--radius-full);
+      background: var(--color-bg-hover); border: 1px solid var(--color-border);
+    }
+    .demo-caption [data-lucide] { width: 10px; height: 10px; }
+
+    /* ── 4 stat pills (KPIs) ─────────────────────────────────────── */
+    .os-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 1024px) { .os-kpis { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px)  { .os-kpis { grid-template-columns: 1fr; } }
+    .os-kpi {
+      padding: 16px;
+      background: var(--color-bg-elevated);
+      border: 0.5px solid var(--color-border);
+      border-radius: var(--radius-md);
+      transition: border-color var(--transition-fast);
+    }
+    .os-kpi:hover { border-color: var(--color-border-hover); box-shadow: var(--inner-highlight); }
+    .os-kpi-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .os-kpi-label {
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 0.10em; text-transform: uppercase;
+      color: var(--color-text-dim);
+    }
+    .os-kpi-icon {
+      width: 26px; height: 26px; border-radius: var(--radius-sm);
+      background: var(--color-accent-soft); color: var(--color-accent);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .os-kpi-icon [data-lucide] { width: 13px; height: 13px; }
+    .os-kpi-icon.is-warm { background: var(--color-warm-soft); color: var(--color-warm-bright); }
+    .os-kpi-icon.is-success { background: var(--color-success-bg); color: var(--color-success); }
+    .os-kpi-value {
+      font-size: 26px; font-weight: 700; color: var(--color-text);
+      font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .os-kpi-sub {
+      font-size: 11px; margin-top: 4px;
+      color: var(--color-text-muted);
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .os-kpi-sub [data-lucide] { width: 10px; height: 10px; }
+    .os-kpi-sub.is-positive { color: var(--color-success); }
+
+    /* ── Grid 2 cols: agenda + acciones rápidas ──────────────────── */
+    .os-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+    @media (max-width: 1024px) { .os-grid { grid-template-columns: 1fr; } }
+
+    /* Agenda hoy (lista próximos turnos) */
+    .os-agenda {
+      background: var(--color-bg-elevated);
+      border: 0.5px solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .os-agenda-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px; border-bottom: 0.5px solid var(--color-border);
+    }
+    .os-agenda-title {
+      font-size: 13px; font-weight: 600; color: var(--color-text);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .os-agenda-title [data-lucide] { width: 13px; height: 13px; color: var(--color-accent); }
+    .os-agenda-link {
+      font-size: 11px; font-weight: 500; color: var(--color-accent);
+      background: transparent; border: 0; cursor: pointer;
+      padding: 4px 8px; border-radius: var(--radius-sm);
+      transition: background var(--transition-fast);
+    }
+    .os-agenda-link:hover { background: var(--color-accent-soft); }
+    .os-agenda-list { list-style: none; padding: 0; margin: 0; }
+    .os-agenda-item {
+      display: grid;
+      grid-template-columns: 70px 1fr auto;
+      gap: 12px; align-items: center;
+      padding: 12px 18px;
+      border-bottom: 0.5px solid var(--color-border);
+      transition: background var(--transition-fast);
+    }
+    .os-agenda-item:last-child { border-bottom: none; }
+    .os-agenda-item:hover { background: var(--color-bg-hover); }
+    .os-agenda-time {
+      font-size: 13px; font-weight: 600; color: var(--color-accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .os-agenda-info { min-width: 0; }
+    .os-agenda-service { font-size: 13px; font-weight: 500; color: var(--color-text); }
+    .os-agenda-client { font-size: 11px; color: var(--color-text-muted); margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+    .os-agenda-client [data-lucide] { width: 10px; height: 10px; }
+    .os-agenda-status {
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 999px;
+    }
+    .os-agenda-status.is-confirmed { background: var(--color-success-bg); color: var(--color-success); }
+    .os-agenda-status.is-pending   { background: var(--color-warning-bg); color: var(--color-warning); }
+
+    /* Acciones rápidas card */
+    .os-quick {
+      background: var(--color-bg-elevated);
+      border: 0.5px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .os-quick-title {
+      font-size: 13px; font-weight: 600; color: var(--color-text);
+      margin: 0 0 12px;
+    }
+    .os-quick-list { display: flex; flex-direction: column; gap: 6px; }
+    /* text-decoration:none a nivel de chasis — CEO bug 2026-05-29 turno tarde (Q3=A):
+       el fix previo de .sb-item solo cubría sidebar; quedaban underlines visibles en .os-quick-item
+       (accesos rápidos) y en cualquier otro <a> del dashboard. Regla aplicada a TODOS los anchors
+       descendientes de .app-root porque en este chasis ningún anchor usa underline como señal:
+       sidebar marca selección con grad-accent-soft + ::before; quick items con border-color +
+       background hover; navbar-brand ya tenía su propia regla. Los estados focus/active siguen
+       siendo visibles porque dependen de color/background/box-shadow (NO de underline). */
+    .app-root a { text-decoration: none; }
+    .os-quick-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px;
+      background: var(--color-bg-hover);
+      border: 0.5px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      cursor: pointer; text-align: left; font-family: inherit;
+      transition: all var(--transition-fast);
+    }
+    .os-quick-item:hover { border-color: var(--color-accent); background: var(--color-accent-soft); }
+    .os-quick-item-icon {
+      width: 26px; height: 26px; border-radius: var(--radius-sm);
+      background: var(--color-accent-soft); color: var(--color-accent);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .os-quick-item-icon [data-lucide] { width: 13px; height: 13px; }
+    .os-quick-item-text { flex: 1; min-width: 0; font-size: 12px; font-weight: 500; color: var(--color-text); }
+    .os-quick-item-arrow [data-lucide] { width: 14px; height: 14px; color: var(--color-text-dim); }
+
+    /* ── Bloque inferior: avisos del equipo ──────────────────────── */
+    .os-notices {
+      background: var(--color-bg-elevated);
+      border: 0.5px solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .os-notices-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px; border-bottom: 0.5px solid var(--color-border);
+    }
+    .os-notices-title { font-size: 13px; font-weight: 600; color: var(--color-text); display: inline-flex; align-items: center; gap: 6px; }
+    .os-notices-title [data-lucide] { width: 13px; height: 13px; color: var(--color-warm-bright); }
+    .os-notices-list { list-style: none; padding: 0; margin: 0; }
+    .os-notice-item {
+      display: grid;
+      grid-template-columns: 32px 1fr auto;
+      gap: 12px; align-items: center;
+      padding: 12px 18px;
+      border-bottom: 0.5px solid var(--color-border);
+      cursor: pointer; transition: background var(--transition-fast);
+    }
+    .os-notice-item:last-child { border-bottom: none; }
+    .os-notice-item:hover { background: var(--color-bg-hover); }
+    .os-notice-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%);
+      color: white; font-size: 11px; font-weight: 700;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .os-notice-body { min-width: 0; }
+    .os-notice-text { font-size: 12.5px; color: var(--color-text); }
+    .os-notice-text strong { font-weight: 600; }
+    .os-notice-time { font-size: 11px; color: var(--color-text-dim); margin-top: 2px; display: flex; align-items: center; gap: 4px; }
+    .os-notice-time [data-lucide] { width: 10px; height: 10px; }
+    .os-notice-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--color-accent); flex-shrink: 0;
+      box-shadow: 0 0 6px var(--color-accent-glow);
+    }
+    .os-notice-item.is-read .os-notice-dot { background: transparent; box-shadow: none; }
+
+    /* Mobile 375px sin overflow horizontal */
+    @media (max-width: 480px) {
+      .os-body { padding: 16px 12px 24px; gap: 14px; }
+      .panel-header { flex-direction: column; align-items: stretch; }
+      .panel-header-actions { width: 100%; }
+      .panel-header-btn { flex: 1; justify-content: center; }
+      .sidebar { width: var(--sidebar-slim-w); }
+      .sidebar .sb-label, .sidebar .sb-user-info, .sidebar .sb-toggle-label { display: none; }
+      .sb-item { width: 36px; justify-content: center; padding: 0; }
+      .sb-footer { width: 32px; padding: 0; border-radius: 50%; background: transparent; border: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-root">
+
+  <!-- ══ NAVBAR ══ -->
+  <nav class="vinda-navbar" role="navigation" aria-label="Barra principal de navegación">
+    <a class="navbar-brand" href="#" aria-label="VINDA — inicio">
+      <span class="navbar-logo-svg" aria-hidden="true">
+        <!-- SVG canónico V2 — logo-orbital.svg.html (anexos) — CEO-locked 2026-05-15
+             viewBox=-114 -114 1228 1228 · vAngle=60° · cy=430 · strokeV=36 · strokeOrbit=36 -->
+        <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+          <defs>
+            <clipPath id="clipFrontDash"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath>
+          </defs>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" clip-path="url(#clipFrontDash)"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" clip-path="url(#clipFrontDash)"/>
+        </svg>
+      </span>
+      <span class="navbar-wordmark">VINDA</span>
+    </a>
+    <div class="navbar-spacer"></div>
+    <button class="btn-nuevo-turno" type="button">
+      <i data-lucide="plus" aria-hidden="true"></i> Nuevo turno
+    </button>
+    <div class="navbar-sep" aria-hidden="true"></div>
+    <div class="navbar-actions" role="toolbar" aria-label="Acciones globales">
+      <button class="navbar-icon-btn" type="button" aria-label="Mensajes">
+        <i data-lucide="message-circle" aria-hidden="true"></i>
+      </button>
+      <button class="navbar-icon-btn" type="button" aria-label="Avisos (3 nuevos)">
+        <i data-lucide="bell" aria-hidden="true"></i>
+        <span class="badge-notif" aria-hidden="true">3</span>
+      </button>
+      <div class="theme-slider" role="group" aria-label="Tema visual">
+        <button class="theme-btn is-active" type="button" aria-label="Tema oscuro" onclick="setTheme('dark')">
+          <i data-lucide="moon" aria-hidden="true"></i>
+        </button>
+        <button class="theme-btn" type="button" aria-label="Tema claro" onclick="setTheme('light')">
+          <i data-lucide="sun" aria-hidden="true"></i>
+        </button>
+      </div>
+      <button class="navbar-profile-btn" type="button" aria-label="Mi cuenta">
+        <span class="navbar-profile-avatar" aria-hidden="true">JP</span>
+        <span class="navbar-profile-chevron" aria-hidden="true"><i data-lucide="chevron-down"></i></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="app-body">
+
+    <!-- ══ SIDEBAR DUEÑO (Panel activo) ══ -->
+    <aside class="sidebar" id="sidebar" aria-label="Navegación del panel del dueño">
+      <div class="sb-divider" aria-hidden="true"></div>
+      <nav class="sb-nav" aria-label="Módulos del panel">
+        <a class="sb-item is-active" href="dashboard-dueno.html" aria-current="page" aria-label="Panel principal">
+          <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+          <span class="sb-label">Panel principal</span>
+        </a>
+        <!-- Item "Agenda" eliminado CEO 2026-05-28 (Q2/Q3): chasis fix propagado desde 02-chasis -->
+        <a class="sb-item" href="mi-equipo.html" aria-label="Mi equipo">
+          <i data-lucide="users" aria-hidden="true"></i>
+          <span class="sb-label">Mi equipo</span>
+        </a>
+        <a class="sb-item" href="servicios.html" aria-label="Servicios">
+          <i data-lucide="scissors" aria-hidden="true"></i>
+          <span class="sb-label">Servicios</span>
+        </a>
+        <a class="sb-item" href="sucursales.html" aria-label="Sucursales">
+          <i data-lucide="map-pin" aria-hidden="true"></i>
+          <span class="sb-label">Sucursales</span>
+        </a>
+        <a class="sb-item" href="clientes.html" aria-label="Clientes">
+          <i data-lucide="user-check" aria-hidden="true"></i>
+          <span class="sb-label">Clientes</span>
+        </a>
+        <div class="sb-divider" aria-hidden="true"></div>
+        <a class="sb-item" href="#" aria-label="Cobros y caja">
+          <i data-lucide="banknote" aria-hidden="true"></i>
+          <span class="sb-label">Cobros y caja</span>
+        </a>
+        <a class="sb-item" href="configuracion-empresa.html" aria-label="Configuración">
+          <i data-lucide="settings" aria-hidden="true"></i>
+          <span class="sb-label">Configuración</span>
+        </a>
+        <a class="sb-item" href="#" aria-label="Plan y suscripción">
+          <i data-lucide="credit-card" aria-hidden="true"></i>
+          <span class="sb-label">Plan y suscripción</span>
+        </a>
+
+        <div class="sb-nav-spacer" aria-hidden="true"></div>
+
+        <button class="sb-toggle" id="toggle-btn" type="button"
+          aria-label="Colapsar menú" aria-expanded="true"
+          onclick="toggleSidebar()">
+          <i data-lucide="chevrons-left" aria-hidden="true"></i>
+          <span class="sb-toggle-label">Colapsar</span>
+        </button>
+      </nav>
+
+      <!-- Footer del sidebar — abre role-switcher dropdown -->
+      <button class="sb-footer" type="button" aria-label="Cambiar de rol o empresa"
+        aria-haspopup="true" aria-expanded="false"
+        onclick="toggleRoleDropdown(event)">
+        <span class="sb-avatar" aria-hidden="true">JP</span>
+        <div class="sb-user-info" aria-hidden="true">
+          <span class="sb-user-name">Juan Páez</span>
+          <span class="sb-user-role">
+            <span class="sb-role-dot" aria-hidden="true"></span>
+            Dueño · Salón VINDA
+          </span>
+        </div>
+      </button>
+
+      <div class="sb-role-dropdown" id="role-dropdown" role="menu" aria-label="Cambiar rol o empresa">
+        <div class="dropdown-section">
+          <div class="dropdown-section-label">Tu cuenta personal</div>
+          <div class="dropdown-account-row" role="menuitem" tabindex="0">
+            <span class="dropdown-acc-avatar" style="background: linear-gradient(135deg, #0ea5e9, #0369a1);" aria-hidden="true">JP</span>
+            <div class="dropdown-acc-info">
+              <div class="dropdown-acc-name">Juan Páez</div>
+              <div class="dropdown-acc-role">Cliente · vista universal</div>
+            </div>
+            <i data-lucide="check" class="dropdown-acc-check" aria-hidden="true"></i>
+          </div>
+        </div>
+        <div class="dropdown-section">
+          <div class="dropdown-section-label">Tus empresas · 1</div>
+          <div class="dropdown-account-row is-active" role="menuitem" tabindex="0">
+            <span class="dropdown-acc-avatar" style="background: linear-gradient(135deg, #4f7fd4, #2d5aa0);" aria-hidden="true">SV</span>
+            <div class="dropdown-acc-info">
+              <div class="dropdown-acc-name">Salón VINDA</div>
+              <div class="dropdown-acc-role">Dueño · 2 sucursales</div>
+            </div>
+            <i data-lucide="check" class="dropdown-acc-check" aria-hidden="true"></i>
+          </div>
+        </div>
+        <div class="dropdown-section">
+          <div class="dropdown-action-row" role="menuitem" tabindex="0">
+            <i data-lucide="plus-circle" aria-hidden="true"></i>
+            Asociar otra empresa
+          </div>
+          <div class="dropdown-action-row is-danger" role="menuitem" tabindex="0">
+            <i data-lucide="log-out" aria-hidden="true"></i>
+            Cerrar sesión
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="app-right">
+
+      <!-- ══ TOPBAR ══ -->
+      <div class="vinda-topbar-flow" role="navigation" aria-label="Ruta de navegación actual">
+        <nav class="flow-breadcrumb" aria-label="Ruta de navegación">
+          <span class="flow-breadcrumb-item">Salón VINDA</span>
+          <span class="flow-breadcrumb-sep" aria-hidden="true">›</span>
+          <span class="flow-breadcrumb-current" aria-current="page">Panel principal</span>
+        </nav>
+      </div>
+
+      <!-- ══ MAIN CONTENT — DASHBOARD ══ -->
+      <main class="app-main" role="main" aria-label="Panel principal del dueño">
+        <div class="os-body">
+
+          <!-- ── Saludo + meta + acciones ────────────────────────── -->
+          <div class="panel-header">
+            <div class="panel-header-info">
+              <h1 class="panel-greeting">Hola, <strong>Juan</strong>.</h1>
+              <div class="panel-header-meta">
+                <i data-lucide="calendar" aria-hidden="true"></i>
+                <span>Domingo 17 de mayo</span>
+                <span aria-hidden="true">·</span>
+                <span>Salón VINDA · 2 sucursales</span>
+                <span class="demo-caption" title="Estos números son de ejemplo">
+                  <i data-lucide="info" aria-hidden="true"></i>
+                  Datos de ejemplo
+                </span>
+              </div>
+            </div>
+            <div class="panel-header-actions">
+              <button class="panel-header-btn" type="button">
+                <i data-lucide="map-pin" aria-hidden="true"></i>
+                Todas las sucursales
+              </button>
+              <button class="panel-header-btn" type="button">
+                <i data-lucide="download" aria-hidden="true"></i>
+                Exportar resumen
+              </button>
+            </div>
+          </div>
+
+          <!-- ── 4 stat pills ────────────────────────────────────── -->
+          <!-- Ordering: turnos hoy / próximo turno / profesionales activos / ingresos hoy.
+               Ingresos último porque es el más "fuerte visualmente" (esmeralda). -->
+          <div class="os-kpis" role="region" aria-label="Indicadores del día">
+            <div class="os-kpi">
+              <div class="os-kpi-head">
+                <span class="os-kpi-label">Turnos hoy</span>
+                <span class="os-kpi-icon"><i data-lucide="calendar-check" aria-hidden="true"></i></span>
+              </div>
+              <div class="os-kpi-value">14</div>
+              <div class="os-kpi-sub is-positive">
+                <i data-lucide="trending-up" aria-hidden="true"></i>
+                +3 vs. ayer
+              </div>
+            </div>
+
+            <div class="os-kpi">
+              <div class="os-kpi-head">
+                <span class="os-kpi-label">Próximo turno</span>
+                <span class="os-kpi-icon"><i data-lucide="clock" aria-hidden="true"></i></span>
+              </div>
+              <div class="os-kpi-value">14:30</div>
+              <div class="os-kpi-sub">Camila S. · Coloración</div>
+            </div>
+
+            <div class="os-kpi">
+              <div class="os-kpi-head">
+                <span class="os-kpi-label">Profesionales activos</span>
+                <span class="os-kpi-icon"><i data-lucide="users" aria-hidden="true"></i></span>
+              </div>
+              <div class="os-kpi-value">4</div>
+              <div class="os-kpi-sub">de 5 en el equipo</div>
+            </div>
+
+            <div class="os-kpi">
+              <div class="os-kpi-head">
+                <span class="os-kpi-label">Ingresos del día</span>
+                <span class="os-kpi-icon is-success"><i data-lucide="banknote" aria-hidden="true"></i></span>
+              </div>
+              <!-- Tabular nums activo desde el token .os-kpi-value para que la columna no salte. -->
+              <div class="os-kpi-value">$42.000</div>
+              <div class="os-kpi-sub is-positive">
+                <i data-lucide="trending-up" aria-hidden="true"></i>
+                +18% vs. promedio
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Grid principal: agenda + acciones rápidas ───────── -->
+          <div class="os-grid">
+
+            <!-- Próximos turnos hoy -->
+            <section class="os-agenda" aria-label="Próximos turnos de hoy">
+              <header class="os-agenda-head">
+                <h2 class="os-agenda-title">
+                  <i data-lucide="calendar-clock" aria-hidden="true"></i>
+                  Próximos turnos hoy
+                </h2>
+                <button class="os-agenda-link" type="button" aria-label="Ver agenda completa">
+                  Ver todo →
+                </button>
+              </header>
+              <!-- Lista de 5 turnos demo. Datos coherentes con el guion ficticio: Salón VINDA / Palermo + Recoleta. -->
+              <ul class="os-agenda-list">
+                <li class="os-agenda-item">
+                  <span class="os-agenda-time">14:30</span>
+                  <div class="os-agenda-info">
+                    <div class="os-agenda-service">Coloración + corte</div>
+                    <div class="os-agenda-client">
+                      <i data-lucide="user" aria-hidden="true"></i>
+                      Camila Soto · con Daniela R. · Palermo
+                    </div>
+                  </div>
+                  <span class="os-agenda-status is-confirmed">Confirmado</span>
+                </li>
+                <li class="os-agenda-item">
+                  <span class="os-agenda-time">15:30</span>
+                  <div class="os-agenda-info">
+                    <div class="os-agenda-service">Corte caballero</div>
+                    <div class="os-agenda-client">
+                      <i data-lucide="user" aria-hidden="true"></i>
+                      Mateo Álvarez · con Lucas M. · Palermo
+                    </div>
+                  </div>
+                  <span class="os-agenda-status is-confirmed">Confirmado</span>
+                </li>
+                <li class="os-agenda-item">
+                  <span class="os-agenda-time">16:00</span>
+                  <div class="os-agenda-info">
+                    <div class="os-agenda-service">Manicura + esmaltado</div>
+                    <div class="os-agenda-client">
+                      <i data-lucide="user" aria-hidden="true"></i>
+                      Joaquín Fernández · con Camila Ruiz · Recoleta
+                    </div>
+                  </div>
+                  <span class="os-agenda-status is-pending">A confirmar</span>
+                </li>
+                <li class="os-agenda-item">
+                  <span class="os-agenda-time">17:00</span>
+                  <div class="os-agenda-info">
+                    <div class="os-agenda-service">Brushing</div>
+                    <div class="os-agenda-client">
+                      <i data-lucide="user" aria-hidden="true"></i>
+                      Sofía Pérez · con Daniela R. · Palermo
+                    </div>
+                  </div>
+                  <span class="os-agenda-status is-confirmed">Confirmado</span>
+                </li>
+                <li class="os-agenda-item">
+                  <span class="os-agenda-time">18:30</span>
+                  <div class="os-agenda-info">
+                    <div class="os-agenda-service">Tratamiento capilar</div>
+                    <div class="os-agenda-client">
+                      <i data-lucide="user" aria-hidden="true"></i>
+                      Valentina G. · con Camila Ruiz · Recoleta
+                    </div>
+                  </div>
+                  <span class="os-agenda-status is-confirmed">Confirmado</span>
+                </li>
+              </ul>
+            </section>
+
+            <!-- Acciones rápidas -->
+            <aside class="os-quick" aria-label="Accesos rápidos del dueño">
+              <h2 class="os-quick-title">Accesos rápidos</h2>
+              <!-- Orden por valor de uso del dueño nuevo: primero servicios + equipo (setup), después pagos + muro. -->
+              <div class="os-quick-list">
+                <a class="os-quick-item" href="servicios.html">
+                  <span class="os-quick-item-icon"><i data-lucide="plus-circle" aria-hidden="true"></i></span>
+                  <span class="os-quick-item-text">Crear servicio</span>
+                  <span class="os-quick-item-arrow"><i data-lucide="chevron-right" aria-hidden="true"></i></span>
+                </a>
+                <a class="os-quick-item" href="mi-equipo.html">
+                  <span class="os-quick-item-icon"><i data-lucide="user-plus" aria-hidden="true"></i></span>
+                  <span class="os-quick-item-text">Invitar profesional</span>
+                  <span class="os-quick-item-arrow"><i data-lucide="chevron-right" aria-hidden="true"></i></span>
+                </a>
+                <a class="os-quick-item" href="configuracion-empresa.html">
+                  <span class="os-quick-item-icon"><i data-lucide="credit-card" aria-hidden="true"></i></span>
+                  <span class="os-quick-item-text">Configurar cómo cobro</span>
+                  <span class="os-quick-item-arrow"><i data-lucide="chevron-right" aria-hidden="true"></i></span>
+                </a>
+                <a class="os-quick-item" href="mi-equipo.html">
+                  <span class="os-quick-item-icon"><i data-lucide="users" aria-hidden="true"></i></span>
+                  <span class="os-quick-item-text">Ver mi equipo</span>
+                  <span class="os-quick-item-arrow"><i data-lucide="chevron-right" aria-hidden="true"></i></span>
+                </a>
+              </div>
+            </aside>
+          </div>
+
+          <!-- ── Avisos del equipo (notificaciones internas) ─────── -->
+          <section class="os-notices" aria-label="Avisos recientes del equipo">
+            <header class="os-notices-head">
+              <h2 class="os-notices-title">
+                <i data-lucide="bell-dot" aria-hidden="true"></i>
+                Avisos del equipo
+              </h2>
+              <button class="os-agenda-link" type="button" aria-label="Ver todos los avisos">
+                Ver todos →
+              </button>
+            </header>
+            <!-- 4 avisos demo coherentes con los flujos críticos: turnos, ausencias, equipo, pagos. -->
+            <ul class="os-notices-list">
+              <li class="os-notice-item">
+                <span class="os-notice-avatar" aria-hidden="true">DR</span>
+                <div class="os-notice-body">
+                  <div class="os-notice-text">
+                    <strong>Daniela R.</strong> avisó que llega 15 minutos tarde a su primer turno.
+                  </div>
+                  <div class="os-notice-time">
+                    <i data-lucide="clock" aria-hidden="true"></i>
+                    Hace 12 minutos
+                  </div>
+                </div>
+                <span class="os-notice-dot" aria-label="No leído"></span>
+              </li>
+              <li class="os-notice-item">
+                <span class="os-notice-avatar" aria-hidden="true" style="background: linear-gradient(135deg, #b85c5c, #6c2727);">CR</span>
+                <div class="os-notice-body">
+                  <div class="os-notice-text">
+                    <strong>Camila Ruiz</strong> aceptó tu invitación como profesional.
+                  </div>
+                  <div class="os-notice-time">
+                    <i data-lucide="clock" aria-hidden="true"></i>
+                    Hace 1 hora
+                  </div>
+                </div>
+                <span class="os-notice-dot" aria-label="No leído"></span>
+              </li>
+              <li class="os-notice-item is-read">
+                <span class="os-notice-avatar" aria-hidden="true" style="background: linear-gradient(135deg, #2dd4bf, #115e59);">$</span>
+                <div class="os-notice-body">
+                  <div class="os-notice-text">
+                    Recibiste <strong>$35.000 ARS</strong> de Mateo Á. por su turno de hoy.
+                  </div>
+                  <div class="os-notice-time">
+                    <i data-lucide="clock" aria-hidden="true"></i>
+                    Hace 3 horas
+                  </div>
+                </div>
+                <span class="os-notice-dot" aria-hidden="true"></span>
+              </li>
+              <li class="os-notice-item is-read">
+                <span class="os-notice-avatar" aria-hidden="true" style="background: linear-gradient(135deg, #dfba65, #a87f1c);">!</span>
+                <div class="os-notice-body">
+                  <div class="os-notice-text">
+                    Tu plan VINDA Pro se renueva en <strong>5 días</strong>.
+                  </div>
+                  <div class="os-notice-time">
+                    <i data-lucide="clock" aria-hidden="true"></i>
+                    Ayer
+                  </div>
+                </div>
+                <span class="os-notice-dot" aria-hidden="true"></span>
+              </li>
+            </ul>
+          </section>
+
+        </div>
+      </main>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  /* Toggle sidebar */
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const btn = document.getElementById('toggle-btn');
+    const label = btn.querySelector('.sb-toggle-label');
+    const isCollapsed = sidebar.classList.toggle('is-collapsed');
+    btn.setAttribute('aria-expanded', !isCollapsed);
+    btn.setAttribute('aria-label', isCollapsed ? 'Expandir menú' : 'Colapsar menú');
+    const icon = btn.querySelector('[data-lucide]');
+    if (icon) {
+      icon.setAttribute('data-lucide', isCollapsed ? 'chevrons-right' : 'chevrons-left');
+      lucide.createIcons({ nodes: [icon] });
+    }
+    if (label) label.textContent = isCollapsed ? 'Expandir' : 'Colapsar';
+  }
+
+  /* Role-switcher dropdown */
+  function toggleRoleDropdown(event) {
+    event.stopPropagation();
+    const dropdown = document.getElementById('role-dropdown');
+    const footer = event.currentTarget;
+    const isOpen = dropdown.classList.toggle('is-open');
+    footer.setAttribute('aria-expanded', isOpen);
+  }
+  function closeRoleDropdown() {
+    const dropdown = document.getElementById('role-dropdown');
+    const footer = document.querySelector('.sb-footer[aria-haspopup]');
+    if (dropdown) dropdown.classList.remove('is-open');
+    if (footer) footer.setAttribute('aria-expanded', 'false');
+  }
+  document.addEventListener('click', function(e) {
+    const dropdown = document.getElementById('role-dropdown');
+    if (dropdown && dropdown.classList.contains('is-open')) {
+      if (!e.target.closest('.sb-footer') && !e.target.closest('.sb-role-dropdown')) {
+        closeRoleDropdown();
+      }
+    }
+  });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeRoleDropdown(); });
+
+  /* Theme slider */
+  function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('is-active'));
+    document.querySelector(`.theme-btn[aria-label="Tema ${theme === 'dark' ? 'oscuro' : 'claro'}"]`).classList.add('is-active');
+  }
+</script>
+
+</body>
+</html>

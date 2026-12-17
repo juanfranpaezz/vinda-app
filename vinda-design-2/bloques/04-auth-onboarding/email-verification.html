@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vinda — Verificá tu email</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="../../anexos/tokens.css">
+
+<style>
+/* [R-46] Pantalla de verificación email — Q2 B: link en email (no código 6 dígitos).
+   Layout: card centrada + icono mail-check 48px + estados pending/verified */
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8) var(--space-4);
+  background: var(--color-bg);
+  background-image: var(--bg-illum);
+}
+
+/* ── Logo orbital estático ── */
+.vinda-orbit {
+  --logo-color: var(--color-text, #e8edf3);
+  --logo-glow-color: rgba(14, 165, 233, 0.45);
+  --logo-glow-radius: 12px;
+  display: inline-block;
+  color: var(--logo-color);
+  filter: drop-shadow(0 0 var(--logo-glow-radius) var(--logo-glow-color));
+  vertical-align: middle;
+}
+.vinda-orbit svg { width: 100%; height: 100%; display: block; }
+.vinda-orbit--static { animation: none; }
+
+.auth-logo {
+  width: 48px;
+  height: 48px;
+  color: var(--color-text, #e8edf3);
+  margin: 0 auto 16px;
+  display: block;
+}
+
+/* ── Card verification ── */
+.verif-wrapper {
+  width: 100%;
+  max-width: 420px;
+}
+
+.verif-card {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(14, 165, 233, 0.06), transparent 70%),
+    linear-gradient(180deg, var(--color-bg-elevated) 0%, var(--color-bg) 100%);
+  border: 0.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 40px 32px 36px;
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 8px 32px rgba(0, 0, 0, 0.18);
+  text-align: center;
+}
+
+/* Halo sky top */
+.verif-card::before {
+  content: '';
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120%;
+  height: 100px;
+  background: radial-gradient(ellipse at center, rgba(14, 165, 233, 0.15), transparent 70%);
+  pointer-events: none;
+  filter: blur(20px);
+  z-index: 0;
+}
+
+.verif-card > * { position: relative; z-index: 1; }
+
+/* Icono mail — estado pending */
+/* [R-46] icono-container 72px con bg success-soft + border success-border
+   coincide con el patrón de empty-state de la ref (icono acción + título + subtítulo + CTA) */
+.verif-icon-wrap {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-soft);
+  border: 1.5px solid rgba(14, 165, 233, 0.30);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  color: var(--color-accent);
+}
+.verif-icon-wrap svg { width: 32px; height: 32px; }
+
+/* Icono mail — estado verificado (success) */
+.verif-icon-wrap.is-success {
+  background: var(--color-success-bg);
+  border-color: var(--color-success-border);
+  color: var(--color-success);
+}
+
+.verif-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--color-accent);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.verif-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+
+.verif-subtitle {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  margin-bottom: 6px;
+  line-height: 1.5;
+}
+.verif-email-highlight {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.verif-info {
+  font-size: 13px;
+  color: var(--color-text-dim);
+  line-height: 1.55;
+  margin-bottom: 28px;
+}
+
+/* ── Botón reenviar (con cooldown) ── */
+.btn-resend {
+  width: 100%;
+  height: 44px;
+  background: rgba(14, 165, 233, 0.10);
+  border: 0.5px solid rgba(14, 165, 233, 0.28);
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-accent);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background var(--transition), border-color var(--transition);
+  margin-bottom: 12px;
+}
+.btn-resend:hover { background: rgba(14, 165, 233, 0.18); border-color: rgba(14, 165, 233, 0.40); }
+.btn-resend:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.btn-resend:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Contador cooldown (60s) */
+.resend-cooldown {
+  font-size: 12px;
+  color: var(--color-text-dim);
+  margin-bottom: 20px;
+  min-height: 18px;
+}
+.resend-cooldown.is-active { color: var(--color-warning); }
+
+/* Link cambiar email */
+.verif-change-link {
+  font-size: 13px;
+  color: var(--color-text-dim);
+  text-align: center;
+}
+.verif-change-link a {
+  color: var(--color-accent);
+  text-decoration: none;
+  font-weight: 500;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+  margin-left: 4px;
+}
+.verif-change-link a:hover { color: var(--color-accent-hover); border-bottom-color: currentColor; }
+
+/* ── Estado verificado (success) — mostrado con JS ── */
+.verif-success { display: none; }
+.verif-pending.is-hidden { display: none; }
+.verif-success.is-visible { display: block; }
+
+.verif-success-msg {
+  font-size: 14px;
+  color: var(--color-success);
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.verif-redirect-note {
+  font-size: 12px;
+  color: var(--color-text-dim);
+}
+
+/* Responsive 375px */
+@media (max-width: 480px) {
+  .verif-card { padding: 28px 20px 28px; }
+  .verif-title { font-size: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="verif-wrapper">
+  <div class="verif-card">
+
+    <!-- Logo orbital estático preset CEO -->
+    <div style="display:flex;justify-content:center;margin-bottom:20px;">
+      <span class="auth-logo vinda-orbit vinda-orbit--static" aria-label="Vinda">
+        <!-- [R-46] clipFrontVerif — id único para esta página -->
+        <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+          <defs>
+            <clipPath id="clipFrontVerif">
+              <rect x="-1000" y="430" width="3000" height="2000"/>
+            </clipPath>
+          </defs>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" clip-path="url(#clipFrontVerif)"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" clip-path="url(#clipFrontVerif)"/>
+        </svg>
+      </span>
+    </div>
+
+    <!-- ESTADO PENDIENTE (default) -->
+    <div class="verif-pending" id="verif-pending-state">
+
+      <!-- Icono mail-check 72px -->
+      <div class="verif-icon-wrap" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+      </div>
+
+      <div class="verif-eyebrow">Verificación</div>
+      <h1 class="verif-title">Revisá tu email</h1>
+      <p class="verif-subtitle">
+        Te enviamos un link a <span class="verif-email-highlight" id="verif-email-display">tu@email.com</span>
+      </p>
+      <p class="verif-info">
+        Hacé clic en el botón del email para activar tu cuenta.<br>
+        Si no lo encontrás, revisá la carpeta de spam o correo no deseado.
+      </p>
+
+      <!-- Botón reenviar con cooldown 60s -->
+      <button type="button" class="btn-resend" id="btn-resend" aria-label="Reenviar email de verificación">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        Reenviar email
+      </button>
+
+      <p class="resend-cooldown" id="resend-cooldown" aria-live="polite"></p>
+
+      <div class="verif-change-link">
+        Email incorrecto?
+        <a href="register.html" aria-label="Volver al registro y cambiar email">Cambiar email</a>
+      </div>
+
+    </div>
+
+    <!-- ESTADO VERIFICADO (mostrado post-click en el link del email) -->
+    <!-- [R-46] En diseño estático siempre muestra el estado pendiente.
+         El estado success se activa por query param ?verified=true (JS) -->
+    <div class="verif-success" id="verif-success-state" role="status" aria-live="polite">
+      <div class="verif-icon-wrap is-success" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+      </div>
+      <h1 class="verif-title">¡Email verificado!</h1>
+      <p class="verif-success-msg">Tu cuenta está activa.</p>
+      <p class="verif-redirect-note">Redirigiendo al inicio en 3 segundos…</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+if (typeof lucide !== 'undefined') lucide.createIcons();
+
+// Mostrar estado verificado si URL tiene ?verified=true
+const params = new URLSearchParams(window.location.search);
+if (params.get('verified') === 'true') {
+  document.getElementById('verif-pending-state').classList.add('is-hidden');
+  document.getElementById('verif-success-state').classList.add('is-visible');
+}
+
+// Cooldown reenviar (60 segundos)
+const btnResend = document.getElementById('btn-resend');
+const cooldownEl = document.getElementById('resend-cooldown');
+let cooldownTimer = null;
+
+if (btnResend) {
+  btnResend.addEventListener('click', function() {
+    let seconds = 60;
+    btnResend.disabled = true;
+    cooldownEl.textContent = `Podés reenviar en ${seconds}s`;
+    cooldownEl.classList.add('is-active');
+
+    cooldownTimer = setInterval(() => {
+      seconds--;
+      if (seconds <= 0) {
+        clearInterval(cooldownTimer);
+        btnResend.disabled = false;
+        cooldownEl.textContent = '';
+        cooldownEl.classList.remove('is-active');
+      } else {
+        cooldownEl.textContent = `Podés reenviar en ${seconds}s`;
+      }
+    }, 1000);
+  });
+}
+</script>
+</body>
+</html>

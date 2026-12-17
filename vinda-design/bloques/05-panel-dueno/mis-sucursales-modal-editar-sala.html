@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA — Modal Editar Sala Virtual</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans); font-size: var(--text-sm);
+      color: var(--color-text); background: var(--color-bg);
+      line-height: var(--leading-normal);
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; padding: var(--space-6);
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+      display: flex; align-items: center; justify-content: center;
+      padding: var(--space-4); z-index: var(--z-modal);
+    }
+    .vinda-modal {
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl); box-shadow: var(--shadow-xl);
+      width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto;
+    }
+    .vinda-modal__header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-5) var(--space-6) var(--space-4);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .vinda-modal__title-group { display: flex; align-items: center; gap: var(--space-3); }
+    .vinda-modal__title { font-size: var(--text-base); font-weight: var(--font-semibold); color: var(--color-text); }
+    .vinda-modal__close {
+      width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+      background: transparent; border: none; border-radius: var(--radius-md);
+      color: var(--color-text-secondary); cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .vinda-modal__close:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-modal__body { padding: var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+    .vinda-modal__footer {
+      padding: var(--space-4) var(--space-6) var(--space-5);
+      border-top: 1px solid var(--color-border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-footer-left { display: flex; gap: var(--space-2); }
+    .modal-footer-right { display: flex; gap: var(--space-3); }
+
+    .form-field { display: flex; flex-direction: column; gap: var(--space-2); }
+    .field-label { font-size: var(--text-sm); font-weight: var(--font-medium); color: var(--color-text); }
+    .field-label--required::after { content: ' *'; color: var(--color-error); }
+    .field-helper { font-size: var(--text-xs); color: var(--color-text-tertiary); }
+
+    .vinda-input {
+      width: 100%; padding: 10px var(--space-4);
+      background: var(--color-bg); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); color: var(--color-text);
+      font-family: var(--font-sans); font-size: var(--text-sm); outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+      resize: none;
+    }
+    .vinda-input::placeholder { color: var(--color-text-tertiary); }
+    .vinda-input:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent);
+    }
+
+    .vinda-btn {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      padding: 10px var(--space-5); border-radius: var(--radius-md); border: none;
+      font-family: var(--font-sans); font-size: var(--text-sm); font-weight: var(--font-semibold);
+      cursor: pointer; transition: opacity var(--transition-fast), background var(--transition-fast);
+    }
+    .vinda-btn--primary { background: var(--gradient-primary); color: #fff; }
+    .vinda-btn--primary:hover { opacity: 0.88; }
+    .vinda-btn--secondary {
+      background: transparent; border: 1px solid var(--color-border-strong); color: var(--color-text-secondary);
+    }
+    .vinda-btn--secondary:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-btn--danger {
+      background: transparent; border: 1px solid color-mix(in srgb, var(--color-error) 40%, transparent);
+      color: var(--color-error);
+    }
+    .vinda-btn--danger:hover { background: color-mix(in srgb, var(--color-error) 10%, transparent); }
+
+    .modal-icon {
+      width: 36px; height: 36px; border-radius: var(--radius-md);
+      background: color-mix(in srgb, #0ea5e9 15%, transparent);
+      display: flex; align-items: center; justify-content: center;
+      color: #38bdf8; flex-shrink: 0;
+    }
+
+    /* Aviso sobre turnos futuros */
+    .future-alert {
+      display: flex; align-items: flex-start; gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      background: color-mix(in srgb, #f59e0b 8%, transparent);
+      border: 1px solid color-mix(in srgb, #f59e0b 25%, transparent);
+      border-radius: var(--radius-md);
+    }
+    .future-alert__icon { color: #f59e0b; flex-shrink: 0; margin-top: 1px; }
+    .future-alert__text { font-size: var(--text-xs); color: var(--color-text-secondary); line-height: var(--leading-relaxed); }
+    .future-alert__text strong { color: var(--color-text); }
+
+    .providers-hint {
+      display: flex; flex-wrap: wrap; gap: var(--space-2);
+      padding: var(--space-3) var(--space-4);
+      background: var(--color-surface-raised); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+    .providers-hint__title { width: 100%; font-size: var(--text-xs); color: var(--color-text-tertiary); margin-bottom: var(--space-1); }
+    .provider-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; background: var(--color-bg); border: 1px solid var(--color-border);
+      border-radius: var(--radius-full); font-size: 11px; color: var(--color-text-secondary);
+    }
+  </style>
+</head>
+<body>
+
+<div class="modal-backdrop">
+  <div class="vinda-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+
+    <div class="vinda-modal__header">
+      <div class="vinda-modal__title-group">
+        <div class="modal-icon"><i data-lucide="video" style="width:18px;height:18px;"></i></div>
+        <!-- R-46: título "Editar Sala" (NO "Editar Sucursal") — verificado contra flujos §4.3 -->
+        <div>
+          <h2 class="vinda-modal__title" id="modal-title">Editar Sala</h2>
+          <p style="font-size: var(--text-xs); color: var(--color-text-tertiary); margin-top: 1px;">Online · Sala Virtual</p>
+        </div>
+      </div>
+      <button class="vinda-modal__close" aria-label="Cerrar">
+        <i data-lucide="x" style="width:16px;height:16px;"></i>
+      </button>
+    </div>
+
+    <div class="vinda-modal__body">
+
+      <!-- Nombre de la sala -->
+      <!-- R-46: label "Nombre de la Sala" (flujos §4.3 distinción vs "Nombre de la sucursal") -->
+      <div class="form-field">
+        <label class="field-label field-label--required" for="sala-nombre">Nombre de la Sala</label>
+        <input type="text" id="sala-nombre" class="vinda-input" value="Online">
+      </div>
+
+      <!-- Link editable -->
+      <div class="form-field">
+        <label class="field-label field-label--required" for="sala-link">Link de la sala</label>
+        <input
+          type="url" id="sala-link" class="vinda-input"
+          value="https://meet.google.com/espacio-mente-plena"
+        >
+        <span class="field-helper">
+          <i data-lucide="info" style="width:10px;height:10px; vertical-align: middle;"></i>
+          Podés cambiar el link (ej. de Zoom a Google Meet). Solo afecta los turnos futuros.
+        </span>
+        <div class="providers-hint" style="margin-top: 2px;">
+          <span class="providers-hint__title">Proveedores aceptados:</span>
+          <span class="provider-chip">Zoom</span>
+          <span class="provider-chip">Google Meet</span>
+          <span class="provider-chip">Teams</span>
+          <span class="provider-chip">Jitsi</span>
+          <span class="provider-chip">Whereby</span>
+        </div>
+      </div>
+
+      <!-- Aviso sobre impacto en turnos -->
+      <!-- R-46: aviso clave de UX — el cambio de link solo afecta turnos FUTUROS,
+           los pasados conservan el link viejo (flujos §7). -->
+      <div class="future-alert">
+        <span class="future-alert__icon"><i data-lucide="alert-triangle" style="width:14px;height:14px;"></i></span>
+        <p class="future-alert__text">
+          Si cambiás el link, <strong>los turnos futuros heredan el nuevo link automáticamente</strong>.
+          Los turnos pasados y confirmados conservan el link original.
+        </p>
+      </div>
+
+    </div>
+
+    <div class="vinda-modal__footer">
+      <div class="modal-footer-left">
+        <!-- Eliminar sala — acción destructiva con danger -->
+        <button class="vinda-btn vinda-btn--danger">
+          <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+          Eliminar sala
+        </button>
+      </div>
+      <div class="modal-footer-right">
+        <button class="vinda-btn vinda-btn--secondary">Cancelar</button>
+        <button class="vinda-btn vinda-btn--primary">
+          <i data-lucide="save" style="width:14px;height:14px;"></i>
+          Guardar cambios
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>lucide.createIcons();</script>
+
+<!-- ENTREGA
+  Archivo: mis-sucursales-modal-editar-sala.html
+  Bloque: 05-panel-dueno
+  Fecha: 2026-05-15
+
+  DECISIONES ESTÉTICAS:
+  - Título "Editar Sala" (flujos §4.3) con subtítulo "Online · Sala Virtual" para contexto
+  - SIN campos dirección/teléfono (flujos §4.2/§4.3 — salas virtuales no tienen ubicación física)
+  - SIN descripción en esta vista (simplificado — la descripción es opcional y menos urgente al editar)
+  - Aviso en naranja sobre impacto en turnos futuros vs pasados (flujos §7 — critical UX point)
+  - Footer asimétrico: "Eliminar sala" a la izquierda (destructivo) + "Cancelar/Guardar" a la derecha
+  - Label "Nombre de la Sala" (no "Nombre de la sucursal") — distinción intencional para salas virtuales
+
+  DATOS FICTICIOS USADOS:
+  - Nombre: "Online" (guion §1 — sucursal sala virtual)
+  - Link: meet.google.com/espacio-mente-plena (ficticio congruente con la sala del guion)
+
+  COMPONENTES NUEVOS CREADOS:
+  - .future-alert: banner de aviso naranja para consecuencias de acciones con impacto temporal.
+    Similar a .modal-info-banner pero color warning. Proponer para DS.
+
+  ASUNCIONES:
+  - "Eliminar sala" abre un ConfirmDialog antes de ejecutar (no es destructivo directo)
+  - El campo descripción se omite en la vista de edición para simplificar (UX opinionated)
+-->
+</body>
+</html>

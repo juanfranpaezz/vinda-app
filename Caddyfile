@@ -1,0 +1,98 @@
+{
+	email {$ACME_EMAIL:admin@vinda.app}
+}
+
+(vinda-common) {
+	encode gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		-Server
+		# S-INFRA: Content-Security-Policy
+		# 2026-05-12: agregado static.cloudflareinsights.com (script-src) + cloudflareinsights.com (connect-src) —
+		# Cloudflare Web Analytics inyecta beacon.min.js si está activo en el panel CF; sin esto la consola
+		# del cliente loguea CSP violation (no bloqueante funcional, pero ruidoso e indica falsa alarma de seguridad).
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://*.clarity.ms https://*.posthog.com https://us-assets.i.posthog.com https://*.sentry.io https://accounts.google.com/gsi/ https://apis.google.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: https:; connect-src 'self' https://*.posthog.com https://us.i.posthog.com https://us-assets.i.posthog.com https://*.sentry.io https://accounts.google.com https://cloudflareinsights.com wss:; font-src 'self' data:; frame-src https://accounts.google.com; frame-ancestors 'none'"
+		# Q11=A (2026-05-11): cross-origin isolation en modo permissive.
+		# COOP same-origin-allow-popups: aísla el contexto de navegación pero PERMITE popups,
+		# necesario para el flujo Google OAuth que abre una ventana emergente.
+		# COEP credentialless: bloquea recursos cross-origin con credenciales sin CORS explícito,
+		# pero permite recursos sin credenciales (imágenes públicas, scripts CDN) — más permisivo
+		# que require-corp. No hay iframes de terceros en VINDA, por lo que no hay riesgo.
+		# CORP same-origin: los assets propios solo pueden ser cargados desde el mismo origen,
+		# defensa contra ataques de tipo Spectre/side-channel.
+		Cross-Origin-Opener-Policy "same-origin-allow-popups"
+		Cross-Origin-Embedder-Policy "credentialless"
+		Cross-Origin-Resource-Policy "same-origin"
+	}
+
+	handle /api/* {
+		# C-02 (pentest 2026-04-23): active health checks + retry prevent 502 during container recreate.
+		# health_interval 5s: low-traffic V1 — fast detection without hammering the backend.
+		# lb_try_duration 180s: Spring Boot cold start on VPS 2GB takes 2-3min; 180s gives 1min margin.
+		#   W34 (2026-04-24): raised from 30s — 30s was shorter than Spring start time → requests got 502
+		#   even with retries. With deploy.sh --wait gate, Caddy only receives traffic AFTER healthy, but
+		#   lb_try_duration remains the safety net for any race/restart not gated by deploy.sh.
+		# lb_try_interval 2s: brief backoff between retries so a starting container isn't flooded.
+		reverse_proxy backend:8080 {
+			health_uri      /actuator/health
+			health_interval 5s
+			health_timeout  3s
+			lb_try_duration  180s
+			lb_try_interval  2s
+		}
+	}
+
+	handle /ws/* {
+		# WebSocket: health-checked upstream so stale IPs don't route here after container recreate.
+		# No lb_try_duration — WebSocket connections must not be silently retried mid-stream.
+		reverse_proxy backend:8080 {
+			health_uri      /actuator/health
+			health_interval 5s
+			health_timeout  3s
+		}
+	}
+
+	handle /actuator/health {
+		reverse_proxy backend:8080
+	}
+
+	handle /actuator/* {
+		respond 403
+	}
+
+	# D-02 (CAT-11): Grafana now reachable via /grafana/* (sub-path) instead of public :3001.
+	# Grafana already configured with GF_SERVER_ROOT_URL + GF_SERVER_SERVE_FROM_SUB_PATH=true.
+	# Defense-in-depth: even though Grafana has admin auth, it's now hidden from random IP scans.
+	# Container is bound to 127.0.0.1:3001 on the host (see docker-compose.yml grafana.ports).
+	handle /grafana/* {
+		reverse_proxy grafana:3000
+	}
+
+	# WAVE-C4 perf MEDIUM (audit 2026-04-25): aggressive caching on hashed static assets.
+	# Vite emits filenames with content hashes (e.g. index-a1b2c3.js), so a 1-year cache is
+	# safe — any content change produces a new filename. Without this header, browsers re-validate
+	# every asset on each visit (200-300ms × N assets on cold cache). The frontend index.html
+	# itself is NOT covered (no /assets/ prefix) — it stays fresh so users always get the latest
+	# entry-point referencing the latest hashed bundles.
+	handle /assets/* {
+		header Cache-Control "public, max-age=31536000, immutable"
+		reverse_proxy frontend:80
+	}
+
+	handle {
+		reverse_proxy frontend:80
+	}
+}
+
+vinda.app {
+	import vinda-common
+}
+
+# staging.vinda.app — deshabilitado hasta crear DNS A record en Cloudflare
+# staging.vinda.app {
+# 	import vinda-common
+# }

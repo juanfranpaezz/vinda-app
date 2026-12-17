@@ -1,0 +1,115 @@
+.client-mis-creditos-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.client-mis-creditos-page .page-loading {
+  display: flex;
+  justify-content: center;
+  padding: 3rem;
+}
+
+.client-mis-creditos-page .page-header {
+  margin-bottom: 1.5rem;
+}
+
+.client-mis-creditos-page .page-header h1 {
+  margin: 0 0 0.25rem 0;
+  font-size: 1.5rem;
+}
+
+.client-mis-creditos-page .subtitle {
+  margin: 0 0 1rem 0;
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+}
+
+.client-mis-creditos-page .packages-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.client-mis-creditos-page .package-card {
+  padding: 1rem 1.25rem;
+}
+
+.client-mis-creditos-page .package-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.client-mis-creditos-page .company-name {
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+
+.client-mis-creditos-page .package-balance {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.client-mis-creditos-page .package-meta {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.client-mis-creditos-page .transactions-list {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.client-mis-creditos-page .transactions-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.client-mis-creditos-page .transactions-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  font-size: 0.9rem;
+  border-bottom: 1px solid var(--color-surface-raised);
+}
+
+.client-mis-creditos-page .tx-type {
+  font-weight: 500;
+  min-width: 6rem;
+}
+
+.client-mis-creditos-page .tx-credits {
+  font-weight: 600;
+}
+
+.client-mis-creditos-page .tx-date {
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+}
+
+.client-mis-creditos-page .no-txs {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+}
+
+.client-mis-creditos-page .empty-state {
+  text-align: center;
+  padding: 2rem;
+}
+
+.client-mis-creditos-page .empty-state a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.client-mis-creditos-page .empty-state a:hover {
+  text-decoration: underline;
+}

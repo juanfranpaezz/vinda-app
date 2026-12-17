@@ -1,0 +1,74 @@
+.otp-verify-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--background-secondary);
+}
+
+.otp-verify-card {
+  max-width: 450px;
+  width: 100%;
+}
+
+.otp-verify-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-align: center;
+  color: var(--text-primary);
+}
+
+.otp-verify-subtitle {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.otp-verify-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.otp-verify-footer {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.otp-verify-footer a {
+  color: var(--primary-color);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.otp-verify-footer a:hover {
+  text-decoration: underline;
+}
+
+/* btn-link: button that looks like an inline link (used by resend OTP action) */
+.otp-verify-footer .btn-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--primary-color);
+  font-weight: 600;
+  font-size: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.otp-verify-footer .btn-link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+/* Disabled state during cooldown: muted color + no-pointer to signal unavailability */
+.otp-verify-footer .btn-link:disabled {
+  color: var(--text-secondary);
+  cursor: not-allowed;
+  text-decoration: none;
+}

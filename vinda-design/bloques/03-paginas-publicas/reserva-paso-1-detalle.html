@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reservar — Elegí tu servicio · VINDA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <style>
+    /* ─── Reset ─────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--color-bg);
+      color: var(--color-text);
+      min-height: 100vh;
+    }
+
+    /* ─── Topbar global ────────────────────────── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-overlay);
+      height: 60px;
+      background: rgba(13, 13, 13, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      padding: 0 1.5rem;
+      gap: 1rem;
+    }
+    .topbar__brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+    .topbar__orbit-placeholder {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--gradient-text-brand);
+      opacity: 0.7;
+    }
+    .topbar__wordmark {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--gradient-text-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .topbar__spacer { flex: 1; }
+    .topbar__back {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+      text-decoration: none;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border);
+      transition: all var(--transition-fast);
+    }
+    .topbar__back:hover { border-color: var(--color-accent); color: var(--color-accent); }
+
+    /* ─── Stepper ──────────────────────────────── */
+    .stepper-wrap {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      padding: 0.75rem 1.5rem;
+    }
+    .stepper {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+    .stepper__step {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex: 1;
+    }
+    .stepper__dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: var(--color-border);
+      color: var(--color-text-muted);
+      border: 2px solid var(--color-border);
+      transition: all var(--transition-fast);
+    }
+    .stepper__step--active .stepper__dot {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+      color: #fff;
+    }
+    .stepper__step--done .stepper__dot {
+      background: var(--color-success, #22c55e);
+      border-color: var(--color-success, #22c55e);
+      color: #fff;
+    }
+    .stepper__label {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--color-text-muted);
+    }
+    .stepper__step--active .stepper__label { color: var(--color-text); }
+    .stepper__line {
+      flex: 1;
+      height: 2px;
+      background: var(--color-border);
+      margin: 0 0.5rem;
+      border-radius: 2px;
+    }
+
+    /* ─── Contenido principal ──────────────────── */
+    .booking-layout {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    /* ─── Card profesional header ──────────────── */
+    .pro-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.25rem 1.25rem;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 1.75rem;
+    }
+    .pro-header__avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .pro-header__info { flex: 1; min-width: 0; }
+    .pro-header__name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 0.15rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pro-header__sub {
+      font-size: 0.82rem;
+      color: var(--color-text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .pro-header__sub svg { color: var(--color-accent); flex-shrink: 0; }
+    .pro-header__badge {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.78rem;
+      color: var(--color-accent);
+      background: rgba(14, 165, 233, 0.1);
+      border: 1px solid rgba(14, 165, 233, 0.2);
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--radius-full);
+      flex-shrink: 0;
+    }
+
+    /* ─── Sección servicios ────────────────────── */
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 0.25rem;
+    }
+    .section-sub {
+      font-size: 0.83rem;
+      color: var(--color-text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    /* ─── Filtro modalidad ─────────────────────── */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .filter-label {
+      font-size: 0.82rem;
+      color: var(--color-text-muted);
+      font-weight: 500;
+    }
+    .filter-chips {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .chip {
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.3rem 0.85rem;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-muted);
+      background: transparent;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .chip:hover { border-color: var(--color-accent); color: var(--color-accent); }
+    .chip--active {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+      background: rgba(14, 165, 233, 0.1);
+    }
+
+    /* ─── Servicio card ────────────────────────── */
+    .service-card {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      background: var(--color-surface);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 0.75rem;
+      cursor: pointer;
+      transition: all var(--transition-base);
+      overflow: hidden;
+      position: relative;
+    }
+    .service-card:hover {
+      border-color: var(--color-accent);
+      background: rgba(14, 165, 233, 0.04);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+    .service-card--selected {
+      border-color: var(--color-accent);
+      background: rgba(14, 165, 233, 0.06);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+    }
+    .service-card__selector {
+      width: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(14, 165, 233, 0.06);
+      border-right: 1px solid var(--color-border);
+      flex-shrink: 0;
+    }
+    .service-card__radio {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--color-border);
+      background: transparent;
+      transition: all var(--transition-fast);
+      position: relative;
+    }
+    .service-card--selected .service-card__radio {
+      border-color: var(--color-accent);
+      background: var(--color-accent);
+    }
+    .service-card--selected .service-card__radio::after {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      background: #fff;
+    }
+    .service-card__body {
+      flex: 1;
+      padding: 1rem 1.1rem;
+      min-width: 0;
+    }
+    .service-card__name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 0.3rem;
+    }
+    .service-card__meta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.35rem;
+    }
+    .service-card__meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+    }
+    .service-card__meta-item svg { width: 13px; height: 13px; }
+    .service-card__tags {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-top: 0.3rem;
+    }
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-sm);
+      background: rgba(14, 165, 233, 0.1);
+      color: var(--color-accent);
+      border: 1px solid rgba(14, 165, 233, 0.2);
+    }
+    .tag--online { background: rgba(34, 197, 94, 0.08); color: #4ade80; border-color: rgba(34, 197, 94, 0.2); }
+    .tag--presencial { background: rgba(251, 191, 36, 0.08); color: #fbbf24; border-color: rgba(251, 191, 36, 0.2); }
+    .service-card__price {
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .price-main {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--color-text);
+      white-space: nowrap;
+    }
+    .price-alt {
+      font-size: 0.78rem;
+      color: var(--color-text-muted);
+      white-space: nowrap;
+    }
+    .price-note {
+      font-size: 0.7rem;
+      color: var(--color-text-muted);
+      opacity: 0.7;
+    }
+
+    /* ─── Sticky footer CTA ────────────────────── */
+    .booking-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(13, 13, 13, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--color-border);
+      padding: 1rem 1.5rem;
+      z-index: var(--z-modal);
+    }
+    .booking-footer__inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .booking-footer__summary {
+      flex: 1;
+      min-width: 0;
+    }
+    .booking-footer__selection {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--color-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .booking-footer__price {
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+    }
+    .booking-footer__hint {
+      font-size: 0.82rem;
+      color: var(--color-text-muted);
+      font-style: italic;
+    }
+
+    /* ─── Botones ──────────────────────────────── */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.5rem;
+      border-radius: var(--radius-full);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--gradient-cta-glow, var(--color-accent));
+      border: none;
+      cursor: pointer;
+      transition: all var(--transition-base);
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* ─── Separador modalidad ──────────────────── */
+    .modality-separator {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 1.5rem 0 1rem;
+    }
+    .modality-separator__line {
+      flex: 1;
+      height: 1px;
+      background: var(--color-border);
+    }
+    .modality-separator__label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* ─── Info nota ────────────────────────────── */
+    .info-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.85rem 1rem;
+      background: rgba(14, 165, 233, 0.06);
+      border: 1px solid rgba(14, 165, 233, 0.2);
+      border-radius: var(--radius-md);
+      margin-bottom: 1.5rem;
+      font-size: 0.82rem;
+      color: var(--color-text-muted);
+      line-height: 1.5;
+    }
+    .info-note svg { color: var(--color-accent); flex-shrink: 0; margin-top: 1px; }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar global -->
+  <header class="topbar">
+    <a href="../../" class="topbar__brand">
+      <div class="topbar__orbit-placeholder" title="[VindaOrbitLoaderV3 — preset VINDA LOGO, 32px]"></div>
+      <span class="topbar__wordmark">VINDA</span>
+    </a>
+    <div class="topbar__spacer"></div>
+    <a href="muro-profesional-independiente.html" class="topbar__back">
+      <i data-lucide="arrow-left" style="width:14px;height:14px;"></i>
+      Volver al perfil
+    </a>
+  </header>
+
+  <!-- Stepper -->
+  <div class="stepper-wrap">
+    <div class="stepper">
+      <div class="stepper__step stepper__step--active">
+        <div class="stepper__dot">1</div>
+        <span class="stepper__label">Servicio</span>
+      </div>
+      <div class="stepper__line"></div>
+      <div class="stepper__step">
+        <div class="stepper__dot">2</div>
+        <span class="stepper__label">Horario</span>
+      </div>
+      <div class="stepper__line"></div>
+      <div class="stepper__step">
+        <div class="stepper__dot">3</div>
+        <span class="stepper__label">Confirmar</span>
+      </div>
+      <div class="stepper__line"></div>
+      <div class="stepper__step">
+        <div class="stepper__dot">4</div>
+        <span class="stepper__label">Listo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenido -->
+  <main class="booking-layout">
+
+    <!-- Header profesional -->
+    <div class="pro-header">
+      <div class="pro-header__avatar">SR</div>
+      <div class="pro-header__info">
+        <div class="pro-header__name">Sofía Robles</div>
+        <div class="pro-header__sub">
+          <i data-lucide="building-2" style="width:13px;height:13px;"></i>
+          Espacio Mente Plena · Psicóloga clínica
+        </div>
+      </div>
+      <div class="pro-header__badge">
+        <i data-lucide="shield-check" style="width:13px;height:13px;"></i>
+        Verificada
+      </div>
+    </div>
+
+    <!-- Info nota multi-currency -->
+    <div class="info-note">
+      <i data-lucide="info" style="width:16px;height:16px;"></i>
+      Los precios se muestran en ARS y USD. Podés pagar con Mercado Pago (ARS) o PayPal (USD) según prefieras.
+    </div>
+
+    <!-- Título sección -->
+    <div class="section-title">Elegí un servicio</div>
+    <div class="section-sub">Seleccioná el tipo de consulta que querés reservar</div>
+
+    <!-- Filtro modalidad -->
+    <div class="filter-row">
+      <span class="filter-label">Modalidad:</span>
+      <div class="filter-chips">
+        <button class="chip chip--active" onclick="filterModality('todos', this)">Todos</button>
+        <button class="chip" onclick="filterModality('online', this)">
+          <i data-lucide="video" style="width:12px;height:12px;display:inline;vertical-align:middle;margin-right:4px;"></i>Online
+        </button>
+        <button class="chip" onclick="filterModality('presencial', this)">
+          <i data-lucide="map-pin" style="width:12px;height:12px;display:inline;vertical-align:middle;margin-right:4px;"></i>Presencial
+        </button>
+      </div>
+    </div>
+
+    <!-- Lista de servicios -->
+    <div id="servicios-list">
+
+      <!-- Servicios Online + Presencial -->
+      <div class="modality-separator">
+        <div class="modality-separator__line"></div>
+        <span class="modality-separator__label">Online & Presencial</span>
+        <div class="modality-separator__line"></div>
+      </div>
+
+      <div class="service-card" id="svc-1" onclick="selectService(1, 'Primera consulta', '$25.000 ARS', '$25 USD', '60 min')">
+        <div class="service-card__selector">
+          <div class="service-card__radio"></div>
+        </div>
+        <div class="service-card__body">
+          <div class="service-card__name">Primera consulta</div>
+          <div class="service-card__meta">
+            <span class="service-card__meta-item">
+              <i data-lucide="clock"></i> 60 min
+            </span>
+            <span class="service-card__meta-item">
+              <i data-lucide="star"></i> 4.9
+            </span>
+          </div>
+          <div class="service-card__tags">
+            <span class="tag tag--online">Online</span>
+            <span class="tag tag--presencial">Presencial</span>
+          </div>
+        </div>
+        <div class="service-card__price">
+          <span class="price-main">$25.000</span>
+          <span class="price-alt">ARS</span>
+          <span class="price-note">/ $25 USD</span>
+        </div>
+      </div>
+
+      <div class="service-card" id="svc-2" onclick="selectService(2, 'Sesión individual', '$35.000 ARS', '$35 USD', '50 min')">
+        <div class="service-card__selector">
+          <div class="service-card__radio"></div>
+        </div>
+        <div class="service-card__body">
+          <div class="service-card__name">Sesión individual</div>
+          <div class="service-card__meta">
+            <span class="service-card__meta-item">
+              <i data-lucide="clock"></i> 50 min
+            </span>
+          </div>
+          <div class="service-card__tags">
+            <span class="tag tag--online">Online</span>
+            <span class="tag tag--presencial">Presencial</span>
+          </div>
+        </div>
+        <div class="service-card__price">
+          <span class="price-main">$35.000</span>
+          <span class="price-alt">ARS</span>
+          <span class="price-note">/ $35 USD</span>
+        </div>
+      </div>
+
+      <div class="service-card" id="svc-3" onclick="selectService(3, 'Sesión de pareja', '$55.000 ARS', '$55 USD', '75 min')">
+        <div class="service-card__selector">
+          <div class="service-card__radio"></div>
+        </div>
+        <div class="service-card__body">
+          <div class="service-card__name">Sesión de pareja</div>
+          <div class="service-card__meta">
+            <span class="service-card__meta-item">
+              <i data-lucide="clock"></i> 75 min
+            </span>
+          </div>
+          <div class="service-card__tags">
+            <span class="tag tag--online">Online</span>
+            <span class="tag tag--presencial">Presencial</span>
+          </div>
+        </div>
+        <div class="service-card__price">
+          <span class="price-main">$55.000</span>
+          <span class="price-alt">ARS</span>
+          <span class="price-note">/ $55 USD</span>
+        </div>
+      </div>
+
+      <!-- Workshop Online -->
+      <div class="modality-separator" id="sep-online">
+        <div class="modality-separator__line"></div>
+        <span class="modality-separator__label">Solo Online</span>
+        <div class="modality-separator__line"></div>
+      </div>
+
+      <div class="service-card" id="svc-4" onclick="selectService(4, 'Workshop grupal', '$20.000 ARS', '$20 USD', '120 min')">
+        <div class="service-card__selector">
+          <div class="service-card__radio"></div>
+        </div>
+        <div class="service-card__body">
+          <div class="service-card__name">Workshop grupal</div>
+          <div class="service-card__meta">
+            <span class="service-card__meta-item">
+              <i data-lucide="clock"></i> 120 min
+            </span>
+            <span class="service-card__meta-item">
+              <i data-lucide="users"></i> Grupal
+            </span>
+          </div>
+          <div class="service-card__tags">
+            <span class="tag tag--online">Online</span>
+          </div>
+        </div>
+        <div class="service-card__price">
+          <span class="price-main">$20.000</span>
+          <span class="price-alt">ARS / persona</span>
+          <span class="price-note">/ $20 USD</span>
+        </div>
+      </div>
+
+      <!-- Servicios solo presencial -->
+      <div class="modality-separator" id="sep-presencial">
+        <div class="modality-separator__line"></div>
+        <span class="modality-separator__label">Solo Presencial</span>
+        <div class="modality-separator__line"></div>
+      </div>
+
+      <div class="service-card" id="svc-5" onclick="selectService(5, 'Sesión familiar', '$70.000 ARS', '$70 USD', '90 min')">
+        <div class="service-card__selector">
+          <div class="service-card__radio"></div>
+        </div>
+        <div class="service-card__body">
+          <div class="service-card__name">Sesión familiar</div>
+          <div class="service-card__meta">
+            <span class="service-card__meta-item">
+              <i data-lucide="clock"></i> 90 min
+            </span>
+          </div>
+          <div class="service-card__tags">
+            <span class="tag tag--presencial">Presencial</span>
+          </div>
+        </div>
+        <div class="service-card__price">
+          <span class="price-main">$70.000</span>
+          <span class="price-alt">ARS</span>
+          <span class="price-note">/ $70 USD</span>
+        </div>
+      </div>
+
+      <div class="service-card" id="svc-6" onclick="selectService(6, 'Terapia infantil', '$30.000 ARS', '$30 USD', '45 min')">
+        <div class="service-card__selector">
+          <div class="service-card__radio"></div>
+        </div>
+        <div class="service-card__body">
+          <div class="service-card__name">Terapia infantil</div>
+          <div class="service-card__meta">
+            <span class="service-card__meta-item">
+              <i data-lucide="clock"></i> 45 min
+            </span>
+          </div>
+          <div class="service-card__tags">
+            <span class="tag tag--presencial">Presencial</span>
+          </div>
+        </div>
+        <div class="service-card__price">
+          <span class="price-main">$30.000</span>
+          <span class="price-alt">ARS</span>
+          <span class="price-note">/ $30 USD</span>
+        </div>
+      </div>
+
+    </div><!-- /servicios-list -->
+
+    <!-- Espaciado para footer fijo -->
+    <div style="height: 90px;"></div>
+
+  </main><!-- /booking-layout -->
+
+  <!-- Footer sticky CTA -->
+  <div class="booking-footer">
+    <div class="booking-footer__inner">
+      <div class="booking-footer__summary">
+        <div id="footer-selection" class="booking-footer__hint">Elegí un servicio para continuar</div>
+        <div id="footer-price" class="booking-footer__price" style="display:none;"></div>
+      </div>
+      <a href="reserva-paso-2-horario.html" id="btn-continuar" class="btn-primary" style="pointer-events:none;opacity:0.4;" aria-disabled="true">
+        Elegir horario
+        <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    let selectedId = null;
+    let currentFilter = 'todos';
+
+    function selectService(id, nombre, precioARS, precioUSD, duracion) {
+      // Deseleccionar anterior
+      if (selectedId !== null) {
+        document.getElementById('svc-' + selectedId).classList.remove('service-card--selected');
+      }
+      selectedId = id;
+      document.getElementById('svc-' + id).classList.add('service-card--selected');
+
+      // Actualizar footer
+      const footerSel = document.getElementById('footer-selection');
+      const footerPrice = document.getElementById('footer-price');
+      const btnContinuar = document.getElementById('btn-continuar');
+
+      footerSel.textContent = nombre + ' · ' + duracion;
+      footerSel.style.fontStyle = 'normal';
+      footerSel.style.fontWeight = '600';
+      footerSel.style.color = 'var(--color-text)';
+      footerPrice.textContent = precioARS + ' / ' + precioUSD;
+      footerPrice.style.display = 'block';
+
+      // Habilitar botón
+      btnContinuar.style.pointerEvents = '';
+      btnContinuar.style.opacity = '';
+      btnContinuar.removeAttribute('aria-disabled');
+    }
+
+    function filterModality(type, btn) {
+      currentFilter = type;
+      // Actualizar chips
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('chip--active'));
+      btn.classList.add('chip--active');
+
+      // IDs por modalidad
+      const servicioData = {
+        1: ['todos', 'online'], // primera consulta
+        2: ['todos', 'online'], // individual
+        3: ['todos', 'online'], // pareja
+        4: ['online'],          // workshop
+        5: ['presencial'],      // familiar
+        6: ['presencial']       // infantil
+      };
+
+      for (let i = 1; i <= 6; i++) {
+        const card = document.getElementById('svc-' + i);
+        const mods = servicioData[i];
+        const show = type === 'todos' || mods.includes(type);
+        card.style.display = show ? '' : 'none';
+      }
+
+      // Ocultar/mostrar separadores según filtro
+      const sepOnline = document.getElementById('sep-online');
+      const sepPresencial = document.getElementById('sep-presencial');
+      if (type === 'presencial') {
+        sepOnline.style.display = 'none';
+        sepPresencial.style.display = '';
+      } else if (type === 'online') {
+        sepOnline.style.display = '';
+        sepPresencial.style.display = 'none';
+      } else {
+        sepOnline.style.display = '';
+        sepPresencial.style.display = '';
+      }
+    }
+  </script>
+
+  <!-- ─── ENTREGA ────────────────────────────────────────────────────
+    Archivo: reserva-paso-1-detalle.html
+    Bloque: 03-paginas-publicas
+    Fecha: 2026-05-15
+    Datos ficticios: Sofía Robles / Espacio Mente Plena — guion-ficticio.md §1
+    Servicios: 6 servicios del guion, precios ARS+USD
+    UX-LOCK: Login forzado pre-booking (flujos-criticos §5.1) — navegación a paso 2 directa en diseño
+    UX-LOCK: Multi-currency display confirmado §1 guion: "$35.000 ARS / $35 USD"
+    Filtro modalidad: chips simples (NO A02Select — filtros públicos, no servicio/prof/suc/familiar)
+    Stepper: 4 pasos (Servicio / Horario / Confirmar / Listo)
+    Footer fijo: CTA habilitado solo al seleccionar servicio
+    Componentes inventados: ninguno (no toca ui/ del repo activo)
+  ─────────────────────────────────────────────────────────────────── -->
+
+</body>
+</html>

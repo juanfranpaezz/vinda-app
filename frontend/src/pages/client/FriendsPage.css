@@ -1,0 +1,233 @@
+/* FriendsPage — Fase B amigos */
+.fr-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.fr-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.fr-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0 0 0.25rem 0;
+}
+
+.fr-subtitle {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.fr-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.fr-btn--primary {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+.fr-btn--primary:hover {
+  background: var(--color-primary);
+}
+
+.fr-btn--ghost {
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+}
+.fr-btn--ghost:hover {
+  background: var(--color-border);
+}
+
+.fr-btn--danger {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+.fr-btn--danger:hover {
+  background: var(--color-error-bg);
+}
+
+.fr-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.fr-search {
+  margin-bottom: 1.5rem;
+}
+
+.fr-search input {
+  width: 100%;
+  max-width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  font-size: 0.9375rem;
+}
+
+.fr-search-results {
+  margin-top: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.fr-search-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--color-surface-raised);
+  font-size: 0.875rem;
+}
+.fr-search-row:last-child {
+  border-bottom: none;
+}
+
+.fr-section {
+  margin-bottom: 2rem;
+}
+
+.fr-section-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0 0 0.75rem 0;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid var(--color-border);
+}
+
+.fr-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+}
+
+.fr-card-meta {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.fr-card-actions {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.fr-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  background: var(--color-surface-hover);
+  color: var(--color-primary);
+}
+
+.fr-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 1rem;
+}
+
+.fr-modal {
+  background: var(--color-surface);
+  border-radius: 12px;
+  max-width: 420px;
+  width: 100%;
+  padding: 1.25rem;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+.fr-modal h3 {
+  margin: 0 0 0.75rem 0;
+  font-size: 1.1rem;
+}
+
+.fr-modal-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.fr-radio-group label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.fr-empty {
+  color: var(--color-text-disabled);
+  font-size: 0.875rem;
+  padding: 0.5rem 0;
+}
+
+.fr-link-copy {
+  word-break: break-all;
+  font-size: 0.75rem;
+  background: var(--color-bg-elevated);
+  padding: 0.5rem;
+  border-radius: 6px;
+  margin: 0.5rem 0;
+  border: 1px solid var(--color-border);
+}
+
+/* Inline-style replacements */
+.fr-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.fr-header-link {
+  text-decoration: none;
+}
+
+.fr-badge--ml {
+  margin-left: 0.5rem;
+}
+
+.fr-modal-text {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.fr-modal-text--plain {
+  font-size: 0.875rem;
+  color: var(--color-text);
+}

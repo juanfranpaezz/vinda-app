@@ -1,0 +1,152 @@
+/* CardCaptureStep.css — Step 7 of company setup wizard (optional card capture) */
+
+.ccs-root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 16px 0 8px;
+  gap: 16px;
+}
+
+.ccs-root--disabled {
+  opacity: 0.9;
+}
+
+/* Lock / info icon */
+.ccs-icon {
+  font-size: 40px;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+/* Header */
+.ccs-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #18181b;
+  margin: 0;
+  line-height: 1.35;
+}
+
+/* Body copy */
+.ccs-body {
+  font-size: 0.9375rem;
+  color: #52525b;
+  margin: 0;
+  max-width: 440px;
+  line-height: 1.6;
+}
+
+.ccs-body strong {
+  color: #18181b;
+  font-weight: 600;
+}
+
+.ccs-body--note {
+  font-size: 0.875rem;
+  color: #71717a;
+}
+
+/* Benefits list */
+.ccs-benefits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.ccs-benefits li {
+  font-size: 0.875rem;
+  color: #3f3f46;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ccs-benefits li::before {
+  content: "✓";
+  color: #16a34a;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* Inline error */
+.ccs-error {
+  color: #dc2626;
+  font-size: 0.875rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin: 0;
+  max-width: 440px;
+  text-align: left;
+}
+
+/* Buttons */
+.ccs-btn {
+  width: 100%;
+  max-width: 360px;
+  min-height: 48px;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease-out, opacity 150ms ease-out, transform 100ms ease-out;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ccs-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Primary — solid dark */
+.ccs-btn--primary {
+  background: #18181b;
+  color: #fff;
+}
+
+.ccs-btn--primary:hover:not(:disabled) {
+  background: #27272a;
+}
+
+.ccs-btn--primary:disabled,
+.ccs-btn--loading {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Secondary — outline ghost */
+.ccs-btn--secondary {
+  background: transparent;
+  color: #71717a;
+  border: 1.5px solid #d4d4d8;
+  font-weight: 500;
+  font-size: 0.9375rem;
+}
+
+.ccs-btn--secondary:hover:not(:disabled) {
+  background: #f4f4f5;
+  color: #52525b;
+}
+
+.ccs-btn--secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Footnote */
+.ccs-footnote {
+  font-size: 0.8125rem;
+  color: #a1a1aa;
+  margin: 0;
+  max-width: 400px;
+  line-height: 1.5;
+}

@@ -1,0 +1,193 @@
+/* MercadoPagoConnect — design tokens */
+
+.mpc-loading {
+  padding: 1rem;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.mpc-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  background: var(--color-surface-raised);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.mpc-card--connected {
+  border-color: var(--color-success-border);
+  background: var(--color-success-bg);
+}
+
+.mpc-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  background: var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.5rem;
+}
+
+.mpc-icon--connected {
+  background: var(--color-success, #16a34a);
+}
+
+.mpc-info {
+  flex: 1;
+  min-width: 200px;
+}
+
+.mpc-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--color-text);
+  margin-bottom: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mpc-connected-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--color-success, #16a34a);
+  background: var(--color-surface);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-success, #16a34a);
+}
+
+.mpc-desc {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+.mpc-account-id {
+  font-size: 0.75rem;
+  color: var(--color-text-tertiary);
+  margin-top: 0.25rem;
+}
+
+.mpc-action {
+  flex-shrink: 0;
+}
+
+.mpc-btn-disconnect {
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-error);
+  font-weight: 600;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: opacity var(--transition-fast);
+}
+
+.mpc-btn-disconnect:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.mpc-btn-connect {
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--radius-sm);
+  border: none;
+  /* [UX-LOCK] MercadoPago brand color #009ee3 — MP brand guidelines require this color */
+  background: #009ee3;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* ==================== Resumen de cuenta MP ==================== */
+
+.mpc-account-summary {
+  margin-top: 0.75rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.mpc-account-summary__title {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.4rem;
+}
+
+.mpc-account-summary__skeleton {
+  padding: 0.25rem 0;
+}
+
+.mpc-account-summary__error {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  font-style: italic;
+  margin: 0;
+}
+
+/* Lista de pares clave-valor del resumen de cuenta */
+.mpc-account-summary__list {
+  display: grid;
+  /* grid-template-columns: etiqueta fija + valor flexible — evita wrapping extraño en mobile */
+  grid-template-columns: auto 1fr;
+  row-gap: 0.25rem;
+  column-gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.78rem;
+}
+
+.mpc-account-summary__row {
+  display: contents; /* usa las 2 columnas del grid padre */
+}
+
+.mpc-account-summary__row dt {
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  /* Evita que la etiqueta (Correo, Titular, etc.) haga wrapping en mobile */
+  white-space: nowrap;
+}
+
+.mpc-account-summary__row dd {
+  color: var(--color-text);
+  margin: 0;
+  /* Truncar valores largos (emails, nicknames) en pantallas angostas */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Responsive 375px: el grid se adapta porque usa fr en la segunda columna */
+@media (max-width: 400px) {
+  .mpc-account-summary__list {
+    grid-template-columns: 1fr;
+    row-gap: 0.125rem;
+  }
+
+  .mpc-account-summary__row {
+    display: block;
+  }
+
+  .mpc-account-summary__row dt {
+    display: inline;
+    margin-right: 0.25rem;
+  }
+
+  .mpc-account-summary__row dd {
+    display: inline;
+  }
+}

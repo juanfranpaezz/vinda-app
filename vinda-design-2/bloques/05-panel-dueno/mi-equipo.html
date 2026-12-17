@@ -1,0 +1,861 @@
+<!--
+  BLOQUE 5 panel-dueno · vinda-design-2 · 2026-05-17
+  mi-equipo.html — gestión del equipo del dueño.
+  Composición: chasis Bloque 2 + tabla de miembros + modal invitar.
+  Spec de referencia: vinda-design/anexos/flujos-criticos.md §3 (Mi equipo).
+  Cartelitos textuales sin colores (Eje A1 — CEO 2026-05-15).
+  Auto-promoción dueño→profesional como CTA discreto.
+-->
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Bloque 05 · Panel · Mi equipo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+
+  <style>
+    /* ══ Body + chasis idéntico al dashboard-dueno.html ══ */
+    body {
+      margin: 0; background: var(--color-bg); color: var(--color-text);
+      font-family: var(--font-sans);
+      font-feature-settings: 'cv11', 'ss03', 'ss01';
+      height: 100vh; overflow: hidden; position: relative;
+    }
+    body::before { content: ''; position: fixed; inset: 0; background: var(--bg-illum); pointer-events: none; z-index: 0; }
+    body::after { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse 100% 70% at 50% 50%, transparent 50%, rgba(0,0,0,0.35) 100%); pointer-events: none; z-index: 0; }
+    .app-root { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100vh; }
+
+    /* Navbar / Topbar / Sidebar / Role-switcher / Dropdown — idéntico al chasis (clonado del Bloque 2). */
+    .vinda-navbar { height: 64px; flex-shrink: 0; background: var(--grad-topbar); backdrop-filter: blur(24px) saturate(140%); border-bottom: 1px solid var(--color-border); box-shadow: var(--inner-highlight); display: flex; align-items: center; padding: 0 16px; gap: 10px; position: sticky; top: 0; z-index: var(--z-sticky); }
+    .navbar-brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; text-decoration: none; }
+    .navbar-logo-svg { width: 40px; height: 40px; color: var(--color-text); filter: drop-shadow(0 0 10px rgba(14,165,233,0.5)); display: block; flex-shrink: 0; }
+    .navbar-logo-svg svg { width: 100%; height: 100%; }
+    .navbar-wordmark { font-size: 17px; font-weight: var(--weight-bold); letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text); }
+    .navbar-spacer { flex: 1; }
+    .btn-nuevo-turno { display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; height: 36px; background: var(--grad-accent); color: white; font-family: inherit; font-size: var(--text-base); font-weight: var(--weight-semibold); border: 0; border-radius: var(--radius-md); cursor: pointer; flex-shrink: 0; text-shadow: 0 1px 0 rgba(0,0,0,0.15); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(14,165,233,0.35); transition: all var(--transition-fast); }
+    .btn-nuevo-turno [data-lucide] { width: 15px; height: 15px; }
+    .navbar-sep { width: 1px; height: 20px; background: var(--color-border-strong); flex-shrink: 0; margin: 0 4px; }
+    .navbar-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .navbar-icon-btn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--radius-md); color: var(--color-text-muted); background: transparent; border: 0; cursor: pointer; position: relative; transition: background var(--transition-fast), color var(--transition-fast); }
+    .navbar-icon-btn [data-lucide] { width: 18px; height: 18px; }
+    .navbar-icon-btn:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .badge-notif { position: absolute; top: 3px; right: 3px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: var(--radius-full); background: var(--color-accent); color: white; font-size: 9px; font-weight: 700; border: 2px solid #0c1a2d; display: flex; align-items: center; justify-content: center; }
+    .theme-slider { display: flex; align-items: center; background: rgba(255,255,255,0.05); border: 1px solid var(--color-border-strong); border-radius: var(--radius-full); padding: 3px; gap: 1px; flex-shrink: 0; margin-left: 4px; }
+    .theme-btn { width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-full); border: 0; cursor: pointer; color: var(--color-text-muted); background: transparent; }
+    .theme-btn [data-lucide] { width: 14px; height: 14px; }
+    .theme-btn.is-active { background: var(--grad-accent); color: white; }
+    .navbar-profile-btn { display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 36px; border-radius: var(--radius-md); background: transparent; border: 0; cursor: pointer; transition: background var(--transition-fast); }
+    .navbar-profile-btn:hover { background: var(--color-bg-hover); }
+    .navbar-profile-avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%); font-size: 10.5px; font-weight: 700; color: white; display: grid; place-items: center; flex-shrink: 0; }
+    .navbar-profile-chevron [data-lucide] { width: 13px; height: 13px; color: var(--color-text-dim); }
+
+    .vinda-topbar-flow { height: 36px; flex-shrink: 0; background: var(--color-bg-overlay); backdrop-filter: blur(16px) saturate(120%); border-bottom: 1px solid var(--color-border); display: flex; align-items: center; padding: 0 16px; gap: 12px; position: sticky; top: 0; z-index: calc(var(--z-sticky) - 1); }
+    .flow-breadcrumb { display: flex; align-items: center; gap: 6px; font-size: var(--text-sm); color: var(--color-text-muted); flex: 1; min-width: 0; }
+    .flow-breadcrumb-item { white-space: nowrap; cursor: pointer; }
+    .flow-breadcrumb-item:hover { color: var(--color-text); }
+    .flow-breadcrumb-sep { color: var(--color-text-dim); font-size: var(--text-xs); }
+    .flow-breadcrumb-current { color: var(--color-text); font-weight: var(--weight-semibold); }
+
+    .app-body { flex: 1; display: flex; overflow: hidden; }
+    .app-right { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Transición suavizada CEO 2026-05-28: width+padding 260ms sync */
+    .sidebar { width: var(--sidebar-w); flex-shrink: 0; background: var(--grad-sidebar); border-right: 1px solid var(--color-border); display: flex; flex-direction: column; padding: 10px; position: relative; overflow: visible; z-index: auto; transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1), padding 260ms cubic-bezier(0.4, 0, 0.2, 1); }
+    .sidebar.is-collapsed { width: var(--sidebar-slim-w); align-items: center; padding: 10px 0 8px; }
+    .sidebar::after { content: ''; position: absolute; right: -1px; top: 20%; bottom: 20%; width: 1px; background: linear-gradient(to bottom, transparent, var(--color-accent-glow), transparent); opacity: 0.6; pointer-events: none; }
+    .sb-divider { width: 100%; height: 1px; flex-shrink: 0; margin: 4px 0; background: linear-gradient(to right, transparent, var(--color-border-strong), transparent); }
+    .sidebar.is-collapsed .sb-divider { width: 24px; }
+    .sb-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; min-height: 0; overflow-y: auto; overflow-x: visible; width: 100%; padding: 2px 0; }
+    .sb-nav::-webkit-scrollbar { display: none; }
+    .sb-item { width: 100%; height: 32px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 10px; padding: 0 10px; color: var(--color-text-muted); cursor: pointer; position: relative; background: transparent; border: 0; font-family: inherit; text-align: left; text-decoration: none; transition: background var(--transition-fast), color var(--transition-fast); }
+    .sidebar.is-collapsed .sb-item { width: 36px; height: 36px; justify-content: center; padding: 0; gap: 0; }
+    .sb-item [data-lucide] { width: 17px; height: 17px; opacity: 0.9; flex-shrink: 0; }
+    .sb-item:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .sb-item.is-active { background: var(--grad-accent-soft); color: var(--color-accent-hover); box-shadow: var(--inner-highlight-strong), inset 0 0 0 1px rgba(14,165,233,0.22), 0 0 18px rgba(14,165,233,0.20); }
+    .sb-item.is-active [data-lucide] { opacity: 1; filter: drop-shadow(0 0 4px rgba(14,165,233,0.6)); }
+    .sb-item.is-active::before { content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%); width: 3px; height: 20px; background: linear-gradient(to bottom, var(--color-accent-hover), var(--color-accent)); border-radius: 0 2px 2px 0; box-shadow: 0 0 8px var(--color-accent-glow); }
+    .sidebar.is-collapsed .sb-item.is-active::before { left: -8px; }
+    .sb-label { font-size: 13px; font-weight: 500; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar.is-collapsed .sb-label { display: none; }
+    .sb-nav-spacer { flex: 1; min-height: 4px; }
+    .sb-toggle { width: 100%; height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 10px; color: var(--color-text-dim); cursor: pointer; background: transparent; border: 0; border-radius: var(--radius-md); font-family: inherit; margin-top: auto; flex-shrink: 0; }
+    .sb-toggle:hover { background: var(--color-bg-hover); color: var(--color-text-muted); }
+    .sb-toggle [data-lucide] { width: 15px; height: 15px; }
+    .sidebar.is-collapsed .sb-toggle { width: 36px; height: 36px; justify-content: center; padding: 0; gap: 0; }
+    .sb-toggle-label { font-size: 12px; font-weight: var(--weight-medium); color: var(--color-text-dim); flex: 1; }
+    .sidebar.is-collapsed .sb-toggle-label { display: none; }
+
+    .sb-footer { margin-top: 8px; flex-shrink: 0; display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 4px 6px 4px 4px; border-radius: var(--radius-md); background: var(--grad-surface); border: 1px solid var(--color-border); box-shadow: var(--inner-highlight); cursor: pointer; position: relative; }
+    .sidebar.is-collapsed .sb-footer { width: 32px; height: 32px; padding: 0; border-radius: 50%; background: transparent; border: 0; box-shadow: none; }
+    .sb-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%); font-size: 11px; font-weight: 700; color: white; display: grid; place-items: center; flex-shrink: 0; box-shadow: 0 0 0 1.5px rgba(255,255,255,0.06), var(--shadow-sm); }
+    .sb-user-info { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+    .sidebar.is-collapsed .sb-user-info { display: none; }
+    .sb-user-name { font-size: 12.5px; font-weight: var(--weight-semibold); color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sb-user-role { font-size: 10.5px; color: var(--color-text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+    .sb-role-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--color-warm); flex-shrink: 0; }
+    .sb-role-dropdown { position: absolute; bottom: calc(100% + 8px); left: 0; width: 260px; background: linear-gradient(135deg, var(--color-bg-elevated), var(--color-bg)); border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg), var(--inner-highlight); overflow: hidden; opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity 180ms ease, transform 180ms ease; z-index: 9999; }
+    .sb-role-dropdown.is-open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .dropdown-section { padding: 8px 0; border-bottom: 1px solid var(--color-border); }
+    .dropdown-section:last-child { border-bottom: 0; }
+    .dropdown-section-label { padding: 4px 14px 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-dim); }
+    .dropdown-account-row { display: flex; align-items: center; gap: 10px; padding: 7px 14px; cursor: pointer; transition: background var(--transition-fast); }
+    .dropdown-account-row:hover { background: var(--color-bg-hover); }
+    .dropdown-account-row.is-active { background: var(--grad-accent-soft); }
+    .dropdown-acc-avatar { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: white; }
+    .dropdown-acc-info { flex: 1; min-width: 0; }
+    .dropdown-acc-name { font-size: 12.5px; font-weight: var(--weight-semibold); color: var(--color-text); }
+    .dropdown-acc-role { font-size: 10.5px; color: var(--color-text-dim); }
+    .dropdown-acc-check { width: 16px; height: 16px; flex-shrink: 0; color: var(--color-accent); opacity: 0; }
+    .dropdown-account-row.is-active .dropdown-acc-check { opacity: 1; }
+    .dropdown-action-row { display: flex; align-items: center; gap: 10px; padding: 7px 14px; cursor: pointer; font-size: 12.5px; color: var(--color-text-muted); }
+    .dropdown-action-row:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .dropdown-action-row.is-danger { color: var(--color-danger); }
+    .dropdown-action-row [data-lucide] { width: 15px; height: 15px; }
+
+    .app-main { flex: 1; overflow-y: auto; padding: 0; position: relative; }
+    .app-main::-webkit-scrollbar { width: 6px; }
+    .app-main::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 3px; }
+
+    /* ══════════════════════════════════════════════════════════════
+       MI EQUIPO — contenido específico
+       ══════════════════════════════════════════════════════════════ */
+    .os-body { padding: 24px 24px 32px; display: flex; flex-direction: column; gap: 18px; }
+    .panel-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .panel-header-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .panel-title { font-size: var(--text-2xl); font-weight: var(--weight-bold); color: var(--color-text); letter-spacing: -0.02em; margin: 0; }
+    .panel-subtitle { font-size: var(--text-sm); color: var(--color-text-muted); display: flex; align-items: center; gap: 8px; }
+    .panel-subtitle [data-lucide] { width: 14px; height: 14px; color: var(--color-accent); }
+    .panel-header-actions { display: flex; gap: 8px; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 0 14px; height: 36px;
+      background: var(--grad-accent); color: white;
+      font-family: inherit; font-size: var(--text-sm); font-weight: var(--weight-semibold);
+      border: 0; border-radius: var(--radius-md); cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(14,165,233,0.35);
+      transition: all var(--transition-fast);
+    }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-primary [data-lucide] { width: 14px; height: 14px; }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 0 12px; height: 36px;
+      background: transparent; border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md); color: var(--color-text-muted);
+      font-family: inherit; font-size: var(--text-sm); cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .btn-ghost:hover { border-color: var(--color-accent); color: var(--color-accent-hover); }
+    .btn-ghost [data-lucide] { width: 13px; height: 13px; }
+
+    /* Banner discreto auto-promoción */
+    .auto-promo {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 16px;
+      background: var(--grad-accent-soft);
+      border: 1px solid rgba(14, 165, 233, 0.22);
+      border-radius: var(--radius-md);
+    }
+    .auto-promo-icon { width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--color-accent-soft); color: var(--color-accent); display: grid; place-items: center; flex-shrink: 0; }
+    .auto-promo-icon [data-lucide] { width: 16px; height: 16px; }
+    .auto-promo-body { flex: 1; min-width: 0; }
+    .auto-promo-title { font-size: 13px; font-weight: 600; color: var(--color-text); }
+    .auto-promo-text { font-size: 12px; color: var(--color-text-muted); margin-top: 2px; }
+    .auto-promo-cta {
+      flex-shrink: 0; font-size: 12px; font-weight: 600;
+      color: var(--color-accent-hover); background: transparent;
+      border: 1px solid rgba(14, 165, 233, 0.32);
+      border-radius: var(--radius-md); padding: 6px 12px; cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .auto-promo-cta:hover { background: var(--color-accent-soft); }
+
+    /* Tabla / grid de miembros */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .team-card {
+      background: var(--color-bg-elevated);
+      border: 0.5px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      transition: border-color var(--transition-fast);
+      position: relative;
+    }
+    .team-card:hover { border-color: var(--color-border-hover); }
+    .team-card-head {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 12px;
+    }
+    .team-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%);
+      color: white; font-size: 14px; font-weight: 700;
+      display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: 0 0 0 1.5px rgba(255,255,255,0.06), var(--shadow-sm);
+    }
+    .team-card-info { flex: 1; min-width: 0; }
+    .team-card-name {
+      font-size: 14px; font-weight: 600; color: var(--color-text);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .team-card-email {
+      font-size: 11.5px; color: var(--color-text-muted);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      display: flex; align-items: center; gap: 4px; margin-top: 2px;
+    }
+    .team-card-email [data-lucide] { width: 11px; height: 11px; }
+    /* Kebab — botón 3 puntos */
+    .kebab-btn {
+      width: 28px; height: 28px; display: grid; place-items: center;
+      background: transparent; border: 0; cursor: pointer;
+      color: var(--color-text-muted); border-radius: var(--radius-sm);
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .kebab-btn:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .kebab-btn [data-lucide] { width: 16px; height: 16px; }
+    /* Cartelitos textuales sin colores (Eje A1 — CEO 2026-05-15 voto):
+       roles como tags neutros, no badges coloreados. */
+    .team-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .team-tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: var(--radius-full);
+      background: var(--color-bg-hover); border: 1px solid var(--color-border);
+      font-size: 11px; font-weight: 500; color: var(--color-text-muted);
+    }
+    .team-tag.is-self {
+      background: var(--color-accent-soft); color: var(--color-accent-hover);
+      border-color: rgba(14, 165, 233, 0.22);
+    }
+    /* Estado: activo / pendiente / saliendo — texto, no color de fondo. */
+    .team-status {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; color: var(--color-text-muted);
+      padding-top: 6px; border-top: 0.5px solid var(--color-border);
+    }
+    .team-status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-success); box-shadow: 0 0 6px var(--color-success); }
+    .team-status.is-pending .team-status-dot { background: var(--color-warning); box-shadow: 0 0 6px rgba(251, 191, 36, 0.5); }
+    .team-status.is-leaving .team-status-dot { background: var(--color-text-dim); box-shadow: none; }
+
+    /* Kebab dropdown */
+    .kebab-menu {
+      position: absolute; top: 44px; right: 12px;
+      min-width: 200px;
+      background: linear-gradient(135deg, var(--color-bg-elevated), var(--color-bg));
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg), var(--inner-highlight);
+      padding: 6px 0;
+      opacity: 0; pointer-events: none; transform: translateY(-4px);
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: var(--z-dropdown);
+    }
+    .kebab-menu.is-open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .kebab-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 7px 14px; font-size: 12.5px; color: var(--color-text-muted);
+      cursor: pointer; transition: background var(--transition-fast);
+    }
+    .kebab-item:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .kebab-item [data-lucide] { width: 13px; height: 13px; }
+    .kebab-sep { height: 1px; background: var(--color-border); margin: 4px 0; }
+    .kebab-item.is-danger { color: var(--color-danger); }
+    .kebab-item.is-danger:hover { background: var(--color-danger-bg); }
+
+    /* ── Empty state ───────────────────────────────────────────── */
+    .empty-state {
+      background: var(--color-bg-elevated);
+      border: 0.5px dashed var(--color-border-strong);
+      border-radius: var(--radius-md);
+      padding: 48px 24px;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      text-align: center;
+    }
+    .empty-state-icon {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: var(--color-accent-soft); color: var(--color-accent);
+      display: grid; place-items: center;
+    }
+    .empty-state-icon [data-lucide] { width: 28px; height: 28px; }
+    .empty-state-title { font-size: 16px; font-weight: 600; color: var(--color-text); margin: 0; }
+    .empty-state-text { font-size: 13px; color: var(--color-text-muted); max-width: 380px; line-height: 1.5; }
+
+    /* ── Modal Invitar ─────────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(8, 19, 35, 0.72);
+      backdrop-filter: blur(8px);
+      z-index: var(--z-modal);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 220ms ease;
+    }
+    .modal-overlay.is-open { opacity: 1; pointer-events: auto; }
+    .modal-panel {
+      width: 100%; max-width: 480px;
+      background: linear-gradient(180deg, var(--color-bg-elevated), var(--color-bg));
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg), var(--inner-highlight);
+      transform: translateY(8px);
+      transition: transform 220ms ease;
+    }
+    .modal-overlay.is-open .modal-panel { transform: translateY(0); }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid var(--color-border); }
+    .modal-title { font-size: 16px; font-weight: 600; color: var(--color-text); margin: 0; }
+    .modal-subtitle { font-size: 12px; color: var(--color-text-muted); margin: 4px 0 0; }
+    .modal-close { background: transparent; border: 0; color: var(--color-text-muted); cursor: pointer; padding: 4px; border-radius: var(--radius-sm); transition: color var(--transition-fast); }
+    .modal-close:hover { color: var(--color-text); }
+    .modal-close [data-lucide] { width: 18px; height: 18px; }
+    .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { font-size: 11.5px; font-weight: 600; color: var(--color-text); letter-spacing: 0.01em; }
+    .field-hint { font-size: 11px; color: var(--color-text-dim); }
+    .input, .select {
+      width: 100%; padding: 0 12px; height: 36px;
+      background: var(--color-bg-input);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      color: var(--color-text); font-family: inherit; font-size: 13px;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .input:focus, .select:focus { outline: none; border-color: var(--color-border-focus); box-shadow: var(--shadow-focus); }
+    .input::placeholder { color: var(--color-text-dim); }
+
+    /* Selector rol — checkboxes pseudo-card */
+    .role-options { display: flex; flex-direction: column; gap: 8px; }
+    .role-option {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 12px;
+      background: var(--color-bg-hover);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      cursor: pointer; transition: all var(--transition-fast);
+    }
+    .role-option:hover { border-color: var(--color-border-hover); }
+    .role-option.is-checked { background: var(--color-accent-soft); border-color: rgba(14, 165, 233, 0.32); }
+    .role-option-check {
+      width: 16px; height: 16px; flex-shrink: 0;
+      border: 1px solid var(--color-border-strong); border-radius: var(--radius-xs);
+      display: grid; place-items: center; margin-top: 2px;
+      background: var(--color-bg-input);
+      transition: all var(--transition-fast);
+    }
+    .role-option.is-checked .role-option-check { background: var(--color-accent); border-color: var(--color-accent); }
+    .role-option-check [data-lucide] { width: 11px; height: 11px; color: white; opacity: 0; }
+    .role-option.is-checked .role-option-check [data-lucide] { opacity: 1; }
+    .role-option-body { flex: 1; min-width: 0; }
+    .role-option-title { font-size: 13px; font-weight: 600; color: var(--color-text); }
+    .role-option-desc { font-size: 11.5px; color: var(--color-text-muted); margin-top: 2px; line-height: 1.4; }
+
+    .modal-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 20px 18px; border-top: 1px solid var(--color-border); }
+
+    /* Mobile */
+    @media (max-width: 480px) {
+      .os-body { padding: 16px 12px 24px; gap: 14px; }
+      .panel-header { flex-direction: column; align-items: stretch; }
+      .panel-header-actions { width: 100%; }
+      .btn-primary, .btn-ghost { flex: 1; justify-content: center; }
+      .auto-promo { flex-wrap: wrap; }
+      .sidebar { width: var(--sidebar-slim-w); }
+      .sidebar .sb-label, .sidebar .sb-user-info, .sidebar .sb-toggle-label { display: none; }
+      .sb-item { width: 36px; justify-content: center; padding: 0; }
+      .team-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-root">
+
+  <!-- ══ NAVBAR ══ -->
+  <nav class="vinda-navbar" role="navigation" aria-label="Barra principal de navegación">
+    <a class="navbar-brand" href="#" aria-label="VINDA — inicio">
+      <span class="navbar-logo-svg" aria-hidden="true">
+        <!-- SVG canónico V2 — logo-orbital.svg.html (anexos) — CEO-locked 2026-05-15
+             viewBox=-114 -114 1228 1228 · vAngle=60° · cy=430 · strokeV=36 · strokeOrbit=36 -->
+        <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+          <defs><clipPath id="clipFrontEq"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" clip-path="url(#clipFrontEq)"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" clip-path="url(#clipFrontEq)"/>
+        </svg>
+      </span>
+      <span class="navbar-wordmark">VINDA</span>
+    </a>
+    <div class="navbar-spacer"></div>
+    <button class="btn-nuevo-turno" type="button"><i data-lucide="plus" aria-hidden="true"></i> Nuevo turno</button>
+    <div class="navbar-sep" aria-hidden="true"></div>
+    <div class="navbar-actions" role="toolbar" aria-label="Acciones globales">
+      <button class="navbar-icon-btn" type="button" aria-label="Mensajes"><i data-lucide="message-circle" aria-hidden="true"></i></button>
+      <button class="navbar-icon-btn" type="button" aria-label="Avisos (3 nuevos)"><i data-lucide="bell" aria-hidden="true"></i><span class="badge-notif">3</span></button>
+      <div class="theme-slider" role="group" aria-label="Tema visual">
+        <button class="theme-btn is-active" type="button" aria-label="Tema oscuro" onclick="setTheme('dark')"><i data-lucide="moon"></i></button>
+        <button class="theme-btn" type="button" aria-label="Tema claro" onclick="setTheme('light')"><i data-lucide="sun"></i></button>
+      </div>
+      <button class="navbar-profile-btn" type="button" aria-label="Mi cuenta">
+        <span class="navbar-profile-avatar" aria-hidden="true">JP</span>
+        <span class="navbar-profile-chevron" aria-hidden="true"><i data-lucide="chevron-down"></i></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="app-body">
+
+    <!-- ══ SIDEBAR (Mi equipo activo) ══ -->
+    <aside class="sidebar" id="sidebar" aria-label="Navegación del panel del dueño">
+      <div class="sb-divider" aria-hidden="true"></div>
+      <nav class="sb-nav" aria-label="Módulos del panel">
+        <a class="sb-item" href="dashboard-dueno.html" aria-label="Panel principal">
+          <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+          <span class="sb-label">Panel principal</span>
+        </a>
+        <!-- Item "Agenda" eliminado CEO 2026-05-28 (Q2/Q3) -->
+        <a class="sb-item is-active" href="mi-equipo.html" aria-current="page" aria-label="Mi equipo">
+          <i data-lucide="users" aria-hidden="true"></i>
+          <span class="sb-label">Mi equipo</span>
+        </a>
+        <a class="sb-item" href="servicios.html" aria-label="Servicios">
+          <i data-lucide="scissors" aria-hidden="true"></i>
+          <span class="sb-label">Servicios</span>
+        </a>
+        <a class="sb-item" href="sucursales.html" aria-label="Sucursales">
+          <i data-lucide="map-pin" aria-hidden="true"></i>
+          <span class="sb-label">Sucursales</span>
+        </a>
+        <a class="sb-item" href="clientes.html" aria-label="Clientes">
+          <i data-lucide="user-check" aria-hidden="true"></i>
+          <span class="sb-label">Clientes</span>
+        </a>
+        <div class="sb-divider" aria-hidden="true"></div>
+        <a class="sb-item" href="#" aria-label="Cobros y caja">
+          <i data-lucide="banknote" aria-hidden="true"></i>
+          <span class="sb-label">Cobros y caja</span>
+        </a>
+        <a class="sb-item" href="configuracion-empresa.html" aria-label="Configuración">
+          <i data-lucide="settings" aria-hidden="true"></i>
+          <span class="sb-label">Configuración</span>
+        </a>
+        <a class="sb-item" href="#" aria-label="Plan y suscripción">
+          <i data-lucide="credit-card" aria-hidden="true"></i>
+          <span class="sb-label">Plan y suscripción</span>
+        </a>
+        <div class="sb-nav-spacer" aria-hidden="true"></div>
+        <button class="sb-toggle" id="toggle-btn" type="button" aria-label="Colapsar menú" aria-expanded="true" onclick="toggleSidebar()">
+          <i data-lucide="chevrons-left" aria-hidden="true"></i>
+          <span class="sb-toggle-label">Colapsar</span>
+        </button>
+      </nav>
+      <button class="sb-footer" type="button" aria-label="Cambiar de rol o empresa" aria-haspopup="true" aria-expanded="false" onclick="toggleRoleDropdown(event)">
+        <span class="sb-avatar" aria-hidden="true">JP</span>
+        <div class="sb-user-info" aria-hidden="true">
+          <span class="sb-user-name">Juan Páez</span>
+          <span class="sb-user-role"><span class="sb-role-dot"></span>Dueño · Salón VINDA</span>
+        </div>
+      </button>
+      <div class="sb-role-dropdown" id="role-dropdown" role="menu" aria-label="Cambiar rol o empresa">
+        <div class="dropdown-section">
+          <div class="dropdown-section-label">Tu cuenta personal</div>
+          <div class="dropdown-account-row" role="menuitem" tabindex="0">
+            <span class="dropdown-acc-avatar" style="background: linear-gradient(135deg, #0ea5e9, #0369a1);">JP</span>
+            <div class="dropdown-acc-info"><div class="dropdown-acc-name">Juan Páez</div><div class="dropdown-acc-role">Cliente · vista universal</div></div>
+            <i data-lucide="check" class="dropdown-acc-check"></i>
+          </div>
+        </div>
+        <div class="dropdown-section">
+          <div class="dropdown-section-label">Tus empresas · 1</div>
+          <div class="dropdown-account-row is-active" role="menuitem" tabindex="0">
+            <span class="dropdown-acc-avatar" style="background: linear-gradient(135deg, #4f7fd4, #2d5aa0);">SV</span>
+            <div class="dropdown-acc-info"><div class="dropdown-acc-name">Salón VINDA</div><div class="dropdown-acc-role">Dueño · 2 sucursales</div></div>
+            <i data-lucide="check" class="dropdown-acc-check"></i>
+          </div>
+        </div>
+        <div class="dropdown-section">
+          <div class="dropdown-action-row" role="menuitem" tabindex="0"><i data-lucide="plus-circle"></i> Asociar otra empresa</div>
+          <div class="dropdown-action-row is-danger" role="menuitem" tabindex="0"><i data-lucide="log-out"></i> Cerrar sesión</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="app-right">
+
+      <div class="vinda-topbar-flow" role="navigation" aria-label="Ruta de navegación actual">
+        <nav class="flow-breadcrumb">
+          <a class="flow-breadcrumb-item" href="dashboard-dueno.html">Salón VINDA</a>
+          <span class="flow-breadcrumb-sep">›</span>
+          <span class="flow-breadcrumb-current" aria-current="page">Mi equipo</span>
+        </nav>
+      </div>
+
+      <main class="app-main" role="main" aria-label="Gestión del equipo">
+        <div class="os-body">
+
+          <!-- Header -->
+          <div class="panel-header">
+            <div class="panel-header-info">
+              <h1 class="panel-title">Mi equipo</h1>
+              <div class="panel-subtitle">
+                <i data-lucide="users" aria-hidden="true"></i>
+                <!-- Conteo coherente con los miembros listados abajo. -->
+                <span>5 personas · 4 activas · 1 invitación pendiente</span>
+              </div>
+            </div>
+            <div class="panel-header-actions">
+              <button class="btn-ghost" type="button" aria-label="Filtrar miembros">
+                <i data-lucide="filter" aria-hidden="true"></i>
+                Filtrar
+              </button>
+              <button class="btn-primary" type="button" onclick="openInviteModal()" aria-label="Invitar nuevo profesional al equipo">
+                <i data-lucide="user-plus" aria-hidden="true"></i>
+                Invitar profesional
+              </button>
+            </div>
+          </div>
+
+          <!-- Auto-promoción dueño→profesional. CTA discreto: si el dueño quiere
+               atender también, puede crearse su perfil profesional. -->
+          <aside class="auto-promo" role="region" aria-label="Convertirte en profesional">
+            <span class="auto-promo-icon"><i data-lucide="sparkles" aria-hidden="true"></i></span>
+            <div class="auto-promo-body">
+              <div class="auto-promo-title">¿Atendés vos también?</div>
+              <div class="auto-promo-text">Creá tu perfil profesional para recibir turnos y aparecer en el muro del salón.</div>
+            </div>
+            <button class="auto-promo-cta" type="button">Crear mi perfil profesional</button>
+          </aside>
+
+          <!-- Grid de miembros -->
+          <div class="team-grid" role="list" aria-label="Lista de miembros del equipo">
+
+            <!-- Card 1: Dueño (Juan Páez — Self) — sin acciones destructivas sobre sí mismo. -->
+            <article class="team-card" role="listitem">
+              <div class="team-card-head">
+                <span class="team-avatar" aria-hidden="true">JP</span>
+                <div class="team-card-info">
+                  <div class="team-card-name">Juan Páez <span style="font-size:11px;color:var(--color-text-dim);font-weight:500;">(vos)</span></div>
+                  <div class="team-card-email">
+                    <i data-lucide="mail" aria-hidden="true"></i>
+                    juan@salonvinda.ar
+                  </div>
+                </div>
+                <button class="kebab-btn" type="button" aria-label="Acciones sobre Juan Páez" onclick="toggleKebab(this, 'kebab-self')">
+                  <i data-lucide="more-vertical" aria-hidden="true"></i>
+                </button>
+                <!-- Menú self: solo perfil profesional + editar empresa. Cero acciones destructivas. -->
+                <div class="kebab-menu" id="kebab-self" role="menu">
+                  <div class="kebab-item" role="menuitem"><i data-lucide="user-cog" aria-hidden="true"></i> Crear mi perfil profesional</div>
+                  <div class="kebab-item" role="menuitem"><i data-lucide="building" aria-hidden="true"></i> Editar datos de la empresa</div>
+                </div>
+              </div>
+              <div class="team-tags">
+                <span class="team-tag is-self">Dueño</span>
+              </div>
+              <div class="team-status">
+                <span class="team-status-dot" aria-hidden="true"></span>
+                Activa · vos
+              </div>
+            </article>
+
+            <!-- Card 2: Profesional activa (Daniela R.) -->
+            <article class="team-card" role="listitem">
+              <div class="team-card-head">
+                <span class="team-avatar" aria-hidden="true" style="background: linear-gradient(135deg, #b85c5c, #6c2727);">DR</span>
+                <div class="team-card-info">
+                  <div class="team-card-name">Daniela R.</div>
+                  <div class="team-card-email">
+                    <i data-lucide="mail" aria-hidden="true"></i>
+                    daniela.r@salonvinda.ar
+                  </div>
+                </div>
+                <button class="kebab-btn" type="button" aria-label="Acciones sobre Daniela R." onclick="toggleKebab(this, 'kebab-daniela')">
+                  <i data-lucide="more-vertical" aria-hidden="true"></i>
+                </button>
+                <div class="kebab-menu" id="kebab-daniela" role="menu">
+                  <div class="kebab-item" role="menuitem"><i data-lucide="user" aria-hidden="true"></i> Ver perfil profesional</div>
+                  <div class="kebab-item" role="menuitem"><i data-lucide="user-minus" aria-hidden="true"></i> Quitar rol Profesional</div>
+                  <div class="kebab-sep"></div>
+                  <div class="kebab-item is-danger" role="menuitem"><i data-lucide="user-x" aria-hidden="true"></i> Quitar del equipo</div>
+                </div>
+              </div>
+              <div class="team-tags">
+                <span class="team-tag">Profesional</span>
+              </div>
+              <div class="team-status">
+                <span class="team-status-dot" aria-hidden="true"></span>
+                Activa · 12 turnos esta semana
+              </div>
+            </article>
+
+            <!-- Card 3: Profesional + Supervisor (Camila Ruiz) -->
+            <article class="team-card" role="listitem">
+              <div class="team-card-head">
+                <span class="team-avatar" aria-hidden="true" style="background: linear-gradient(135deg, #2dd4bf, #115e59);">CR</span>
+                <div class="team-card-info">
+                  <div class="team-card-name">Camila Ruiz</div>
+                  <div class="team-card-email">
+                    <i data-lucide="mail" aria-hidden="true"></i>
+                    camila.ruiz@gmail.com
+                  </div>
+                </div>
+                <button class="kebab-btn" type="button" aria-label="Acciones sobre Camila Ruiz" onclick="toggleKebab(this, 'kebab-camila')">
+                  <i data-lucide="more-vertical" aria-hidden="true"></i>
+                </button>
+                <div class="kebab-menu" id="kebab-camila" role="menu">
+                  <div class="kebab-item" role="menuitem"><i data-lucide="user" aria-hidden="true"></i> Ver perfil profesional</div>
+                  <div class="kebab-item" role="menuitem"><i data-lucide="user-minus" aria-hidden="true"></i> Quitar rol Profesional</div>
+                  <div class="kebab-item" role="menuitem"><i data-lucide="shield-off" aria-hidden="true"></i> Quitar rol Supervisor</div>
+                  <div class="kebab-sep"></div>
+                  <div class="kebab-item is-danger" role="menuitem"><i data-lucide="user-x" aria-hidden="true"></i> Quitar del equipo</div>
+                </div>
+              </div>
+              <div class="team-tags">
+                <span class="team-tag">Profesional</span>
+                <span class="team-tag">Supervisor</span>
+              </div>
+              <div class="team-status">
+                <span class="team-status-dot" aria-hidden="true"></span>
+                Activa · 8 turnos esta semana
+              </div>
+            </article>
+
+            <!-- Card 4: Profesional activa (Lucas M.) -->
+            <article class="team-card" role="listitem">
+              <div class="team-card-head">
+                <span class="team-avatar" aria-hidden="true" style="background: linear-gradient(135deg, #1e7a8c, #0a3340);">LM</span>
+                <div class="team-card-info">
+                  <div class="team-card-name">Lucas M.</div>
+                  <div class="team-card-email">
+                    <i data-lucide="mail" aria-hidden="true"></i>
+                    lucas.m@salonvinda.ar
+                  </div>
+                </div>
+                <button class="kebab-btn" type="button" aria-label="Acciones sobre Lucas M." onclick="toggleKebab(this, 'kebab-lucas')">
+                  <i data-lucide="more-vertical" aria-hidden="true"></i>
+                </button>
+                <div class="kebab-menu" id="kebab-lucas" role="menu">
+                  <div class="kebab-item" role="menuitem"><i data-lucide="user" aria-hidden="true"></i> Ver perfil profesional</div>
+                  <div class="kebab-item" role="menuitem"><i data-lucide="user-minus" aria-hidden="true"></i> Quitar rol Profesional</div>
+                  <div class="kebab-sep"></div>
+                  <div class="kebab-item is-danger" role="menuitem"><i data-lucide="user-x" aria-hidden="true"></i> Quitar del equipo</div>
+                </div>
+              </div>
+              <div class="team-tags">
+                <span class="team-tag">Profesional</span>
+              </div>
+              <div class="team-status">
+                <span class="team-status-dot" aria-hidden="true"></span>
+                Activo · 6 turnos esta semana
+              </div>
+            </article>
+
+            <!-- Card 5: Invitación pendiente (Mariana O.) -->
+            <article class="team-card" role="listitem">
+              <div class="team-card-head">
+                <span class="team-avatar" aria-hidden="true" style="background: linear-gradient(135deg, #9b6b9e, #4f3552); opacity: 0.7;">MO</span>
+                <div class="team-card-info">
+                  <div class="team-card-name">Mariana O.</div>
+                  <div class="team-card-email">
+                    <i data-lucide="mail" aria-hidden="true"></i>
+                    mariana.o@gmail.com
+                  </div>
+                </div>
+                <button class="kebab-btn" type="button" aria-label="Acciones sobre invitación de Mariana O." onclick="toggleKebab(this, 'kebab-mariana')">
+                  <i data-lucide="more-vertical" aria-hidden="true"></i>
+                </button>
+                <div class="kebab-menu" id="kebab-mariana" role="menu">
+                  <div class="kebab-item" role="menuitem"><i data-lucide="send" aria-hidden="true"></i> Reenviar invitación</div>
+                  <div class="kebab-item" role="menuitem"><i data-lucide="copy" aria-hidden="true"></i> Copiar link de invitación</div>
+                  <div class="kebab-sep"></div>
+                  <div class="kebab-item is-danger" role="menuitem"><i data-lucide="x" aria-hidden="true"></i> Cancelar invitación</div>
+                </div>
+              </div>
+              <div class="team-tags">
+                <span class="team-tag">Profesional (pendiente)</span>
+              </div>
+              <div class="team-status is-pending">
+                <span class="team-status-dot" aria-hidden="true"></span>
+                Invitación enviada · hace 2 días
+              </div>
+            </article>
+
+          </div>
+
+          <!-- Empty state oculto (existe en código por R-52). -->
+          <!-- En primera vez, si team-grid no tiene cards: mostrar este bloque. -->
+          <!--
+          <div class="empty-state" style="display:none">
+            <span class="empty-state-icon"><i data-lucide="users"></i></span>
+            <h3 class="empty-state-title">Todavía no tenés equipo</h3>
+            <p class="empty-state-text">Invitá a tus profesionales para que reciban turnos y aparezcan en el muro del salón.</p>
+            <button class="btn-primary" type="button" onclick="openInviteModal()">
+              <i data-lucide="user-plus"></i> Invitar primer profesional
+            </button>
+          </div>
+          -->
+
+        </div>
+      </main>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL INVITAR PROFESIONAL ══ -->
+<div class="modal-overlay" id="modal-invite" role="dialog" aria-modal="true" aria-labelledby="modal-invite-title">
+  <div class="modal-panel">
+    <header class="modal-head">
+      <div>
+        <h2 class="modal-title" id="modal-invite-title">Invitar miembro al equipo</h2>
+        <p class="modal-subtitle">Le llegará un mail para sumarse a Salón VINDA. Si no tiene cuenta en VINDA, se podrá registrar desde ahí.</p>
+      </div>
+      <button class="modal-close" type="button" aria-label="Cerrar" onclick="closeInviteModal()">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </header>
+    <div class="modal-body">
+      <div class="field">
+        <label class="field-label" for="invite-email">Email del profesional</label>
+        <input class="input" type="email" id="invite-email" placeholder="profesional@ejemplo.com" required>
+      </div>
+      <div class="field">
+        <label class="field-label" for="invite-name">Nombre (opcional)</label>
+        <input class="input" type="text" id="invite-name" placeholder="Para que aparezca con su nombre antes de aceptar">
+      </div>
+      <div class="field">
+        <label class="field-label">¿Qué rol tendrá esta persona?</label>
+        <span class="field-hint">Podés seleccionar uno o ambos.</span>
+        <div class="role-options" role="group" aria-label="Roles a asignar">
+          <div class="role-option is-checked" role="checkbox" aria-checked="true" tabindex="0" onclick="toggleRoleOption(this)">
+            <span class="role-option-check" aria-hidden="true"><i data-lucide="check"></i></span>
+            <div class="role-option-body">
+              <div class="role-option-title">Profesional</div>
+              <div class="role-option-desc">Puede recibir turnos de clientes y gestionar su agenda.</div>
+            </div>
+          </div>
+          <div class="role-option" role="checkbox" aria-checked="false" tabindex="0" onclick="toggleRoleOption(this)">
+            <span class="role-option-check" aria-hidden="true"><i data-lucide="check"></i></span>
+            <div class="role-option-body">
+              <div class="role-option-title">Supervisor</div>
+              <div class="role-option-desc">Ayuda a gestionar el negocio sin atender clientes de forma obligatoria. Solo el dueño puede crear supervisores.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="invite-msg">Mensaje personalizado (opcional)</label>
+        <textarea class="input" id="invite-msg" rows="2" style="height: auto; padding: 8px 12px;" placeholder="Escribí un mensaje para tu profesional..."></textarea>
+      </div>
+    </div>
+    <footer class="modal-foot">
+      <button class="btn-ghost" type="button" onclick="closeInviteModal()">Cancelar</button>
+      <button class="btn-primary" type="button">
+        <i data-lucide="send" aria-hidden="true"></i>
+        Enviar invitación
+      </button>
+    </footer>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const btn = document.getElementById('toggle-btn');
+    const label = btn.querySelector('.sb-toggle-label');
+    const isCollapsed = sidebar.classList.toggle('is-collapsed');
+    btn.setAttribute('aria-expanded', !isCollapsed);
+    btn.setAttribute('aria-label', isCollapsed ? 'Expandir menú' : 'Colapsar menú');
+    const icon = btn.querySelector('[data-lucide]');
+    if (icon) { icon.setAttribute('data-lucide', isCollapsed ? 'chevrons-right' : 'chevrons-left'); lucide.createIcons({ nodes: [icon] }); }
+    if (label) label.textContent = isCollapsed ? 'Expandir' : 'Colapsar';
+  }
+
+  function toggleRoleDropdown(event) {
+    event.stopPropagation();
+    const dropdown = document.getElementById('role-dropdown');
+    const footer = event.currentTarget;
+    const isOpen = dropdown.classList.toggle('is-open');
+    footer.setAttribute('aria-expanded', isOpen);
+  }
+  function closeRoleDropdown() {
+    const dropdown = document.getElementById('role-dropdown');
+    const footer = document.querySelector('.sb-footer[aria-haspopup]');
+    if (dropdown) dropdown.classList.remove('is-open');
+    if (footer) footer.setAttribute('aria-expanded', 'false');
+  }
+  document.addEventListener('click', function(e) {
+    const dropdown = document.getElementById('role-dropdown');
+    if (dropdown && dropdown.classList.contains('is-open') && !e.target.closest('.sb-footer') && !e.target.closest('.sb-role-dropdown')) {
+      closeRoleDropdown();
+    }
+    /* Cerrar todos los kebab al click fuera. */
+    document.querySelectorAll('.kebab-menu.is-open').forEach(menu => {
+      if (!e.target.closest('.kebab-btn') && !e.target.closest('.kebab-menu')) {
+        menu.classList.remove('is-open');
+      }
+    });
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeRoleDropdown();
+      closeInviteModal();
+      document.querySelectorAll('.kebab-menu.is-open').forEach(m => m.classList.remove('is-open'));
+    }
+  });
+
+  function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('is-active'));
+    document.querySelector(`.theme-btn[aria-label="Tema ${theme === 'dark' ? 'oscuro' : 'claro'}"]`).classList.add('is-active');
+  }
+
+  /* Kebab — abre/cierra el menú asociado, cierra los demás. */
+  function toggleKebab(btn, menuId) {
+    event.stopPropagation();
+    document.querySelectorAll('.kebab-menu.is-open').forEach(m => { if (m.id !== menuId) m.classList.remove('is-open'); });
+    document.getElementById(menuId).classList.toggle('is-open');
+  }
+
+  /* Modal invitar */
+  function openInviteModal() {
+    document.getElementById('modal-invite').classList.add('is-open');
+    setTimeout(() => document.getElementById('invite-email').focus(), 200);
+  }
+  function closeInviteModal() {
+    document.getElementById('modal-invite').classList.remove('is-open');
+  }
+  document.getElementById('modal-invite').addEventListener('click', function(e) {
+    if (e.target === this) closeInviteModal();
+  });
+
+  /* Role option toggle (checkbox pseudo-card). */
+  function toggleRoleOption(el) {
+    const checked = el.classList.toggle('is-checked');
+    el.setAttribute('aria-checked', checked);
+  }
+</script>
+
+</body>
+</html>

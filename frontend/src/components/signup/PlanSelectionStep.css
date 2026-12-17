@@ -1,0 +1,175 @@
+/* PlanSelectionStep — wizard step 6, plan selection at end of onboarding */
+/* Plan at END per D1 2026-04-19: IKEA effect maximized after 8-10min configuring business */
+
+.pss {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.pss__intro {
+  font-size: 0.9rem;
+  color: #4b5563;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.pss__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .pss__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Plan card ── */
+.pss__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+  min-height: 44px; /* accessibility: meets click-target requirement */
+}
+
+.pss__card:hover {
+  border-color: #93c5fd;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.1);
+}
+
+.pss__card--selected {
+  border-color: #2563eb;
+  background: #eff6ff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.pss__card--featured {
+  border-color: #7c3aed;
+}
+
+.pss__card--featured.pss__card--selected {
+  border-color: #7c3aed;
+  background: #f5f3ff;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+}
+
+/* ── Badge (top-right) ── */
+.pss__badge {
+  position: absolute;
+  top: -10px;
+  right: 12px;
+  background: #7c3aed;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* ── Check icon (top-right when selected) ── */
+.pss__check-icon {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #2563eb;
+  color: #fff;
+}
+
+.pss__card--featured .pss__check-icon {
+  background: #7c3aed;
+}
+
+/* ── Plan name ── */
+.pss__name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+}
+
+/* ── Tagline ── */
+.pss__tagline {
+  font-size: 0.78rem;
+  color: #6b7280;
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* ── Price block ── */
+.pss__price-block {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  margin-top: 4px;
+}
+
+.pss__price {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #111827;
+}
+
+.pss__price-suffix {
+  font-size: 0.78rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+/* ── Price note (trial copy) ── */
+.pss__price-note {
+  font-size: 0.72rem;
+  color: #6b7280;
+  margin: 0;
+  line-height: 1.3;
+}
+
+/* ── Features list ── */
+.pss__features {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pss__features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: #374151;
+  line-height: 1.4;
+}
+
+.pss__features li svg {
+  color: #10b981;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ── Footer note ── */
+.pss__footer-note {
+  font-size: 0.78rem;
+  color: #9ca3af;
+  text-align: center;
+  margin: 0;
+}

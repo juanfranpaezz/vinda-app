@@ -1,0 +1,10 @@
+# Contexto raíz (si se usa build desde acá)
+.git/
+.idea/
+.vscode/
+**/node_modules/
+**/target/
+artifacts/
+e2e/test-results/
+**/*.md
+!README.md

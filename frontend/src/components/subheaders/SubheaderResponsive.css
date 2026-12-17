@@ -1,0 +1,217 @@
+/* Subheaders (Owner / Supervisor) — responsive */
+.subheader-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.subheader-content {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.5rem 0;
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.subheader-left {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.subheader-links {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .subheader-container {
+    padding: 0 0.75rem;
+  }
+
+  .subheader-content {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.4rem 0;
+  }
+
+  .subheader-left {
+    flex: 1 1 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap;
+    padding: 0.25rem 0;
+    margin: 0 -0.25rem;
+  }
+
+  .subheader-links {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 0.35rem;
+    padding: 0.2rem 0;
+  }
+
+  .subheader-links a {
+    flex-shrink: 0;
+    padding: 0.35rem 0.6rem !important;
+    font-size: 0.75rem !important;
+  }
+
+  .subheader-actions {
+    flex-shrink: 0;
+  }
+
+  .subheader-actions button {
+    padding: 0.35rem 0.6rem !important;
+    font-size: 0.75rem !important;
+  }
+}
+
+/* ── OwnerSubheader ──────────────────────────────── */
+
+.osh-bar {
+  background: var(--color-surface-raised, var(--color-gray-100));
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Nav link (Link + button variant) */
+.osh-link {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid transparent;
+  transition: all 200ms ease-in-out;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.osh-link:hover {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.osh-link--active {
+  color: var(--color-text);
+  border-bottom-color: var(--color-accent);
+}
+
+/* "Más" dropdown wrapper */
+.osh-more-wrap {
+  position: relative;
+}
+
+/* Dropdown panel */
+.osh-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  min-width: 160px;
+  z-index: 200;
+  overflow: hidden;
+}
+
+.osh-dropdown--right {
+  left: auto;
+  right: 0;
+  min-width: 210px;
+}
+
+.osh-dropdown-section {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.osh-dropdown-item {
+  padding: 0.55rem 1rem;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  font-weight: 400;
+  background: transparent;
+  cursor: pointer;
+  border-bottom: 1px solid var(--color-surface-raised);
+  transition: background-color 150ms ease;
+}
+
+.osh-dropdown-item:hover {
+  background: var(--color-surface-raised);
+}
+
+.osh-dropdown-item--active {
+  color: var(--color-accent);
+  font-weight: 600;
+  background: var(--color-info-bg);
+}
+
+.osh-dropdown-item--active:hover {
+  background: var(--color-info-bg);
+}
+
+/* Walk-in CTA button */
+.osh-walkin-btn {
+  padding: 0.4rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-inverse);
+  background: var(--color-accent);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--transition-fast);
+}
+
+.osh-walkin-btn:hover {
+  background: var(--color-accent-hover);
+}
+
+/* Settings gear button */
+.osh-settings-btn {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition: background-color 150ms ease;
+}
+
+.osh-settings-btn:hover,
+.osh-settings-btn--open {
+  background: var(--color-surface-raised);
+}
+
+.osh-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}

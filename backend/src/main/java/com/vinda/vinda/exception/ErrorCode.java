@@ -1,0 +1,61 @@
+package com.vinda.vinda.exception;
+
+/**
+ * Error codes for internationalization.
+ * Frontend can use these codes to display translated messages.
+ */
+public enum ErrorCode {
+    // Entity Not Found (404)
+    ENTITY_NOT_FOUND("ENTITY_NOT_FOUND"),
+    USER_NOT_FOUND("USER_NOT_FOUND"),
+    PROFESSIONAL_NOT_FOUND("PROFESSIONAL_NOT_FOUND"),
+    CLIENT_NOT_FOUND("CLIENT_NOT_FOUND"),
+    APPOINTMENT_NOT_FOUND("APPOINTMENT_NOT_FOUND"),
+    
+    // Validation Errors (400)
+    INVALID_ENTITY("INVALID_ENTITY"),
+    USER_ALREADY_EXISTS("USER_ALREADY_EXISTS"),
+    INVALID_SCHEDULE("INVALID_SCHEDULE"),
+    VALIDATION_FAILED("VALIDATION_FAILED"),
+    
+    // Conflict Errors (409)
+    DUPLICATE_ENTITY("DUPLICATE_ENTITY"),
+    
+    // Business Logic Errors (422)
+    APPOINTMENT_OVERLAP("APPOINTMENT_OVERLAP"),
+    CLIENT_NOT_LINKED("CLIENT_NOT_LINKED"),
+    INVALID_STATUS_TRANSITION("INVALID_STATUS_TRANSITION"),
+    CANNOT_MODIFY_CANCELLED("CANNOT_MODIFY_CANCELLED"),
+    CANNOT_MODIFY_COMPLETED("CANNOT_MODIFY_COMPLETED"),
+    MIN_NOTICE_VIOLATION("MIN_NOTICE_VIOLATION"),
+    BLOCKED_SLOT_NOT_ALLOWED("BLOCKED_SLOT_NOT_ALLOWED"),
+    SCHEDULE_EXCEPTION_NOT_FOUND("SCHEDULE_EXCEPTION_NOT_FOUND"),
+    
+    // Generic Errors (500)
+    INTERNAL_SERVER_ERROR("INTERNAL_SERVER_ERROR"),
+    APPOINTMENT_OPERATION_FAILED("APPOINTMENT_OPERATION_FAILED"),
+    
+    // Token Errors (401/500)
+    TOKEN_CREATION_FAILED("TOKEN_CREATION_FAILED"),
+    INVALID_TOKEN("INVALID_TOKEN"),
+    
+    // Configuration Errors (500)
+    CONFIGURATION_ERROR("CONFIGURATION_ERROR"),
+    
+    // Strategy Errors (500)
+    STRATEGY_NOT_FOUND("STRATEGY_NOT_FOUND"),
+
+    // Step-up Auth (403) — ADMIN-07
+    STEP_UP_REQUIRED("STEP_UP_REQUIRED");
+    
+    private final String code;
+    
+    ErrorCode(String code) {
+        this.code = code;
+    }
+    
+    public String getCode() {
+        return code;
+    }
+}
+

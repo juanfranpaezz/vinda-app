@@ -1,0 +1,19 @@
+# EAS Build: exclude everything except mobile/
+backend/
+frontend/
+e2e/
+trader2/
+trader3/
+.planning/
+.claude/
+.cursor/
+.git/
+
+# Large/unnecessary files
+*.log
+*.md
+!mobile/README.md
+
+# OS/IDE files
+.vscode/
+*.tmp

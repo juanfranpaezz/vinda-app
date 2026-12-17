@@ -1,0 +1,160 @@
+.client-loyalty-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.client-loyalty-page .page-loading {
+  display: flex;
+  justify-content: center;
+  padding: 3rem;
+}
+
+.client-loyalty-page .page-header {
+  margin-bottom: 1.5rem;
+}
+
+.client-loyalty-page .page-header h1 {
+  margin: 0 0 0.25rem 0;
+  font-size: 1.5rem;
+}
+
+.client-loyalty-page .subtitle {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+}
+
+.cl-cards-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cl-loyalty-card {
+  padding: 1.25rem;
+}
+
+.cl-card-completed {
+  border: 2px solid var(--color-success-border) !important;
+}
+
+.cl-card-redeemed {
+  opacity: 0.7;
+}
+
+.cl-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.75rem;
+}
+
+.cl-company-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* Stamp dots */
+.cl-stamp-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 0.75rem;
+}
+
+.cl-stamp-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border-strong);
+  background: var(--color-bg-elevated);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.cl-stamp-dot.filled {
+  background: var(--color-brand, var(--color-primary));
+  border-color: var(--color-brand, var(--color-primary));
+  color: white;
+}
+
+.cl-progress {
+  font-size: 1rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.cl-reward {
+  font-size: 0.88rem;
+  color: var(--color-text-disabled);
+  margin-bottom: 0.75rem;
+}
+
+.cl-redemption-block {
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success-border);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-top: 0.75rem;
+}
+
+.cl-redemption-code {
+  font-family: monospace;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 6px;
+  color: var(--color-success);
+  background: white;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  display: inline-block;
+  border: 1px solid var(--color-success-border);
+}
+
+/* Badges */
+.cl-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge-success { background: var(--color-success-bg); color: var(--color-success); }
+.badge-info { background: var(--color-surface-hover); color: var(--color-primary); }
+.badge-muted { background: var(--color-surface-raised); color: var(--color-text-secondary); }
+
+/* Inline-style replacements */
+.cl-empty-hint {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+}
+
+.cl-redemption-label {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  color: var(--color-success, #166534);
+  font-weight: 600;
+}
+
+.cl-redemption-hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.cl-redemption-expiry {
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+  color: var(--color-warning-text, #b45309);
+}
+
+.cl-redeemed-date {
+  font-size: 0.78rem;
+  color: var(--color-text-secondary);
+  margin-top: 0.5rem;
+}

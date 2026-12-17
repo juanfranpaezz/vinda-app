@@ -1,0 +1,737 @@
+/* ============================================
+   ROOM SCHEDULE VIEWER - DISEÑO PROFESIONAL
+   Visor de horarios estilo calendario
+============================================ */
+
+.room-schedule-viewer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--color-surface);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* ============================================
+   TOOLBAR
+============================================ */
+
+.viewer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+  color: var(--color-surface);
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.toolbar-center {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  justify-content: center;
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+}
+
+/* Selector de vista */
+.view-selector {
+  display: flex;
+  background-color: rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.view-btn {
+  padding: 0.5rem 1rem;
+  border: none;
+  background-color: transparent;
+  color: var(--color-surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.view-btn:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.view-btn.active {
+  background-color: var(--color-surface);
+  color: var(--color-accent);
+}
+
+/* Navegación */
+.nav-btn {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  background-color: transparent;
+  color: var(--color-surface);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nav-btn:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.today-btn {
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.15);
+  color: var(--color-surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.today-btn:hover {
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+.date-label {
+  font-size: 1rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  min-width: 200px;
+  text-align: center;
+}
+
+.room-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  background-color: rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+}
+
+/* ============================================
+   CONTENIDO
+============================================ */
+
+.viewer-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem;
+  background-color: var(--color-bg-elevated);
+}
+
+/* Estados loading/empty */
+.schedule-viewer-loading,
+.schedule-viewer-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid var(--color-border);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.empty-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+
+.empty-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 0.5rem;
+}
+
+.empty-subtitle {
+  font-size: 0.95rem;
+  color: var(--color-text-secondary);
+}
+
+/* ============================================
+   VISTA DÍA
+============================================ */
+
+.day-view {
+  background-color: var(--color-surface);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+.day-header {
+  padding: 1.25rem 1.5rem;
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+  color: var(--color-surface);
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.schedule-list {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.schedule-item {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background-color: var(--color-bg-elevated);
+  transition: all 0.2s ease;
+}
+
+.schedule-item:hover {
+  border-color: var(--color-accent);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+  transform: translateY(-2px);
+}
+
+.schedule-time {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 0.5rem;
+}
+
+.schedule-details {
+  display: flex;
+  gap: 1.5rem;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.schedule-duration,
+.schedule-professionals {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.day-view-empty {
+  padding: 3rem;
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+}
+
+/* ============================================
+   VISTA SEMANA
+============================================ */
+
+.week-view {
+  background-color: var(--color-surface);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+  background-color: var(--color-border);
+}
+
+.week-day-column {
+  background-color: var(--color-surface);
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+}
+
+.week-day-column.today {
+  background-color: var(--color-surface-raised);
+}
+
+.day-column-header {
+  padding: 1rem 0.75rem;
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+  color: var(--color-surface);
+  text-align: center;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.week-day-column.today .day-column-header {
+  background: linear-gradient(135deg, var(--color-warning) 0%, var(--color-warning) 100%);
+}
+
+.day-name {
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.day-number {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.day-column-content {
+  padding: 1rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  flex: 1;
+}
+
+.no-schedules {
+  padding: 2rem 0.5rem;
+  text-align: center;
+  color: var(--color-border-strong);
+  font-size: 0.875rem;
+}
+
+.schedule-block {
+  padding: 0.75rem;
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+  color: var(--color-surface);
+  box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.schedule-block:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.block-time {
+  font-size: 0.875rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.block-info {
+  font-size: 0.75rem;
+  opacity: 0.9;
+}
+
+/* ============================================
+   VISTA MES
+============================================ */
+
+.month-view {
+  background-color: var(--color-surface);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+.month-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+  color: var(--color-surface);
+  font-weight: 600;
+  text-align: center;
+  padding: 1rem 0;
+}
+
+.weekday-label {
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+  background-color: var(--color-border);
+}
+
+.month-day {
+  aspect-ratio: 1;
+  background-color: var(--color-surface);
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  position: relative;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.month-day:hover {
+  background-color: var(--color-bg-elevated);
+}
+
+.month-day.other-month {
+  background-color: var(--color-bg-elevated);
+  opacity: 0.5;
+}
+
+.month-day.today {
+  background-color: var(--color-warning-bg);
+  border: 2px solid var(--color-warning);
+}
+
+.day-date {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 0.5rem;
+}
+
+.day-indicator {
+  font-size: 0.75rem;
+  color: var(--color-accent);
+  background-color: var(--color-border);
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* ============================================
+   RESPONSIVE
+============================================ */
+
+@media (max-width: 1200px) {
+  .viewer-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .toolbar-left,
+  .toolbar-center,
+  .toolbar-right {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .viewer-content {
+    padding: 1rem;
+  }
+
+  .week-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .month-grid {
+    gap: 2px;
+  }
+
+  .month-day {
+    padding: 0.5rem;
+  }
+
+  .day-date {
+    font-size: 0.875rem;
+  }
+
+  .day-indicator {
+    font-size: 0.65rem;
+    padding: 0.2rem 0.4rem;
+  }
+}
+
+/* ============================================
+   TOOLBAR PARA VISTA DE LOTES
+============================================ */
+
+.schedule-viewer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  background-color: var(--color-bg-elevated);
+  border-bottom: 1px solid var(--color-border);
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.view-mode-selector {
+  display: flex;
+  background-color: var(--color-surface);
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+}
+
+.view-mode-btn {
+  padding: 0.625rem 1.25rem;
+  border: none;
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.view-mode-btn:hover {
+  background-color: var(--color-bg-elevated);
+  color: var(--color-text);
+}
+
+.view-mode-btn.active {
+  background-color: var(--color-accent);
+  color: var(--color-surface);
+}
+
+.batch-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.batch-filter label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.batch-filter select {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background-color: var(--color-surface);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 250px;
+}
+
+.batch-filter select:hover {
+  border-color: var(--color-accent);
+}
+
+.batch-filter select:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+/* ============================================
+   VISTA DE LOTES
+============================================ */
+
+.batches-list-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem;
+  background-color: var(--color-bg-elevated);
+}
+
+.batches-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(450px, 100%), 1fr));
+  gap: 1.5rem;
+}
+
+.batch-card {
+  background-color: var(--color-surface);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.batch-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  transform: translateY(-4px);
+}
+
+.batch-header {
+  padding: 1.25rem 1.5rem;
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+  color: var(--color-surface);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.batch-name {
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.batch-date {
+  font-size: 0.75rem;
+  opacity: 0.9;
+  font-weight: 500;
+}
+
+.batch-body {
+  padding: 1.5rem;
+}
+
+.batch-info {
+  font-size: 0.95rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.batch-info strong {
+  color: var(--color-accent);
+  font-size: 1.125rem;
+}
+
+.batch-templates-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.batch-template-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 1rem;
+  padding: 0.875rem 1rem;
+  background-color: var(--color-bg-elevated);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  transition: all 0.2s ease;
+}
+
+.batch-template-item:hover {
+  background-color: var(--color-border);
+}
+
+.template-days {
+  font-weight: 700;
+  color: var(--color-accent);
+  min-width: 80px;
+}
+
+.template-time {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.template-duration {
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+}
+
+.template-validity {
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.batch-footer {
+  padding: 1rem 1.5rem;
+  background-color: var(--color-bg-elevated);
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.batch-view-btn,
+.batch-delete-btn {
+  padding: 0.625rem 1.25rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.batch-view-btn {
+  background-color: var(--color-accent);
+  color: var(--color-surface);
+}
+
+.batch-view-btn:hover {
+  background-color: var(--color-accent);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.batch-delete-btn {
+  background-color: var(--color-error);
+  color: var(--color-surface);
+}
+
+.batch-delete-btn:hover {
+  background-color: var(--color-error);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+
+@media (max-width: 1400px) {
+  .batches-list {
+    grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .batches-list {
+    grid-template-columns: 1fr;
+  }
+
+  .batch-template-item {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .schedule-viewer-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .batch-filter {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .batch-filter select {
+    min-width: unset;
+    width: 100%;
+  }
+}
+

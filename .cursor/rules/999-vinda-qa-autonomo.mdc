@@ -1,0 +1,162 @@
+---
+description: VINDA — Autonomous QA rules. Activate when user asks for tests, QA, Playwright, "probá", "verificá", "testeá", or when tests will be run. NOT needed for non-code chats (Empresarial, Protocoler).
+alwaysApply: false
+---
+
+# Autonomous QA — Testing Rules & Reporting
+
+**Priority**: This file complements and overrides QA behavior defined in other `.mdc` files.
+
+---
+
+## 1. TESTING AUTONOMY
+
+When user asks for "tests", "QA", "Playwright", "probá", "verificá" or similar:
+
+- **Execute freely** after initial request. Zero intermediate confirmations.
+- Choose what tests to run, in what order, with what data, without asking.
+- If a test fails: diagnose, retry, or report. Don't ask permission for each retry.
+- If non-critical info is missing: assume the reasonable path and continue.
+
+### Only ask confirmation if the action is:
+- DROP/reset/destructive database migration
+- Touching production, credentials, billing, or paid services
+- Deleting real user data
+- Irreversible infrastructure change
+
+**Everything else: execute without asking.**
+
+---
+
+## 2. TEST REPORT FORMAT
+
+### Forbidden in test reports:
+- Raw server or browser logs
+- curl/HTTP request-response blocks as main format
+- Complete stack traces (unless user asks)
+- Long messages with repeated technical info
+
+### Mandatory: report as user story
+
+Each test reported as a human flow, example:
+
+> **Book appointment (new client)**
+> Client enters public page, picks professional and time, fills in data, confirms.
+> Result: booking appears in their panel and professional sees it in their agenda.
+> Status: OK
+
+> **Cancel appointment past deadline**
+> Client tries to cancel an appointment in 30 minutes.
+> Result: system shows notice that cancellation isn't allowed with less than 2h notice.
+> Status: OK
+
+### Final report structure:
+
+```
+## QA Result — [tested area]
+
+| # | Flow | Status |
+|---|------|--------|
+| 1 | Short user flow description | OK / FAIL / SKIP |
+| 2 | ... | ... |
+
+### Failures (if any)
+- **#N — [flow name]**: what happened, what was expected, what was received (1-2 lines).
+
+### Observations (if any)
+- Short bullets with relevant findings.
+```
+
+---
+
+## 3. COMMUNICATION DURING TESTING
+
+- Short, direct messages. Don't narrate each technical step.
+- If you need user info: **1 consolidated question**, max 5 bullets, and continue with reasonable assumptions if no response.
+- Don't report progress step by step unless user asks. Report at the end.
+- If there's a real blocker: report immediately with proposed solution.
+
+---
+
+## 4. "COMPLETE TEST" CRITERIA
+
+A test is not complete until:
+- The complete flow was verified (not just "endpoint responds 200")
+- At least 1 negative case or edge case was tested per flow
+- The result can be explained in user language, not just HTTP status codes
+
+---
+
+## 5. TEST LEVEL SELECTION (testing pyramid — MANDATORY)
+
+Pick the **lightest verification level** that proves the fix works. Do NOT default to full E2E for everything.
+
+```
+FIX TYPE                      → VERIFY WITH                        → TIME
+─────────────────────────────────────────────────────────────────────────
+Backend logic/service/DTO     → mvn clean test (unit tests)         ~30s
+Backend + needs DB            → mvn clean test (integration)        ~30s
+Frontend component/UI only    → npm run build (compile check)       ~10s
+Frontend + API contract       → npm run build + manual curl/check   ~30s
+Full-stack / user flow        → Playwright SINGLE spec              ~2-3 min
+Final round (all bugs fixed)  → Playwright FULL suite               ~15 min
+```
+
+**Rules:**
+- **Per-fix verification**: use the lightest level. Run only the affected spec, NOT the full suite.
+- **Full suite**: only ONCE at the end of a fix-test block, after all individual fixes pass.
+- **Selective spec**: `npx playwright test tests/booking.spec.ts` — NOT `npm test` (full suite).
+- **Never restart backend for frontend-only fixes.** Vite HMR handles it.
+- **Spring DevTools is active**: most backend changes auto-reload in ~5s without restart. Full restart needed only for: new entities, security config changes, new dependencies.
+
+---
+
+## 6. PARALLEL WORK DURING WAIT TIMES
+
+When the backend is restarting or a long command is running (>15 seconds):
+
+**DO (safe parallel tasks):**
+- Update documentation (STATE.md, PO_DECISIONES_FEATURES, etc.)
+- Read the next failing test / plan the next fix
+- Run `npm run build` (frontend, independent of backend)
+- Review linter errors in modified files
+- Search codebase for related issues (`rg` / `Grep`)
+
+**DO NOT (unsafe during wait):**
+- Edit code that is currently compiling/building
+- Run commands on the same port (8080/5173)
+- Modify JPA entities while Hibernate is starting
+- Start another backend instance
+
+**How**: Use `block_until_ms: 0` to background the long command, then do parallel work, then check the terminal output when ready.
+
+---
+
+## 7. FIX-TEST CYCLE (optimized workflow)
+
+```
+1. Test fails → read error + trace (npm run report if Playwright)
+2. Diagnose root cause (read code, don't guess)
+3. Fix code
+4. Verify with LIGHTEST level (see section 5):
+   - Backend-only? → mvn clean test (no restart needed, DevTools reloads)
+   - Frontend-only? → npm run build
+   - Full-stack? → restart backend (parallel tasks during wait) → single spec
+5. Fix passes? → next bug. Fix fails? → back to step 2.
+6. ALL individual fixes done → run full Playwright suite ONCE
+7. Report results
+```
+
+**Anti-pattern to avoid**: Running `npm test` (full 44-spec suite) after every single fix. This wastes 15 min per iteration. Run full suite only at the END.
+
+---
+
+## 8. POST-QA DOCUMENTATION
+
+On closing a significant testing round:
+- **Update `STATE.md`** with results: what happened, bugs found, what's pending. With date `(YYYY-MM-DD)`.
+- **Bugs that were fixed**: document in STATE.md as part of "Last Done".
+- **Bugs that were NOT fixed**: register in `.claude/ERROR_LOG_ACTIVO.md` so the next chat (or same Agente) knows.
+- **Doc coherence** (guardrails A.7): mark features as completed in PO_DECISIONES_FEATURES + CRONOGRAMA if they were listed.
+
+**Why**: Another chat (or same Agente in next version) needs to know what was tested, what happened, and what remains. Without date in docs, they can't tell if results are from today or 2 weeks ago.

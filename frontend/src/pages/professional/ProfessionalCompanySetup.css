@@ -1,0 +1,133 @@
+/* ProfessionalCompanySetup — design tokens */
+
+.pcs-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg);
+  padding: 2rem 1rem;
+}
+
+.pcs-card {
+  max-width: 600px;
+  width: 100%;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 3rem 2rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md, 0 4px 6px rgba(0, 0, 0, 0.1));
+}
+
+.pcs-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--color-text);
+  text-align: center;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.pcs-subtitle {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+/* ── Step indicator ── */
+.pcs-steps {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  padding: 0 1rem;
+}
+
+.pcs-step {
+  flex: 1;
+  text-align: center;
+  padding: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+  border-bottom: 2px solid var(--color-border);
+}
+
+.pcs-step--active {
+  font-weight: 600;
+  color: var(--color-text);
+  border-bottom-color: var(--color-text);
+}
+
+/* ── Error message ── */
+.pcs-error {
+  background: var(--color-error-bg);
+  border: 1px solid var(--color-error-border, #dc2626);
+  color: var(--color-error, #dc2626);
+  padding: 1rem;
+  border-radius: var(--radius-xs, 4px);
+  margin-bottom: 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* ── Step section title ── */
+.pcs-step-title {
+  margin-bottom: 1.5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* ── Info banners inside steps ── */
+.pcs-info-box {
+  background: var(--color-surface-raised);
+  padding: 1rem;
+  border-radius: var(--radius-xs, 4px);
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.pcs-info-box--primary {
+  background: var(--color-info-bg, #f0f9ff);
+  color: var(--color-primary);
+}
+
+/* ── Button row ── */
+.pcs-btn-row {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.pcs-btn-back {
+  flex: 1;
+  padding: 1rem;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.pcs-btn-next {
+  flex: 1;
+  padding: 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  background: var(--color-text);
+  color: var(--color-text-inverse);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.pcs-btn-next:disabled,
+.pcs-btn-back:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

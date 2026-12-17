@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vinda — Iniciar sesión</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="../../anexos/tokens.css">
+
+<style>
+/* [R-46] body: centrado full-height con bg-illum (radial sky+warm sobre navy) del token */
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8) var(--space-4);
+  background: var(--color-bg);
+  background-image: var(--bg-illum);
+}
+
+/* ── Logo orbital estático (preset CEO) ── */
+/* [R-46] vinda-orbit--static: d5 A=sin animación; preset cy=430, viewBox -114 -114 1228 1228 */
+.vinda-orbit {
+  --logo-color: var(--color-text, #e8edf3);
+  --logo-glow-color: rgba(14, 165, 233, 0.45);
+  --logo-glow-radius: 12px;
+  display: inline-block;
+  color: var(--logo-color);
+  filter: drop-shadow(0 0 var(--logo-glow-radius) var(--logo-glow-color));
+  vertical-align: middle;
+}
+.vinda-orbit svg { width: 100%; height: 100%; display: block; }
+.vinda-orbit--static { animation: none; }
+
+.auth-logo {
+  width: 56px;
+  height: 56px;
+  color: var(--color-text, #e8edf3);
+  margin: 0 auto 14px;
+  display: block;
+}
+
+/* ── Card login — fiel a .login-card de p1 diseño.html líneas 1088-1134 ── */
+/* [R-46] background: radial sky 6% arriba + gradiente bg-elevated→bg;
+   pseudos: halo sky top blur(24px) + halo gold bottom blur(18px) */
+.login-mock-wrapper {
+  width: 100%;
+  max-width: 420px;
+}
+
+.login-card {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(14, 165, 233, 0.06), transparent 70%),
+    linear-gradient(180deg, var(--color-bg-elevated) 0%, var(--color-bg) 100%);
+  border: 0.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 40px 32px;
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 0 0 1px rgba(14, 165, 233, 0.06),
+    0 8px 32px rgba(0, 0, 0, 0.18);
+}
+
+.login-card::before {
+  content: '';
+  position: absolute;
+  top: -60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 140%;
+  height: 120px;
+  background: radial-gradient(ellipse at center, rgba(14, 165, 233, 0.18), transparent 70%);
+  pointer-events: none;
+  filter: blur(24px);
+  z-index: 0;
+}
+
+.login-card::after {
+  content: '';
+  position: absolute;
+  bottom: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80%;
+  height: 80px;
+  /* [R-46] rgba de warm-dark al 10% — no hay token --color-warm-10; decorativo */
+  background: radial-gradient(ellipse at center, rgba(202, 138, 4, 0.10), transparent 70%);
+  pointer-events: none;
+  filter: blur(18px);
+  z-index: 0;
+}
+
+.login-card > * { position: relative; z-index: 1; }
+
+/* ── Eyebrow / título ── */
+.login-eyebrow {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--color-accent);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.login-title {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
+}
+.login-subtitle {
+  text-align: center;
+  font-size: 14px;
+  color: var(--color-text-muted);
+  margin-bottom: 28px;
+}
+
+/* ── Botón Google — posición fiel a referencia (arriba del divider) ── */
+/* [R-46] En p1 diseño.html línea 7915 Google aparece ANTES del divider "o con email".
+   Mantenemos ese orden visual aunque CEO Q1=A declare email+pass como primario. */
+.login-google-btn {
+  width: 100%;
+  margin-bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: var(--row-lg);
+  background: rgba(255, 255, 255, 0.04);
+  border: 0.5px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.login-google-btn:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--color-border-hover);
+}
+.login-google-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+.login-google-btn .google-icon { flex-shrink: 0; }
+
+/* ── Divider ── */
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  font-size: 11px;
+  color: var(--color-text-dim);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.login-divider::before,
+.login-divider::after {
+  content: '';
+  flex: 1;
+  height: 0.5px;
+  background: var(--color-border);
+}
+.login-divider span { white-space: nowrap; }
+
+/* ── Campos ── */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: var(--space-4);
+}
+.field-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+}
+
+/* Input wrapper con soporte suffix (ojo de contraseña) */
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  background: var(--color-bg-input);
+  border: 0.5px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+  overflow: hidden;
+}
+.input-wrap:hover { border-color: var(--color-border-hover); }
+.input-wrap:focus-within {
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+  background: var(--color-bg-elevated);
+}
+
+.input {
+  flex: 1;
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 0 14px;
+  height: 42px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--color-text);
+  letter-spacing: -0.005em;
+}
+.input::placeholder { color: var(--color-text-dim); opacity: 0.8; }
+
+/* Toggle ver contraseña */
+.input-eye {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  background: transparent;
+  border: none;
+  border-left: 0.5px solid var(--color-border);
+  color: var(--color-text-dim);
+  cursor: pointer;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+.input-eye:hover { color: var(--color-text); background: var(--color-bg-hover); }
+.input-eye:focus-visible { outline: none; background: var(--color-accent-soft); color: var(--color-accent); }
+.input-eye svg { width: 16px; height: 16px; }
+.input-eye .eye-hide { display: none; }
+.input-eye[aria-pressed="true"] .eye-show { display: none; }
+.input-eye[aria-pressed="true"] .eye-hide { display: block; }
+
+/* ── Fila recordarme + olvidé ── */
+.field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-5);
+  gap: var(--space-2);
+}
+.remember-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.remember-row input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.field-link {
+  font-size: 13px;
+  color: var(--color-accent);
+  text-decoration: none;
+  font-weight: 500;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+.field-link:hover { color: var(--color-accent-hover); border-bottom-color: currentColor; }
+.field-link:focus-visible { outline: none; box-shadow: var(--shadow-focus); border-radius: 2px; }
+
+/* ── Botón primario — fiel a .auth-submit de p1 diseño.html línea 7261 ── */
+/* [R-46] gradiente sky→navy: #0ea5e9→#0f3a5a; hover levanta 1px + glow sky;
+   estos hex son parte del gradiente de marca canónico, no hardcode arbitrario */
+.btn-primary-block {
+  width: 100%;
+  height: 48px;
+  margin-top: 4px;
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 1px 2px rgba(15, 58, 90, 0.10);
+  transition: all var(--transition);
+}
+.btn-primary-block:hover {
+  background: linear-gradient(135deg, #38bdf8 0%, #1e4a72 100%);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 6px 16px rgba(14, 165, 233, 0.30),
+    0 2px 4px rgba(15, 58, 90, 0.12);
+}
+.btn-primary-block:active {
+  transform: translateY(0);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 1px 2px rgba(15, 58, 90, 0.10);
+}
+.btn-primary-block:disabled,
+.btn-primary-block[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Estado loading — spinner inline sin JS rAF */
+.btn-primary-block .btn-loader { display: none; }
+.btn-primary-block.is-loading .btn-text { display: none; }
+.btn-primary-block.is-loading .btn-loader { display: inline-flex; align-items: center; gap: 8px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn-primary-block.is-loading .spin-icon { animation: spin 0.8s linear infinite; }
+
+/* ── Error inline ── */
+.field-error {
+  font-size: 11px;
+  color: var(--color-danger);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.field-error svg { width: 11px; height: 11px; flex-shrink: 0; }
+
+/* ── Banner alert global (error 401 / network) ── */
+/* [R-46] login-alert: banner rojo arriba del form para errores no-de-campo
+   (ej: 401 "email o contraseña incorrectos", 500 "no pudimos contactar
+   el servidor"). Diferencia con field-error: éste cubre el form entero,
+   no un campo puntual. Patrón clonado de auth.css .auth-alert. */
+.login-alert {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 12.5px;
+  font-weight: 500;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--color-danger-border);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  animation: alert-slide-down 220ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.login-alert.is-visible { display: flex; }
+.login-alert svg { width: 15px; height: 15px; flex-shrink: 0; }
+@keyframes alert-slide-down {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Footer ── */
+.login-footer-link {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.login-footer-link a { margin-left: 4px; }
+
+/* ── Responsive 375px ── */
+@media (max-width: 480px) {
+  .login-card { padding: 28px 22px 24px; }
+  .login-title { font-size: 20px; }
+  .field-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+}
+</style>
+</head>
+<body>
+
+<main class="login-mock-wrapper" role="main">
+  <div class="login-card">
+
+    <!-- Logo orbital estático preset CEO (cy=430, viewBox -114 -114 1228 1228) -->
+    <div class="login-logo" style="display:flex;justify-content:center;margin-bottom:16px;">
+      <span class="auth-logo vinda-orbit vinda-orbit--static" aria-label="Vinda">
+        <!-- [R-46] clipFrontLogin — id único para esta página; clipRect y=430 = cy del preset -->
+        <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+          <defs>
+            <clipPath id="clipFrontLogin">
+              <rect x="-1000" y="430" width="3000" height="2000"/>
+            </clipPath>
+          </defs>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" clip-path="url(#clipFrontLogin)"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" clip-path="url(#clipFrontLogin)"/>
+        </svg>
+      </span>
+    </div>
+
+    <div class="login-eyebrow">Vinda</div>
+    <h1 class="login-title">Iniciar sesión</h1>
+    <p class="login-subtitle">El sistema detecta si sos profesional o cliente.</p>
+
+    <!-- Google OAuth (posición fiel a referencia) -->
+    <button type="button" class="login-google-btn" aria-label="Continuar con Google">
+      <svg class="google-icon" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">
+        <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/>
+        <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/>
+        <path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/>
+        <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/>
+      </svg>
+      Continuar con Google
+    </button>
+
+    <div class="login-divider"><span>o con email</span></div>
+
+    <!-- [R-46] Alert banner global oculto por default. Showcase del estado
+         error 401: remové style="display:none" para verlo en vivo. -->
+    <div class="login-alert" id="login-alert" role="alert" aria-live="polite">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span>Email o contraseña incorrectos. Intentá de nuevo.</span>
+    </div>
+
+    <form id="login-form" novalidate>
+
+      <div class="field">
+        <label class="field-label" for="login-email">Dirección de email</label>
+        <div class="input-wrap">
+          <input type="email" id="login-email" class="input"
+            placeholder="tu@email.com" autocomplete="email" required
+            aria-describedby="login-email-error"/>
+        </div>
+        <span id="login-email-error" class="field-error" role="alert" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Ingresá un email válido.
+        </span>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="login-pwd">Contraseña</label>
+        <div class="input-wrap">
+          <input type="password" id="login-pwd" class="input"
+            placeholder="••••••••" autocomplete="current-password" required
+            aria-describedby="login-pwd-error"/>
+          <button type="button" class="input-eye"
+            aria-label="Mostrar contraseña" aria-pressed="false" aria-controls="login-pwd"
+            onclick="const inp=document.getElementById('login-pwd');const p=this.getAttribute('aria-pressed')==='true';inp.type=p?'password':'text';this.setAttribute('aria-pressed',String(!p));">
+            <svg class="eye-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+          </button>
+        </div>
+        <span id="login-pwd-error" class="field-error" role="alert" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Contraseña incorrecta. Intentá de nuevo.
+        </span>
+      </div>
+
+      <div class="field-row">
+        <label class="remember-row">
+          <input type="checkbox" id="login-remember">
+          Recordarme
+        </label>
+        <a href="forgot-password.html" class="field-link">Olvidé mi contraseña</a>
+      </div>
+
+      <button type="submit" class="btn-primary-block" id="login-submit">
+        <span class="btn-text">Iniciar sesión</span>
+        <span class="btn-loader" aria-hidden="true">
+          <svg class="spin-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          Ingresando…
+        </span>
+      </button>
+
+    </form>
+
+    <div class="login-footer-link">
+      ¿No tenés cuenta? <a href="register.html" class="field-link">Crear cuenta gratis</a>
+    </div>
+
+  </div>
+</main>
+
+<script>
+if (typeof lucide !== 'undefined') lucide.createIcons();
+const form = document.getElementById('login-form');
+if (form) {
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('login-submit');
+    btn.classList.add('is-loading');
+    btn.setAttribute('aria-disabled', 'true');
+    setTimeout(() => {
+      btn.classList.remove('is-loading');
+      btn.setAttribute('aria-disabled', 'false');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>

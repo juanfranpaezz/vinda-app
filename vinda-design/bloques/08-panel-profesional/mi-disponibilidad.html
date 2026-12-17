@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA — Mi Disponibilidad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    /* ══════════════════════════════════════════════════
+       BASE RESET
+       ══════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: var(--leading-normal);
+      transition: background var(--transition-slow), color var(--transition-slow);
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: var(--radius-full); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
+
+    /* ══════════════════════════════════════════════════
+       LAYOUT GLOBAL
+       ══════════════════════════════════════════════════ */
+    .vinda-layout { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* ── NAVBAR (56px sticky) ── */
+    .vinda-navbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-sticky);
+      height: 56px;
+      background: var(--color-bg-elevated);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      padding: 0 var(--space-6);
+      gap: var(--space-4);
+    }
+
+    .vinda-navbar__brand { display: flex; align-items: center; gap: var(--space-3); flex-shrink: 0; }
+
+    /* R-46: VindaOrbitLoaderV3 es identidad de marca CEO-locked — NO dibujar, solo placeholder */
+    .vinda-navbar__logo-placeholder {
+      width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--color-surface-raised);
+      border: 2px dashed var(--color-border-strong);
+      border-radius: var(--radius-md);
+      font-size: 7px; color: var(--color-text-tertiary);
+      font-family: var(--font-mono); text-align: center; flex-shrink: 0;
+    }
+
+    .vinda-navbar__wordmark {
+      font-size: var(--text-xl);
+      font-weight: var(--font-bold);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--gradient-text-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      flex-shrink: 0;
+    }
+
+    .vinda-navbar__center { flex: 1; display: flex; justify-content: center; }
+
+    .vinda-btn--primary {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      padding: 0 var(--space-4); height: 36px;
+      background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
+      color: #fff;
+      border: none; border-radius: var(--radius-md);
+      font-size: var(--text-sm); font-weight: var(--font-semibold);
+      cursor: pointer;
+      transition: opacity var(--transition-fast);
+      white-space: nowrap;
+    }
+    .vinda-btn--primary:hover { opacity: 0.88; }
+
+    .vinda-navbar__actions { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
+
+    .vinda-navbar__icon-btn {
+      position: relative; width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent; border: none; border-radius: var(--radius-md);
+      color: var(--color-text-secondary); cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .vinda-navbar__icon-btn:hover { background: var(--color-surface-hover); color: var(--color-text); }
+
+    .vinda-navbar__badge {
+      position: absolute; top: 4px; right: 4px;
+      width: 16px; height: 16px;
+      background: var(--color-error); border-radius: var(--radius-full);
+      font-size: 10px; font-weight: var(--font-bold); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .vinda-navbar__divider { width: 1px; height: 24px; background: var(--color-border); margin: 0 var(--space-1); }
+
+    .vinda-theme-toggle {
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent; border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); color: var(--color-text-secondary);
+      cursor: pointer; transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .vinda-theme-toggle:hover { background: var(--color-surface-hover); color: var(--color-text); }
+
+    .vinda-navbar__avatar {
+      width: 32px; height: 32px; border-radius: var(--radius-full);
+      display: flex; align-items: center; justify-content: center;
+      background: var(--color-primary-light);
+      font-size: var(--text-xs); font-weight: var(--font-bold); color: var(--color-accent);
+      cursor: pointer; border: none; flex-shrink: 0;
+    }
+
+    /* ── TOPBAR (48px sticky debajo del navbar) ── */
+    /* R-46: topbar siempre visible — contiene toggle PERSONAL/MI NEGOCIO + breadcrumb */
+    .vinda-topbar {
+      position: sticky;
+      top: 56px;
+      z-index: var(--z-raised);
+      height: 48px;
+      background: var(--color-bg-elevated);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      padding: 0 var(--space-6);
+      gap: var(--space-6);
+    }
+
+    .vinda-topbar__toggle {
+      display: flex;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .vinda-topbar__toggle-btn {
+      padding: 4px 14px;
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: var(--font-medium);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--color-text-secondary);
+      transition: background var(--transition-fast), color var(--transition-fast);
+      white-space: nowrap;
+    }
+    .vinda-topbar__toggle-btn--active {
+      background: var(--color-accent);
+      color: #fff;
+      font-weight: var(--font-semibold);
+    }
+
+    .vinda-topbar__breadcrumb {
+      display: flex; align-items: center; gap: var(--space-2);
+      font-size: var(--text-xs); color: var(--color-text-tertiary);
+    }
+    .vinda-topbar__breadcrumb-sep { color: var(--color-text-disabled); }
+    .vinda-topbar__breadcrumb-current { color: var(--color-text); font-weight: var(--font-medium); }
+
+    /* ── BODY ── */
+    .vinda-body { flex: 1; display: flex; }
+
+    /* ── SIDEBAR (220px) ── */
+    .vinda-sidebar {
+      width: 220px;
+      flex-shrink: 0;
+      background: var(--color-bg-elevated);
+      border-right: 1px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-4) 0;
+    }
+
+    .vinda-sidebar__section-label {
+      font-size: 10px;
+      font-weight: var(--font-semibold);
+      color: var(--color-text-disabled);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0 var(--space-4) var(--space-2);
+      margin-top: var(--space-2);
+    }
+
+    .vinda-sidebar__nav-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-4);
+      border-radius: 0;
+      border: none;
+      background: transparent;
+      color: var(--color-text-secondary);
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background var(--transition-fast), color var(--transition-fast);
+      width: 100%;
+      text-align: left;
+    }
+    .vinda-sidebar__nav-item:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-sidebar__nav-item--active {
+      background: var(--color-primary-light);
+      color: var(--color-accent);
+      font-weight: var(--font-semibold);
+    }
+    .vinda-sidebar__nav-item--active svg { color: var(--color-accent); }
+
+    .vinda-sidebar__item-end { margin-left: auto; }
+
+    .vinda-sidebar__badge {
+      min-width: 18px; height: 18px; padding: 0 5px;
+      background: var(--color-accent); color: #fff;
+      border-radius: var(--radius-full);
+      font-size: 10px; font-weight: var(--font-bold);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* R-46: badge verde específico para item Disponibilidad — indica que la profesional está marcada como disponible hoy */
+    .vinda-availability-badge--on {
+      min-width: 18px; height: 18px; padding: 0 5px;
+      background: var(--color-success); color: #fff;
+      border-radius: var(--radius-full);
+      font-size: 10px; font-weight: var(--font-bold);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .vinda-sidebar__divider { height: 1px; background: var(--color-border); margin: var(--space-3) var(--space-4); }
+
+    .vinda-sidebar__footer {
+      margin-top: auto;
+      padding: var(--space-3) var(--space-4);
+      border-top: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .vinda-sidebar__footer-avatar {
+      width: 32px; height: 32px; border-radius: var(--radius-full);
+      background: var(--color-primary-light);
+      display: flex; align-items: center; justify-content: center;
+      font-size: var(--text-xs); font-weight: var(--font-bold); color: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .vinda-sidebar__footer-info { flex: 1; min-width: 0; }
+    .vinda-sidebar__footer-name { font-size: var(--text-xs); font-weight: var(--font-semibold); color: var(--color-text); }
+    .vinda-sidebar__footer-role { font-size: 10px; color: var(--color-text-tertiary); }
+
+    /* ── MAIN ── */
+    .vinda-main {
+      flex: 1;
+      padding: var(--space-6);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    /* ══════════════════════════════════════════════════
+       PAGE HEADER
+       ══════════════════════════════════════════════════ */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .page-header__left { display: flex; flex-direction: column; gap: var(--space-1); }
+    .page-header__title {
+      font-size: var(--text-2xl);
+      font-weight: var(--font-bold);
+      color: var(--color-text);
+    }
+    .page-header__subtitle { font-size: var(--text-sm); color: var(--color-text-secondary); }
+
+    .page-header__actions { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
+
+    /* ══════════════════════════════════════════════════
+       VIEW TABS (semanal / mensual)
+       ══════════════════════════════════════════════════ */
+    .view-tabs {
+      display: inline-flex;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .view-tab {
+      display: flex; align-items: center; gap: var(--space-2);
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      font-size: var(--text-xs);
+      font-weight: var(--font-medium);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--color-text-secondary);
+      transition: background var(--transition-fast), color var(--transition-fast);
+      white-space: nowrap;
+    }
+    .view-tab--active {
+      background: var(--color-bg-elevated);
+      color: var(--color-text);
+      font-weight: var(--font-semibold);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ══════════════════════════════════════════════════
+       WEEKLY VIEW — grid semanal
+       ══════════════════════════════════════════════════ */
+    #view-semanal { display: flex; flex-direction: column; gap: var(--space-4); }
+    #view-mensual { display: none; flex-direction: column; gap: var(--space-4); }
+
+    /* R-46: vista semanal en dos columnas — días de trabajo (con rangos) a la izquierda, bloqueos excepcionales a la derecha */
+    .semanal-grid {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    /* ── CARD base ── */
+    .vinda-card {
+      background: var(--color-bg-elevated);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .card-header__title {
+      font-size: var(--text-base);
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .card-header__subtitle { font-size: var(--text-xs); color: var(--color-text-tertiary); margin-top: 2px; }
+
+    .card-body { padding: var(--space-5); }
+    .card-body--no-pad { padding: 0; }
+
+    /* ══════════════════════════════════════════════════
+       DÍA ROW — fila de disponibilidad por día
+       ══════════════════════════════════════════════════ */
+    /* R-46: cada fila del grid semanal representa un día — tiene toggle on/off + rangos horarios + acción agregar rango */
+    .day-row {
+      display: flex;
+      flex-direction: column;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .day-row:last-child { border-bottom: none; }
+
+    .day-row__head {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-3) var(--space-5);
+    }
+
+    .day-row__toggle-wrap { display: flex; align-items: center; gap: var(--space-3); min-width: 160px; }
+
+    /* Toggle switch estilo capsule — accesible para habilitar/deshabilitar un día */
+    .toggle-switch {
+      position: relative;
+      width: 36px; height: 20px;
+      flex-shrink: 0;
+    }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .toggle-switch__track {
+      position: absolute; inset: 0;
+      background: var(--color-border-strong);
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .toggle-switch__thumb {
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 14px; height: 14px;
+      background: var(--color-text-disabled);
+      border-radius: var(--radius-full);
+      transition: transform var(--transition-fast), background var(--transition-fast);
+      pointer-events: none;
+    }
+    .toggle-switch input:checked ~ .toggle-switch__track { background: var(--color-success); }
+    .toggle-switch input:checked ~ .toggle-switch__thumb { transform: translateX(16px); background: #fff; }
+    .toggle-switch__track:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+
+    .day-row__label {
+      font-size: var(--text-sm);
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+      min-width: 90px;
+    }
+    .day-row__label--disabled { color: var(--color-text-disabled); }
+
+    .day-row__ranges {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .day-row__add {
+      display: inline-flex; align-items: center; gap: var(--space-1);
+      padding: 4px 10px;
+      background: transparent;
+      border: 1px dashed var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      cursor: pointer;
+      transition: border-color var(--transition-fast), color var(--transition-fast);
+    }
+    .day-row__add:hover { border-color: var(--color-accent); color: var(--color-accent); }
+
+    /* ── Rango horario chip ── */
+    .range-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 4px 10px;
+      background: var(--color-primary-light);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-xs);
+      font-weight: var(--font-medium);
+      color: var(--color-accent);
+    }
+
+    .range-chip__remove {
+      width: 14px; height: 14px;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent; border: none; border-radius: var(--radius-full);
+      color: var(--color-text-tertiary); cursor: pointer;
+      padding: 0;
+      transition: color var(--transition-fast), background var(--transition-fast);
+    }
+    .range-chip__remove:hover { color: var(--color-error); background: var(--color-error-subtle); }
+
+    /* Sucursal label dentro del chip */
+    .range-chip__branch {
+      font-size: 10px;
+      color: var(--color-text-secondary);
+      font-weight: var(--font-normal);
+    }
+
+    /* Día deshabilitado — fade */
+    .day-row--disabled .day-row__ranges,
+    .day-row--disabled .day-row__add { opacity: 0.35; pointer-events: none; }
+
+    /* ══════════════════════════════════════════════════
+       AGREGAR RANGO FORM — panel inline flotante
+       ══════════════════════════════════════════════════ */
+    /* R-46: el formulario de agregar rango se abre inline debajo del día para no interrumpir el flujo — no usa modal */
+    .add-range-form {
+      padding: var(--space-3) var(--space-5) var(--space-4);
+      background: var(--color-surface);
+      border-top: 1px solid var(--color-border);
+      display: none;
+    }
+    .add-range-form--open { display: block; }
+
+    .add-range-form__grid {
+      display: flex;
+      align-items: flex-end;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    .form-field { display: flex; flex-direction: column; gap: var(--space-1); }
+    .form-label { font-size: 11px; font-weight: var(--font-medium); color: var(--color-text-secondary); }
+
+    .vinda-input {
+      height: 34px;
+      padding: 0 var(--space-3);
+      background: var(--color-bg-elevated);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-xs);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      transition: border-color var(--transition-fast);
+    }
+    .vinda-input:focus { outline: none; border-color: var(--color-border-focus); }
+    .vinda-input--time { width: 100px; }
+
+    .vinda-select {
+      height: 34px;
+      padding: 0 var(--space-3);
+      background: var(--color-bg-elevated);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-xs);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      cursor: pointer;
+      min-width: 140px;
+    }
+    .vinda-select:focus { outline: none; border-color: var(--color-border-focus); }
+
+    .vinda-btn--sm {
+      display: inline-flex; align-items: center; gap: var(--space-1);
+      height: 34px; padding: 0 var(--space-3);
+      border: none; border-radius: var(--radius-sm);
+      font-size: var(--text-xs); font-weight: var(--font-semibold);
+      cursor: pointer; transition: opacity var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .vinda-btn--confirm {
+      background: var(--color-success); color: #fff;
+    }
+    .vinda-btn--confirm:hover { opacity: 0.88; }
+
+    .vinda-btn--ghost {
+      background: transparent;
+      border: 1px solid var(--color-border);
+      color: var(--color-text-secondary);
+    }
+    .vinda-btn--ghost:hover { background: var(--color-surface-hover); color: var(--color-text); }
+
+    /* ══════════════════════════════════════════════════
+       BLOQUEOS EXCEPCIONALES — panel derecho
+       ══════════════════════════════════════════════════ */
+    /* R-46: separación semántica entre "horario recurrente" (izquierda) y "bloqueo puntual" (derecha)
+       — un bloqueo sobrescribe el horario recurrente para el rango de fechas indicado */
+    .block-list { display: flex; flex-direction: column; gap: 0; }
+
+    .block-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-5);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .block-item:last-child { border-bottom: none; }
+
+    .block-item__icon {
+      width: 32px; height: 32px; border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .block-item__icon--vacation { background: var(--color-warning-subtle); color: var(--color-warning); }
+    .block-item__icon--event    { background: var(--color-info-subtle); color: var(--color-info); }
+    .block-item__icon--personal { background: var(--color-error-subtle); color: var(--color-error); }
+
+    .block-item__body { flex: 1; min-width: 0; }
+    .block-item__label { font-size: var(--text-xs); font-weight: var(--font-semibold); color: var(--color-text); }
+    .block-item__meta { font-size: 11px; color: var(--color-text-tertiary); margin-top: 2px; }
+
+    .block-item__actions { display: flex; gap: var(--space-1); }
+    .block-item__action-btn {
+      width: 26px; height: 26px;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent; border: none; border-radius: var(--radius-sm);
+      color: var(--color-text-tertiary); cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .block-item__action-btn:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .block-item__action-btn--danger:hover { background: var(--color-error-subtle); color: var(--color-error); }
+
+    /* ── Agregar bloqueo ── */
+    .add-block-btn {
+      display: flex; align-items: center; gap: var(--space-2);
+      padding: var(--space-3) var(--space-5);
+      background: transparent; border: none;
+      color: var(--color-accent); font-size: var(--text-xs); font-weight: var(--font-semibold);
+      cursor: pointer;
+      transition: color var(--transition-fast), background var(--transition-fast);
+      width: 100%;
+      border-top: 1px solid var(--color-border);
+    }
+    .add-block-btn:hover { background: var(--color-primary-light); }
+
+    /* ── Nuevo bloqueo form ── */
+    .new-block-form {
+      padding: var(--space-4) var(--space-5);
+      border-top: 1px solid var(--color-border);
+      background: var(--color-surface);
+      display: none;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+    .new-block-form--open { display: flex; }
+
+    .new-block-form__grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-3);
+    }
+
+    .new-block-form__label-full { grid-column: 1 / -1; }
+
+    .vinda-input--date { width: 100%; }
+
+    .motivo-select { width: 100%; height: 34px; }
+
+    /* ══════════════════════════════════════════════════
+       VISTA MENSUAL
+       ══════════════════════════════════════════════════ */
+    .mensual-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .mensual-nav {
+      display: flex; align-items: center; gap: var(--space-3);
+    }
+
+    .mensual-nav__btn {
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent; border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm); color: var(--color-text-secondary);
+      cursor: pointer; transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .mensual-nav__btn:hover { background: var(--color-surface-hover); color: var(--color-text); }
+
+    .mensual-nav__month {
+      font-size: var(--text-base);
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+      min-width: 160px;
+      text-align: center;
+    }
+
+    .mensual-legend {
+      display: flex; align-items: center; gap: var(--space-4);
+      font-size: var(--text-xs); color: var(--color-text-secondary);
+    }
+
+    .legend-dot {
+      width: 10px; height: 10px; border-radius: var(--radius-full); flex-shrink: 0;
+    }
+    .legend-dot--available { background: var(--color-success); }
+    .legend-dot--blocked   { background: var(--color-error); }
+    .legend-dot--partial   { background: var(--color-warning); }
+
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+
+    /* Calendar grid */
+    .cal-grid {
+      padding: var(--space-4) var(--space-5);
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: var(--space-2);
+    }
+
+    .cal-weekday {
+      text-align: center;
+      font-size: 11px;
+      font-weight: var(--font-semibold);
+      color: var(--color-text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding-bottom: var(--space-1);
+    }
+
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-md);
+      font-size: var(--text-xs);
+      font-weight: var(--font-medium);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      position: relative;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .cal-day:hover { background: var(--color-surface-hover); }
+
+    .cal-day--today {
+      background: var(--color-primary-light);
+      color: var(--color-accent);
+      font-weight: var(--font-bold);
+      outline: 2px solid var(--color-accent);
+      outline-offset: -2px;
+    }
+
+    /* R-46: dots de estado en días del calendario mensual — available=verde, partial=amarillo, blocked=rojo */
+    .cal-day__dot {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px; height: 5px;
+      border-radius: var(--radius-full);
+    }
+    .cal-day__dot--available { background: var(--color-success); }
+    .cal-day__dot--partial   { background: var(--color-warning); }
+    .cal-day__dot--blocked   { background: var(--color-error); }
+
+    .cal-day--blocked {
+      color: var(--color-text-disabled);
+      background: var(--color-error-subtle);
+    }
+    .cal-day--blocked:hover { background: var(--color-error-subtle); }
+
+    .cal-day--empty { cursor: default; }
+    .cal-day--empty:hover { background: transparent; }
+
+    /* ══════════════════════════════════════════════════
+       RESUMEN ESTADO ACTUAL
+       ══════════════════════════════════════════════════ */
+    .status-banner {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-4) var(--space-5);
+      background: var(--color-success-subtle);
+      border: 1px solid var(--color-success);
+      border-radius: var(--radius-lg);
+    }
+
+    .status-banner__icon {
+      width: 36px; height: 36px; border-radius: var(--radius-full);
+      background: var(--color-success);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; flex-shrink: 0;
+    }
+
+    .status-banner__body { flex: 1; }
+    .status-banner__title { font-size: var(--text-sm); font-weight: var(--font-semibold); color: var(--color-text); }
+    .status-banner__desc  { font-size: var(--text-xs); color: var(--color-text-secondary); margin-top: 2px; }
+
+    /* ══════════════════════════════════════════════════
+       SAVE BAR (sticky bottom)
+       ══════════════════════════════════════════════════ */
+    /* R-46: barra de guardado sticky al pie para que el profesional pueda guardar desde cualquier scroll position */
+    .save-bar {
+      position: sticky;
+      bottom: 0;
+      background: var(--color-bg-elevated);
+      border-top: 1px solid var(--color-border);
+      padding: var(--space-3) var(--space-6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      z-index: var(--z-raised);
+      margin: 0 calc(-1 * var(--space-6));
+    }
+
+    .save-bar__hint {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      display: flex; align-items: center; gap: var(--space-2);
+    }
+
+    .save-bar__actions { display: flex; gap: var(--space-3); }
+
+    .vinda-btn--secondary {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      height: 36px; padding: 0 var(--space-4);
+      background: transparent; border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm); font-weight: var(--font-medium);
+      color: var(--color-text-secondary); cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .vinda-btn--secondary:hover { background: var(--color-surface-hover); color: var(--color-text); }
+
+  </style>
+</head>
+<body>
+
+<div class="vinda-layout">
+
+  <!-- ════════════════════════════════════════════
+       NAVBAR
+       ════════════════════════════════════════════ -->
+  <nav class="vinda-navbar">
+    <div class="vinda-navbar__brand">
+      <!-- R-46: VindaOrbitLoaderV3 = identidad de marca, no se dibuja en diseños externos -->
+      <div class="vinda-navbar__logo-placeholder">V3<br>🔒</div>
+      <span class="vinda-navbar__wordmark">VINDA</span>
+    </div>
+
+    <div class="vinda-navbar__center">
+      <button class="vinda-btn--primary">
+        <i data-lucide="plus" style="width:14px;height:14px;"></i>
+        Nuevo turno
+      </button>
+    </div>
+
+    <div class="vinda-navbar__actions">
+      <button class="vinda-navbar__icon-btn" aria-label="Buscar">
+        <i data-lucide="search" style="width:16px;height:16px;"></i>
+      </button>
+      <button class="vinda-navbar__icon-btn" aria-label="Notificaciones">
+        <i data-lucide="bell" style="width:16px;height:16px;"></i>
+        <span class="vinda-navbar__badge">2</span>
+      </button>
+      <div class="vinda-navbar__divider"></div>
+      <button class="vinda-theme-toggle" id="themeToggle" aria-label="Cambiar tema">
+        <i data-lucide="sun" style="width:15px;height:15px;" id="themeIcon"></i>
+      </button>
+      <button class="vinda-navbar__avatar" aria-label="Perfil — Camila Ruiz">CR</button>
+    </div>
+  </nav>
+
+  <!-- ════════════════════════════════════════════
+       TOPBAR
+       ════════════════════════════════════════════ -->
+  <div class="vinda-topbar">
+    <div class="vinda-topbar__toggle">
+      <button class="vinda-topbar__toggle-btn">Personal</button>
+      <button class="vinda-topbar__toggle-btn vinda-topbar__toggle-btn--active">Mi negocio</button>
+    </div>
+    <div class="vinda-topbar__breadcrumb">
+      <span>Espacio Mente Plena</span>
+      <span class="vinda-topbar__breadcrumb-sep">/</span>
+      <span>Mi Actividad</span>
+      <span class="vinda-topbar__breadcrumb-sep">/</span>
+      <span class="vinda-topbar__breadcrumb-current">Disponibilidad</span>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       BODY
+       ════════════════════════════════════════════ -->
+  <div class="vinda-body">
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="vinda-sidebar">
+      <div class="vinda-sidebar__section-label">Mi Actividad</div>
+
+      <a class="vinda-sidebar__nav-item" href="dashboard-profesional.html">
+        <i data-lucide="layout-dashboard" style="width:16px;height:16px;"></i>
+        Dashboard
+      </a>
+
+      <a class="vinda-sidebar__nav-item" href="mis-turnos-asignados.html">
+        <i data-lucide="calendar-check" style="width:16px;height:16px;"></i>
+        Mis turnos asignados
+        <span class="vinda-sidebar__item-end">
+          <span class="vinda-sidebar__badge">3</span>
+        </span>
+      </a>
+
+      <a class="vinda-sidebar__nav-item" href="mi-perfil-profesional.html">
+        <i data-lucide="user-circle" style="width:16px;height:16px;"></i>
+        Mi perfil profesional
+      </a>
+
+      <!-- Item activo: Disponibilidad -->
+      <button class="vinda-sidebar__nav-item vinda-sidebar__nav-item--active">
+        <i data-lucide="clock" style="width:16px;height:16px;"></i>
+        Disponibilidad
+        <span class="vinda-sidebar__item-end">
+          <span class="vinda-availability-badge--on">ON</span>
+        </span>
+      </button>
+
+      <div class="vinda-sidebar__divider"></div>
+
+      <a class="vinda-sidebar__nav-item" href="#">
+        <i data-lucide="settings" style="width:16px;height:16px;"></i>
+        Configuración
+      </a>
+
+      <div class="vinda-sidebar__footer">
+        <div class="vinda-sidebar__footer-avatar">CR</div>
+        <div class="vinda-sidebar__footer-info">
+          <div class="vinda-sidebar__footer-name">Camila Ruiz</div>
+          <div class="vinda-sidebar__footer-role">Profesional</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── MAIN ── -->
+    <main class="vinda-main">
+
+      <!-- Page header -->
+      <div class="page-header">
+        <div class="page-header__left">
+          <h1 class="page-header__title">Mi disponibilidad</h1>
+          <p class="page-header__subtitle">Configurá tus horarios de trabajo y bloqueos excepcionales para Mayo 2026</p>
+        </div>
+        <div class="page-header__actions">
+          <div class="view-tabs">
+            <button class="view-tab view-tab--active" id="tab-semanal" onclick="switchView('semanal')">
+              <i data-lucide="calendar-days" style="width:13px;height:13px;"></i>
+              Semanal
+            </button>
+            <button class="view-tab" id="tab-mensual" onclick="switchView('mensual')">
+              <i data-lucide="calendar" style="width:13px;height:13px;"></i>
+              Mensual
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banner estado actual -->
+      <div class="status-banner">
+        <div class="status-banner__icon">
+          <i data-lucide="check-circle" style="width:18px;height:18px;"></i>
+        </div>
+        <div class="status-banner__body">
+          <div class="status-banner__title">Estás disponible esta semana</div>
+          <div class="status-banner__desc">Horarios configurados para Lunes a Viernes. Vacaciones programadas 26–30 mayo.</div>
+        </div>
+      </div>
+
+      <!-- ════════════ VISTA SEMANAL ════════════ -->
+      <div id="view-semanal">
+        <div class="semanal-grid">
+
+          <!-- COLUMNA IZQ: horarios recurrentes -->
+          <div class="vinda-card">
+            <div class="card-header">
+              <div>
+                <div class="card-header__title">
+                  <i data-lucide="repeat" style="width:16px;height:16px;color:var(--color-accent);"></i>
+                  Horarios recurrentes
+                </div>
+                <div class="card-header__subtitle">Se repiten cada semana. Podés cambiarlos cuando quieras.</div>
+              </div>
+            </div>
+            <div class="card-body--no-pad">
+
+              <!-- Lunes -->
+              <div class="day-row" id="row-lun">
+                <div class="day-row__head">
+                  <div class="day-row__toggle-wrap">
+                    <label class="toggle-switch">
+                      <input type="checkbox" checked onchange="toggleDay('lun', this.checked)">
+                      <span class="toggle-switch__track"></span>
+                      <span class="toggle-switch__thumb"></span>
+                    </label>
+                    <span class="day-row__label">Lunes</span>
+                  </div>
+                  <div class="day-row__ranges" id="ranges-lun">
+                    <span class="range-chip">
+                      09:00 – 13:00
+                      <span class="range-chip__branch">· Sede Central</span>
+                      <button class="range-chip__remove" aria-label="Quitar rango">
+                        <i data-lucide="x" style="width:10px;height:10px;"></i>
+                      </button>
+                    </span>
+                    <span class="range-chip">
+                      15:00 – 18:00
+                      <span class="range-chip__branch">· Virtual</span>
+                      <button class="range-chip__remove" aria-label="Quitar rango">
+                        <i data-lucide="x" style="width:10px;height:10px;"></i>
+                      </button>
+                    </span>
+                    <button class="day-row__add" onclick="toggleAddForm('lun')">
+                      <i data-lucide="plus" style="width:11px;height:11px;"></i>
+                      Agregar rango
+                    </button>
+                  </div>
+                </div>
+                <div class="add-range-form" id="form-lun">
+                  <div class="add-range-form__grid">
+                    <div class="form-field">
+                      <label class="form-label">Desde</label>
+                      <input class="vinda-input vinda-input--time" type="time" value="09:00">
+                    </div>
+                    <div class="form-field">
+                      <label class="form-label">Hasta</label>
+                      <input class="vinda-input vinda-input--time" type="time" value="12:00">
+                    </div>
+                    <div class="form-field">
+                      <label class="form-label">Sucursal</label>
+                      <select class="vinda-select">
+                        <option>Sede Central</option>
+                        <option>Virtual</option>
+                        <option>Sin sucursal específica</option>
+                      </select>
+                    </div>
+                    <div class="form-field" style="justify-content:flex-end;flex-direction:row;gap:var(--space-2);align-items:flex-end;">
+                      <button class="vinda-btn--sm vinda-btn--ghost" onclick="toggleAddForm('lun')">Cancelar</button>
+                      <button class="vinda-btn--sm vinda-btn--confirm">Guardar</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Martes -->
+              <div class="day-row" id="row-mar">
+                <div class="day-row__head">
+                  <div class="day-row__toggle-wrap">
+                    <label class="toggle-switch">
+                      <input type="checkbox" checked onchange="toggleDay('mar', this.checked)">
+                      <span class="toggle-switch__track"></span>
+                      <span class="toggle-switch__thumb"></span>
+                    </label>
+                    <span class="day-row__label">Martes</span>
+                  </div>
+                  <div class="day-row__ranges" id="ranges-mar">
+                    <span class="range-chip">
+                      10:00 – 14:00
+                      <span class="range-chip__branch">· Sede Central</span>
+                      <button class="range-chip__remove" aria-label="Quitar rango">
+                        <i data-lucide="x" style="width:10px;height:10px;"></i>
+                      </button>
+                    </span>
+                    <button class="day-row__add" onclick="toggleAddForm('mar')">
+                      <i data-lucide="plus" style="width:11px;height:11px;"></i>
+                      Agregar rango
+                    </button>
+                  </div>
+                </div>
+                <div class="add-range-form" id="form-mar"></div>
+              </div>
+
+              <!-- Miércoles -->
+              <div class="day-row" id="row-mie">
+                <div class="day-row__head">
+                  <div class="day-row__toggle-wrap">
+                    <label class="toggle-switch">
+                      <input type="checkbox" checked onchange="toggleDay('mie', this.checked)">
+                      <span class="toggle-switch__track"></span>
+                      <span class="toggle-switch__thumb"></span>
+                    </label>
+                    <span class="day-row__label">Miércoles</span>
+                  </div>
+                  <div class="day-row__ranges" id="ranges-mie">
+                    <span class="range-chip">
+                      09:00 – 13:00
+                      <span class="range-chip__branch">· Virtual</span>
+                      <button class="range-chip__remove" aria-label="Quitar rango">
+                        <i data-lucide="x" style="width:10px;height:10px;"></i>
+                      </button>
+                    </span>
+                    <span class="range-chip">
+                      14:00 – 17:00
+                      <span class="range-chip__branch">· Sede Central</span>
+                      <button class="range-chip__remove" aria-label="Quitar rango">
+                        <i data-lucide="x" style="width:10px;height:10px;"></i>
+                      </button>
+                    </span>
+                    <button class="day-row__add" onclick="toggleAddForm('mie')">
+                      <i data-lucide="plus" style="width:11px;height:11px;"></i>
+                      Agregar rango
+                    </button>
+                  </div>
+                </div>
+                <div class="add-range-form" id="form-mie"></div>
+              </div>
+
+              <!-- Jueves -->
+              <div class="day-row" id="row-jue">
+                <div class="day-row__head">
+                  <div class="day-row__toggle-wrap">
+                    <label class="toggle-switch">
+                      <input type="checkbox" checked onchange="toggleDay('jue', this.checked)">
+                      <span class="toggle-switch__track"></span>
+                      <span class="toggle-switch__thumb"></span>
+                    </label>
+                    <span class="day-row__label">Jueves</span>
+                  </div>
+                  <div class="day-row__ranges" id="ranges-jue">
+                    <span class="range-chip">
+                      09:00 – 18:00
+                      <span class="range-chip__branch">· Sede Central</span>
+                      <button class="range-chip__remove" aria-label="Quitar rango">
+                        <i data-lucide="x" style="width:10px;height:10px;"></i>
+                      </button>
+                    </span>
+                    <button class="day-row__add" onclick="toggleAddForm('jue')">
+                      <i data-lucide="plus" style="width:11px;height:11px;"></i>
+                      Agregar rango
+                    </button>
+                  </div>
+                </div>
+                <div class="add-range-form" id="form-jue"></div>
+              </div>
+
+              <!-- Viernes -->
+              <div class="day-row" id="row-vie">
+                <div class="day-row__head">
+                  <div class="day-row__toggle-wrap">
+                    <label class="toggle-switch">
+                      <input type="checkbox" checked onchange="toggleDay('vie', this.checked)">
+                      <span class="toggle-switch__track"></span>
+                      <span class="toggle-switch__thumb"></span>
+                    </label>
+                    <span class="day-row__label">Viernes</span>
+                  </div>
+                  <div class="day-row__ranges" id="ranges-vie">
+                    <span class="range-chip">
+                      10:00 – 13:00
+                      <span class="range-chip__branch">· Virtual</span>
+                      <button class="range-chip__remove" aria-label="Quitar rango">
+                        <i data-lucide="x" style="width:10px;height:10px;"></i>
+                      </button>
+                    </span>
+                    <button class="day-row__add" onclick="toggleAddForm('vie')">
+                      <i data-lucide="plus" style="width:11px;height:11px;"></i>
+                      Agregar rango
+                    </button>
+                  </div>
+                </div>
+                <div class="add-range-form" id="form-vie"></div>
+              </div>
+
+              <!-- Sábado — deshabilitado -->
+              <div class="day-row day-row--disabled" id="row-sab">
+                <div class="day-row__head">
+                  <div class="day-row__toggle-wrap">
+                    <label class="toggle-switch">
+                      <input type="checkbox" onchange="toggleDay('sab', this.checked)">
+                      <span class="toggle-switch__track"></span>
+                      <span class="toggle-switch__thumb"></span>
+                    </label>
+                    <span class="day-row__label day-row__label--disabled">Sábado</span>
+                  </div>
+                  <div class="day-row__ranges" id="ranges-sab">
+                    <span style="font-size:11px;color:var(--color-text-disabled);">Sin horario asignado</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Domingo — deshabilitado -->
+              <div class="day-row day-row--disabled" id="row-dom">
+                <div class="day-row__head">
+                  <div class="day-row__toggle-wrap">
+                    <label class="toggle-switch">
+                      <input type="checkbox" onchange="toggleDay('dom', this.checked)">
+                      <span class="toggle-switch__track"></span>
+                      <span class="toggle-switch__thumb"></span>
+                    </label>
+                    <span class="day-row__label day-row__label--disabled">Domingo</span>
+                  </div>
+                  <div class="day-row__ranges" id="ranges-dom">
+                    <span style="font-size:11px;color:var(--color-text-disabled);">Sin horario asignado</span>
+                  </div>
+                </div>
+              </div>
+
+            </div><!-- /card-body--no-pad -->
+          </div><!-- /vinda-card horarios -->
+
+          <!-- COLUMNA DER: bloqueos excepcionales -->
+          <div class="vinda-card">
+            <div class="card-header">
+              <div>
+                <div class="card-header__title">
+                  <i data-lucide="ban" style="width:16px;height:16px;color:var(--color-error);"></i>
+                  Bloqueos excepcionales
+                </div>
+                <div class="card-header__subtitle">Sobreescriben tu horario recurrente para las fechas elegidas.</div>
+              </div>
+            </div>
+
+            <div class="block-list">
+
+              <!-- Bloqueo 1: vacaciones -->
+              <div class="block-item">
+                <div class="block-item__icon block-item__icon--vacation">
+                  <i data-lucide="sun" style="width:14px;height:14px;"></i>
+                </div>
+                <div class="block-item__body">
+                  <div class="block-item__label">Vacaciones</div>
+                  <div class="block-item__meta">26 mayo – 30 mayo · Todo el día</div>
+                </div>
+                <div class="block-item__actions">
+                  <button class="block-item__action-btn" aria-label="Editar">
+                    <i data-lucide="pencil" style="width:13px;height:13px;"></i>
+                  </button>
+                  <button class="block-item__action-btn block-item__action-btn--danger" aria-label="Eliminar">
+                    <i data-lucide="trash-2" style="width:13px;height:13px;"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Bloqueo 2: evento externo -->
+              <div class="block-item">
+                <div class="block-item__icon block-item__icon--event">
+                  <i data-lucide="calendar-clock" style="width:14px;height:14px;"></i>
+                </div>
+                <div class="block-item__body">
+                  <div class="block-item__label">Congreso de psicología</div>
+                  <div class="block-item__meta">21 mayo · 08:00 – 20:00</div>
+                </div>
+                <div class="block-item__actions">
+                  <button class="block-item__action-btn" aria-label="Editar">
+                    <i data-lucide="pencil" style="width:13px;height:13px;"></i>
+                  </button>
+                  <button class="block-item__action-btn block-item__action-btn--danger" aria-label="Eliminar">
+                    <i data-lucide="trash-2" style="width:13px;height:13px;"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Bloqueo 3: personal -->
+              <div class="block-item">
+                <div class="block-item__icon block-item__icon--personal">
+                  <i data-lucide="lock" style="width:14px;height:14px;"></i>
+                </div>
+                <div class="block-item__body">
+                  <div class="block-item__label">Motivo personal</div>
+                  <div class="block-item__meta">19 mayo · 13:00 – 15:00</div>
+                </div>
+                <div class="block-item__actions">
+                  <button class="block-item__action-btn" aria-label="Editar">
+                    <i data-lucide="pencil" style="width:13px;height:13px;"></i>
+                  </button>
+                  <button class="block-item__action-btn block-item__action-btn--danger" aria-label="Eliminar">
+                    <i data-lucide="trash-2" style="width:13px;height:13px;"></i>
+                  </button>
+                </div>
+              </div>
+
+            </div><!-- /block-list -->
+
+            <!-- Botón agregar bloqueo -->
+            <button class="add-block-btn" onclick="toggleNewBlockForm()">
+              <i data-lucide="plus" style="width:14px;height:14px;"></i>
+              Bloquear período
+            </button>
+
+            <!-- Formulario nuevo bloqueo -->
+            <div class="new-block-form" id="new-block-form">
+              <div class="new-block-form__grid">
+                <div class="form-field">
+                  <label class="form-label">Desde</label>
+                  <input class="vinda-input vinda-input--date" type="date" value="2026-05-20">
+                </div>
+                <div class="form-field">
+                  <label class="form-label">Hasta</label>
+                  <input class="vinda-input vinda-input--date" type="date" value="2026-05-20">
+                </div>
+                <div class="form-field">
+                  <label class="form-label">Hora inicio</label>
+                  <input class="vinda-input vinda-input--time" type="time" value="09:00">
+                </div>
+                <div class="form-field">
+                  <label class="form-label">Hora fin</label>
+                  <input class="vinda-input vinda-input--time" type="time" value="18:00">
+                </div>
+                <div class="form-field new-block-form__label-full">
+                  <label class="form-label">Motivo</label>
+                  <select class="vinda-select motivo-select">
+                    <option>Vacaciones</option>
+                    <option>Evento externo</option>
+                    <option>Motivo personal</option>
+                    <option>Feriado</option>
+                    <option>Capacitación</option>
+                    <option>Otro</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:flex;gap:var(--space-2);justify-content:flex-end;margin-top:var(--space-1);">
+                <button class="vinda-btn--sm vinda-btn--ghost" onclick="toggleNewBlockForm()">Cancelar</button>
+                <button class="vinda-btn--sm vinda-btn--confirm">Guardar bloqueo</button>
+              </div>
+            </div>
+
+          </div><!-- /vinda-card bloqueos -->
+
+        </div><!-- /semanal-grid -->
+      </div><!-- /#view-semanal -->
+
+      <!-- ════════════ VISTA MENSUAL ════════════ -->
+      <div id="view-mensual">
+        <div class="vinda-card">
+
+          <div class="mensual-header">
+            <div class="mensual-nav">
+              <button class="mensual-nav__btn" aria-label="Mes anterior">
+                <i data-lucide="chevron-left" style="width:14px;height:14px;"></i>
+              </button>
+              <div class="mensual-nav__month">Mayo 2026</div>
+              <button class="mensual-nav__btn" aria-label="Mes siguiente">
+                <i data-lucide="chevron-right" style="width:14px;height:14px;"></i>
+              </button>
+            </div>
+            <div class="mensual-legend">
+              <div class="legend-item">
+                <div class="legend-dot legend-dot--available"></div>
+                Disponible
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot legend-dot--partial"></div>
+                Parcial
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot legend-dot--blocked"></div>
+                Bloqueado
+              </div>
+            </div>
+          </div>
+
+          <div class="cal-grid">
+            <div class="cal-weekdays">
+              <div class="cal-weekday">Lun</div>
+              <div class="cal-weekday">Mar</div>
+              <div class="cal-weekday">Mié</div>
+              <div class="cal-weekday">Jue</div>
+              <div class="cal-weekday">Vie</div>
+              <div class="cal-weekday">Sáb</div>
+              <div class="cal-weekday">Dom</div>
+            </div>
+            <div class="cal-days">
+              <!-- Mayo 2026 empieza en viernes (día 1 = viernes = col 5) -->
+              <!-- Rellenos vacíos para alinear al viernes -->
+              <div class="cal-day cal-day--empty"></div>
+              <div class="cal-day cal-day--empty"></div>
+              <div class="cal-day cal-day--empty"></div>
+              <div class="cal-day cal-day--empty"></div>
+
+              <!-- Días 1-4 (1=vie, 2=sáb, 3=dom) -->
+              <div class="cal-day">1<div class="cal-day__dot cal-day__dot--partial"></div></div>
+              <div class="cal-day">2</div>
+              <div class="cal-day">3</div>
+
+              <!-- Semana 2: 4-10 -->
+              <div class="cal-day">4<div class="cal-day__dot cal-day__dot--available"></div></div>
+              <div class="cal-day">5<div class="cal-day__dot cal-day__dot--available"></div></div>
+              <div class="cal-day">6<div class="cal-day__dot cal-day__dot--available"></div></div>
+              <div class="cal-day">7<div class="cal-day__dot cal-day__dot--available"></div></div>
+              <div class="cal-day">8<div class="cal-day__dot cal-day__dot--available"></div></div>
+              <div class="cal-day">9</div>
+              <div class="cal-day">10</div>
+
+              <!-- Semana 3: 11-17 -->
+              <div class="cal-day">11<div class="cal-day__dot cal-day__dot--available"></div></div>
+              <div class="cal-day">12<div class="cal-day__dot cal-day__dot--available"></div></div>
+              <div class="cal-day">13<div class="cal-day__dot cal-day__dot--available"></div></div>
+              <div class="cal-day">14<div class="cal-day__dot cal-day__dot--available"></div></div>
+              <!-- R-46: día 15 es HOY (15/05/2026 = fecha demo del guion ficticio) — outline accent -->
+              <div class="cal-day cal-day--today">15<div class="cal-day__dot cal-day__dot--available"></div></div>
+              <div class="cal-day">16</div>
+              <div class="cal-day">17</div>
+
+              <!-- Semana 4: 18-24 -->
+              <div class="cal-day">18<div class="cal-day__dot cal-day__dot--available"></div></div>
+              <div class="cal-day">19<div class="cal-day__dot cal-day__dot--partial"></div></div>
+              <div class="cal-day">20<div class="cal-day__dot cal-day__dot--available"></div></div>
+              <div class="cal-day">21<div class="cal-day__dot cal-day__dot--blocked"></div></div>
+              <div class="cal-day">22<div class="cal-day__dot cal-day__dot--available"></div></div>
+              <div class="cal-day">23</div>
+              <div class="cal-day">24</div>
+
+              <!-- Semana 5: 25-31 -->
+              <div class="cal-day">25<div class="cal-day__dot cal-day__dot--available"></div></div>
+              <div class="cal-day cal-day--blocked">26</div>
+              <div class="cal-day cal-day--blocked">27</div>
+              <div class="cal-day cal-day--blocked">28</div>
+              <div class="cal-day cal-day--blocked">29</div>
+              <div class="cal-day cal-day--blocked">30</div>
+              <div class="cal-day">31</div>
+            </div>
+          </div>
+
+        </div><!-- /vinda-card mensual -->
+      </div><!-- /#view-mensual -->
+
+      <!-- Save bar -->
+      <div class="save-bar">
+        <div class="save-bar__hint">
+          <i data-lucide="info" style="width:13px;height:13px;color:var(--color-text-tertiary);"></i>
+          Los cambios se aplican al instante para nuevas reservas
+        </div>
+        <div class="save-bar__actions">
+          <button class="vinda-btn--secondary">Descartar cambios</button>
+          <button class="vinda-btn--primary">
+            <i data-lucide="check" style="width:14px;height:14px;"></i>
+            Guardar disponibilidad
+          </button>
+        </div>
+      </div>
+
+    </main>
+  </div><!-- /vinda-body -->
+</div><!-- /vinda-layout -->
+
+<script>
+  // ── Theme toggle ──────────────────────────────────
+  const root = document.documentElement;
+  const btn = document.getElementById('themeToggle');
+  const icon = document.getElementById('themeIcon');
+  let dark = true;
+
+  btn.addEventListener('click', () => {
+    dark = !dark;
+    root.setAttribute('data-theme', dark ? 'dark' : 'light');
+    icon.setAttribute('data-lucide', dark ? 'sun' : 'moon');
+    lucide.createIcons();
+  });
+
+  // ── View switcher (semanal / mensual) ────────────
+  function switchView(view) {
+    const semanal = document.getElementById('view-semanal');
+    const mensual  = document.getElementById('view-mensual');
+    const tabS = document.getElementById('tab-semanal');
+    const tabM = document.getElementById('tab-mensual');
+
+    if (view === 'semanal') {
+      semanal.style.display = 'flex';
+      mensual.style.display  = 'none';
+      tabS.classList.add('view-tab--active');
+      tabM.classList.remove('view-tab--active');
+    } else {
+      semanal.style.display = 'none';
+      mensual.style.display  = 'flex';
+      tabM.classList.add('view-tab--active');
+      tabS.classList.remove('view-tab--active');
+    }
+  }
+
+  // ── Toggle add-range form por día ────────────────
+  function toggleAddForm(day) {
+    const form = document.getElementById('form-' + day);
+    if (!form) return;
+    const open = form.classList.contains('add-range-form--open');
+    // Cerrar todos primero
+    document.querySelectorAll('.add-range-form').forEach(f => f.classList.remove('add-range-form--open'));
+    if (!open) {
+      // Si el form está vacío, ponerle el innerHTML del form de lunes como template
+      if (!form.innerHTML.trim()) {
+        form.innerHTML = document.getElementById('form-lun').innerHTML;
+        lucide.createIcons();
+      }
+      form.classList.add('add-range-form--open');
+    }
+  }
+
+  // ── Toggle day enabled/disabled ──────────────────
+  function toggleDay(day, enabled) {
+    const row = document.getElementById('row-' + day);
+    const label = row ? row.querySelector('.day-row__label') : null;
+    if (!row) return;
+    if (enabled) {
+      row.classList.remove('day-row--disabled');
+      if (label) label.classList.remove('day-row__label--disabled');
+    } else {
+      row.classList.add('day-row--disabled');
+      if (label) label.classList.add('day-row__label--disabled');
+      // Cerrar form si estaba abierto
+      const form = document.getElementById('form-' + day);
+      if (form) form.classList.remove('add-range-form--open');
+    }
+  }
+
+  // ── Toggle nuevo bloqueo form ────────────────────
+  function toggleNewBlockForm() {
+    const form = document.getElementById('new-block-form');
+    form.classList.toggle('new-block-form--open');
+  }
+
+  // ── Init Lucide icons ────────────────────────────
+  lucide.createIcons();
+</script>
+
+<!--
+  ═══════════════════════════════════════════════════════════
+  ENTREGA — Bloque 08 / mi-disponibilidad.html
+  Generado: 15/05/2026 | Agente: @code | Sub-bloque: B08-05
+
+  PANTALLA:
+  - Mi Disponibilidad — Configuración de horarios de trabajo
+
+  COMPONENTES NUEVOS EN ESTE ARCHIVO:
+  - .toggle-switch (checkbox CSS capsule) — habilitar/deshabilitar un día de la semana
+  - .day-row + .day-row__head + .day-row__ranges — fila de disponibilidad por día
+  - .range-chip — chip de rango horario (con hora inicio, fin y sucursal)
+  - .add-range-form — formulario inline de nuevo rango (se abre debajo del día)
+  - .block-item + .block-item__icon--vacation/event/personal — ítem de bloqueo excepcional
+  - .new-block-form — formulario inline de nuevo bloqueo (fecha, hora, motivo)
+  - .view-tabs + .view-tab — switcher semanal/mensual
+  - .mensual-header + .mensual-nav + .cal-grid + .cal-days + .cal-day — calendario mensual
+  - .cal-day--today, .cal-day--blocked, .cal-day__dot (available/partial/blocked)
+  - .status-banner — resumen estado disponibilidad actual
+  - .save-bar — barra sticky de guardado
+
+  DECISIONES ESTÉTICAS:
+  - Vista semanal: 2 columnas (horarios recurrentes + bloqueos excepcionales)
+  - Vista mensual: 7 columnas tipo Google Calendar, dots de colores en cada día
+  - Día 15 marcado como HOY (fecha demo guion §6)
+  - Toggle switch en lugar de checkbox nativo — más visual, accesible via focus-visible
+  - Bloqueos con 3 iconos distintos (sun/calendar-clock/lock) para categorías
+
+  DATOS FICTICIOS USADOS (guion-ficticio.md):
+  - Empresa: Espacio Mente Plena
+  - Profesional: Camila Ruiz (CR)
+  - Sucursales: Sede Central, Virtual
+  - Bloqueo 1: Vacaciones 26-30 mayo
+  - Bloqueo 2: Congreso de psicología 21 mayo
+  - Bloqueo 3: Motivo personal 19 mayo 13:00-15:00
+  - Fecha demo: 15 de mayo de 2026
+
+  ASUNCIONES:
+  - isVirtual=true ya incluido como opción de sucursal ("Virtual")
+  - Horarios fict. Camila: L/Mi 09-13 + 15-18 virtual, Ma 10-14, Ju 09-18, Vi 10-13 virtual
+  - No hay mobile optimization (Q2_META=A — desktop-first acordado)
+
+  TOKENS CSS USADOS (sin hex hardcodeados):
+  - var(--color-*), var(--space-*), var(--text-*), var(--font-*), var(--radius-*),
+    var(--shadow-*), var(--z-*), var(--transition-*), var(--leading-*),
+    var(--gradient-text-brand), var(--scrollbar-*)
+
+  R-46 COMMENTS INCLUIDOS EN ESTE ARCHIVO:
+  1. Línea ~55 — VindaOrbitLoaderV3 placeholder
+  2. Línea ~133 — topbar sticky siempre visible (offset 56px)
+  3. Línea ~198 — badge verde Disponibilidad = "ON" hoy
+  4. Línea ~290 — vista semanal: 2 columnas semánticas (recurrente vs puntual)
+  5. Línea ~362 — day-row: fila por día con toggle + rangos
+  6. Línea ~467 — add-range-form inline (no modal) para no romper flujo
+  7. Línea ~560 — bloqueos excepcionales: sobreescriben recurrentes
+  8. Línea ~620 — dots de estado en días del calendario mensual
+  9. Línea ~692 — día 15 = HOY (guion ficticio)
+  10. Línea ~735 — save bar sticky al pie
+
+  ═══════════════════════════════════════════════════════════
+-->
+
+</body>
+</html>

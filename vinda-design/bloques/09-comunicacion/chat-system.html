@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA — Chat sistema cliente↔sucursal (Bloque 09)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: var(--leading-normal);
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: var(--radius-full); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
+
+    /* ══════════════════════════════════════════════════
+       DEMO CONTROL PANEL (no es parte del producto)
+       R-46: scaffolding exclusivo de presentación del bloque 09.
+       ══════════════════════════════════════════════════ */
+    .demo-control {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 9999;
+      background: var(--color-primary);
+      border-bottom: 2px solid var(--color-accent);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: 8px var(--space-6);
+      flex-wrap: wrap;
+      height: 40px;
+    }
+    .demo-control__label {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: rgba(255,255,255,0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+    .demo-control__btns {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+    .demo-mode-btn {
+      padding: 3px 12px;
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.75);
+      transition: background var(--transition-fast), color var(--transition-fast);
+      letter-spacing: 0.04em;
+    }
+    .demo-mode-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+    .demo-mode-btn.active { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+    .demo-control__sep { width: 1px; height: 18px; background: rgba(255,255,255,0.2); }
+    .demo-theme-btn {
+      padding: 3px 12px;
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: var(--font-medium);
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: transparent;
+      color: rgba(255,255,255,0.7);
+      transition: background var(--transition-fast), color var(--transition-fast);
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+    .demo-theme-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+    /* ══════════════════════════════════════════════════
+       LAYOUT RAÍZ
+       R-46: margin-top 40px compensa demo-control fijo.
+       ══════════════════════════════════════════════════ */
+    .vinda-layout {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 40px);
+      margin-top: 40px;
+    }
+
+    /* ── NAVBAR (56px) ── */
+    .vinda-navbar {
+      position: sticky;
+      top: 40px;
+      z-index: var(--z-sticky);
+      height: 56px;
+      background: var(--color-bg-elevated);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      padding: 0 var(--space-6);
+      gap: var(--space-4);
+      flex-shrink: 0;
+    }
+    .vinda-navbar__brand { display: flex; align-items: center; gap: var(--space-3); flex-shrink: 0; }
+    .vinda-navbar__logo-placeholder {
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--color-surface-raised);
+      border: 2px dashed var(--color-border-strong);
+      border-radius: var(--radius-md);
+      font-size: 7px;
+      color: var(--color-text-tertiary);
+      font-family: var(--font-mono);
+      text-align: center;
+      line-height: 1.1;
+    }
+    .vinda-navbar__wordmark {
+      font-size: var(--text-xl);
+      font-weight: var(--font-bold);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--gradient-text-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .vinda-navbar__center { flex: 1; }
+    .vinda-navbar__actions { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
+    .vinda-navbar__icon-btn {
+      position: relative;
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-md);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .vinda-navbar__icon-btn:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-navbar__icon-btn.active { background: var(--color-primary-light); color: var(--color-accent); }
+    .vinda-navbar__badge {
+      position: absolute;
+      top: 5px; right: 5px;
+      width: 16px; height: 16px;
+      background: var(--color-error);
+      border-radius: var(--radius-full);
+      font-size: 10px;
+      font-weight: var(--font-bold);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .vinda-navbar__divider { width: 1px; height: 24px; background: var(--color-border); margin: 0 var(--space-1); }
+    .vinda-theme-toggle {
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .vinda-theme-toggle:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-navbar__avatar {
+      width: 32px; height: 32px;
+      border-radius: var(--radius-full);
+      display: flex; align-items: center; justify-content: center;
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: #fff;
+      background: var(--color-accent);
+      cursor: pointer;
+    }
+
+    /* ── CHAT LAYOUT (fill remaining height) ── */
+    .chat-layout {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      /* R-46: dos columnas fijas. Lista 320px, ventana flex restante. */
+    }
+
+    /* ══════════════════════════════════════════════════
+       COLUMNA IZQUIERDA — lista de conversaciones
+       ══════════════════════════════════════════════════ */
+    .chat-sidebar {
+      width: 320px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--color-border);
+      background: var(--color-bg-elevated);
+      overflow: hidden;
+    }
+
+    .chat-sidebar__header {
+      padding: var(--space-4) var(--space-4) var(--space-3);
+      border-bottom: 1px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .chat-sidebar__title {
+      font-size: var(--text-base);
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+      margin-bottom: var(--space-3);
+    }
+
+    /* Indicador de vista (cliente vs dueño) */
+    .chat-view-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      padding: 2px 10px;
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: var(--font-medium);
+      background: var(--color-primary-light);
+      color: var(--color-accent);
+      border: 1px solid rgba(14, 165, 233, 0.2);
+    }
+
+    /* Search en sidebar */
+    .chat-sidebar__search {
+      position: relative;
+      margin-top: var(--space-3);
+    }
+    .chat-sidebar__search-input {
+      width: 100%;
+      padding: 7px var(--space-3) 7px 34px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      outline: none;
+      transition: border-color var(--transition-fast);
+      font-family: var(--font-sans);
+    }
+    .chat-sidebar__search-input::placeholder { color: var(--color-text-tertiary); }
+    .chat-sidebar__search-input:focus { border-color: var(--color-border-focus); }
+    .chat-sidebar__search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-text-tertiary);
+      pointer-events: none;
+    }
+
+    /* Lista de conversaciones */
+    .chat-conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-2) 0;
+    }
+
+    /* Agrupador por sucursal (vista dueño) */
+    .chat-group-label {
+      padding: var(--space-2) var(--space-4) var(--space-1);
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: var(--color-text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Card de conversación individual */
+    .chat-conv-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      cursor: pointer;
+      transition: background var(--transition-fast);
+      border-left: 3px solid transparent;
+    }
+    .chat-conv-item:hover { background: var(--color-surface-hover); }
+    .chat-conv-item.active {
+      background: var(--color-primary-light);
+      border-left-color: var(--color-accent);
+    }
+    .chat-conv-item.unread .chat-conv__name,
+    .chat-conv-item.unread .chat-conv__preview {
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+    }
+
+    /* Avatar en conversación */
+    .chat-conv__avatar {
+      width: 40px; height: 40px;
+      border-radius: var(--radius-full);
+      display: flex; align-items: center; justify-content: center;
+      font-size: var(--text-sm);
+      font-weight: var(--font-semibold);
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .chat-conv__avatar--recoleta { background: var(--color-accent); }
+    .chat-conv__avatar--belgrano  { background: #7c3aed; }
+    .chat-conv__avatar--online    { background: var(--color-success); }
+    .chat-conv__avatar--jf        { background: #0284c7; }
+    .chat-conv__avatar--cs        { background: #db2777; }
+
+    .chat-conv__body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-conv__row1 {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .chat-conv__name {
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      color: var(--color-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-conv__time {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chat-conv__row2 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+
+    .chat-conv__preview {
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .chat-conv__unread-badge {
+      width: 18px; height: 18px;
+      background: var(--color-accent);
+      border-radius: var(--radius-full);
+      font-size: 10px;
+      font-weight: var(--font-bold);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-left: var(--space-2);
+    }
+
+    /* Separador de grupo */
+    .chat-group-divider {
+      height: 1px;
+      background: var(--color-border);
+      margin: var(--space-2) var(--space-4);
+    }
+
+    /* ══════════════════════════════════════════════════
+       COLUMNA DERECHA — ventana de mensajes
+       ══════════════════════════════════════════════════ */
+    .chat-window {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--color-bg);
+    }
+
+    /* Header ventana */
+    .chat-window__header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-5);
+      border-bottom: 1px solid var(--color-border);
+      background: var(--color-bg-elevated);
+      flex-shrink: 0;
+    }
+
+    .chat-window__avatar {
+      width: 40px; height: 40px;
+      border-radius: var(--radius-full);
+      display: flex; align-items: center; justify-content: center;
+      font-size: var(--text-base);
+      font-weight: var(--font-semibold);
+      color: #fff;
+      background: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .chat-window__info { flex: 1; min-width: 0; }
+    .chat-window__name {
+      font-size: var(--text-base);
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+    }
+    .chat-window__status {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .chat-window__status-dot {
+      width: 7px; height: 7px;
+      border-radius: var(--radius-full);
+    }
+    .chat-window__status-dot--online  { background: var(--color-success); }
+    .chat-window__status-dot--offline { background: var(--color-text-disabled); }
+    .chat-window__status-text {
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+    }
+
+    .chat-window__actions {
+      display: flex;
+      gap: var(--space-1);
+    }
+    .chat-win-btn {
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-md);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .chat-win-btn:hover { background: var(--color-surface-hover); color: var(--color-text); }
+
+    /* Área de mensajes */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-5) var(--space-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    /* Separador de fecha */
+    .chat-date-divider {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin: var(--space-3) 0;
+    }
+    .chat-date-divider__line {
+      flex: 1;
+      height: 1px;
+      background: var(--color-border);
+    }
+    .chat-date-divider__label {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      white-space: nowrap;
+      padding: 0 var(--space-2);
+    }
+
+    /* Burbuja de mensaje */
+    .chat-bubble-wrap {
+      display: flex;
+      gap: var(--space-2);
+      align-items: flex-end;
+      max-width: 68%;
+    }
+    .chat-bubble-wrap--self {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+    .chat-bubble-wrap--other {
+      align-self: flex-start;
+    }
+
+    .chat-bubble-avatar {
+      width: 28px; height: 28px;
+      border-radius: var(--radius-full);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+      font-weight: var(--font-semibold);
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .chat-bubble-avatar--jf { background: #0284c7; }
+    .chat-bubble-avatar--sr { background: var(--color-accent); }
+
+    .chat-bubble {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .chat-bubble__sender {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      margin-bottom: 2px;
+    }
+    .chat-bubble-wrap--self .chat-bubble__sender { text-align: right; }
+
+    .chat-bubble__msg {
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      line-height: var(--leading-relaxed);
+      word-break: break-word;
+    }
+
+    /* Burbuja del usuario actual (Joaquín — self) */
+    .chat-bubble__msg--self {
+      background: var(--color-accent);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    /* Burbuja de la contraparte (Sofía / sucursal Recoleta) */
+    .chat-bubble__msg--other {
+      background: var(--color-surface-raised);
+      color: var(--color-text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-bubble__meta {
+      font-size: 10px;
+      color: var(--color-text-tertiary);
+    }
+    .chat-bubble-wrap--self .chat-bubble__meta { text-align: right; }
+
+    /* Typing indicator */
+    .chat-typing {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) 0;
+      align-self: flex-start;
+    }
+    .chat-typing__avatar {
+      width: 28px; height: 28px;
+      border-radius: var(--radius-full);
+      background: var(--color-accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+      font-weight: var(--font-semibold);
+      color: #fff;
+    }
+    .chat-typing__bubble {
+      background: var(--color-surface-raised);
+      border-radius: var(--radius-md);
+      border-bottom-left-radius: 4px;
+      padding: var(--space-2) var(--space-3);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .chat-typing__dot {
+      width: 7px; height: 7px;
+      border-radius: var(--radius-full);
+      background: var(--color-text-tertiary);
+      animation: typing-pulse 1.2s ease-in-out infinite;
+    }
+    .chat-typing__dot:nth-child(2) { animation-delay: 0.2s; }
+    .chat-typing__dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typing-pulse {
+      0%, 80%, 100% { opacity: 0.35; transform: scale(0.85); }
+      40% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Área de input */
+    .chat-input-area {
+      padding: var(--space-3) var(--space-5);
+      border-top: 1px solid var(--color-border);
+      background: var(--color-bg-elevated);
+      flex-shrink: 0;
+    }
+    .chat-input-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .chat-input {
+      flex: 1;
+      padding: var(--space-2) var(--space-4);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      outline: none;
+      resize: none;
+      font-family: var(--font-sans);
+      line-height: var(--leading-normal);
+      max-height: 120px;
+      overflow-y: auto;
+      transition: border-color var(--transition-fast);
+    }
+    .chat-input::placeholder { color: var(--color-text-tertiary); }
+    .chat-input:focus { border-color: var(--color-border-focus); }
+
+    .chat-send-btn {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-full);
+      background: var(--color-accent);
+      border: none;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background var(--transition-fast), transform var(--transition-fast);
+    }
+    .chat-send-btn:hover { background: var(--color-accent-hover); transform: scale(1.06); }
+    .chat-send-btn:active { transform: scale(0.96); }
+
+    /* ══════════════════════════════════════════════════
+       EMPTY STATE — sin conversación seleccionada
+       ══════════════════════════════════════════════════ */
+    .chat-window--empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-4);
+      color: var(--color-text-tertiary);
+    }
+    .chat-empty__icon {
+      width: 64px; height: 64px;
+      border-radius: var(--radius-full);
+      background: var(--color-surface);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--color-text-disabled);
+    }
+    .chat-empty__title {
+      font-size: var(--text-base);
+      font-weight: var(--font-semibold);
+      color: var(--color-text-secondary);
+    }
+    .chat-empty__sub {
+      font-size: var(--text-sm);
+      color: var(--color-text-tertiary);
+      text-align: center;
+      max-width: 280px;
+      line-height: var(--leading-relaxed);
+    }
+
+    /* ══════════════════════════════════════════════════
+       ESTADO: sin conversaciones en la lista
+       ══════════════════════════════════════════════════ */
+    .chat-no-convs {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-3);
+      padding: var(--space-8);
+      text-align: center;
+    }
+    .chat-no-convs__icon { color: var(--color-text-disabled); }
+    .chat-no-convs__title {
+      font-size: var(--text-sm);
+      font-weight: var(--font-semibold);
+      color: var(--color-text-secondary);
+    }
+    .chat-no-convs__sub {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+    }
+
+    /* ══════════════════════════════════════════════════
+       ESTADOS DE VISTA (JS switch)
+       ══════════════════════════════════════════════════ */
+    [data-view]:not([data-view="active"]) { display: none !important; }
+
+    /* Tag de sucursal en header dueño */
+    .chat-branch-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: var(--font-medium);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-secondary);
+    }
+
+    /* Badge de sucursal en conversación (vista dueño) */
+    .conv-branch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 7px;
+      border-radius: var(--radius-full);
+      font-size: 10px;
+      font-weight: var(--font-medium);
+      background: var(--color-surface-raised);
+      color: var(--color-text-secondary);
+      margin-top: 2px;
+    }
+
+  </style>
+</head>
+<body>
+
+<!-- ── DEMO CONTROL PANEL ── -->
+<div class="demo-control">
+  <span class="demo-control__label">Vista</span>
+  <div class="demo-control__btns">
+    <button class="demo-mode-btn active" onclick="switchView('cliente')">Cliente (Joaquín F.)</button>
+    <button class="demo-mode-btn" onclick="switchView('dueno')">Dueño (Sofía R.) — vista sucursal</button>
+    <button class="demo-mode-btn" onclick="switchView('empty-conv')">Sin conversación seleccionada</button>
+    <button class="demo-mode-btn" onclick="switchView('no-chats')">Sin conversaciones</button>
+  </div>
+  <div class="demo-control__sep"></div>
+  <button class="demo-theme-btn" onclick="toggleTheme()">
+    <i data-lucide="sun" style="width:13px;height:13px"></i>
+    <span id="theme-label">Modo claro</span>
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     VISTA CLIENTE — Joaquín Ferrari ve sus chats por sucursal
+     ══════════════════════════════════════════════════ -->
+<div class="vinda-layout" id="view-cliente" data-view="active">
+  <!-- NAVBAR -->
+  <header class="vinda-navbar">
+    <div class="vinda-navbar__brand">
+      <div class="vinda-navbar__logo-placeholder">VOL3</div>
+      <span class="vinda-navbar__wordmark">VINDA</span>
+    </div>
+    <div class="vinda-navbar__center"></div>
+    <div class="vinda-navbar__actions">
+      <button class="vinda-navbar__icon-btn" aria-label="Notificaciones">
+        <i data-lucide="bell" style="width:18px;height:18px"></i>
+        <span class="vinda-navbar__badge">3</span>
+      </button>
+      <button class="vinda-navbar__icon-btn active" aria-label="Chats">
+        <i data-lucide="message-circle" style="width:18px;height:18px"></i>
+        <span class="vinda-navbar__badge">1</span>
+      </button>
+      <div class="vinda-navbar__divider"></div>
+      <button class="vinda-theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema">
+        <i data-lucide="sun" style="width:16px;height:16px" id="theme-icon-c"></i>
+      </button>
+      <div class="vinda-navbar__avatar" aria-label="Perfil de Joaquín Ferrari">JF</div>
+    </div>
+  </header>
+
+  <!-- CHAT LAYOUT -->
+  <div class="chat-layout">
+    <!-- SIDEBAR: lista de conversaciones del cliente (una por sucursal) -->
+    <aside class="chat-sidebar">
+      <div class="chat-sidebar__header">
+        <div class="chat-sidebar__title">Mensajes</div>
+        <div class="chat-view-badge">
+          <i data-lucide="user" style="width:11px;height:11px"></i>
+          Vista cliente — un chat por sucursal
+        </div>
+        <div class="chat-sidebar__search">
+          <i data-lucide="search" class="chat-sidebar__search-icon" style="width:14px;height:14px"></i>
+          <input class="chat-sidebar__search-input" type="text" placeholder="Buscar conversación...">
+        </div>
+      </div>
+      <div class="chat-conv-list">
+        <!-- Conversación activa: Recoleta de Espacio Mente Plena -->
+        <div class="chat-conv-item active unread">
+          <div class="chat-conv__avatar chat-conv__avatar--recoleta">EM</div>
+          <div class="chat-conv__body">
+            <div class="chat-conv__row1">
+              <span class="chat-conv__name">Recoleta · Espacio Mente Plena</span>
+              <span class="chat-conv__time">13:51</span>
+            </div>
+            <div class="chat-conv__row2">
+              <span class="chat-conv__preview">Listo, ya está cambiado. Te llega la...</span>
+              <span class="chat-conv__unread-badge">1</span>
+            </div>
+          </div>
+        </div>
+        <!-- Segunda conversación: Online (misma empresa, otra sucursal) -->
+        <div class="chat-conv-item">
+          <div class="chat-conv__avatar chat-conv__avatar--online">EM</div>
+          <div class="chat-conv__body">
+            <div class="chat-conv__row1">
+              <span class="chat-conv__name">Online · Espacio Mente Plena</span>
+              <span class="chat-conv__time">Ayer</span>
+            </div>
+            <div class="chat-conv__row2">
+              <span class="chat-conv__preview">Sí, agendamos para el 22/05 a las...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- VENTANA DE MENSAJES: conversación Joaquín ↔ Recoleta (guion §7) -->
+    <section class="chat-window">
+      <!-- Header ventana -->
+      <div class="chat-window__header">
+        <div class="chat-window__avatar">EM</div>
+        <div class="chat-window__info">
+          <div class="chat-window__name">Recoleta · Espacio Mente Plena</div>
+          <div class="chat-window__status">
+            <div class="chat-window__status-dot chat-window__status-dot--online"></div>
+            <span class="chat-window__status-text">En línea · Sofía Robles</span>
+          </div>
+        </div>
+        <div class="chat-window__actions">
+          <button class="chat-win-btn" aria-label="Información de la conversación">
+            <i data-lucide="info" style="width:16px;height:16px"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mensajes: conversación ficticia guion §7 completa -->
+      <div class="chat-messages">
+        <div class="chat-date-divider">
+          <div class="chat-date-divider__line"></div>
+          <span class="chat-date-divider__label">Hoy, Viernes 15/05/2026</span>
+          <div class="chat-date-divider__line"></div>
+        </div>
+
+        <!-- Mensaje de Joaquín (self) -->
+        <div class="chat-bubble-wrap chat-bubble-wrap--self">
+          <div class="chat-bubble">
+            <div class="chat-bubble__sender">Vos · Joaquín F.</div>
+            <div class="chat-bubble__msg chat-bubble__msg--self">Hola, ¿está disponible para mover mi turno del jueves al viernes?</div>
+            <div class="chat-bubble__meta">13:42 · Entregado</div>
+          </div>
+          <div class="chat-bubble-avatar chat-bubble-avatar--jf">JF</div>
+        </div>
+
+        <!-- Respuesta de Sofía Robles (sucursal Recoleta) -->
+        <div class="chat-bubble-wrap chat-bubble-wrap--other">
+          <div class="chat-bubble-avatar chat-bubble-avatar--sr">SR</div>
+          <div class="chat-bubble">
+            <div class="chat-bubble__sender">Sofía Robles · Recoleta</div>
+            <div class="chat-bubble__msg chat-bubble__msg--other">Hola Joaquín, sí, te paso a las 15:00 del sábado 16/05. ¿Te queda bien?</div>
+            <div class="chat-bubble__meta">13:48</div>
+          </div>
+        </div>
+
+        <!-- Respuesta de Joaquín -->
+        <div class="chat-bubble-wrap chat-bubble-wrap--self">
+          <div class="chat-bubble">
+            <div class="chat-bubble__msg chat-bubble__msg--self">Perfecto, gracias!</div>
+            <div class="chat-bubble__meta">13:50 · Entregado</div>
+          </div>
+          <div class="chat-bubble-avatar chat-bubble-avatar--jf">JF</div>
+        </div>
+
+        <!-- Respuesta final Sofía -->
+        <div class="chat-bubble-wrap chat-bubble-wrap--other">
+          <div class="chat-bubble-avatar chat-bubble-avatar--sr">SR</div>
+          <div class="chat-bubble">
+            <div class="chat-bubble__msg chat-bubble__msg--other">Listo, ya está cambiado. Te llega la confirmación al mail.</div>
+            <div class="chat-bubble__meta">13:51</div>
+          </div>
+        </div>
+
+        <!-- Typing indicator (estado "escribiendo") -->
+        <div class="chat-typing">
+          <div class="chat-typing__avatar">SR</div>
+          <div class="chat-typing__bubble">
+            <div class="chat-typing__dot"></div>
+            <div class="chat-typing__dot"></div>
+            <div class="chat-typing__dot"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input -->
+      <div class="chat-input-area">
+        <div class="chat-input-row">
+          <textarea class="chat-input" rows="1" placeholder="Escribí un mensaje..."></textarea>
+          <button class="chat-send-btn" aria-label="Enviar mensaje">
+            <i data-lucide="send" style="width:16px;height:16px"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     VISTA DUEÑO — Sofía Robles ve chats agrupados por sucursal
+     (solo ve la sucursal contextualmente activa: Recoleta)
+     ══════════════════════════════════════════════════ -->
+<div class="vinda-layout" id="view-dueno" data-view="">
+  <header class="vinda-navbar">
+    <div class="vinda-navbar__brand">
+      <div class="vinda-navbar__logo-placeholder">VOL3</div>
+      <span class="vinda-navbar__wordmark">VINDA</span>
+    </div>
+    <div class="vinda-navbar__center"></div>
+    <div class="vinda-navbar__actions">
+      <button class="vinda-navbar__icon-btn active" aria-label="Chats">
+        <i data-lucide="message-circle" style="width:18px;height:18px"></i>
+        <span class="vinda-navbar__badge">2</span>
+      </button>
+      <div class="vinda-navbar__divider"></div>
+      <button class="vinda-theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema">
+        <i data-lucide="sun" style="width:16px;height:16px"></i>
+      </button>
+      <div class="vinda-navbar__avatar" aria-label="Perfil de Sofía Robles">SR</div>
+    </div>
+  </header>
+
+  <div class="chat-layout">
+    <!-- SIDEBAR: chats agrupados por sucursal activa (Recoleta) -->
+    <aside class="chat-sidebar">
+      <div class="chat-sidebar__header">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--space-2);">
+          <div class="chat-sidebar__title">Mensajes</div>
+          <!-- Tag de sucursal contextual -->
+          <span class="chat-branch-tag">
+            <i data-lucide="map-pin" style="width:11px;height:11px"></i>
+            Recoleta
+          </span>
+        </div>
+        <div class="chat-view-badge">
+          <i data-lucide="briefcase" style="width:11px;height:11px"></i>
+          Vista dueño — por sucursal
+        </div>
+        <div class="chat-sidebar__search">
+          <i data-lucide="search" class="chat-sidebar__search-icon" style="width:14px;height:14px"></i>
+          <input class="chat-sidebar__search-input" type="text" placeholder="Buscar en Recoleta...">
+        </div>
+      </div>
+      <div class="chat-conv-list">
+        <div class="chat-group-label">Recoleta — 2 conversaciones</div>
+
+        <!-- Chat: Joaquín Ferrari (activo, tiene mensaje no leído) -->
+        <div class="chat-conv-item active unread">
+          <div class="chat-conv__avatar chat-conv__avatar--jf">JF</div>
+          <div class="chat-conv__body">
+            <div class="chat-conv__row1">
+              <span class="chat-conv__name">Joaquín Ferrari</span>
+              <span class="chat-conv__time">13:51</span>
+            </div>
+            <div class="chat-conv__row2">
+              <span class="chat-conv__preview">Perfecto, gracias!</span>
+              <span class="chat-conv__unread-badge">1</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat: Camila Suárez -->
+        <div class="chat-conv-item">
+          <div class="chat-conv__avatar chat-conv__avatar--cs">CS</div>
+          <div class="chat-conv__body">
+            <div class="chat-conv__row1">
+              <span class="chat-conv__name">Camila Suárez</span>
+              <span class="chat-conv__time">Ayer</span>
+            </div>
+            <div class="chat-conv__row2">
+              <span class="chat-conv__preview">Muchas gracias Sofía, hasta el jueves</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-group-divider"></div>
+        <!-- Nota: Belgrano y Online están en otras "vistas de sucursal" — no visibles desde Recoleta -->
+        <div style="padding: var(--space-2) var(--space-4);">
+          <span style="font-size: var(--text-xs); color: var(--color-text-disabled);">
+            Cambiá de sucursal desde el panel para ver otros chats
+          </span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- VENTANA: mismo hilo que en la vista cliente -->
+    <section class="chat-window">
+      <div class="chat-window__header">
+        <div class="chat-window__avatar" style="background:#0284c7">JF</div>
+        <div class="chat-window__info">
+          <div class="chat-window__name">Joaquín Ferrari</div>
+          <div class="chat-window__status">
+            <div class="chat-window__status-dot chat-window__status-dot--online"></div>
+            <span class="chat-window__status-text">En línea</span>
+          </div>
+        </div>
+        <div class="chat-window__actions">
+          <button class="chat-win-btn" aria-label="Ver turno relacionado">
+            <i data-lucide="calendar" style="width:16px;height:16px"></i>
+          </button>
+          <button class="chat-win-btn" aria-label="Información del cliente">
+            <i data-lucide="info" style="width:16px;height:16px"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="chat-messages">
+        <div class="chat-date-divider">
+          <div class="chat-date-divider__line"></div>
+          <span class="chat-date-divider__label">Hoy, Viernes 15/05/2026</span>
+          <div class="chat-date-divider__line"></div>
+        </div>
+
+        <!-- Mensaje de Joaquín (other, desde el punto de vista del dueño) -->
+        <div class="chat-bubble-wrap chat-bubble-wrap--other">
+          <div class="chat-bubble-avatar chat-bubble-avatar--jf">JF</div>
+          <div class="chat-bubble">
+            <div class="chat-bubble__sender">Joaquín Ferrari</div>
+            <div class="chat-bubble__msg chat-bubble__msg--other">Hola, ¿está disponible para mover mi turno del jueves al viernes?</div>
+            <div class="chat-bubble__meta">13:42</div>
+          </div>
+        </div>
+
+        <!-- Respuesta de Sofía (self desde el punto de vista del dueño) -->
+        <div class="chat-bubble-wrap chat-bubble-wrap--self">
+          <div class="chat-bubble">
+            <div class="chat-bubble__sender">Vos · Sofía Robles</div>
+            <div class="chat-bubble__msg chat-bubble__msg--self">Hola Joaquín, sí, te paso a las 15:00 del sábado 16/05. ¿Te queda bien?</div>
+            <div class="chat-bubble__meta">13:48 · Entregado</div>
+          </div>
+          <div class="chat-bubble-avatar chat-bubble-avatar--sr">SR</div>
+        </div>
+
+        <div class="chat-bubble-wrap chat-bubble-wrap--other">
+          <div class="chat-bubble-avatar chat-bubble-avatar--jf">JF</div>
+          <div class="chat-bubble">
+            <div class="chat-bubble__msg chat-bubble__msg--other">Perfecto, gracias!</div>
+            <div class="chat-bubble__meta">13:50</div>
+          </div>
+        </div>
+
+        <div class="chat-bubble-wrap chat-bubble-wrap--self">
+          <div class="chat-bubble">
+            <div class="chat-bubble__msg chat-bubble__msg--self">Listo, ya está cambiado. Te llega la confirmación al mail.</div>
+            <div class="chat-bubble__meta">13:51 · Entregado</div>
+          </div>
+          <div class="chat-bubble-avatar chat-bubble-avatar--sr">SR</div>
+        </div>
+      </div>
+
+      <div class="chat-input-area">
+        <div class="chat-input-row">
+          <textarea class="chat-input" rows="1" placeholder="Escribí un mensaje a Joaquín..."></textarea>
+          <button class="chat-send-btn" aria-label="Enviar mensaje">
+            <i data-lucide="send" style="width:16px;height:16px"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     EMPTY STATE — ninguna conversación seleccionada
+     ══════════════════════════════════════════════════ -->
+<div class="vinda-layout" id="view-empty-conv" data-view="">
+  <header class="vinda-navbar">
+    <div class="vinda-navbar__brand">
+      <div class="vinda-navbar__logo-placeholder">VOL3</div>
+      <span class="vinda-navbar__wordmark">VINDA</span>
+    </div>
+    <div class="vinda-navbar__center"></div>
+    <div class="vinda-navbar__actions">
+      <button class="vinda-navbar__icon-btn active" aria-label="Chats">
+        <i data-lucide="message-circle" style="width:18px;height:18px"></i>
+        <span class="vinda-navbar__badge">1</span>
+      </button>
+      <div class="vinda-navbar__divider"></div>
+      <button class="vinda-theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema">
+        <i data-lucide="sun" style="width:16px;height:16px"></i>
+      </button>
+      <div class="vinda-navbar__avatar">JF</div>
+    </div>
+  </header>
+  <div class="chat-layout">
+    <aside class="chat-sidebar">
+      <div class="chat-sidebar__header">
+        <div class="chat-sidebar__title">Mensajes</div>
+        <div class="chat-view-badge">
+          <i data-lucide="user" style="width:11px;height:11px"></i>
+          Vista cliente
+        </div>
+      </div>
+      <div class="chat-conv-list">
+        <div class="chat-conv-item">
+          <div class="chat-conv__avatar chat-conv__avatar--recoleta">EM</div>
+          <div class="chat-conv__body">
+            <div class="chat-conv__row1">
+              <span class="chat-conv__name">Recoleta · Espacio Mente Plena</span>
+              <span class="chat-conv__time">13:51</span>
+            </div>
+            <div class="chat-conv__row2">
+              <span class="chat-conv__preview">Listo, ya está cambiado...</span>
+              <span class="chat-conv__unread-badge">1</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <!-- Ventana vacía -->
+    <section class="chat-window chat-window--empty">
+      <div class="chat-empty__icon">
+        <i data-lucide="message-circle" style="width:32px;height:32px"></i>
+      </div>
+      <div class="chat-empty__title">Seleccioná una conversación</div>
+      <div class="chat-empty__sub">Elegí una conversación de la lista para ver los mensajes</div>
+    </section>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SIN CONVERSACIONES — lista vacía
+     ══════════════════════════════════════════════════ -->
+<div class="vinda-layout" id="view-no-chats" data-view="">
+  <header class="vinda-navbar">
+    <div class="vinda-navbar__brand">
+      <div class="vinda-navbar__logo-placeholder">VOL3</div>
+      <span class="vinda-navbar__wordmark">VINDA</span>
+    </div>
+    <div class="vinda-navbar__center"></div>
+    <div class="vinda-navbar__actions">
+      <button class="vinda-navbar__icon-btn active" aria-label="Chats">
+        <i data-lucide="message-circle" style="width:18px;height:18px"></i>
+      </button>
+      <div class="vinda-navbar__divider"></div>
+      <button class="vinda-theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema">
+        <i data-lucide="sun" style="width:16px;height:16px"></i>
+      </button>
+      <div class="vinda-navbar__avatar">SR</div>
+    </div>
+  </header>
+  <div class="chat-layout">
+    <aside class="chat-sidebar">
+      <div class="chat-sidebar__header">
+        <div class="chat-sidebar__title">Mensajes</div>
+      </div>
+      <div class="chat-no-convs">
+        <i data-lucide="inbox" class="chat-no-convs__icon" style="width:40px;height:40px"></i>
+        <div class="chat-no-convs__title">Sin conversaciones todavía</div>
+        <div class="chat-no-convs__sub">Cuando un cliente te escriba, aparecerá acá</div>
+      </div>
+    </aside>
+    <section class="chat-window chat-window--empty">
+      <div class="chat-empty__icon">
+        <i data-lucide="message-circle" style="width:32px;height:32px"></i>
+      </div>
+      <div class="chat-empty__title">Sin mensajes</div>
+      <div class="chat-empty__sub">Todavía no hay conversaciones. Los chats con clientes aparecerán acá una vez que te escriban.</div>
+    </section>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  function switchView(id) {
+    document.querySelectorAll('.vinda-layout').forEach(el => el.setAttribute('data-view', ''));
+    const target = document.getElementById('view-' + id);
+    if (target) target.setAttribute('data-view', 'active');
+    document.querySelectorAll('.demo-mode-btn').forEach(btn => btn.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    // Re-render icons in newly visible section
+    lucide.createIcons();
+  }
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    const labels = document.querySelectorAll('#theme-label');
+    labels.forEach(l => l.textContent = isDark ? 'Modo oscuro' : 'Modo claro');
+    lucide.createIcons();
+  }
+
+  // Auto-grow textarea
+  document.querySelectorAll('.chat-input').forEach(ta => {
+    ta.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+    });
+  });
+</script>
+
+<!-- ENTREGA
+[DECISIONES ESTÉTICAS FUERA DE TOKENS VINDA]
+- chat-bubble-wrap--self: fondo var(--color-accent) para burbuja propia. Es color de marca.
+- chat-bubble-wrap--other: fondo var(--color-surface-raised). Ambos dentro de la paleta.
+- chat-bubble-avatar--jf: #0284c7 para Joaquín (azul oscuro, dentro de paleta sky).
+- chat-bubble-avatar--cs: #db2777 para Camila (rosa — color fuera de paleta principal, marcado para review CEO).
+- chat-conv__avatar--belgrano: #7c3aed (violeta — fuera de paleta, marcado para review CEO).
+- chat-conv__avatar--online: var(--color-success) — dentro de paleta.
+- Typing indicator: animación typing-pulse (opacity + scale, no hay token de animación en tokens.css — extensión nueva, marcada).
+- chat-bubble border-bottom-radius asimétrico (4px): toque visual de "punta de burbuja" — no hay token equivalente.
+
+[DATOS FICTICIOS USADOS]
+- Empresa: Espacio Mente Plena DEMO S.A.S.
+- Sucursales: Recoleta, Online
+- Profesionales: Sofía Robles (SR), dueña
+- Clientes ficticios: Joaquín Ferrari (JF), Camila Suárez (CS)
+- Conversación: guion-ficticio.md §7 completa, línea por línea, timestamps 13:42/13:48/13:50/13:51
+
+[ASUNCIONES QUE TOMÉ]
+- ChatSystem tiene 2 columnas fijas: 320px sidebar + flex ventana. Pendiente definición exacta de breakpoint responsive.
+- Vista dueño: el scope "sucursal activa" se indica mediante un tag "Recoleta" en el header del sidebar. En React esto vendría del estado global de sucursal seleccionada.
+- Typing indicator siempre visible en el estado demo para mostrar el componente. En producción aparece solo cuando el otro usuario escribe.
+- Avatar de la sucursal (EM = Espacio Mente Plena) se muestra como iniciales de empresa en vista cliente; en vista dueño se usa el avatar del cliente.
+- Scroll del área de mensajes: en React se hace scrollIntoView al último mensaje. Acá el scroll es nativo del div.
+
+[COMPONENTES NUEVOS CREADOS]
+- .chat-sidebar — panel izquierdo de lista de conversaciones
+- .chat-conv-item — card de conversación individual (con estado active, unread, hover)
+- .chat-bubble-wrap / .chat-bubble__msg — burbujas de chat (self / other)
+- .chat-typing — indicador de "está escribiendo" con 3 dots animados
+- .chat-window — panel derecho de mensajes
+- .chat-input-area — input sticky de composición
+- .chat-view-badge — indicador de vista (cliente/dueño)
+- .chat-branch-tag — tag de sucursal contextual (vista dueño)
+- .chat-date-divider — separador de fecha entre mensajes
+- .chat-no-convs — empty state de lista vacía
+- .chat-window--empty — empty state de ventana sin selección
+-->
+
+</body>
+</html>

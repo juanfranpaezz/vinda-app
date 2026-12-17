@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA Design System — Bloque 01 Fundamentos</title>
+  <!-- Inter Variable (Google Fonts CDN) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <!-- Lucide CDN -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <!-- VINDA Tokens (copiados desde vinda-design/anexos/tokens-vinda.css) -->
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    /* ══════════════════════════════════════════════════
+       BASE RESET + BODY
+       ══════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: var(--leading-normal);
+      transition: background var(--transition-slow), color var(--transition-slow);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: var(--radius-full); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
+
+    /* ══════════════════════════════════════════════════
+       DS NAV (fija arriba)
+       ══════════════════════════════════════════════════ */
+    .ds-nav {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-sticky);
+      background: var(--color-bg-elevated);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-3) var(--space-8);
+      height: 56px;
+    }
+    .ds-nav__brand {
+      font-size: var(--text-sm);
+      font-weight: var(--font-semibold);
+      letter-spacing: var(--tracking-wide);
+      color: var(--color-accent);
+      text-transform: uppercase;
+    }
+    .ds-nav__links {
+      display: flex;
+      gap: var(--space-6);
+      list-style: none;
+    }
+    .ds-nav__links a {
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+    .ds-nav__links a:hover { color: var(--color-text); }
+
+    /* Theme toggle en nav */
+    .ds-theme-toggle {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-1) var(--space-3);
+      cursor: pointer;
+      color: var(--color-text-secondary);
+      font-size: var(--text-xs);
+      font-family: var(--font-sans);
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .ds-theme-toggle:hover { background: var(--color-surface-hover); color: var(--color-text); }
+
+    /* ══════════════════════════════════════════════════
+       DS CONTENT LAYOUT
+       ══════════════════════════════════════════════════ */
+    .ds-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-12) var(--space-8);
+    }
+    .ds-section {
+      margin-bottom: var(--space-16);
+    }
+    .ds-section-title {
+      font-size: var(--text-2xl);
+      font-weight: var(--font-bold);
+      color: var(--color-text);
+      margin-bottom: var(--space-2);
+      padding-bottom: var(--space-3);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .ds-section-subtitle {
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-6);
+    }
+    .ds-subsection {
+      margin-top: var(--space-8);
+    }
+    .ds-subsection-title {
+      font-size: var(--text-base);
+      font-weight: var(--font-semibold);
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-4);
+      text-transform: uppercase;
+      letter-spacing: var(--tracking-wider);
+      font-size: var(--text-xs);
+    }
+    .ds-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+      align-items: flex-start;
+    }
+    .ds-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+    .ds-label {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      margin-top: var(--space-1);
+    }
+
+    /* ══════════════════════════════════════════════════
+       §1 COLOR SWATCHES
+       ══════════════════════════════════════════════════ */
+    .ds-swatches {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: var(--space-4);
+    }
+    .ds-swatch {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--color-border);
+    }
+    .ds-swatch__color {
+      height: 64px;
+      width: 100%;
+    }
+    .ds-swatch__info {
+      padding: var(--space-2) var(--space-3);
+      background: var(--color-surface);
+    }
+    .ds-swatch__name {
+      font-size: var(--text-xs);
+      font-weight: var(--font-medium);
+      color: var(--color-text);
+    }
+    .ds-swatch__token {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      font-family: var(--font-mono);
+      margin-top: 2px;
+    }
+
+    /* ══════════════════════════════════════════════════
+       §2 TIPOGRAFÍA
+       ══════════════════════════════════════════════════ */
+    .ds-type-scale {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+    .ds-type-row {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-6);
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .ds-type-meta {
+      width: 180px;
+      flex-shrink: 0;
+    }
+    .ds-type-token { font-size: var(--text-xs); font-family: var(--font-mono); color: var(--color-accent); }
+    .ds-type-size  { font-size: var(--text-xs); color: var(--color-text-tertiary); }
+
+    /* ══════════════════════════════════════════════════
+       §3 RADIUS
+       ══════════════════════════════════════════════════ */
+    .ds-radius-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-6);
+    }
+    .ds-radius-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .ds-radius-box {
+      width: 80px;
+      height: 80px;
+      background: var(--color-surface-raised);
+      border: 2px solid var(--color-border-strong);
+    }
+
+    /* ══════════════════════════════════════════════════
+       §4 SPACING
+       ══════════════════════════════════════════════════ */
+    .ds-spacing-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+    .ds-spacing-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+    }
+    .ds-spacing-bar-wrap {
+      flex: 1;
+      background: var(--color-surface);
+      border-radius: var(--radius-sm);
+      height: 28px;
+      overflow: hidden;
+    }
+    .ds-spacing-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--color-accent) 0%, var(--color-primary) 100%);
+      opacity: 0.6;
+    }
+    .ds-spacing-meta {
+      width: 240px;
+      flex-shrink: 0;
+      display: flex;
+      gap: var(--space-4);
+      font-size: var(--text-xs);
+    }
+    .ds-spacing-token { font-family: var(--font-mono); color: var(--color-accent); }
+    .ds-spacing-value { color: var(--color-text-tertiary); }
+
+    /* ══════════════════════════════════════════════════
+       §5 SHADOWS
+       ══════════════════════════════════════════════════ */
+    .ds-shadows-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-8);
+    }
+    .ds-shadow-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .ds-shadow-box {
+      width: 120px;
+      height: 80px;
+      background: var(--color-surface);
+      border-radius: var(--radius-md);
+    }
+
+    /* ══════════════════════════════════════════════════
+       §6 TRANSITIONS DEMO
+       ══════════════════════════════════════════════════ */
+    .ds-transition-demo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-6);
+      align-items: center;
+    }
+    .ds-trans-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    /* ══════════════════════════════════════════════════
+       COMPONENTES VINDA
+       ══════════════════════════════════════════════════ */
+
+    /* ── Button (.vinda-btn) ── */
+    .vinda-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-weight: var(--font-medium);
+      border-radius: var(--radius-md);
+      transition:
+        background var(--transition-fast),
+        color var(--transition-fast),
+        opacity var(--transition-fast),
+        box-shadow var(--transition-fast),
+        transform var(--transition-fast);
+      text-decoration: none;
+      white-space: nowrap;
+      line-height: 1;
+    }
+    .vinda-btn:active { transform: scale(0.97); }
+    .vinda-btn:disabled,
+    .vinda-btn--disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    /* Sizes */
+    .vinda-btn--sm { font-size: var(--text-xs); padding: 6px var(--space-3); min-height: 32px; }
+    .vinda-btn--md { font-size: var(--text-sm); padding: 10px var(--space-5); min-height: 40px; }
+    .vinda-btn--lg { font-size: var(--text-base); padding: 14px var(--space-8); min-height: 52px; font-weight: var(--font-semibold); }
+    /* Primary — gradient sky→navy */
+    .vinda-btn--primary {
+      background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+    .vinda-btn--primary:hover {
+      background: linear-gradient(135deg, var(--color-accent-hover) 0%, var(--color-primary-hover) 100%);
+      box-shadow: var(--shadow-md);
+    }
+    .vinda-btn--primary:active {
+      background: linear-gradient(135deg, var(--color-accent-active) 0%, var(--color-primary-active) 100%);
+    }
+    /* Secondary */
+    .vinda-btn--secondary {
+      background: transparent;
+      color: var(--color-text);
+      border: 1px solid var(--color-border-strong);
+    }
+    .vinda-btn--secondary:hover {
+      background: var(--color-surface-hover);
+      border-color: var(--color-text-secondary);
+    }
+    /* Ghost */
+    .vinda-btn--ghost {
+      background: transparent;
+      color: var(--color-text-secondary);
+      border: none;
+    }
+    .vinda-btn--ghost:hover {
+      background: var(--color-surface-hover);
+      color: var(--color-text);
+    }
+    /* Danger */
+    .vinda-btn--danger {
+      background: var(--color-error);
+      color: #fff;
+    }
+    .vinda-btn--danger:hover { opacity: 0.85; }
+    /* Accent (sky standalone) */
+    .vinda-btn--accent {
+      background: var(--color-accent);
+      color: #fff;
+    }
+    .vinda-btn--accent:hover { background: var(--color-accent-hover); }
+    /* Loading */
+    .vinda-btn--loading {
+      position: relative;
+      pointer-events: none;
+      opacity: 0.75;
+    }
+    .vinda-btn__spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: btn-spin 0.7s linear infinite;
+    }
+    @keyframes btn-spin { to { transform: rotate(360deg); } }
+
+    /* ── Card (.vinda-card) ── */
+    .vinda-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .vinda-card__header {
+      padding: var(--space-4) var(--space-6);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .vinda-card__header-title {
+      font-size: var(--text-base);
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+    }
+    .vinda-card__body {
+      padding: var(--space-6);
+    }
+    .vinda-card__footer {
+      padding: var(--space-4) var(--space-6);
+      border-top: 1px solid var(--color-border);
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-3);
+      background: var(--color-surface-raised);
+    }
+
+    /* ── Modal (.vinda-modal) ── */
+    .vinda-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--color-overlay);
+      z-index: var(--z-modal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+    }
+    .vinda-modal-overlay--hidden { display: none; }
+    .vinda-modal {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xl);
+      width: 100%;
+      max-width: 520px;
+      animation: modal-in 0.2s ease-out;
+    }
+    @keyframes modal-in {
+      from { opacity: 0; transform: scale(0.95) translateY(-8px); }
+      to   { opacity: 1; transform: scale(1)    translateY(0); }
+    }
+    .vinda-modal__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-5) var(--space-6);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .vinda-modal__title {
+      font-size: var(--text-lg);
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+    }
+    .vinda-modal__close {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-sm);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .vinda-modal__close:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-modal__body {
+      padding: var(--space-6);
+    }
+    .vinda-modal__footer {
+      padding: var(--space-4) var(--space-6);
+      border-top: 1px solid var(--color-border);
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-3);
+    }
+
+    /* ── ConfirmDialog (.vinda-confirm) ── */
+    .vinda-confirm {
+      max-width: 420px;
+    }
+    .vinda-confirm__icon-wrap {
+      width: 48px;
+      height: 48px;
+      background: var(--color-error-bg);
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: var(--space-4);
+      color: var(--color-error);
+    }
+    .vinda-confirm__title {
+      font-size: var(--text-lg);
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+      margin-bottom: var(--space-2);
+    }
+    .vinda-confirm__message {
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+      line-height: var(--leading-relaxed);
+    }
+
+    /* ── Input (.vinda-input) ── */
+    .vinda-input {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+    .vinda-input__label {
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      color: var(--color-text);
+    }
+    .vinda-input__field {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px var(--space-4);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      width: 100%;
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .vinda-input__field:focus {
+      border-color: var(--color-border-focus);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12);
+    }
+    .vinda-input__field::placeholder { color: var(--color-text-tertiary); }
+    .vinda-input__field:disabled { opacity: 0.5; cursor: not-allowed; background: var(--color-surface-raised); }
+    .vinda-input__helper {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+    }
+    .vinda-input__error-msg {
+      font-size: var(--text-xs);
+      color: var(--color-error);
+    }
+    /* States */
+    .vinda-input--success .vinda-input__field {
+      border-color: var(--color-success);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.10);
+    }
+    .vinda-input--error .vinda-input__field {
+      border-color: var(--color-error);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.10);
+    }
+
+    /* ── Select (.vinda-select) ── */
+    .vinda-select {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+    .vinda-select__label {
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      color: var(--color-text);
+    }
+    .vinda-select__field {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px var(--space-4);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      width: 100%;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+      transition: border-color var(--transition-fast);
+    }
+    .vinda-select__field:focus { border-color: var(--color-border-focus); }
+    .vinda-select__field option { background: var(--color-surface); color: var(--color-text); }
+
+    /* ── A02Select (selector con búsqueda) ── */
+    .vinda-a02select {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+    .vinda-a02select__label {
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      color: var(--color-text);
+    }
+    .vinda-a02select__field {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .vinda-a02select__search {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px var(--space-10) 10px var(--space-4);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      width: 100%;
+      outline: none;
+      transition: border-color var(--transition-fast);
+    }
+    .vinda-a02select__search:focus { border-color: var(--color-border-focus); }
+    .vinda-a02select__search::placeholder { color: var(--color-text-tertiary); }
+    .vinda-a02select__icon {
+      position: absolute;
+      right: var(--space-3);
+      color: var(--color-text-tertiary);
+      pointer-events: none;
+    }
+    .vinda-a02select__dropdown {
+      position: absolute;
+      top: calc(100% + var(--space-1));
+      left: 0;
+      right: 0;
+      background: var(--color-surface-raised);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      z-index: var(--z-dropdown);
+      overflow: hidden;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .vinda-a02select__dropdown--hidden { display: none; }
+    .vinda-a02select__option {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      padding: var(--space-3) var(--space-4);
+      background: transparent;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+      transition: background var(--transition-fast);
+      font-family: var(--font-sans);
+    }
+    .vinda-a02select__option:hover { background: var(--color-surface-hover); }
+    .vinda-a02select__option--selected { background: var(--color-primary-light); }
+    .vinda-a02select__option-label {
+      font-size: var(--text-sm);
+      color: var(--color-text);
+    }
+    .vinda-a02select__option-meta {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+    }
+    .vinda-a02select__empty {
+      padding: var(--space-4);
+      text-align: center;
+      color: var(--color-text-tertiary);
+      font-size: var(--text-sm);
+    }
+
+    /* ── Skeleton (.vinda-skeleton) ── */
+    @keyframes shimmer {
+      0%   { background-position: -400px 0; }
+      100% { background-position: 400px 0; }
+    }
+    .vinda-skeleton {
+      background: linear-gradient(
+        90deg,
+        var(--skeleton-base) 25%,
+        var(--skeleton-highlight) 50%,
+        var(--skeleton-base) 75%
+      );
+      background-size: 800px 100%;
+      animation: shimmer 1.4s ease-in-out infinite;
+      border-radius: var(--radius-sm);
+    }
+    .vinda-skeleton--text {
+      height: 14px;
+      border-radius: var(--radius-sm);
+    }
+    .vinda-skeleton--avatar {
+      border-radius: var(--radius-full);
+    }
+    .vinda-skeleton--card {
+      height: 120px;
+      border-radius: var(--radius-lg);
+    }
+    .vinda-skeleton--image {
+      height: 160px;
+      border-radius: var(--radius-md);
+    }
+
+    /* ── LoadingSpinner — placeholder VindaOrbitLoaderV3 ── */
+    /* R-46: NO se dibuja el orbital real — es identidad de marca CEO-locked.
+       Se muestra placeholder textual en el espacio que ocuparía el componente real. */
+    .vinda-orbit-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-surface-raised);
+      border: 2px dashed var(--color-border-strong);
+      border-radius: var(--radius-md);
+      color: var(--color-text-tertiary);
+      font-size: var(--text-xs);
+      font-family: var(--font-mono);
+      text-align: center;
+      padding: var(--space-2);
+    }
+    .vinda-orbit-placeholder--inline  { width: 24px; height: 24px; font-size: 8px; border-radius: var(--radius-sm); }
+    .vinda-orbit-placeholder--block   { width: 64px; height: 64px; font-size: 9px; }
+    .vinda-orbit-placeholder--fullscreen { width: 120px; height: 120px; font-size: var(--text-xs); }
+
+    /* ── ErrorMessage (.vinda-error) ── */
+    .vinda-error {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      background: var(--color-error-bg);
+      border: 1px solid var(--color-error-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+    }
+    .vinda-error__icon { color: var(--color-error); flex-shrink: 0; margin-top: 2px; }
+    .vinda-error__content { flex: 1; }
+    .vinda-error__title {
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      color: var(--color-error);
+      margin-bottom: var(--space-1);
+    }
+    .vinda-error__message {
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+    }
+    .vinda-error__retry {
+      margin-top: var(--space-3);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      font-size: var(--text-xs);
+      color: var(--color-error);
+      background: transparent;
+      border: 1px solid var(--color-error-border);
+      border-radius: var(--radius-sm);
+      padding: 4px var(--space-3);
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: background var(--transition-fast);
+    }
+    .vinda-error__retry:hover { background: var(--color-error-bg); }
+
+    /* ── EmptyState (.vinda-empty-state) ── */
+    .vinda-empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: var(--space-12) var(--space-6);
+      gap: var(--space-4);
+    }
+    .vinda-empty-state__icon-wrap {
+      width: 64px;
+      height: 64px;
+      background: var(--color-surface-raised);
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-tertiary);
+    }
+    .vinda-empty-state__title {
+      font-size: var(--text-lg);
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+    }
+    .vinda-empty-state__desc {
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+      max-width: 320px;
+      line-height: var(--leading-relaxed);
+    }
+
+    /* ── Toast (.vinda-toast) ── */
+    .vinda-toast-container {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+    .vinda-toast {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      border: 1px solid;
+      min-width: 280px;
+      max-width: 400px;
+      box-shadow: var(--shadow-md);
+    }
+    .vinda-toast__icon { flex-shrink: 0; margin-top: 1px; }
+    .vinda-toast__content { flex: 1; }
+    .vinda-toast__title {
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+    }
+    .vinda-toast__desc {
+      font-size: var(--text-xs);
+      margin-top: 2px;
+    }
+    .vinda-toast--success {
+      background: var(--color-success-bg);
+      border-color: var(--color-success-border);
+      color: var(--color-success);
+    }
+    .vinda-toast--success .vinda-toast__desc { color: var(--color-text-secondary); }
+    .vinda-toast--error {
+      background: var(--color-error-bg);
+      border-color: var(--color-error-border);
+      color: var(--color-error);
+    }
+    .vinda-toast--error .vinda-toast__desc { color: var(--color-text-secondary); }
+    .vinda-toast--info {
+      background: var(--color-info-bg);
+      border-color: var(--color-info-border);
+      color: var(--color-info);
+    }
+    .vinda-toast--info .vinda-toast__desc { color: var(--color-text-secondary); }
+    .vinda-toast--warning {
+      background: var(--color-warning-bg);
+      border-color: var(--color-warning-border);
+      color: var(--color-warning);
+    }
+    .vinda-toast--warning .vinda-toast__desc { color: var(--color-text-secondary); }
+
+    /* ── VirtualSessionCard (.vinda-badge--virtual) ── */
+    .vinda-virtual-card {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      background: var(--color-surface-raised);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-4);
+    }
+    .vinda-virtual-card__badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--text-xs);
+      font-weight: var(--font-medium);
+      padding: 3px var(--space-2);
+      border-radius: var(--radius-full);
+    }
+    .vinda-virtual-card__badge--with-url {
+      background: var(--color-info-bg);
+      border: 1px solid var(--color-info-border);
+      color: var(--color-info);
+    }
+    .vinda-virtual-card__badge--pending {
+      background: var(--color-surface-raised);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-tertiary);
+    }
+    .vinda-virtual-card__info { flex: 1; }
+    .vinda-virtual-card__label {
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      color: var(--color-text);
+    }
+    .vinda-virtual-card__meta {
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      margin-top: 2px;
+    }
+
+    /* ══════════════════════════════════════════════════
+       ICONOGRAFÍA GRID
+       ══════════════════════════════════════════════════ */
+    .ds-icons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+      gap: var(--space-3);
+    }
+    .ds-icon-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-3);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      transition: background var(--transition-fast);
+    }
+    .ds-icon-item:hover { background: var(--color-surface-hover); }
+    .ds-icon-item span {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      text-align: center;
+      word-break: break-all;
+    }
+    .ds-icon-item i { color: var(--color-text-secondary); }
+
+    /* ══════════════════════════════════════════════════
+       UTILITIES
+       ══════════════════════════════════════════════════ */
+    .mt-4  { margin-top: var(--space-4); }
+    .mt-6  { margin-top: var(--space-6); }
+    .mt-8  { margin-top: var(--space-8); }
+    .gap-3 { gap: var(--space-3); }
+    .gap-4 { gap: var(--space-4); }
+    .flex  { display: flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .p-6   { padding: var(--space-6); }
+    .text-sm { font-size: var(--text-sm); color: var(--color-text-secondary); }
+    .code {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--color-accent);
+      background: var(--color-surface-raised);
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+    }
+    .ds-demo-box {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+    }
+    .ds-demo-note {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      font-style: italic;
+      margin-top: var(--space-2);
+    }
+    .ds-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--text-xs);
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border-strong);
+      color: var(--color-text-secondary);
+      background: var(--color-surface-raised);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ════════════════════════════
+       DS NAV
+       ════════════════════════════ -->
+  <nav class="ds-nav">
+    <span class="ds-nav__brand">VINDA Design System · Bloque 01</span>
+    <ul class="ds-nav__links">
+      <li><a href="#colores">Colores</a></li>
+      <li><a href="#tipografia">Tipografía</a></li>
+      <li><a href="#radios">Radios</a></li>
+      <li><a href="#spacing">Spacing</a></li>
+      <li><a href="#sombras">Sombras</a></li>
+      <li><a href="#componentes">Componentes</a></li>
+      <li><a href="#iconos">Íconos</a></li>
+    </ul>
+    <!-- Toggle dark/light — integrado en el nav como parte del header global (ThemeSlider existe dentro del Navbar.jsx real; acá lo mostramos dentro del nav de este showcase) -->
+    <button class="ds-theme-toggle" id="themeToggle" aria-label="Alternar tema oscuro/claro">
+      <i data-lucide="moon" width="14" height="14" id="themeIconMoon"></i>
+      <i data-lucide="sun"  width="14" height="14" id="themeIconSun" style="display:none"></i>
+      <span id="themeLabel">Oscuro</span>
+    </button>
+  </nav>
+
+  <main class="ds-content">
+
+    <!-- ════════════════════════════
+         §1 COLORES
+         ════════════════════════════ -->
+    <section class="ds-section" id="colores">
+      <h2 class="ds-section-title">Colores</h2>
+      <p class="ds-section-subtitle">Todos los tokens de color de VINDA. Las sombras y bordes adaptan automáticamente al tema activo via <code class="code">data-theme</code>.</p>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection-title">Marca principal</h3>
+        <div class="ds-swatches">
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:#0f3a5a"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Primary Navy</div><div class="ds-swatch__token">--color-primary</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:#1a4f7a"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Primary Hover</div><div class="ds-swatch__token">--color-primary-hover</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:#0a2d47"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Primary Active</div><div class="ds-swatch__token">--color-primary-active</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:#0ea5e9"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Accent Sky</div><div class="ds-swatch__token">--color-accent</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:#38bdf8"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Accent Hover</div><div class="ds-swatch__token">--color-accent-hover</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:#0284c7"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Accent Active</div><div class="ds-swatch__token">--color-accent-active</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection-title">Fondos y superficies (dark)</h3>
+        <div class="ds-swatches">
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:var(--color-bg)"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Background</div><div class="ds-swatch__token">--color-bg</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:var(--color-bg-elevated)"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Elevated</div><div class="ds-swatch__token">--color-bg-elevated</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:var(--color-surface)"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Surface</div><div class="ds-swatch__token">--color-surface</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:var(--color-surface-hover)"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Surface Hover</div><div class="ds-swatch__token">--color-surface-hover</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:var(--color-surface-raised)"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Surface Raised</div><div class="ds-swatch__token">--color-surface-raised</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection-title">Semánticos (success / warning / error / info)</h3>
+        <div class="ds-swatches">
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:var(--color-success)"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Success</div><div class="ds-swatch__token">--color-success</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:var(--color-success-bg); border:1px solid var(--color-success-border)"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Success BG</div><div class="ds-swatch__token">--color-success-bg</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:var(--color-warning)"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Warning</div><div class="ds-swatch__token">--color-warning</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:var(--color-warning-bg); border:1px solid var(--color-warning-border)"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Warning BG</div><div class="ds-swatch__token">--color-warning-bg</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:var(--color-error)"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Error</div><div class="ds-swatch__token">--color-error</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:var(--color-error-bg); border:1px solid var(--color-error-border)"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Error BG</div><div class="ds-swatch__token">--color-error-bg</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:var(--color-info)"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Info</div><div class="ds-swatch__token">--color-info</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:var(--color-info-bg); border:1px solid var(--color-info-border)"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Info BG</div><div class="ds-swatch__token">--color-info-bg</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection-title">Texto</h3>
+        <div class="ds-swatches">
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:var(--color-text)"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Text</div><div class="ds-swatch__token">--color-text</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:var(--color-text-secondary)"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Secondary</div><div class="ds-swatch__token">--color-text-secondary</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:var(--color-text-tertiary)"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Tertiary</div><div class="ds-swatch__token">--color-text-tertiary</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:var(--color-text-disabled)"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Disabled</div><div class="ds-swatch__token">--color-text-disabled</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:var(--color-border)"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Border</div><div class="ds-swatch__token">--color-border</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:var(--color-border-strong)"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Border Strong</div><div class="ds-swatch__token">--color-border-strong</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:var(--color-border-focus)"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Border Focus</div><div class="ds-swatch__token">--color-border-focus</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection-title">Gold para rating (extensión aprobada para DESIGN — guion-ficticio §9)</h3>
+        <div class="ds-swatches">
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:#7a5810"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Gold Dark</div><div class="ds-swatch__token">--gold-dark (future)</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:#a87f1c"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Gold Mid</div><div class="ds-swatch__token">--gold-mid (future)</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:#dfba65"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Gold Light</div><div class="ds-swatch__token">--gold-light (future)</div></div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__color" style="background:#5a4108"></div>
+            <div class="ds-swatch__info"><div class="ds-swatch__name">Gold Deep</div><div class="ds-swatch__token">--gold-deep (future)</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════
+         §2 TIPOGRAFÍA
+         ════════════════════════════ -->
+    <section class="ds-section" id="tipografia">
+      <h2 class="ds-section-title">Tipografía — Inter Variable</h2>
+      <p class="ds-section-subtitle">Escala real del <code class="code">tokens-vinda.css</code>. <code class="code">--text-md</code> NO existe — usar <code class="code">--text-base</code> como equivalente.</p>
+      <div class="ds-type-scale">
+        <div class="ds-type-row">
+          <div class="ds-type-meta"><div class="ds-type-token">--text-xs</div><div class="ds-type-size">0.75rem · 12px</div></div>
+          <span style="font-size:var(--text-xs)">El texto más pequeño de la interfaz. Labels, caps, timestamps.</span>
+        </div>
+        <div class="ds-type-row">
+          <div class="ds-type-meta"><div class="ds-type-token">--text-sm</div><div class="ds-type-size">0.875rem · 14px</div></div>
+          <span style="font-size:var(--text-sm)">Texto secundario, descripciones, body de tarjetas, placeholders.</span>
+        </div>
+        <div class="ds-type-row">
+          <div class="ds-type-meta"><div class="ds-type-token">--text-base</div><div class="ds-type-size">1rem · 16px</div></div>
+          <span style="font-size:var(--text-base)">Cuerpo principal. Mínimo body (evita zoom iOS). Labels de inputs.</span>
+        </div>
+        <div class="ds-type-row">
+          <div class="ds-type-meta"><div class="ds-type-token">--text-lg</div><div class="ds-type-size">1.125rem · 18px</div></div>
+          <span style="font-size:var(--text-lg)">Subtítulos de sección, nombres prominentes, encabezados de card.</span>
+        </div>
+        <div class="ds-type-row">
+          <div class="ds-type-meta"><div class="ds-type-token">--text-xl</div><div class="ds-type-size">1.25rem · 20px</div></div>
+          <span style="font-size:var(--text-xl)">Títulos de panel, KPI labels grandes, headings de modal.</span>
+        </div>
+        <div class="ds-type-row">
+          <div class="ds-type-meta"><div class="ds-type-token">--text-2xl</div><div class="ds-type-size">1.5rem · 24px</div></div>
+          <span style="font-size:var(--text-2xl)">Headings de página, títulos de sección del dashboard.</span>
+        </div>
+        <div class="ds-type-row">
+          <div class="ds-type-meta"><div class="ds-type-token">--text-3xl</div><div class="ds-type-size">1.875rem · 30px</div></div>
+          <span style="font-size:var(--text-3xl)">KPI grandes en dashboard, hero heading interior.</span>
+        </div>
+        <div class="ds-type-row">
+          <div class="ds-type-meta"><div class="ds-type-token">--text-4xl</div><div class="ds-type-size">2.25rem · 36px</div></div>
+          <span style="font-size:var(--text-4xl)">Hero landing, tagline principal.</span>
+        </div>
+      </div>
+      <div class="ds-subsection">
+        <h3 class="ds-subsection-title">Pesos</h3>
+        <div class="ds-row">
+          <div><span style="font-weight:400; font-size:var(--text-lg)">Regular (400)</span> <div class="ds-label">--font-normal</div></div>
+          <div><span style="font-weight:500; font-size:var(--text-lg)">Medium (500)</span> <div class="ds-label">--font-medium</div></div>
+          <div><span style="font-weight:600; font-size:var(--text-lg)">Semibold (600)</span> <div class="ds-label">--font-semibold</div></div>
+          <div><span style="font-weight:700; font-size:var(--text-lg)">Bold (700)</span> <div class="ds-label">--font-bold</div></div>
+        </div>
+      </div>
+      <div class="ds-subsection">
+        <h3 class="ds-subsection-title">Caso especial — Logo VINDA</h3>
+        <div style="display:flex; align-items:center; gap:var(--space-4)">
+          <span style="font-size:var(--text-xl); font-weight:var(--font-bold); letter-spacing:0.06em; text-transform:uppercase; background:var(--gradient-text-brand); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;">VINDA</span>
+          <div class="ds-label"><code class="code">uppercase + letter-spacing: 0.06em + gradient-text-brand</code></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════
+         §3 RADIO
+         ════════════════════════════ -->
+    <section class="ds-section" id="radios">
+      <h2 class="ds-section-title">Border Radius</h2>
+      <div class="ds-radius-grid">
+        <div class="ds-radius-item">
+          <div class="ds-radius-box" style="border-radius:var(--radius-sm)"></div>
+          <div class="ds-label">--radius-sm<br>6px</div>
+        </div>
+        <div class="ds-radius-item">
+          <div class="ds-radius-box" style="border-radius:var(--radius-md)"></div>
+          <div class="ds-label">--radius-md<br>12px [UX-LOCK default]</div>
+        </div>
+        <div class="ds-radius-item">
+          <div class="ds-radius-box" style="border-radius:var(--radius-lg)"></div>
+          <div class="ds-label">--radius-lg<br>16px</div>
+        </div>
+        <div class="ds-radius-item">
+          <div class="ds-radius-box" style="border-radius:var(--radius-xl)"></div>
+          <div class="ds-label">--radius-xl<br>20px</div>
+        </div>
+        <div class="ds-radius-item">
+          <div class="ds-radius-box" style="border-radius:var(--radius-full)"></div>
+          <div class="ds-label">--radius-full<br>9999px</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════
+         §4 SPACING
+         ════════════════════════════ -->
+    <section class="ds-section" id="spacing">
+      <h2 class="ds-section-title">Spacing — grilla de 4px</h2>
+      <p class="ds-section-subtitle">La grilla base es de 4px. Todos los espaciados son múltiplos de 4.</p>
+      <div class="ds-spacing-grid">
+        <div class="ds-spacing-row">
+          <div class="ds-spacing-meta"><span class="ds-spacing-token">--space-1</span><span class="ds-spacing-value">4px / 0.25rem</span></div>
+          <div class="ds-spacing-bar-wrap"><div class="ds-spacing-bar" style="width:4px"></div></div>
+        </div>
+        <div class="ds-spacing-row">
+          <div class="ds-spacing-meta"><span class="ds-spacing-token">--space-2</span><span class="ds-spacing-value">8px / 0.5rem</span></div>
+          <div class="ds-spacing-bar-wrap"><div class="ds-spacing-bar" style="width:8px"></div></div>
+        </div>
+        <div class="ds-spacing-row">
+          <div class="ds-spacing-meta"><span class="ds-spacing-token">--space-3</span><span class="ds-spacing-value">12px / 0.75rem</span></div>
+          <div class="ds-spacing-bar-wrap"><div class="ds-spacing-bar" style="width:12px"></div></div>
+        </div>
+        <div class="ds-spacing-row">
+          <div class="ds-spacing-meta"><span class="ds-spacing-token">--space-4</span><span class="ds-spacing-value">16px / 1rem</span></div>
+          <div class="ds-spacing-bar-wrap"><div class="ds-spacing-bar" style="width:16px"></div></div>
+        </div>
+        <div class="ds-spacing-row">
+          <div class="ds-spacing-meta"><span class="ds-spacing-token">--space-5</span><span class="ds-spacing-value">20px / 1.25rem</span></div>
+          <div class="ds-spacing-bar-wrap"><div class="ds-spacing-bar" style="width:20px"></div></div>
+        </div>
+        <div class="ds-spacing-row">
+          <div class="ds-spacing-meta"><span class="ds-spacing-token">--space-6</span><span class="ds-spacing-value">24px / 1.5rem</span></div>
+          <div class="ds-spacing-bar-wrap"><div class="ds-spacing-bar" style="width:24px"></div></div>
+        </div>
+        <div class="ds-spacing-row">
+          <div class="ds-spacing-meta"><span class="ds-spacing-token">--space-8</span><span class="ds-spacing-value">32px / 2rem</span></div>
+          <div class="ds-spacing-bar-wrap"><div class="ds-spacing-bar" style="width:32px"></div></div>
+        </div>
+        <div class="ds-spacing-row">
+          <div class="ds-spacing-meta"><span class="ds-spacing-token">--space-10</span><span class="ds-spacing-value">40px / 2.5rem</span></div>
+          <div class="ds-spacing-bar-wrap"><div class="ds-spacing-bar" style="width:40px"></div></div>
+        </div>
+        <div class="ds-spacing-row">
+          <div class="ds-spacing-meta"><span class="ds-spacing-token">--space-12</span><span class="ds-spacing-value">48px / 3rem</span></div>
+          <div class="ds-spacing-bar-wrap"><div class="ds-spacing-bar" style="width:48px"></div></div>
+        </div>
+        <div class="ds-spacing-row">
+          <div class="ds-spacing-meta"><span class="ds-spacing-token">--space-16</span><span class="ds-spacing-value">64px / 4rem</span></div>
+          <div class="ds-spacing-bar-wrap"><div class="ds-spacing-bar" style="width:64px"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════
+         §5 SOMBRAS
+         ════════════════════════════ -->
+    <section class="ds-section" id="sombras">
+      <h2 class="ds-section-title">Sombras</h2>
+      <div class="ds-shadows-grid">
+        <div class="ds-shadow-item">
+          <div class="ds-shadow-box" style="box-shadow:var(--shadow-sm)"></div>
+          <div class="ds-label">--shadow-sm</div>
+        </div>
+        <div class="ds-shadow-item">
+          <div class="ds-shadow-box" style="box-shadow:var(--shadow-md)"></div>
+          <div class="ds-label">--shadow-md</div>
+        </div>
+        <div class="ds-shadow-item">
+          <div class="ds-shadow-box" style="box-shadow:var(--shadow-lg)"></div>
+          <div class="ds-label">--shadow-lg</div>
+        </div>
+        <div class="ds-shadow-item">
+          <div class="ds-shadow-box" style="box-shadow:var(--shadow-xl)"></div>
+          <div class="ds-label">--shadow-xl</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════
+         §6 TRANSICIONES
+         ════════════════════════════ -->
+    <section class="ds-section">
+      <h2 class="ds-section-title">Transiciones</h2>
+      <p class="ds-section-subtitle">Pasá el mouse sobre los botones para ver la diferencia de velocidad.</p>
+      <div class="ds-transition-demo">
+        <div class="ds-trans-item">
+          <button class="vinda-btn vinda-btn--secondary vinda-btn--md"
+            style="transition: background var(--transition-fast), color var(--transition-fast)">
+            Fast (150ms)
+          </button>
+          <div class="ds-label">--transition-fast</div>
+        </div>
+        <div class="ds-trans-item">
+          <button class="vinda-btn vinda-btn--secondary vinda-btn--md"
+            style="transition: background var(--transition-base), color var(--transition-base)">
+            Base (200ms)
+          </button>
+          <div class="ds-label">--transition-base</div>
+        </div>
+        <div class="ds-trans-item">
+          <button class="vinda-btn vinda-btn--secondary vinda-btn--md"
+            style="transition: background var(--transition-slow), color var(--transition-slow)">
+            Slow (300ms)
+          </button>
+          <div class="ds-label">--transition-slow</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════
+         §7 COMPONENTES
+         ════════════════════════════ -->
+    <section class="ds-section" id="componentes">
+      <h2 class="ds-section-title">Componentes UI</h2>
+
+      <!-- Buttons -->
+      <div class="ds-subsection">
+        <h3 class="ds-subsection-title">Button (.vinda-btn) — variantes × tamaños × estados</h3>
+        <div class="ds-demo-box">
+          <div class="ds-row mt-4" style="gap:var(--space-3); flex-wrap:wrap">
+            <div class="ds-col">
+              <div class="ds-label">Tamaño sm</div>
+              <button class="vinda-btn vinda-btn--primary vinda-btn--sm"><i data-lucide="plus" width="12" height="12"></i> Primary</button>
+              <button class="vinda-btn vinda-btn--secondary vinda-btn--sm">Secondary</button>
+              <button class="vinda-btn vinda-btn--ghost vinda-btn--sm">Ghost</button>
+              <button class="vinda-btn vinda-btn--danger vinda-btn--sm">Danger</button>
+              <button class="vinda-btn vinda-btn--accent vinda-btn--sm">Accent</button>
+            </div>
+            <div class="ds-col">
+              <div class="ds-label">Tamaño md (default)</div>
+              <button class="vinda-btn vinda-btn--primary vinda-btn--md"><i data-lucide="plus" width="14" height="14"></i> Nuevo turno</button>
+              <button class="vinda-btn vinda-btn--secondary vinda-btn--md">Cancelar</button>
+              <button class="vinda-btn vinda-btn--ghost vinda-btn--md">Ver más</button>
+              <button class="vinda-btn vinda-btn--danger vinda-btn--md"><i data-lucide="trash-2" width="14" height="14"></i> Eliminar</button>
+              <button class="vinda-btn vinda-btn--accent vinda-btn--md">Confirmar</button>
+            </div>
+            <div class="ds-col">
+              <div class="ds-label">Tamaño lg</div>
+              <button class="vinda-btn vinda-btn--primary vinda-btn--lg">Registrate gratis</button>
+              <button class="vinda-btn vinda-btn--secondary vinda-btn--lg">Ver planes</button>
+            </div>
+            <div class="ds-col">
+              <div class="ds-label">Estados especiales</div>
+              <button class="vinda-btn vinda-btn--primary vinda-btn--md vinda-btn--disabled">Disabled (primary)</button>
+              <button class="vinda-btn vinda-btn--secondary vinda-btn--md vinda-btn--disabled">Disabled (secondary)</button>
+              <button class="vinda-btn vinda-btn--primary vinda-btn--md vinda-btn--loading">
+                <span class="vinda-btn__spinner"></span> Cargando...
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card -->
+      <div class="ds-subsection">
+        <h3 class="ds-subsection-title">Card (.vinda-card)</h3>
+        <div style="max-width:400px">
+          <div class="vinda-card">
+            <div class="vinda-card__header">
+              <span class="vinda-card__header-title">Próximos turnos</span>
+              <button class="vinda-btn vinda-btn--ghost vinda-btn--sm"><i data-lucide="more-horizontal" width="14" height="14"></i></button>
+            </div>
+            <div class="vinda-card__body">
+              <p style="font-size:var(--text-sm); color:var(--color-text-secondary)">Camila Suárez · Sesión individual · Hoy 14:30</p>
+              <p style="font-size:var(--text-sm); color:var(--color-text-secondary); margin-top:var(--space-2)">Mateo Álvarez · Primera consulta · Mañana 10:00</p>
+            </div>
+            <div class="vinda-card__footer">
+              <button class="vinda-btn vinda-btn--ghost vinda-btn--sm">Ver todos</button>
+              <button class="vinda-btn vinda-btn--primary vinda-btn--sm">+ Nuevo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal -->
+      <div class="ds-subsection">
+        <h3 class="ds-subsection-title">Modal (.vinda-modal)</h3>
+        <button class="vinda-btn vinda-btn--secondary vinda-btn--md" onclick="document.getElementById('demoModal').classList.remove('vinda-modal-overlay--hidden')">
+          Abrir modal demo
+        </button>
+        <p class="ds-demo-note">Click para abrir · ESC o backdrop para cerrar</p>
+      </div>
+
+      <!-- ConfirmDialog -->
+      <div class="ds-subsection">
+        <h3 class="ds-subsection-title">ConfirmDialog (.vinda-confirm) — acción destructiva</h3>
+        <button class="vinda-btn vinda-btn--danger vinda-btn--md" onclick="document.getElementById('demoConfirm').classList.remove('vinda-modal-overlay--hidden')">
+          Abrir confirm dialog
+        </button>
+      </div>
+
+      <!-- Input -->
+      <div class="ds-subsection">
+        <h3 class="ds-subsection-title">Input (.vinda-input) — tipos × estados</h3>
+        <div class="ds-demo-box">
+          <div class="ds-row" style="flex-wrap:wrap; gap:var(--space-6); align-items:flex-start">
+            <div style="flex:1; min-width:200px">
+              <div class="vinda-input">
+                <label class="vinda-input__label">Nombre</label>
+                <input type="text" class="vinda-input__field" placeholder="Tu nombre completo">
+                <span class="vinda-input__helper">Ingresá como aparecerá en tu perfil</span>
+              </div>
+            </div>
+            <div style="flex:1; min-width:200px">
+              <div class="vinda-input vinda-input--success">
+                <label class="vinda-input__label">Email</label>
+                <input type="email" class="vinda-input__field" value="sofia@example.com">
+                <span class="vinda-input__helper" style="color:var(--color-success)">Email válido</span>
+              </div>
+            </div>
+            <div style="flex:1; min-width:200px">
+              <div class="vinda-input vinda-input--error">
+                <label class="vinda-input__label">Contraseña</label>
+                <input type="password" class="vinda-input__field" value="abc">
+                <span class="vinda-input__error-msg">Mínimo 8 caracteres</span>
+              </div>
+            </div>
+            <div style="flex:1; min-width:200px">
+              <div class="vinda-input">
+                <label class="vinda-input__label">Teléfono (deshabilitado)</label>
+                <input type="tel" class="vinda-input__field" placeholder="+54 11 XXXX-XXXX" disabled>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Select nativo -->
+      <div class="ds-subsection">
+        <h3 class="ds-subsection-title">Select nativo (.vinda-select)</h3>
+        <div style="max-width:260px">
+          <div class="vinda-select">
+            <label class="vinda-select__label">Sucursal</label>
+            <select class="vinda-select__field">
+              <option>Online</option>
+              <option>Recoleta</option>
+              <option>Belgrano</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- A02Select -->
+      <div class="ds-subsection">
+        <h3 class="ds-subsection-title">A02Select — selector con búsqueda (patrón obligatorio para servicio/profesional/sucursal/familiar)</h3>
+        <div class="ds-demo-box" style="max-width:360px">
+          <div class="vinda-a02select">
+            <label class="vinda-a02select__label">Servicio *</label>
+            <div class="vinda-a02select__field">
+              <input type="text" class="vinda-a02select__search" id="a02Input" placeholder="Buscar servicio..." autocomplete="off"
+                onclick="document.getElementById('a02Drop').classList.toggle('vinda-a02select__dropdown--hidden')">
+              <i data-lucide="chevron-down" width="16" height="16" class="vinda-a02select__icon"></i>
+            </div>
+            <div class="vinda-a02select__dropdown" id="a02Drop" role="listbox">
+              <button class="vinda-a02select__option vinda-a02select__option--selected" role="option" onclick="selectA02('Sesión individual','50 min · $35.000')">
+                <span class="vinda-a02select__option-label">Sesión individual</span>
+                <span class="vinda-a02select__option-meta">50 min · $35.000</span>
+              </button>
+              <button class="vinda-a02select__option" role="option" onclick="selectA02('Sesión de pareja','75 min · $55.000')">
+                <span class="vinda-a02select__option-label">Sesión de pareja</span>
+                <span class="vinda-a02select__option-meta">75 min · $55.000</span>
+              </button>
+              <button class="vinda-a02select__option" role="option" onclick="selectA02('Primera consulta','60 min · $25.000')">
+                <span class="vinda-a02select__option-label">Primera consulta</span>
+                <span class="vinda-a02select__option-meta">60 min · $25.000</span>
+              </button>
+              <button class="vinda-a02select__option" role="option" onclick="selectA02('Terapia infantil','45 min · $30.000')">
+                <span class="vinda-a02select__option-label">Terapia infantil</span>
+                <span class="vinda-a02select__option-meta">45 min · $30.000</span>
+              </button>
+              <button class="vinda-a02select__option" role="option" onclick="selectA02('Sesión familiar','90 min · $70.000')">
+                <span class="vinda-a02select__option-label">Sesión familiar</span>
+                <span class="vinda-a02select__option-meta">90 min · $70.000</span>
+              </button>
+              <button class="vinda-a02select__option" role="option" onclick="selectA02('Workshop grupal','120 min · $20.000/persona')">
+                <span class="vinda-a02select__option-label">Workshop grupal</span>
+                <span class="vinda-a02select__option-meta">120 min · $20.000/persona</span>
+              </button>
+            </div>
+          </div>
+          <p class="ds-demo-note mt-4">Escribí para filtrar · Click opción selecciona y cierra. Servicios del guion-ficticio §1.</p>
+        </div>
+      </div>
+
+      <!-- Skeleton -->
+      <div class="ds-subsection">
+        <h3 class="ds-subsection-title">Skeleton (.vinda-skeleton) — variantes</h3>
+        <div class="ds-demo-box">
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-6); align-items:flex-start">
+            <div style="flex:1; min-width:160px; display:flex; flex-direction:column; gap:var(--space-3)">
+              <div class="ds-label">Text lines</div>
+              <div class="vinda-skeleton vinda-skeleton--text" style="width:80%"></div>
+              <div class="vinda-skeleton vinda-skeleton--text" style="width:60%"></div>
+              <div class="vinda-skeleton vinda-skeleton--text" style="width:90%"></div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:var(--space-2)">
+              <div class="ds-label">Avatar sm</div>
+              <div class="vinda-skeleton vinda-skeleton--avatar" style="width:40px; height:40px"></div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:var(--space-2)">
+              <div class="ds-label">Avatar md</div>
+              <div class="vinda-skeleton vinda-skeleton--avatar" style="width:64px; height:64px"></div>
+            </div>
+            <div style="flex:1; min-width:200px; display:flex; flex-direction:column; gap:var(--space-2)">
+              <div class="ds-label">SkeletonCard</div>
+              <div class="vinda-skeleton vinda-skeleton--card" style="width:100%"></div>
+            </div>
+            <div style="flex:1; min-width:160px; display:flex; flex-direction:column; gap:var(--space-2)">
+              <div class="ds-label">SkeletonImage</div>
+              <div class="vinda-skeleton vinda-skeleton--image" style="width:100%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LoadingSpinner — VindaOrbitLoaderV3 placeholder -->
+      <div class="ds-subsection">
+        <h3 class="ds-subsection-title">LoadingSpinner → <span style="color:var(--color-warning)">VindaOrbitLoaderV3 — identidad de marca CEO-locked</span></h3>
+        <p class="ds-demo-note" style="font-size:var(--text-sm); color:var(--color-text-secondary); margin-bottom:var(--space-4)">
+          El loader real de VINDA es el logo con un orbital animado alrededor + efecto de flotación. Es marca cerrada. Se muestra como placeholder textual en el espacio que ocuparía el componente real.
+        </p>
+        <div class="ds-demo-box">
+          <div class="ds-row" style="gap:var(--space-8); flex-wrap:wrap; align-items:center">
+            <div class="ds-col items-center">
+              <div class="vinda-orbit-placeholder vinda-orbit-placeholder--inline">[V3]</div>
+              <div class="ds-label">Inline (24px)</div>
+            </div>
+            <div class="ds-col items-center">
+              <div class="vinda-orbit-placeholder vinda-orbit-placeholder--block">[VindaOrbitLoaderV3 — logo orbital]</div>
+              <div class="ds-label">Bloque (64px)</div>
+            </div>
+            <div class="ds-col items-center">
+              <div class="vinda-orbit-placeholder vinda-orbit-placeholder--fullscreen">[VindaOrbitLoaderV3 — logo orbital + flotación]</div>
+              <div class="ds-label">Full-screen (120px)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ErrorMessage -->
+      <div class="ds-subsection">
+        <h3 class="ds-subsection-title">ErrorMessage (.vinda-error)</h3>
+        <div class="vinda-error" style="max-width:480px">
+          <i data-lucide="alert-circle" width="18" height="18" class="vinda-error__icon"></i>
+          <div class="vinda-error__content">
+            <div class="vinda-error__title">No pudimos cargar los turnos</div>
+            <div class="vinda-error__message">Hubo un problema de conexión. Verificá tu internet e intentá de nuevo.</div>
+            <button class="vinda-error__retry"><i data-lucide="refresh-cw" width="12" height="12"></i> Reintentar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- EmptyState -->
+      <div class="ds-subsection">
+        <h3 class="ds-subsection-title">EmptyState (.vinda-empty-state)</h3>
+        <div class="vinda-card" style="max-width:400px">
+          <div class="vinda-empty-state">
+            <div class="vinda-empty-state__icon-wrap">
+              <i data-lucide="calendar-x" width="28" height="28"></i>
+            </div>
+            <div class="vinda-empty-state__title">No hay turnos todavía</div>
+            <div class="vinda-empty-state__desc">Cuando un cliente reserve, aparecerá acá. Podés compartir tu perfil para que te encuentren.</div>
+            <button class="vinda-btn vinda-btn--primary vinda-btn--md">Compartir mi perfil</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast -->
+      <div class="ds-subsection">
+        <h3 class="ds-subsection-title">Toast (.vinda-toast) — 4 tipos</h3>
+        <div class="vinda-toast-container" style="max-width:400px">
+          <div class="vinda-toast vinda-toast--success">
+            <i data-lucide="check-circle" width="18" height="18" class="vinda-toast__icon"></i>
+            <div class="vinda-toast__content">
+              <div class="vinda-toast__title">Turno confirmado</div>
+              <div class="vinda-toast__desc">Camila Suárez · Viernes 15/05 a las 14:30</div>
+            </div>
+          </div>
+          <div class="vinda-toast vinda-toast--error">
+            <i data-lucide="x-circle" width="18" height="18" class="vinda-toast__icon"></i>
+            <div class="vinda-toast__content">
+              <div class="vinda-toast__title">Error al procesar el pago</div>
+              <div class="vinda-toast__desc">El pago fue rechazado. Verificá los datos de tu tarjeta.</div>
+            </div>
+          </div>
+          <div class="vinda-toast vinda-toast--info">
+            <i data-lucide="info" width="18" height="18" class="vinda-toast__icon"></i>
+            <div class="vinda-toast__content">
+              <div class="vinda-toast__title">¡Listo! Ya sos parte del equipo como profesional</div>
+              <div class="vinda-toast__desc">Cerrá sesión y volvé a entrar para acceder a tu agenda.</div>
+            </div>
+          </div>
+          <div class="vinda-toast vinda-toast--warning">
+            <i data-lucide="alert-triangle" width="18" height="18" class="vinda-toast__icon"></i>
+            <div class="vinda-toast__content">
+              <div class="vinda-toast__title">Plan a vencer en 5 días</div>
+              <div class="vinda-toast__desc">Tu plan VINDA Pro se renueva el 20/05. Verificá tu medio de pago.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VirtualSessionCard -->
+      <div class="ds-subsection">
+        <h3 class="ds-subsection-title">VirtualSessionCard — 2 estados</h3>
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-4); max-width:600px">
+          <!-- Estado con URL -->
+          <div class="vinda-virtual-card" style="flex:1; min-width:240px">
+            <div class="vinda-virtual-card__badge vinda-virtual-card__badge--with-url">
+              <i data-lucide="video" width="12" height="12"></i> Sala Virtual
+            </div>
+            <div class="vinda-virtual-card__info">
+              <div class="vinda-virtual-card__label">Sala Online · Zoom</div>
+              <div class="vinda-virtual-card__meta">meet.google.com/abc-xyz</div>
+            </div>
+            <button class="vinda-btn vinda-btn--accent vinda-btn--sm">Unirse</button>
+          </div>
+          <!-- Estado sin URL -->
+          <div class="vinda-virtual-card" style="flex:1; min-width:240px">
+            <div class="vinda-virtual-card__badge vinda-virtual-card__badge--pending">
+              <i data-lucide="video-off" width="12" height="12"></i> Link pendiente
+            </div>
+            <div class="vinda-virtual-card__info">
+              <div class="vinda-virtual-card__label">Sala Online</div>
+              <div class="vinda-virtual-card__meta">El profesional aún no configuró el link</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ════════════════════════════
+         §8 ICONOGRAFÍA
+         ════════════════════════════ -->
+    <section class="ds-section" id="iconos">
+      <h2 class="ds-section-title">Iconografía — Lucide</h2>
+      <p class="ds-section-subtitle">Íconos por caso de uso. El set Lucide CDN traduce 1:1 con <code class="code">lucide-react</code> del proyecto real.</p>
+      <div class="ds-icons-grid">
+        <div class="ds-icon-item"><i data-lucide="plus" width="22" height="22"></i><span>crear / agregar</span></div>
+        <div class="ds-icon-item"><i data-lucide="pencil" width="22" height="22"></i><span>editar</span></div>
+        <div class="ds-icon-item"><i data-lucide="trash-2" width="22" height="22"></i><span>eliminar</span></div>
+        <div class="ds-icon-item"><i data-lucide="more-horizontal" width="22" height="22"></i><span>kebab / más</span></div>
+        <div class="ds-icon-item"><i data-lucide="search" width="22" height="22"></i><span>buscar</span></div>
+        <div class="ds-icon-item"><i data-lucide="filter" width="22" height="22"></i><span>filtrar</span></div>
+        <div class="ds-icon-item"><i data-lucide="bell" width="22" height="22"></i><span>notificaciones</span></div>
+        <div class="ds-icon-item"><i data-lucide="message-circle" width="22" height="22"></i><span>chat / WhatsApp</span></div>
+        <div class="ds-icon-item"><i data-lucide="user" width="22" height="22"></i><span>perfil usuario</span></div>
+        <div class="ds-icon-item"><i data-lucide="settings" width="22" height="22"></i><span>configuración</span></div>
+        <div class="ds-icon-item"><i data-lucide="log-out" width="22" height="22"></i><span>cerrar sesión</span></div>
+        <div class="ds-icon-item"><i data-lucide="video" width="22" height="22"></i><span>sala virtual</span></div>
+        <div class="ds-icon-item"><i data-lucide="map-pin" width="22" height="22"></i><span>sala física</span></div>
+        <div class="ds-icon-item"><i data-lucide="calendar" width="22" height="22"></i><span>calendario</span></div>
+        <div class="ds-icon-item"><i data-lucide="clock" width="22" height="22"></i><span>horario</span></div>
+        <div class="ds-icon-item"><i data-lucide="check-circle" width="22" height="22"></i><span>confirmado</span></div>
+        <div class="ds-icon-item"><i data-lucide="x-circle" width="22" height="22"></i><span>cancelado</span></div>
+        <div class="ds-icon-item"><i data-lucide="circle-dot" width="22" height="22"></i><span>pendiente</span></div>
+        <div class="ds-icon-item"><i data-lucide="credit-card" width="22" height="22"></i><span>pago</span></div>
+        <div class="ds-icon-item"><i data-lucide="star" width="22" height="22"></i><span>favorito / rating</span></div>
+        <div class="ds-icon-item"><i data-lucide="badge-check" width="22" height="22"></i><span>verificado</span></div>
+        <div class="ds-icon-item"><i data-lucide="building-2" width="22" height="22"></i><span>empresa</span></div>
+        <div class="ds-icon-item"><i data-lucide="users" width="22" height="22"></i><span>equipo</span></div>
+        <div class="ds-icon-item"><i data-lucide="layout-dashboard" width="22" height="22"></i><span>dashboard</span></div>
+        <div class="ds-icon-item"><i data-lucide="briefcase" width="22" height="22"></i><span>servicios</span></div>
+        <div class="ds-icon-item"><i data-lucide="globe" width="22" height="22"></i><span>online / web</span></div>
+        <div class="ds-icon-item"><i data-lucide="wallet" width="22" height="22"></i><span>cobros / caja</span></div>
+        <div class="ds-icon-item"><i data-lucide="share-2" width="22" height="22"></i><span>compartir</span></div>
+        <div class="ds-icon-item"><i data-lucide="download" width="22" height="22"></i><span>descargar</span></div>
+        <div class="ds-icon-item"><i data-lucide="upload" width="22" height="22"></i><span>subir</span></div>
+        <div class="ds-icon-item"><i data-lucide="alert-triangle" width="22" height="22"></i><span>advertencia</span></div>
+        <div class="ds-icon-item"><i data-lucide="alert-circle" width="22" height="22"></i><span>error</span></div>
+        <div class="ds-icon-item"><i data-lucide="info" width="22" height="22"></i><span>información</span></div>
+        <div class="ds-icon-item"><i data-lucide="refresh-cw" width="22" height="22"></i><span>reintentar</span></div>
+        <div class="ds-icon-item"><i data-lucide="sun" width="22" height="22"></i><span>modo claro</span></div>
+        <div class="ds-icon-item"><i data-lucide="moon" width="22" height="22"></i><span>modo oscuro</span></div>
+        <div class="ds-icon-item"><i data-lucide="brain-circuit" width="22" height="22"></i><span>Espacio Mente Plena logo</span></div>
+        <div class="ds-icon-item"><i data-lucide="phone" width="22" height="22"></i><span>teléfono</span></div>
+        <div class="ds-icon-item"><i data-lucide="mail" width="22" height="22"></i><span>email</span></div>
+        <div class="ds-icon-item"><i data-lucide="chevron-right" width="22" height="22"></i><span>navegar / breadcrumb</span></div>
+        <div class="ds-icon-item"><i data-lucide="chevron-down" width="22" height="22"></i><span>dropdown</span></div>
+        <div class="ds-icon-item"><i data-lucide="x" width="22" height="22"></i><span>cerrar</span></div>
+        <div class="ds-icon-item"><i data-lucide="check" width="22" height="22"></i><span>confirmar</span></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ════════════════════════════
+       MODALS (fuera del flujo)
+       ════════════════════════════ -->
+
+  <!-- Modal demo -->
+  <div class="vinda-modal-overlay vinda-modal-overlay--hidden" id="demoModal" onclick="if(event.target===this)this.classList.add('vinda-modal-overlay--hidden')">
+    <div class="vinda-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="vinda-modal__header">
+        <h2 class="vinda-modal__title" id="modalTitle">Invitar miembro al equipo</h2>
+        <button class="vinda-modal__close" onclick="document.getElementById('demoModal').classList.add('vinda-modal-overlay--hidden')" aria-label="Cerrar modal">
+          <i data-lucide="x" width="16" height="16"></i>
+        </button>
+      </div>
+      <div class="vinda-modal__body">
+        <div class="vinda-input" style="margin-bottom:var(--space-4)">
+          <label class="vinda-input__label">Email del profesional</label>
+          <input type="email" class="vinda-input__field" placeholder="profesional@ejemplo.com">
+        </div>
+        <div class="vinda-input">
+          <label class="vinda-input__label">Mensaje personalizado</label>
+          <input type="text" class="vinda-input__field" placeholder="Escribe un mensaje personalizado para el profesional...">
+        </div>
+      </div>
+      <div class="vinda-modal__footer">
+        <button class="vinda-btn vinda-btn--ghost vinda-btn--md" onclick="document.getElementById('demoModal').classList.add('vinda-modal-overlay--hidden')">Cancelar</button>
+        <button class="vinda-btn vinda-btn--primary vinda-btn--md">Enviar Invitación</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ConfirmDialog demo -->
+  <div class="vinda-modal-overlay vinda-modal-overlay--hidden" id="demoConfirm" onclick="if(event.target===this)this.classList.add('vinda-modal-overlay--hidden')">
+    <div class="vinda-modal vinda-confirm" role="alertdialog" aria-modal="true">
+      <div class="vinda-modal__body">
+        <div class="vinda-confirm__icon-wrap">
+          <i data-lucide="alert-triangle" width="24" height="24"></i>
+        </div>
+        <div class="vinda-confirm__title">¿Quitar del equipo?</div>
+        <div class="vinda-confirm__message">¿Querés quitar a Camila Ruiz del equipo? Sus turnos asignados pasan a estado pendiente y necesitás re-asignarlos. Esta acción no se puede deshacer.</div>
+      </div>
+      <div class="vinda-modal__footer">
+        <button class="vinda-btn vinda-btn--ghost vinda-btn--md" onclick="document.getElementById('demoConfirm').classList.add('vinda-modal-overlay--hidden')">Cancelar</button>
+        <button class="vinda-btn vinda-btn--danger vinda-btn--md">Quitar del equipo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════
+       SCRIPTS
+       ════════════════════════════ -->
+  <script>
+    // Inicializar Lucide
+    lucide.createIcons();
+
+    // Theme toggle
+    const toggle = document.getElementById('themeToggle');
+    const label  = document.getElementById('themeLabel');
+    const iconM  = document.getElementById('themeIconMoon');
+    const iconS  = document.getElementById('themeIconSun');
+    const html   = document.documentElement;
+
+    toggle.addEventListener('click', () => {
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      label.textContent = isDark ? 'Claro' : 'Oscuro';
+      iconM.style.display = isDark ? 'none'         : '';
+      iconS.style.display = isDark ? ''             : 'none';
+    });
+
+    // A02Select — búsqueda + selección
+    const a02Input = document.getElementById('a02Input');
+    const a02Drop  = document.getElementById('a02Drop');
+    const a02Options = Array.from(a02Drop.querySelectorAll('.vinda-a02select__option'));
+
+    a02Input.addEventListener('input', () => {
+      const q = a02Input.value.toLowerCase();
+      let anyVisible = false;
+      a02Options.forEach(opt => {
+        const label = opt.querySelector('.vinda-a02select__option-label').textContent.toLowerCase();
+        const visible = label.includes(q);
+        opt.style.display = visible ? '' : 'none';
+        if (visible) anyVisible = true;
+      });
+      // Empty state si no hay matches
+      let emptyEl = a02Drop.querySelector('.vinda-a02select__empty');
+      if (!anyVisible) {
+        if (!emptyEl) {
+          emptyEl = document.createElement('div');
+          emptyEl.className = 'vinda-a02select__empty';
+          emptyEl.textContent = 'Sin resultados';
+          a02Drop.appendChild(emptyEl);
+        }
+      } else {
+        if (emptyEl) emptyEl.remove();
+      }
+      a02Drop.classList.remove('vinda-a02select__dropdown--hidden');
+    });
+
+    // Click afuera cierra dropdown
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.vinda-a02select')) {
+        a02Drop.classList.add('vinda-a02select__dropdown--hidden');
+      }
+    });
+
+    function selectA02(label, meta) {
+      a02Input.value = label;
+      a02Drop.classList.add('vinda-a02select__dropdown--hidden');
+      // Marcar seleccionado
+      a02Options.forEach(opt => {
+        const lbl = opt.querySelector('.vinda-a02select__option-label').textContent;
+        opt.classList.toggle('vinda-a02select__option--selected', lbl === label);
+        opt.style.display = '';
+      });
+    }
+
+    // ESC cierra modales
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        document.getElementById('demoModal').classList.add('vinda-modal-overlay--hidden');
+        document.getElementById('demoConfirm').classList.add('vinda-modal-overlay--hidden');
+        a02Drop.classList.add('vinda-a02select__dropdown--hidden');
+      }
+    });
+  </script>
+
+<!-- ENTREGA
+[DECISIONES ESTÉTICAS FUERA DE TOKENS VINDA]
+- Colores gold (--gold-dark, --gold-mid, --gold-light, --gold-deep) hardcodeados como hex (#7a5810 / #a87f1c / #dfba65 / #5a4108) en los swatches de referencia. Aprobados explícitamente en guion-ficticio.md §9. Cuando se integre a vinda.app se mueven a tokens.css.
+- Ningún otro hex hardcodeado — todos los demás colores usan var(--color-*).
+
+[DATOS FICTICIOS USADOS]
+- Empresa: Espacio Mente Plena (guion §1)
+- Profesional en A02Select: servicios del guion §1 (Sesión individual $35.000, Sesión de pareja $55.000, etc.)
+- Cliente en Card demo: Camila Suárez, Mateo Álvarez (guion §3)
+- Profesional en ConfirmDialog: Camila Ruiz (guion §1)
+- Notificación Toast info: copy real de OwnerSelfEnrollButton.jsx:49 (flujos-criticos §13)
+- Notificación Toast warning: Plan VINDA Pro (plan ficticio coherente con guion)
+- VirtualSessionCard con URL: meet.google.com (dominio en lista blanca MeetingUrlValidator — flujos-criticos §7)
+
+[ASUNCIONES QUE TOMÉ]
+- El ThemeSlider se muestra como parte del nav del design-system.html (NO como componente independiente). En el Navbar.jsx real ya está integrado internamente.
+- Para la demo modal usé el flujo "Invitar miembro" del guion (flujos-criticos §3.1) como ejemplo de modal con formulario.
+- Para el ConfirmDialog usé la acción "Quitar del equipo" (flujos-criticos §3.3) como ejemplo de acción destructiva.
+- El loader VindaOrbitLoaderV3 se muestra como placeholder dashed con texto descriptivo — identidad de marca CEO-locked.
+- Los tokens gold se exponen como "future" (pendiente de merge a tokens.css real).
+- La sección VirtualSessionCard usa `vinda-badge--virtual` (nombre de la clase sugerida en componentes-core.md) como variante.
+- Mobile: no optimizado. flex-wrap en todas las grillas para evitar overflow.
+
+[COMPONENTES NUEVOS CREADOS]
+- Ninguno. Todos los componentes usados están en la lista de componentes-core.md §1-3.
+- Nota: el placeholder `.vinda-orbit-placeholder` es un elemento de design-system únicamente para mostrar el espacio del VindaOrbitLoaderV3. NO es un componente nuevo — es representación visual de identidad de marca reservada.
+-->
+
+</body>
+</html>

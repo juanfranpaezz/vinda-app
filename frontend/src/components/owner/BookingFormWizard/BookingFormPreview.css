@@ -1,0 +1,10 @@
+/* BookingFormPreview — simulador wizard (EJE 17 — 2026-05-22).
+   Estilos inline en JSX.
+*/
+
+@media (max-width: 600px) {
+  /* En mobile las cards de pregunta pueden necesitar padding más chico. */
+  .bfw-preview-question-card {
+    padding: 1rem !important;
+  }
+}

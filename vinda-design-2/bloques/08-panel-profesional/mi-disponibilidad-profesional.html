@@ -1,0 +1,1097 @@
+<!--
+  BLOQUE 8 panel-profesional · vinda-design-2 · REWORK 2026-05-17
+  mi-disponibilidad-profesional.html — Mi horario y ausencias.
+
+  CEO directiva 2026-05-17 noche:
+    - REHACER con chasis Navbar + Subheader real (no sidebar).
+    - Token esmeralda formal: var(--color-role-professional).
+    - Q2: NO sidebar inventado.
+    - Q3: Fix B-02 (tokens en lugar de hex) aplicado en los estilos.
+
+  REWORK:
+    - Eliminado sidebar inventado (no existe en producción).
+    - Chasis real: Navbar horizontal + ProfessionalSubheader (tabs) + content.
+    - "Mi horario" tab activo (ruta: /professional/my-week en producción).
+    - Tabs "Horario semanal" + "Mis ausencias" como segmentos internos.
+    - Basado en ScheduleConfig.jsx (producción: /professional/schedule/config).
+    - Basado en ProfessionalAbsencesContent.jsx (producción: /professional/absences).
+    - ZERO hardcoded hex para esmeralda — todo via var(--color-role-professional).
+    - Sin --pro-avatar-grad / --pro-accent-glow / --pro-role-dot.
+
+  Secciones:
+    1. Horario semanal: toggle por día + rangos horario inicio-fin.
+       Igual a ScheduleConfig.jsx (ya en producción, B-02 corregido).
+    2. Mis ausencias: lista de ausencias solicitadas/aprobadas/rechazadas.
+       Igual a ProfessionalAbsencesContent.jsx (ya en producción, B-03 corregido).
+    3. Config general: duración de turno + horas min. antes de cancelar.
+
+  Demo: Marcos Romero · Bienestar Daniela.
+-->
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Bloque 08 · Mi Horario Profesional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+
+  <style>
+    /* ══════════════════════════════════════════════════════════════
+       MI-DISPONIBILIDAD-PROFESIONAL.HTML REWORK · Bloque 8
+       Chasis real producción: Navbar + ProfessionalSubheader + content.
+       NO sidebar. Horario semanal + Ausencias.
+       [UX-LOCK] Acento esmeralda: var(--color-role-professional).
+         CEO aprobó Q1=ESMERALDA 2026-05-17 noche.
+         Fix B-02: sin hex hardcoded en day-cards (fue #ffffff/#000000).
+         Fix B-03: STATUS_LABEL usa vars tokens no hex.
+       ══════════════════════════════════════════════════════════════ */
+
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+    }
+    .app-root {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ══ NAVBAR — clonado producción (Navbar.jsx) ══ */
+    .vinda-navbar {
+      height: 60px;
+      flex-shrink: 0;
+      background: var(--color-bg-elevated);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      padding: 0 1rem;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: var(--z-navbar);
+    }
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .navbar-logo {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+      border-radius: var(--radius-md);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: white;
+    }
+    .navbar-wordmark {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--color-text);
+    }
+    .navbar-spacer { flex: 1; }
+    .navbar-mode-toggle {
+      display: flex;
+      align-items: center;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: 3px;
+      gap: 2px;
+    }
+    .mode-btn {
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--radius-full);
+      border: none;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 150ms ease;
+      background: transparent;
+      color: var(--color-text-muted);
+      font-family: inherit;
+    }
+    /* [UX-LOCK] "Mi negocio" activo en esmeralda = contexto empresa profesional. */
+    .mode-btn.is-active {
+      background: var(--color-role-professional);
+      color: white;
+    }
+    .navbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .navbar-icon-btn {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius-md);
+      color: var(--color-text-muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+    .navbar-icon-btn:hover {
+      background: var(--color-surface-hover);
+      color: var(--color-text);
+    }
+    /* [UX-LOCK] Avatar esmeralda = identidad visual del rol profesional. */
+    .navbar-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--color-role-professional);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    /* ══ SUBHEADER — clonado ProfessionalSubheader.jsx ══ */
+    .prof-subheader {
+      /* B-01 fix: var(--color-surface) en lugar de --color-gray-100 inexistente. */
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      flex-shrink: 0;
+    }
+    .subheader-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 36px;
+      flex-wrap: wrap;
+    }
+    .company-selector {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0.25rem 0.6rem;
+      background: var(--color-role-professional-bg);
+      border: 1px solid var(--color-role-professional-border);
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-role-professional);
+      cursor: pointer;
+      margin-right: 4px;
+      flex-shrink: 0;
+    }
+    .company-selector [data-lucide] { width: 12px; height: 12px; }
+    .subheader-link {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      /* B-01 fix: var(--color-text-muted) en lugar de --color-gray-500 inexistente. */
+      color: var(--color-text-muted);
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid transparent;
+      transition: all 200ms ease-in-out;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .subheader-link:hover {
+      background: var(--color-surface-hover);
+    }
+    /* [UX-LOCK] Tab activo = borde inferior esmeralda (color-role-professional).
+       Fix B-01: antes usaba --color-brand inexistente. */
+    .subheader-link.is-active {
+      /* B-01 fix: var(--color-text) en lugar de --color-black inexistente. */
+      color: var(--color-text);
+      border-bottom: 2px solid var(--color-role-professional);
+    }
+
+    /* ══ CONTENT ══ */
+    .app-main {
+      flex: 1;
+      overflow-y: auto;
+    }
+    .page-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    /* ══ PAGE HEADER ══ */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .page-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--color-text);
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+    }
+    .page-subtitle {
+      font-size: 0.8125rem;
+      color: var(--color-text-muted);
+      margin-top: 2px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* ══ INNER TABS (Horario / Ausencias) ══ */
+    .inner-tabs {
+      display: flex;
+      gap: 2px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      margin-bottom: 1.5rem;
+      width: fit-content;
+    }
+    .inner-tab {
+      padding: 0.4rem 1rem;
+      border-radius: calc(var(--radius-md) - 2px);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      font-family: inherit;
+      transition: all 150ms;
+    }
+    /* [UX-LOCK] Tab activo esmeralda = consistencia con acento profesional. */
+    .inner-tab.is-active {
+      background: var(--color-role-professional);
+      color: white;
+      font-weight: 600;
+    }
+
+    /* ══ CONFIG GENERAL ══ */
+    .config-section {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 1.25rem;
+      overflow: hidden;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.875rem 1.25rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .section-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title [data-lucide] {
+      width: 16px;
+      height: 16px;
+      /* [UX-LOCK] Ícono esmeralda = jerarquía visual sección profesional. */
+      color: var(--color-role-professional);
+    }
+    .section-body {
+      padding: 1.25rem;
+    }
+    .config-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .config-row:last-child { border-bottom: none; }
+    .config-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text);
+    }
+    .config-hint {
+      font-size: 11.5px;
+      color: var(--color-text-muted);
+      margin-top: 1px;
+    }
+    .config-select {
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 0.375rem 0.75rem;
+      font-size: 0.875rem;
+      color: var(--color-text);
+      font-family: inherit;
+      cursor: pointer;
+      min-width: 140px;
+    }
+    .config-input {
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 0.375rem 0.75rem;
+      font-size: 0.875rem;
+      color: var(--color-text);
+      font-family: inherit;
+      width: 80px;
+      text-align: center;
+    }
+
+    /* ══ HORARIO SEMANAL (ScheduleConfig.jsx pattern) ══ */
+    /* B-02 fix aplicado: sin #ffffff/#000000 hardcoded en day-card. */
+    .days-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .day-card {
+      /* B-02 fix: var(--color-surface) en lugar de #ffffff hardcoded.
+         En dark mode #ffffff producía texto negro sobre fondo oscuro. */
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      transition: border-color 150ms;
+    }
+    .day-card.is-active {
+      border-color: var(--color-role-professional-border);
+    }
+    .day-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0;
+    }
+    .day-header.has-slots { margin-bottom: 0.75rem; }
+    .day-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+    }
+    /* Custom checkbox toggle */
+    .toggle-checkbox {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .toggle-checkbox input { opacity: 0; width: 0; height: 0; }
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      background: var(--color-border);
+      transition: background 200ms;
+    }
+    .toggle-checkbox input:checked ~ .toggle-track {
+      /* [UX-LOCK] Toggle activo = esmeralda (acento profesional). */
+      background: var(--color-role-professional);
+    }
+    .toggle-thumb {
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: white;
+      transition: transform 200ms;
+    }
+    .toggle-checkbox input:checked ~ .toggle-track .toggle-thumb {
+      transform: translateX(16px);
+    }
+    .day-name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      /* B-02 fix: var(--color-text) en lugar de #000000 hardcoded. */
+      color: var(--color-text);
+    }
+    .day-add-btn {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-role-professional);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 0.25rem 0.5rem;
+      border-radius: var(--radius-sm);
+      transition: background 150ms;
+    }
+    .day-add-btn:hover { background: var(--color-role-professional-bg); }
+    .time-slots {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .time-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .time-label {
+      font-size: 11.5px;
+      color: var(--color-text-muted);
+      font-weight: 500;
+      min-width: 28px;
+    }
+    .time-input {
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      padding: 0.3rem 0.5rem;
+      font-size: 0.8125rem;
+      color: var(--color-text);
+      font-family: inherit;
+      width: 90px;
+    }
+    .time-sep {
+      color: var(--color-text-muted);
+      font-size: 0.875rem;
+    }
+    .time-del-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 150ms;
+      margin-left: auto;
+    }
+    .time-del-btn:hover { background: var(--color-error-bg); color: var(--color-error); }
+    .time-del-btn [data-lucide] { width: 13px; height: 13px; }
+
+    /* ══ AUSENCIAS (ProfessionalAbsencesContent.jsx pattern) ══ */
+    .absence-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .add-absence-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0.4rem 0.875rem;
+      /* [UX-LOCK] CTA ausencia = esmeralda (primario del panel profesional). */
+      background: var(--color-role-professional);
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 150ms;
+    }
+    .add-absence-btn:hover { background: var(--color-role-professional-hover); }
+    .add-absence-btn [data-lucide] { width: 14px; height: 14px; }
+
+    .absence-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+    }
+    .absence-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0.75rem 1rem;
+      background: var(--color-surface-raised);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+    .absence-date-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      flex-shrink: 0;
+    }
+    .abs-day { font-size: 16px; font-weight: 700; color: var(--color-text); line-height: 1; }
+    .abs-month { font-size: 9.5px; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase; }
+    .absence-info { flex: 1; min-width: 0; }
+    .absence-reason {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text);
+    }
+    .absence-range {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      margin-top: 1px;
+    }
+    /* Status badges — B-03 fix aplicado:
+       usa vars de tokens (color-success/warning/error/text-secondary + bg/border)
+       NO hex hardcoded (#22c55e, #f59e0b, #ef4444). */
+    .status-badge {
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    /* APPROVED — B-03 fix: var(--color-success) */
+    .status-badge.approved {
+      background: var(--color-success-bg);
+      color: var(--color-success);
+      border: 1px solid var(--color-success-border);
+    }
+    /* REQUESTED — B-03 fix: var(--color-warning) */
+    .status-badge.pending {
+      background: var(--color-warning-bg);
+      color: var(--color-warning);
+      border: 1px solid var(--color-warning-border);
+    }
+    /* REJECTED — B-03 fix: var(--color-error) */
+    .status-badge.rejected {
+      background: var(--color-error-bg);
+      color: var(--color-error);
+      border: 1px solid var(--color-error-border);
+    }
+    /* CANCELLED — B-03 fix: var(--color-text-secondary) */
+    .status-badge.cancelled {
+      background: var(--color-surface-raised);
+      color: var(--color-text-secondary);
+      border: 1px solid var(--color-border);
+    }
+    .absence-del-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 150ms;
+      flex-shrink: 0;
+    }
+    .absence-del-btn:hover { background: var(--color-error-bg); color: var(--color-error); }
+    .absence-del-btn [data-lucide] { width: 14px; height: 14px; }
+
+    /* Empty state absencias */
+    .absences-empty {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--color-text-muted);
+    }
+    .absences-empty [data-lucide] {
+      width: 40px;
+      height: 40px;
+      color: var(--color-border);
+      margin-bottom: 0.75rem;
+    }
+    .absences-empty-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      margin-bottom: 4px;
+    }
+    .absences-empty-desc {
+      font-size: 0.8125rem;
+      color: var(--color-text-muted);
+    }
+
+    /* ══ SAVE BAR (sticky bottom) ══ */
+    .save-bar {
+      position: sticky;
+      bottom: 0;
+      background: var(--color-surface);
+      border-top: 1px solid var(--color-border);
+      padding: 0.875rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+    .btn-cancel {
+      padding: 0.5rem 1.25rem;
+      background: transparent;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-cancel:hover { border-color: var(--color-text-muted); color: var(--color-text); }
+    /* [UX-LOCK] Botón guardar esmeralda = CTA primario del panel profesional. */
+    .btn-save {
+      padding: 0.5rem 1.5rem;
+      background: var(--color-role-professional);
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 150ms;
+    }
+    .btn-save:hover { background: var(--color-role-professional-hover); }
+    .btn-save [data-lucide] { width: 15px; height: 15px; }
+
+    /* ══ RESPONSIVE 375px ══ */
+    @media (max-width: 480px) {
+      .page-wrap { padding: 1rem 0.75rem; }
+      .subheader-link { font-size: 0.75rem; padding: 0.35rem 0.5rem; letter-spacing: 0.3px; }
+      .page-header { flex-direction: column; align-items: flex-start; }
+      .inner-tabs { width: 100%; }
+      .inner-tab { flex: 1; text-align: center; }
+      .time-row { flex-wrap: wrap; }
+    }
+
+    /* Bloque de ausencias: inicialmente oculto (JS lo muestra) */
+    .tab-content { display: none; }
+    .tab-content.is-visible { display: block; }
+  </style>
+</head>
+<body>
+
+<div class="app-root">
+
+  <!-- ══ NAVBAR ══ -->
+  <nav class="vinda-navbar">
+    <a class="navbar-brand" href="#">
+      <div class="navbar-logo">V</div>
+      <span class="navbar-wordmark">VINDA</span>
+    </a>
+    <div class="navbar-spacer"></div>
+    <div class="navbar-mode-toggle">
+      <button class="mode-btn">Personal</button>
+      <button class="mode-btn is-active">Mi negocio</button>
+    </div>
+    <div class="navbar-actions">
+      <button class="navbar-icon-btn" aria-label="Notificaciones">
+        <i data-lucide="bell"></i>
+      </button>
+      <div class="navbar-avatar" title="Marcos Romero">M</div>
+    </div>
+  </nav>
+
+  <!-- ══ SUBHEADER — ProfessionalSubheader.jsx ══ -->
+  <div class="prof-subheader">
+    <div class="subheader-inner">
+      <div class="company-selector">
+        <i data-lucide="building-2"></i>
+        Bienestar Daniela
+        <i data-lucide="chevron-down"></i>
+      </div>
+      <a class="subheader-link" href="#">Mi Calendario</a>
+      <!-- [UX-LOCK] "Mi horario" tab → /professional/my-week (ruta producción existente). -->
+      <a class="subheader-link is-active" href="#">Mi horario</a>
+      <a class="subheader-link" href="#">Mis ausencias</a>
+      <a class="subheader-link" href="#">Mis Clientes</a>
+      <a class="subheader-link" href="#">Mensajes</a>
+      <a class="subheader-link" href="#">Solicitudes</a>
+      <a class="subheader-link" href="#">Estadísticas</a>
+      <a class="subheader-link" href="#">Mis cobros</a>
+      <a class="subheader-link" href="#">Mi perfil</a>
+      <a class="subheader-link" href="#">Configuración</a>
+    </div>
+  </div>
+
+  <!-- ══ MAIN CONTENT ══ -->
+  <main class="app-main">
+    <div class="page-wrap">
+
+      <!-- Page header -->
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Mi horario</h1>
+          <p class="page-subtitle">Configurá tus días y franjas horarias disponibles</p>
+        </div>
+        <div class="header-actions">
+          <button
+            class="add-absence-btn"
+            aria-label="Registrar ausencia"
+            onclick="document.getElementById('tabAusencias').click()"
+          >
+            <i data-lucide="calendar-x"></i>
+            Registrar ausencia
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabs internos: Horario semanal / Mis ausencias -->
+      <div class="inner-tabs" role="tablist">
+        <button
+          class="inner-tab is-active"
+          id="tabHorario"
+          role="tab"
+          aria-selected="true"
+          onclick="switchTab('horario')"
+        >
+          Horario semanal
+        </button>
+        <button
+          class="inner-tab"
+          id="tabAusencias"
+          role="tab"
+          aria-selected="false"
+          onclick="switchTab('ausencias')"
+        >
+          Mis ausencias
+        </button>
+      </div>
+
+      <!-- ══ TAB: HORARIO SEMANAL (ScheduleConfig.jsx) ══ -->
+      <div id="contentHorario" class="tab-content is-visible">
+
+        <!-- Config general -->
+        <div class="config-section">
+          <div class="section-head">
+            <span class="section-title">
+              <i data-lucide="settings-2"></i>
+              Configuración general
+            </span>
+          </div>
+          <div class="section-body">
+            <div class="config-row">
+              <div>
+                <div class="config-label">Duración estándar de turnos</div>
+              </div>
+              <select class="config-select" aria-label="Duración de turno">
+                <option value="30">30 minutos</option>
+                <option value="45" selected>45 minutos</option>
+                <option value="60">60 minutos</option>
+              </select>
+            </div>
+            <div class="config-row">
+              <div>
+                <div class="config-label">Horas mínimas antes de cancelar</div>
+                <div class="config-hint">Los clientes no podrán cancelar si quedan menos horas.</div>
+              </div>
+              <input
+                type="number"
+                class="config-input"
+                value="24"
+                min="1"
+                max="168"
+                aria-label="Horas mínimas"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Horarios por día -->
+        <div class="config-section">
+          <div class="section-head">
+            <span class="section-title">
+              <i data-lucide="calendar-days"></i>
+              Días y horarios disponibles
+            </span>
+          </div>
+          <div class="section-body">
+            <div class="days-grid">
+
+              <!-- LUNES — activo con 2 franjas -->
+              <div class="day-card is-active">
+                <div class="day-header has-slots">
+                  <label class="day-toggle">
+                    <div class="toggle-checkbox">
+                      <input type="checkbox" checked aria-label="Habilitar lunes" />
+                      <div class="toggle-track"><div class="toggle-thumb"></div></div>
+                    </div>
+                    <span class="day-name">Lunes</span>
+                  </label>
+                  <button class="day-add-btn">+ Agregar franja</button>
+                </div>
+                <div class="time-slots">
+                  <div class="time-row">
+                    <span class="time-label">De</span>
+                    <input type="time" class="time-input" value="09:00" aria-label="Inicio franja 1 lunes" />
+                    <span class="time-sep">—</span>
+                    <span class="time-label">Hasta</span>
+                    <input type="time" class="time-input" value="12:00" aria-label="Fin franja 1 lunes" />
+                    <button class="time-del-btn" aria-label="Eliminar franja">
+                      <i data-lucide="x"></i>
+                    </button>
+                  </div>
+                  <div class="time-row">
+                    <span class="time-label">De</span>
+                    <input type="time" class="time-input" value="14:00" aria-label="Inicio franja 2 lunes" />
+                    <span class="time-sep">—</span>
+                    <span class="time-label">Hasta</span>
+                    <input type="time" class="time-input" value="18:00" aria-label="Fin franja 2 lunes" />
+                    <button class="time-del-btn" aria-label="Eliminar franja">
+                      <i data-lucide="x"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- MARTES — activo, 1 franja -->
+              <div class="day-card is-active">
+                <div class="day-header has-slots">
+                  <label class="day-toggle">
+                    <div class="toggle-checkbox">
+                      <input type="checkbox" checked aria-label="Habilitar martes" />
+                      <div class="toggle-track"><div class="toggle-thumb"></div></div>
+                    </div>
+                    <span class="day-name">Martes</span>
+                  </label>
+                  <button class="day-add-btn">+ Agregar franja</button>
+                </div>
+                <div class="time-slots">
+                  <div class="time-row">
+                    <span class="time-label">De</span>
+                    <input type="time" class="time-input" value="10:00" aria-label="Inicio martes" />
+                    <span class="time-sep">—</span>
+                    <span class="time-label">Hasta</span>
+                    <input type="time" class="time-input" value="17:00" aria-label="Fin martes" />
+                    <button class="time-del-btn" aria-label="Eliminar franja">
+                      <i data-lucide="x"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- MIÉRCOLES — activo, 1 franja -->
+              <div class="day-card is-active">
+                <div class="day-header has-slots">
+                  <label class="day-toggle">
+                    <div class="toggle-checkbox">
+                      <input type="checkbox" checked aria-label="Habilitar miércoles" />
+                      <div class="toggle-track"><div class="toggle-thumb"></div></div>
+                    </div>
+                    <span class="day-name">Miércoles</span>
+                  </label>
+                  <button class="day-add-btn">+ Agregar franja</button>
+                </div>
+                <div class="time-slots">
+                  <div class="time-row">
+                    <span class="time-label">De</span>
+                    <input type="time" class="time-input" value="09:00" aria-label="Inicio miércoles" />
+                    <span class="time-sep">—</span>
+                    <span class="time-label">Hasta</span>
+                    <input type="time" class="time-input" value="13:00" aria-label="Fin miércoles" />
+                    <button class="time-del-btn" aria-label="Eliminar franja">
+                      <i data-lucide="x"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- JUEVES — deshabilitado -->
+              <div class="day-card">
+                <div class="day-header">
+                  <label class="day-toggle">
+                    <div class="toggle-checkbox">
+                      <input type="checkbox" aria-label="Habilitar jueves" />
+                      <div class="toggle-track"><div class="toggle-thumb"></div></div>
+                    </div>
+                    <span class="day-name" style="color: var(--color-text-muted);">Jueves</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- VIERNES — activo, 1 franja -->
+              <div class="day-card is-active">
+                <div class="day-header has-slots">
+                  <label class="day-toggle">
+                    <div class="toggle-checkbox">
+                      <input type="checkbox" checked aria-label="Habilitar viernes" />
+                      <div class="toggle-track"><div class="toggle-thumb"></div></div>
+                    </div>
+                    <span class="day-name">Viernes</span>
+                  </label>
+                  <button class="day-add-btn">+ Agregar franja</button>
+                </div>
+                <div class="time-slots">
+                  <div class="time-row">
+                    <span class="time-label">De</span>
+                    <input type="time" class="time-input" value="09:00" aria-label="Inicio viernes" />
+                    <span class="time-sep">—</span>
+                    <span class="time-label">Hasta</span>
+                    <input type="time" class="time-input" value="14:00" aria-label="Fin viernes" />
+                    <button class="time-del-btn" aria-label="Eliminar franja">
+                      <i data-lucide="x"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SÁBADO — deshabilitado -->
+              <div class="day-card">
+                <div class="day-header">
+                  <label class="day-toggle">
+                    <div class="toggle-checkbox">
+                      <input type="checkbox" aria-label="Habilitar sábado" />
+                      <div class="toggle-track"><div class="toggle-thumb"></div></div>
+                    </div>
+                    <span class="day-name" style="color: var(--color-text-muted);">Sábado</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- DOMINGO — deshabilitado -->
+              <div class="day-card">
+                <div class="day-header">
+                  <label class="day-toggle">
+                    <div class="toggle-checkbox">
+                      <input type="checkbox" aria-label="Habilitar domingo" />
+                      <div class="toggle-track"><div class="toggle-thumb"></div></div>
+                    </div>
+                    <span class="day-name" style="color: var(--color-text-muted);">Domingo</span>
+                  </label>
+                </div>
+              </div>
+
+            </div><!-- /days-grid -->
+          </div><!-- /section-body -->
+        </div><!-- /config-section horarios -->
+
+      </div><!-- /contentHorario -->
+
+      <!-- ══ TAB: MIS AUSENCIAS (ProfessionalAbsencesContent.jsx) ══ -->
+      <div id="contentAusencias" class="tab-content">
+
+        <div class="config-section">
+          <div class="section-head">
+            <div class="absence-header-row" style="width:100%">
+              <span class="section-title">
+                <i data-lucide="calendar-x"></i>
+                Mis ausencias
+              </span>
+              <button class="add-absence-btn">
+                <i data-lucide="plus"></i>
+                Nueva ausencia
+              </button>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="absence-list">
+
+              <!-- Ausencia aprobada -->
+              <div class="absence-row">
+                <div class="absence-date-block">
+                  <span class="abs-day">02</span>
+                  <span class="abs-month">Jun</span>
+                </div>
+                <div class="absence-info">
+                  <div class="absence-reason">Turno médico</div>
+                  <div class="absence-range">2 jun. 2026 — todo el día</div>
+                </div>
+                <!-- B-03 fix: var(--color-success) no hex hardcoded -->
+                <span class="status-badge approved">Aprobada</span>
+                <button class="absence-del-btn" aria-label="Cancelar ausencia">
+                  <i data-lucide="trash-2"></i>
+                </button>
+              </div>
+
+              <!-- Ausencia pendiente -->
+              <div class="absence-row">
+                <div class="absence-date-block">
+                  <span class="abs-day">10</span>
+                  <span class="abs-month">Jun</span>
+                </div>
+                <div class="absence-info">
+                  <div class="absence-reason">Vacaciones</div>
+                  <div class="absence-range">10 jun. — 14 jun. 2026</div>
+                </div>
+                <!-- B-03 fix: var(--color-warning) no hex hardcoded -->
+                <span class="status-badge pending">Pendiente</span>
+                <button class="absence-del-btn" aria-label="Cancelar ausencia">
+                  <i data-lucide="trash-2"></i>
+                </button>
+              </div>
+
+              <!-- Ausencia rechazada -->
+              <div class="absence-row">
+                <div class="absence-date-block">
+                  <span class="abs-day">20</span>
+                  <span class="abs-month">May</span>
+                </div>
+                <div class="absence-info">
+                  <div class="absence-reason">Día personal</div>
+                  <div class="absence-range">20 may. 2026 — mañana</div>
+                </div>
+                <!-- B-03 fix: var(--color-error) no hex hardcoded -->
+                <span class="status-badge rejected">Rechazada</span>
+                <button class="absence-del-btn" aria-label="Eliminar ausencia">
+                  <i data-lucide="trash-2"></i>
+                </button>
+              </div>
+
+            </div><!-- /absence-list -->
+          </div><!-- /section-body -->
+        </div><!-- /config-section ausencias -->
+
+      </div><!-- /contentAusencias -->
+
+      <!-- Espacio para save bar -->
+      <div style="height: 4rem;"></div>
+
+    </div><!-- /page-wrap -->
+  </main>
+
+  <!-- ══ SAVE BAR (sticky bottom) ══ -->
+  <div class="save-bar">
+    <button class="btn-cancel">Cancelar</button>
+    <button class="btn-save">
+      <i data-lucide="check"></i>
+      Guardar horario
+    </button>
+  </div>
+
+</div><!-- /app-root -->
+
+<script>
+  // Inicializar íconos Lucide
+  if (window.lucide) {
+    lucide.createIcons();
+  }
+
+  // Cambio de tab interno
+  function switchTab(tab) {
+    document.getElementById('contentHorario').classList.toggle('is-visible', tab === 'horario');
+    document.getElementById('contentAusencias').classList.toggle('is-visible', tab === 'ausencias');
+    document.getElementById('tabHorario').classList.toggle('is-active', tab === 'horario');
+    document.getElementById('tabAusencias').classList.toggle('is-active', tab === 'ausencias');
+  }
+</script>
+
+</body>
+</html>

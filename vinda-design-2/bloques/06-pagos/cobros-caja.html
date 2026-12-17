@@ -1,0 +1,1313 @@
+<!--
+  BLOQUE 6 pagos · vinda-design-2 · 2026-05-17
+  cobros-caja.html — dashboard de cobros del dueño.
+  Composición: chasis Bloque 2 + KPIs Bloque 3 + tabla densa Bloque 5 + side-panel detalle.
+  Modelo Laura V1.0: seña SIEMPRE al owner; saldo restante al profesional si split activo.
+  Multi-currency ARS+USD. Medios: MercadoPago + PayPal.
+  Rol: DUEÑO. Sidebar activo en "Cobros y caja".
+-->
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Bloque 06 · Cobros y caja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+
+  <style>
+    /* Chasis idéntico al Bloque 5 — clonado intencionalmente para mantener consistencia visual. */
+    body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-feature-settings: 'cv11', 'ss03', 'ss01'; height: 100vh; overflow: hidden; position: relative; }
+    body::before { content: ''; position: fixed; inset: 0; background: var(--bg-illum); pointer-events: none; z-index: 0; }
+    body::after { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse 100% 70% at 50% 50%, transparent 50%, rgba(0,0,0,0.35) 100%); pointer-events: none; z-index: 0; }
+    .app-root { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100vh; }
+
+    .vinda-navbar { height: 64px; flex-shrink: 0; background: var(--grad-topbar); backdrop-filter: blur(24px) saturate(140%); border-bottom: 1px solid var(--color-border); box-shadow: var(--inner-highlight); display: flex; align-items: center; padding: 0 16px; gap: 10px; position: sticky; top: 0; z-index: var(--z-sticky); }
+    .navbar-brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; text-decoration: none; }
+    .navbar-logo-svg { width: 40px; height: 40px; color: var(--color-text); filter: drop-shadow(0 0 10px rgba(14,165,233,0.5)); display: block; flex-shrink: 0; }
+    .navbar-logo-svg svg { width: 100%; height: 100%; }
+    .navbar-wordmark { font-size: 17px; font-weight: var(--weight-bold); letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text); }
+    .navbar-spacer { flex: 1; }
+    .btn-nuevo-turno { display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; height: 36px; background: var(--grad-accent); color: white; font-family: inherit; font-size: var(--text-base); font-weight: var(--weight-semibold); border: 0; border-radius: var(--radius-md); cursor: pointer; flex-shrink: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(14,165,233,0.35); transition: all var(--transition-fast); }
+    .btn-nuevo-turno [data-lucide] { width: 15px; height: 15px; }
+    .navbar-sep { width: 1px; height: 20px; background: var(--color-border-strong); flex-shrink: 0; margin: 0 4px; }
+    .navbar-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .navbar-icon-btn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--radius-md); color: var(--color-text-muted); background: transparent; border: 0; cursor: pointer; position: relative; transition: background var(--transition-fast); }
+    .navbar-icon-btn [data-lucide] { width: 18px; height: 18px; }
+    .navbar-icon-btn:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .badge-notif { position: absolute; top: 3px; right: 3px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: var(--radius-full); background: var(--color-accent); color: white; font-size: 9px; font-weight: 700; border: 2px solid #0c1a2d; display: flex; align-items: center; justify-content: center; }
+    .theme-slider { display: flex; align-items: center; background: rgba(255,255,255,0.05); border: 1px solid var(--color-border-strong); border-radius: var(--radius-full); padding: 3px; gap: 1px; flex-shrink: 0; margin-left: 4px; }
+    .theme-btn { width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-full); border: 0; cursor: pointer; color: var(--color-text-muted); background: transparent; }
+    .theme-btn [data-lucide] { width: 14px; height: 14px; }
+    .theme-btn.is-active { background: var(--grad-accent); color: white; }
+    .navbar-profile-btn { display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 36px; border-radius: var(--radius-md); background: transparent; border: 0; cursor: pointer; }
+    .navbar-profile-btn:hover { background: var(--color-bg-hover); }
+    .navbar-profile-avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%); font-size: 10.5px; font-weight: 700; color: white; display: grid; place-items: center; flex-shrink: 0; }
+    .navbar-profile-chevron [data-lucide] { width: 13px; height: 13px; color: var(--color-text-dim); }
+
+    .vinda-topbar-flow { height: 36px; flex-shrink: 0; background: var(--color-bg-overlay); backdrop-filter: blur(16px); border-bottom: 1px solid var(--color-border); display: flex; align-items: center; padding: 0 16px; gap: 12px; position: sticky; top: 0; z-index: calc(var(--z-sticky) - 1); }
+    .flow-breadcrumb { display: flex; align-items: center; gap: 6px; font-size: var(--text-sm); color: var(--color-text-muted); flex: 1; min-width: 0; }
+    .flow-breadcrumb-item { white-space: nowrap; cursor: pointer; text-decoration: none; color: inherit; }
+    .flow-breadcrumb-item:hover { color: var(--color-text); }
+    .flow-breadcrumb-sep { color: var(--color-text-dim); font-size: var(--text-xs); }
+    .flow-breadcrumb-current { color: var(--color-text); font-weight: var(--weight-semibold); }
+
+    .app-body { flex: 1; display: flex; overflow: hidden; }
+    .app-right { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Transición suavizada CEO 2026-05-28: width+padding 260ms sync */
+    .sidebar { width: var(--sidebar-w); flex-shrink: 0; background: var(--grad-sidebar); border-right: 1px solid var(--color-border); display: flex; flex-direction: column; padding: 10px; position: relative; overflow: visible; z-index: auto; transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1), padding 260ms cubic-bezier(0.4, 0, 0.2, 1); }
+    .sidebar.is-collapsed { width: var(--sidebar-slim-w); align-items: center; padding: 10px 0 8px; }
+    .sidebar::after { content: ''; position: absolute; right: -1px; top: 20%; bottom: 20%; width: 1px; background: linear-gradient(to bottom, transparent, var(--color-accent-glow), transparent); opacity: 0.6; }
+    .sb-divider { width: 100%; height: 1px; flex-shrink: 0; margin: 4px 0; background: linear-gradient(to right, transparent, var(--color-border-strong), transparent); }
+    .sidebar.is-collapsed .sb-divider { width: 24px; }
+    .sb-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; min-height: 0; overflow-y: auto; overflow-x: visible; width: 100%; padding: 2px 0; }
+    .sb-nav::-webkit-scrollbar { display: none; }
+    .sb-item { width: 100%; height: 32px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 10px; padding: 0 10px; color: var(--color-text-muted); cursor: pointer; position: relative; background: transparent; border: 0; font-family: inherit; text-align: left; text-decoration: none; transition: background var(--transition-fast), color var(--transition-fast); }
+    .sidebar.is-collapsed .sb-item { width: 36px; height: 36px; justify-content: center; padding: 0; gap: 0; }
+    .sb-item [data-lucide] { width: 17px; height: 17px; opacity: 0.9; flex-shrink: 0; }
+    .sb-item:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .sb-item.is-active { background: var(--grad-accent-soft); color: var(--color-accent-hover); box-shadow: var(--inner-highlight-strong), inset 0 0 0 1px rgba(14,165,233,0.22), 0 0 18px rgba(14,165,233,0.20); }
+    .sb-item.is-active [data-lucide] { opacity: 1; filter: drop-shadow(0 0 4px rgba(14,165,233,0.6)); }
+    .sb-item.is-active::before { content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%); width: 3px; height: 20px; background: linear-gradient(to bottom, var(--color-accent-hover), var(--color-accent)); border-radius: 0 2px 2px 0; box-shadow: 0 0 8px var(--color-accent-glow); }
+    .sidebar.is-collapsed .sb-item.is-active::before { left: -8px; }
+    .sb-label { font-size: 13px; font-weight: 500; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar.is-collapsed .sb-label { display: none; }
+    .sb-nav-spacer { flex: 1; min-height: 4px; }
+    .sb-toggle { width: 100%; height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 10px; color: var(--color-text-dim); cursor: pointer; background: transparent; border: 0; border-radius: var(--radius-md); font-family: inherit; margin-top: auto; flex-shrink: 0; }
+    .sb-toggle:hover { background: var(--color-bg-hover); color: var(--color-text-muted); }
+    .sb-toggle [data-lucide] { width: 15px; height: 15px; }
+    .sidebar.is-collapsed .sb-toggle { width: 36px; height: 36px; justify-content: center; padding: 0; gap: 0; }
+    .sb-toggle-label { font-size: 12px; font-weight: var(--weight-medium); color: var(--color-text-dim); flex: 1; }
+    .sidebar.is-collapsed .sb-toggle-label { display: none; }
+    .sb-footer { margin-top: 8px; flex-shrink: 0; display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 4px 6px 4px 4px; border-radius: var(--radius-md); background: var(--grad-surface); border: 1px solid var(--color-border); box-shadow: var(--inner-highlight); cursor: pointer; position: relative; }
+    .sidebar.is-collapsed .sb-footer { width: 32px; height: 32px; padding: 0; border-radius: 50%; background: transparent; border: 0; box-shadow: none; }
+    .sb-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%); font-size: 11px; font-weight: 700; color: white; display: grid; place-items: center; flex-shrink: 0; box-shadow: 0 0 0 1.5px rgba(255,255,255,0.06), var(--shadow-sm); }
+    .sb-user-info { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+    .sidebar.is-collapsed .sb-user-info { display: none; }
+    .sb-user-name { font-size: 12.5px; font-weight: var(--weight-semibold); color: var(--color-text); }
+    .sb-user-role { font-size: 10.5px; color: var(--color-text-dim); display: flex; align-items: center; gap: 4px; }
+    .sb-role-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--color-warm); }
+
+    .app-main { flex: 1; overflow-y: auto; }
+    .app-main::-webkit-scrollbar { width: 6px; }
+    .app-main::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 3px; }
+
+    /* ══ COBROS Y CAJA — contenido específico ══ */
+    .os-body { padding: 24px 24px 32px; display: flex; flex-direction: column; gap: 18px; }
+
+    .panel-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .panel-header-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .panel-title { font-size: var(--text-2xl); font-weight: var(--weight-bold); color: var(--color-text); letter-spacing: -0.02em; margin: 0; }
+    .panel-subtitle { font-size: var(--text-sm); color: var(--color-text-muted); display: flex; align-items: center; gap: 8px; }
+    .panel-subtitle [data-lucide] { width: 14px; height: 14px; color: var(--color-accent); }
+    /* Caption demo — todos los stats que NO son data real llevan este tag. */
+    .demo-caption { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-dim); display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: var(--radius-sm); background: var(--color-bg-hover); border: 1px solid var(--color-border); }
+
+    .panel-header-actions { display: flex; gap: 8px; }
+    .btn-primary { display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; height: 36px; background: var(--grad-accent); color: white; font-family: inherit; font-size: var(--text-sm); font-weight: var(--weight-semibold); border: 0; border-radius: var(--radius-md); cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(14,165,233,0.35); transition: all var(--transition-fast); }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-primary [data-lucide] { width: 14px; height: 14px; }
+    .btn-ghost { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; height: 36px; background: transparent; border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); color: var(--color-text-muted); font-family: inherit; font-size: var(--text-sm); cursor: pointer; transition: all var(--transition-fast); }
+    .btn-ghost:hover { border-color: var(--color-accent); color: var(--color-accent-hover); }
+    .btn-ghost [data-lucide] { width: 13px; height: 13px; }
+    .btn-danger-ghost { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; height: 32px; background: transparent; border: 1px solid var(--color-danger-border); border-radius: var(--radius-md); color: var(--color-danger); font-family: inherit; font-size: 12px; cursor: pointer; transition: all var(--transition-fast); }
+    .btn-danger-ghost:hover { background: var(--color-danger-bg); }
+    .btn-danger-ghost [data-lucide] { width: 13px; height: 13px; }
+
+    /* KPIs — patrón Bloque 3 (4 stat pills). */
+    .os-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 1024px) { .os-kpis { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px)  { .os-kpis { grid-template-columns: 1fr; } }
+    .os-kpi { padding: 16px; background: var(--color-bg-elevated); border: 0.5px solid var(--color-border); border-radius: var(--radius-md); position: relative; transition: border-color var(--transition-fast), box-shadow var(--transition-fast); }
+    .os-kpi:hover { border-color: var(--color-border-hover); box-shadow: var(--inner-highlight); }
+    /* CEO 2026-05-17: .os-kpi-icon eliminado (íconos flotantes removidos). .os-kpi-head ahora sólo contiene el label. */
+    .os-kpi-head { display: flex; align-items: center; margin-bottom: 8px; }
+    .os-kpi-label { font-size: 10px; font-weight: 600; letter-spacing: 0.10em; text-transform: uppercase; color: var(--color-text-dim); }
+    .os-kpi-value { font-size: 24px; font-weight: 700; color: var(--color-text); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .os-kpi-sub { font-size: 11px; margin-top: 4px; color: var(--color-text-muted); }
+    .os-kpi-demo { position: absolute; top: 8px; right: 8px; }
+
+    /*
+      Barra de filtros — header siempre visible + body colapsable (CEO 2026-05-17).
+      Default colapsado en desktop Y mobile: el panel arranca cerrado y el usuario lo abre con el botón header.
+      Razón: 8 filtros + 2 rangos siempre expandidos ocupan mucho real-estate de la página; el 80% del tiempo el usuario consulta sin filtrar.
+    */
+    .filters-bar {
+      background: var(--color-bg-elevated);
+      border: 0.5px solid var(--color-border); border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    /* Header siempre visible — el botón completo es clickable para expandir/colapsar. */
+    .filters-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      width: 100%;
+      padding: 10px 14px;
+      background: transparent; border: 0;
+      color: var(--color-text); font-family: inherit; text-align: left;
+      cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .filters-header:hover { background: var(--color-bg-hover); }
+    .filters-header:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+    .filters-header-left { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+    .filters-header-icon {
+      width: 26px; height: 26px; border-radius: var(--radius-sm);
+      background: var(--color-accent-soft); color: var(--color-accent);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .filters-header-icon [data-lucide] { width: 13px; height: 13px; }
+    .filters-header-title { font-size: 13px; font-weight: 600; color: var(--color-text); }
+    /* Contador de filtros activos — visible cuando >0; comunica que hay filtros aplicados con el panel cerrado. */
+    .filters-header-count {
+      display: none; padding: 2px 8px;
+      background: var(--color-accent-soft); color: var(--color-accent-hover);
+      border-radius: var(--radius-full); font-size: 11px; font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .filters-header-count.is-visible { display: inline-flex; align-items: center; gap: 4px; }
+    .filters-header-chevron {
+      width: 18px; height: 18px; color: var(--color-text-muted);
+      transition: transform 240ms cubic-bezier(0.4, 0, 0.2, 1);
+      flex-shrink: 0;
+    }
+    .filters-header[aria-expanded="true"] .filters-header-chevron { transform: rotate(180deg); }
+
+    /*
+      Body colapsable — transition de max-height + opacity (300ms ease-out).
+      Trick: max-height 0 → 800px cubre el peor caso (2 filas + acciones en mobile wrap).
+    */
+    .filters-body {
+      max-height: 0; opacity: 0;
+      overflow: hidden;
+      transition: max-height 320ms cubic-bezier(0.4, 0, 0.2, 1), opacity 220ms ease-out, padding 320ms cubic-bezier(0.4, 0, 0.2, 1);
+      padding: 0 14px;
+      border-top: 1px solid transparent;
+    }
+    .filters-body.is-open {
+      max-height: 800px; opacity: 1;
+      padding: 14px 14px 14px;
+      border-top-color: var(--color-border);
+    }
+
+    /* Secciones agrupadas dentro del body — rangos arriba, dropdowns abajo, separador sutil. */
+    .filters-section { display: flex; flex-direction: column; gap: 10px; }
+    .filters-section + .filters-section {
+      margin-top: 14px; padding-top: 14px;
+      border-top: 1px solid var(--color-border);
+    }
+    .filters-section-label {
+      font-size: 9.5px; font-weight: 700; letter-spacing: 0.10em; text-transform: uppercase;
+      color: var(--color-text-dim);
+    }
+    .filters-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .filters-actions {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      margin-top: 14px; padding-top: 12px;
+      border-top: 1px solid var(--color-border);
+    }
+    .filters-actions-spacer { flex: 1; }
+
+    /* Grupos de filtros con label arriba — para inputs de rango fecha/monto y selects. */
+    .filter-group {
+      display: inline-flex; flex-direction: column; gap: 5px; min-width: 0;
+    }
+    .filter-group-label {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--color-text-dim);
+    }
+    .filter-group-fields { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Input genérico para fechas y montos — alturas y bordes más sutiles (40px, 1px borde, hover suave). */
+    .filter-input {
+      height: 40px; padding: 0 12px; min-width: 0; width: 130px;
+      background: var(--color-bg-input); border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm); color: var(--color-text);
+      font-family: inherit; font-size: 13px; font-variant-numeric: tabular-nums;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .filter-input::placeholder { color: var(--color-text-dim); }
+    .filter-input:hover { border-color: var(--color-border-hover); }
+    .filter-input:focus { outline: none; border-color: var(--color-border-focus); box-shadow: 0 0 0 3px var(--color-accent-soft); }
+    .filter-input.is-money-prefix { padding-left: 22px; }
+    /* Wrapper para prefijar el símbolo de moneda al input number. */
+    .filter-money-wrap { position: relative; display: inline-block; }
+    .filter-money-wrap::before {
+      content: '$'; position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      color: var(--color-text-dim); font-size: 13px; pointer-events: none;
+    }
+    .filter-range-sep { color: var(--color-text-dim); font-size: 12px; padding: 0 2px; }
+
+    /* Select estilizado con caret personalizado — coherente con inputs (40px, bordes sutiles). */
+    .filter-select {
+      height: 40px; padding: 0 32px 0 12px; min-width: 150px;
+      background: var(--color-bg-input); border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm); color: var(--color-text);
+      font-family: inherit; font-size: 13px;
+      appearance: none; -webkit-appearance: none;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%2393a1b3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><polyline points='3 5 6 8 9 5'/></svg>");
+      background-repeat: no-repeat; background-position: right 10px center; background-size: 12px;
+      cursor: pointer; transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .filter-select:hover { border-color: var(--color-border-hover); }
+    .filter-select:focus { outline: none; border-color: var(--color-border-focus); box-shadow: 0 0 0 3px var(--color-accent-soft); }
+    .filter-select option { background: var(--color-bg-elevated); color: var(--color-text); }
+
+    /* Chip legacy reutilizable. */
+    .filter-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 0 10px; height: 28px;
+      background: var(--color-bg-input); border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md); cursor: pointer;
+      color: var(--color-text-muted); font-size: 12px; font-family: inherit;
+    }
+    .filter-chip [data-lucide] { width: 12px; height: 12px; opacity: 0.7; }
+    .filter-chip:hover { border-color: var(--color-border-hover); color: var(--color-text); }
+    .filter-chip.is-active { background: var(--color-accent-soft); border-color: rgba(14,165,233,0.32); color: var(--color-accent-hover); }
+    .filter-spacer { flex: 1; }
+
+    /* Botón "Aplicar filtros" — CTA primario destacado de la barra. */
+    .filter-btn-apply {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 0 16px; height: 38px;
+      background: var(--grad-accent); color: white;
+      font-family: inherit; font-size: 13px; font-weight: var(--weight-semibold);
+      border: 0; border-radius: var(--radius-sm); cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .filter-btn-apply:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 12px rgba(14,165,233,0.18); }
+    .filter-btn-apply [data-lucide] { width: 13px; height: 13px; }
+
+    /* "Limpiar" — link discreto, menos peso que Aplicar. */
+    .filter-btn-clear {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 0 4px; height: 38px;
+      background: transparent; border: 0;
+      color: var(--color-text-muted);
+      font-family: inherit; font-size: 13px; cursor: pointer;
+      text-decoration: underline; text-decoration-color: transparent;
+      transition: color var(--transition-fast), text-decoration-color var(--transition-fast);
+    }
+    .filter-btn-clear:hover { color: var(--color-danger); text-decoration-color: currentColor; }
+    .filter-btn-clear [data-lucide] { width: 13px; height: 13px; }
+
+    /* Mobile: inputs/selects van full-width en columnas de 2. */
+    @media (max-width: 720px) {
+      .filter-group { flex: 1 1 calc(50% - 6px); min-width: 130px; }
+      .filter-group-fields { width: 100%; }
+      .filter-input, .filter-select { width: 100%; }
+      .filters-actions { flex-direction: column-reverse; align-items: stretch; }
+      .filters-actions-spacer { display: none; }
+      .filter-btn-apply, .filter-btn-clear { width: 100%; justify-content: center; }
+    }
+
+    /* Tabla cobros — grid denso 8 columnas. */
+    .table-wrap { background: var(--color-bg-elevated); border: 0.5px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
+    .table-head {
+      display: grid; grid-template-columns: 110px 1.4fr 1.6fr 1fr 110px 110px 130px 100px 40px;
+      gap: 12px; padding: 10px 14px;
+      background: var(--color-bg-hover); border-bottom: 1px solid var(--color-border);
+      font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-dim);
+    }
+    .table-row {
+      display: grid; grid-template-columns: 110px 1.4fr 1.6fr 1fr 110px 110px 130px 100px 40px;
+      gap: 12px; padding: 12px 14px; align-items: center;
+      border-bottom: 0.5px solid var(--color-border); cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .table-row:last-child { border-bottom: 0; }
+    .table-row:hover { background: var(--color-bg-hover); }
+    .col-date { font-size: 11.5px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+    .col-date-time { font-size: 10.5px; color: var(--color-text-dim); margin-top: 2px; }
+    .col-name { font-size: 13px; font-weight: 600; color: var(--color-text); }
+    .col-name-sub { font-size: 11px; color: var(--color-text-muted); margin-top: 2px; }
+    .col-amount { font-size: 13px; font-weight: 600; color: var(--color-text); font-variant-numeric: tabular-nums; text-align: right; }
+    .col-amount-currency { font-size: 10.5px; color: var(--color-text-dim); }
+
+    /* Badges de medio de pago — MP azul, PayPal navy/amarillo. */
+    .pay-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: var(--radius-full); font-size: 11px; font-weight: 600; }
+    .pay-badge.is-mp { background: rgba(0, 153, 255, 0.14); color: #5eb8ff; border: 1px solid rgba(0, 153, 255, 0.30); }
+    .pay-badge.is-paypal { background: rgba(0, 48, 135, 0.32); color: #ffd166; border: 1px solid rgba(255, 209, 102, 0.28); }
+    .pay-badge.is-efectivo { background: var(--color-bg-hover); color: var(--color-text-muted); border: 1px solid var(--color-border-strong); }
+    .pay-badge [data-lucide] { width: 11px; height: 11px; }
+
+    /* Badges de estado del cobro. CEO 2026-05-17: el texto del estado va en MAYÚSCULAS (display only; el fuente sigue siendo "Pagado", "Señado", etc.). */
+    .state-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: var(--radius-full); font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .state-badge.is-paid { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+    .state-badge.is-pending { background: var(--color-warning-bg); color: var(--color-warning); border: 1px solid var(--color-warning-border); }
+    .state-badge.is-cancel { background: var(--color-bg-hover); color: var(--color-text-dim); border: 1px solid var(--color-border); }
+    .state-badge.is-dispute { background: var(--color-danger-bg); color: var(--color-danger); border: 1px solid var(--color-danger-border); }
+    .state-badge .state-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+    /* Badges de split mode — clave del modelo Laura. */
+    .split-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: var(--radius-sm); font-size: 10.5px; font-weight: 600; letter-spacing: 0.02em; }
+    .split-badge.is-sena { background: rgba(15, 58, 90, 0.42); color: #93c5fd; border: 1px solid rgba(96, 165, 250, 0.25); }
+    .split-badge.is-resto { background: rgba(45, 212, 191, 0.14); color: var(--color-success); border: 1px solid var(--color-success-border); }
+    .split-badge.is-full { background: var(--color-bg-hover); color: var(--color-text-muted); border: 1px solid var(--color-border-strong); }
+    .split-badge [data-lucide] { width: 10px; height: 10px; }
+
+    .kebab-btn { width: 28px; height: 28px; display: grid; place-items: center; background: transparent; border: 0; cursor: pointer; color: var(--color-text-muted); border-radius: var(--radius-sm); transition: background var(--transition-fast); }
+    .kebab-btn:hover { background: var(--color-bg-active); color: var(--color-text); }
+    .kebab-btn [data-lucide] { width: 16px; height: 16px; }
+
+    /* Estados alternos. */
+    .empty-state { background: var(--color-bg-elevated); border: 0.5px dashed var(--color-border-strong); border-radius: var(--radius-md); padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+    .empty-state-icon { width: 56px; height: 56px; border-radius: 50%; background: var(--color-accent-soft); color: var(--color-accent); display: grid; place-items: center; }
+    .empty-state-icon [data-lucide] { width: 28px; height: 28px; }
+    .empty-state-title { font-size: 16px; font-weight: 600; color: var(--color-text); margin: 0; }
+    .empty-state-text { font-size: 13px; color: var(--color-text-muted); max-width: 380px; line-height: 1.5; }
+    .skeleton-row { display: grid; grid-template-columns: 110px 1.4fr 1.6fr 1fr 110px 110px 130px 100px 40px; gap: 12px; padding: 12px 14px; border-bottom: 0.5px solid var(--color-border); }
+    .skeleton-bar { height: 14px; background: linear-gradient(90deg, var(--color-bg-hover) 0%, var(--color-bg-active) 50%, var(--color-bg-hover) 100%); background-size: 200% 100%; border-radius: var(--radius-sm); animation: shimmer 1.4s infinite linear; }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    /* Side-panel detalle — slide-in desde la derecha. */
+    .detail-overlay { position: fixed; inset: 0; background: rgba(8, 19, 35, 0.55); backdrop-filter: blur(6px); z-index: var(--z-modal); opacity: 0; pointer-events: none; transition: opacity 220ms ease; }
+    .detail-overlay.is-open { opacity: 1; pointer-events: auto; }
+    .detail-panel {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: 100%; max-width: 480px;
+      background: linear-gradient(180deg, var(--color-bg-elevated), var(--color-bg));
+      border-left: 1px solid var(--color-border-strong);
+      box-shadow: var(--shadow-lg);
+      z-index: calc(var(--z-modal) + 1);
+      transform: translateX(100%); transition: transform 260ms cubic-bezier(0.4,0,0.2,1);
+      display: flex; flex-direction: column;
+    }
+    .detail-panel.is-open { transform: translateX(0); }
+    /* 3 paneles (MP/PayPal/Efectivo) coexisten en el DOM — solo el activo se renderiza. */
+    .detail-panel:not(.is-active-variant) { display: none; }
+    .detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid var(--color-border); }
+    .detail-title { font-size: 16px; font-weight: 600; color: var(--color-text); margin: 0; }
+    .detail-subtitle { font-size: 12px; color: var(--color-text-muted); margin: 4px 0 0; }
+    .detail-close { background: transparent; border: 0; color: var(--color-text-muted); cursor: pointer; padding: 4px; border-radius: var(--radius-sm); }
+    .detail-close:hover { color: var(--color-text); }
+    .detail-close [data-lucide] { width: 18px; height: 18px; }
+    .detail-body { padding: 16px 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 18px; }
+    .detail-section-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-dim); margin-bottom: 8px; }
+    .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 0.5px solid var(--color-border); }
+    .detail-row:last-child { border-bottom: 0; }
+    .detail-row-label { font-size: 12px; color: var(--color-text-muted); }
+    .detail-row-value { font-size: 13px; color: var(--color-text); font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+    .detail-row-value.is-mono { font-family: var(--font-mono); font-size: 11.5px; color: var(--color-text-muted); }
+    .breakdown { background: var(--color-bg-card); border: 0.5px solid var(--color-border); border-radius: var(--radius-md); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .breakdown-row { display: flex; justify-content: space-between; align-items: center; }
+    .breakdown-row.is-total { padding-top: 8px; border-top: 1px solid var(--color-border-strong); }
+    .breakdown-label { font-size: 12px; color: var(--color-text-muted); display: flex; align-items: center; gap: 6px; }
+    .breakdown-label.is-total { font-weight: 600; color: var(--color-text); }
+    .breakdown-amount { font-size: 13px; font-weight: 600; color: var(--color-text); font-variant-numeric: tabular-nums; }
+    .breakdown-dest { font-size: 10.5px; color: var(--color-text-dim); margin-top: 2px; }
+    .detail-foot { padding: 12px 20px 18px; border-top: 1px solid var(--color-border); display: flex; gap: 8px; }
+    .detail-foot .btn-ghost { flex: 1; justify-content: center; }
+    .detail-foot .btn-danger-ghost { justify-content: center; height: 36px; }
+
+    /* Mobile */
+    @media (max-width: 900px) {
+      .table-head, .table-row, .skeleton-row { grid-template-columns: 110px 1.4fr 110px 100px 40px; }
+      .table-head > *:nth-child(n+3):nth-child(-n+6), .table-row > *:nth-child(n+3):nth-child(-n+6), .skeleton-row > *:nth-child(n+3):nth-child(-n+6) { display: none; }
+    }
+    @media (max-width: 480px) {
+      .os-body { padding: 16px 12px 24px; gap: 14px; }
+      .panel-header { flex-direction: column; align-items: stretch; }
+      .panel-header-actions { width: 100%; }
+      .btn-primary, .btn-ghost { flex: 1; justify-content: center; }
+      .sidebar { width: var(--sidebar-slim-w); }
+      .sidebar .sb-label, .sidebar .sb-user-info, .sidebar .sb-toggle-label { display: none; }
+      .sb-item { width: 36px; justify-content: center; padding: 0; }
+      .detail-panel { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-root">
+
+  <nav class="vinda-navbar" role="navigation" aria-label="Barra principal de navegación">
+    <a class="navbar-brand" href="#" aria-label="VINDA — inicio">
+      <span class="navbar-logo-svg" aria-hidden="true">
+        <!-- SVG canónico V2 — logo-orbital.svg.html (anexos) — CEO-locked 2026-05-15
+             viewBox=-114 -114 1228 1228 · vAngle=60° · cy=430 · strokeV=36 · strokeOrbit=36 -->
+        <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+          <defs><clipPath id="clipFront01"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" clip-path="url(#clipFront01)"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" clip-path="url(#clipFront01)"/>
+        </svg>
+      </span>
+      <span class="navbar-wordmark">VINDA</span>
+    </a>
+    <div class="navbar-spacer"></div>
+    <button class="btn-nuevo-turno" type="button"><i data-lucide="plus"></i> Nuevo turno</button>
+    <div class="navbar-sep"></div>
+    <div class="navbar-actions">
+      <button class="navbar-icon-btn" type="button" aria-label="Mensajes"><i data-lucide="message-circle"></i></button>
+      <button class="navbar-icon-btn" type="button" aria-label="Avisos"><i data-lucide="bell"></i><span class="badge-notif">2</span></button>
+      <div class="theme-slider" role="group" aria-label="Tema visual">
+        <button class="theme-btn is-active" type="button" aria-label="Tema oscuro" onclick="setTheme('dark')"><i data-lucide="moon"></i></button>
+        <button class="theme-btn" type="button" aria-label="Tema claro" onclick="setTheme('light')"><i data-lucide="sun"></i></button>
+      </div>
+      <button class="navbar-profile-btn" type="button" aria-label="Mi cuenta">
+        <span class="navbar-profile-avatar">JP</span>
+        <span class="navbar-profile-chevron"><i data-lucide="chevron-down"></i></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="app-body">
+
+    <aside class="sidebar" id="sidebar" aria-label="Navegación del panel del dueño">
+      <div class="sb-divider"></div>
+      <nav class="sb-nav">
+        <a class="sb-item" href="../05-panel-dueno/dashboard-dueno.html"><i data-lucide="layout-dashboard"></i><span class="sb-label">Panel principal</span></a>
+        <!-- Item "Agenda" eliminado CEO 2026-05-28 (Q2/Q3) -->
+        <a class="sb-item" href="../05-panel-dueno/mi-equipo.html"><i data-lucide="users"></i><span class="sb-label">Mi equipo</span></a>
+        <a class="sb-item" href="../05-panel-dueno/servicios.html"><i data-lucide="scissors"></i><span class="sb-label">Servicios</span></a>
+        <a class="sb-item" href="../05-panel-dueno/sucursales.html"><i data-lucide="map-pin"></i><span class="sb-label">Sucursales</span></a>
+        <a class="sb-item" href="../05-panel-dueno/clientes.html"><i data-lucide="user-check"></i><span class="sb-label">Clientes</span></a>
+        <div class="sb-divider"></div>
+        <!-- ITEM ACTIVO — Cobros y caja. Clave: sb-item.is-active marca el grupo Pagos. -->
+        <a class="sb-item is-active" href="cobros-caja.html" aria-current="page"><i data-lucide="banknote"></i><span class="sb-label">Cobros y caja</span></a>
+        <a class="sb-item" href="conexion-mercadopago.html"><i data-lucide="link"></i><span class="sb-label">Conexiones de pago</span></a>
+        <a class="sb-item" href="multi-currency-config.html"><i data-lucide="globe"></i><span class="sb-label">Monedas</span></a>
+        <a class="sb-item" href="billing-plan-vinda.html"><i data-lucide="credit-card"></i><span class="sb-label">Plan y facturación</span></a>
+        <div class="sb-divider"></div>
+        <a class="sb-item" href="../05-panel-dueno/configuracion-empresa.html"><i data-lucide="settings"></i><span class="sb-label">Configuración</span></a>
+        <div class="sb-nav-spacer"></div>
+        <button class="sb-toggle" id="toggle-btn" type="button" aria-label="Colapsar menú" aria-expanded="true" onclick="toggleSidebar()"><i data-lucide="chevrons-left"></i><span class="sb-toggle-label">Colapsar</span></button>
+      </nav>
+      <button class="sb-footer" type="button" aria-label="Cambiar de rol o empresa">
+        <span class="sb-avatar">JP</span>
+        <div class="sb-user-info"><span class="sb-user-name">Juan Páez</span><span class="sb-user-role"><span class="sb-role-dot"></span>Dueño · Salón VINDA</span></div>
+      </button>
+    </aside>
+
+    <div class="app-right">
+
+      <div class="vinda-topbar-flow">
+        <nav class="flow-breadcrumb">
+          <a class="flow-breadcrumb-item" href="../05-panel-dueno/dashboard-dueno.html">Salón VINDA</a>
+          <span class="flow-breadcrumb-sep">›</span>
+          <span class="flow-breadcrumb-current" aria-current="page">Cobros y caja</span>
+        </nav>
+      </div>
+
+      <main class="app-main" role="main" aria-label="Cobros y caja">
+        <div class="os-body">
+
+          <div class="panel-header">
+            <div class="panel-header-info">
+              <h1 class="panel-title">Cobros y caja</h1>
+              <div class="panel-subtitle">
+                <i data-lucide="banknote" aria-hidden="true"></i>
+                <span>Mayo 2026 · 47 cobros conciliados · $234.000 ARS</span>
+                <span class="demo-caption" title="Datos visuales no reales">datos de ejemplo</span>
+              </div>
+            </div>
+            <div class="panel-header-actions">
+              <button class="btn-ghost" type="button" aria-label="Descargar reporte"><i data-lucide="download"></i> Exportar</button>
+              <button class="btn-primary" type="button"><i data-lucide="file-text"></i> Cerrar caja del día</button>
+            </div>
+          </div>
+
+          <!-- KPIs — 4 indicadores principales del día. -->
+          <section class="os-kpis" aria-label="Indicadores de cobros">
+
+            <!-- CEO 2026-05-17: removidos íconos flotantes (.os-kpi-icon) por incomodidad visual del espacio top-right. Header conserva solo el label. -->
+            <div class="os-kpi">
+              <span class="os-kpi-demo demo-caption">demo</span>
+              <div class="os-kpi-head">
+                <span class="os-kpi-label">Cobros hoy</span>
+              </div>
+              <div class="os-kpi-value">$ 45.000</div>
+              <div class="os-kpi-sub">9 cobros · 2 pendientes</div>
+            </div>
+
+            <div class="os-kpi">
+              <span class="os-kpi-demo demo-caption">demo</span>
+              <div class="os-kpi-head">
+                <span class="os-kpi-label">Próximo cobro</span>
+              </div>
+              <div class="os-kpi-value">15:00</div>
+              <div class="os-kpi-sub">Coloración · Daniela R. · $ 35.000</div>
+            </div>
+
+            <div class="os-kpi">
+              <span class="os-kpi-demo demo-caption">demo</span>
+              <div class="os-kpi-head">
+                <!-- CEO 2026-05-17 noche: rename "Señados sin saldo" → "Solo señados" (literal CEO). Son turnos señados cuyo saldo restante todavía no fue cobrado. -->
+                <span class="os-kpi-label">Solo señados</span>
+              </div>
+              <div class="os-kpi-value">3</div>
+              <div class="os-kpi-sub">$ 12.000 de saldo restante</div>
+            </div>
+
+            <div class="os-kpi">
+              <span class="os-kpi-demo demo-caption">demo</span>
+              <div class="os-kpi-head">
+                <span class="os-kpi-label">Conciliados este mes</span>
+              </div>
+              <div class="os-kpi-value">47</div>
+              <div class="os-kpi-sub">$ 234.000 ARS · 100 % conciliado</div>
+            </div>
+
+          </section>
+
+          <!--
+            Barra de filtros colapsable (CEO 2026-05-17): header siempre visible + body desplegable.
+            Default colapsado en desktop Y mobile — 8 filtros expandidos siempre ocupaban demasiado real-estate.
+            El contador "Filtros · N activos" en el header comunica si hay filtros aplicados con el panel cerrado.
+            Sección 1 (rangos): fecha + monto. Sección 2 (dropdowns): cliente/servicio/profesional/medio/estado/split/destino.
+          -->
+          <div class="filters-bar">
+
+            <!-- Header siempre visible — el botón completo dispara el toggle. aria-expanded inicia en false (colapsado por default). -->
+            <button id="filters-header-btn" class="filters-header" type="button"
+                    onclick="toggleFiltersPanel()"
+                    aria-expanded="false" aria-controls="filters-body">
+              <span class="filters-header-left">
+                <span class="filters-header-icon" aria-hidden="true"><i data-lucide="sliders-horizontal"></i></span>
+                <span class="filters-header-title">Filtros</span>
+                <!-- Contador de filtros activos — JS lo actualiza al apretar Aplicar (o al limpiar). Visible solo si N>0. -->
+                <span id="filters-active-count" class="filters-header-count" aria-live="polite">
+                  · <span id="filters-active-num">0</span> activos
+                </span>
+              </span>
+              <i class="filters-header-chevron" data-lucide="chevron-down" aria-hidden="true"></i>
+            </button>
+
+            <!-- Body colapsable — CSS controla max-height + opacity via clase .is-open. -->
+            <div id="filters-body" class="filters-body" role="region" aria-label="Panel de filtros de cobros">
+
+              <!-- Sección 1: rangos numéricos (fecha + monto). Agrupados visualmente arriba por su naturaleza diferente al resto. -->
+              <div class="filters-section">
+                <div class="filters-section-label">Rangos</div>
+                <div class="filters-row">
+
+                  <!-- Rango de fecha: Desde / Hasta. Tipo date para selector nativo accesible. -->
+                  <div class="filter-group">
+                    <label class="filter-group-label" for="f-date-from">Fecha</label>
+                    <div class="filter-group-fields">
+                      <input id="f-date-from" class="filter-input" type="date" value="2026-05-01" aria-label="Fecha desde">
+                      <span class="filter-range-sep" aria-hidden="true">→</span>
+                      <input id="f-date-to" class="filter-input" type="date" value="2026-05-31" aria-label="Fecha hasta">
+                    </div>
+                  </div>
+
+                  <!-- Rango de monto: prefix $ injectado via CSS pseudo-element para coherencia con tabla. -->
+                  <div class="filter-group">
+                    <label class="filter-group-label" for="f-amount-min">Monto</label>
+                    <div class="filter-group-fields">
+                      <span class="filter-money-wrap">
+                        <input id="f-amount-min" class="filter-input is-money-prefix" type="number" placeholder="Mínimo" aria-label="Monto mínimo" inputmode="decimal">
+                      </span>
+                      <span class="filter-range-sep" aria-hidden="true">→</span>
+                      <span class="filter-money-wrap">
+                        <input id="f-amount-max" class="filter-input is-money-prefix" type="number" placeholder="Máximo" aria-label="Monto máximo" inputmode="decimal">
+                      </span>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Sección 2: dropdowns de entidades (cliente/servicio/profesional/medio + estado/split/destino del modelo Laura). -->
+              <div class="filters-section">
+                <div class="filters-section-label">Categorías</div>
+                <div class="filters-row">
+
+                  <!-- Cliente: select con clientes demo más frecuentes. -->
+                  <div class="filter-group">
+                    <label class="filter-group-label" for="f-cliente">Cliente</label>
+                    <select id="f-cliente" class="filter-select" aria-label="Filtrar por cliente">
+                      <option value="">Todos</option>
+                      <option>María González</option>
+                      <option>John Smith</option>
+                      <option>Carolina Pérez</option>
+                      <option>Patricia López</option>
+                      <option>Sarah Johnson</option>
+                      <option>Lucía Méndez</option>
+                      <option>Anna Müller</option>
+                    </select>
+                  </div>
+
+                  <!-- Servicio: select catálogo de la empresa. -->
+                  <div class="filter-group">
+                    <label class="filter-group-label" for="f-servicio">Servicio</label>
+                    <select id="f-servicio" class="filter-select" aria-label="Filtrar por servicio">
+                      <option value="">Todos</option>
+                      <option>Sesión psicológica online</option>
+                      <option>Coloración + corte</option>
+                      <option>Brushing</option>
+                      <option>Manicura + esmaltado</option>
+                      <option>Tratamiento capilar</option>
+                    </select>
+                  </div>
+
+                  <!-- Profesional: select del equipo. -->
+                  <div class="filter-group">
+                    <label class="filter-group-label" for="f-profesional">Profesional</label>
+                    <select id="f-profesional" class="filter-select" aria-label="Filtrar por profesional">
+                      <option value="">Todos</option>
+                      <option>Laura Martín</option>
+                      <option>Daniela R.</option>
+                      <option>Camila R.</option>
+                      <option>Lucas M.</option>
+                    </select>
+                  </div>
+
+                  <!-- Medio de pago: MP / PayPal / Efectivo. -->
+                  <div class="filter-group">
+                    <label class="filter-group-label" for="f-medio">Medio</label>
+                    <select id="f-medio" class="filter-select" aria-label="Filtrar por medio de pago">
+                      <option value="">Todos</option>
+                      <option value="mp">MercadoPago</option>
+                      <option value="paypal">PayPal</option>
+                      <option value="efectivo">Efectivo</option>
+                    </select>
+                  </div>
+
+                  <!-- Estado del cobro — todos los 4 estados de la tabla principal. CEO 2026-05-17 noche: el estado "Señado" en el filtro se renombra a "Solo señados" (literal CEO, consistencia con KPI). -->
+                  <div class="filter-group">
+                    <label class="filter-group-label" for="f-estado">Estado</label>
+                    <select id="f-estado" class="filter-select" aria-label="Filtrar por estado">
+                      <option value="">Todos</option>
+                      <option>Pagado</option>
+                      <option>Solo señados</option>
+                      <option>Cancelado</option>
+                      <option>Disputa</option>
+                    </select>
+                  </div>
+
+                  <!-- Split mode — clave del modelo Laura V1.0. -->
+                  <div class="filter-group">
+                    <label class="filter-group-label" for="f-split">Split</label>
+                    <select id="f-split" class="filter-select" aria-label="Filtrar por modo de split">
+                      <option value="">Todos</option>
+                      <option>Seña owner</option>
+                      <option>Resto profesional</option>
+                      <option>Cobro completo</option>
+                    </select>
+                  </div>
+
+                  <!-- Destino — cuenta empresa vs cuenta del profesional. -->
+                  <div class="filter-group">
+                    <label class="filter-group-label" for="f-destino">Destino</label>
+                    <select id="f-destino" class="filter-select" aria-label="Filtrar por cuenta destino">
+                      <option value="">Todos</option>
+                      <option>Cuenta empresa</option>
+                      <option>Cuenta Laura Martín</option>
+                      <option>Cuenta Daniela R.</option>
+                      <option>Cuenta Camila R.</option>
+                      <option>Cuenta Lucas M.</option>
+                      <option>Caja efectivo</option>
+                    </select>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Acciones: Limpiar como link discreto, Aplicar como CTA primario. -->
+              <div class="filters-actions">
+                <div class="filters-actions-spacer"></div>
+                <button class="filter-btn-clear" type="button" onclick="clearFilters()" aria-label="Limpiar todos los filtros">
+                  Limpiar
+                </button>
+                <button class="filter-btn-apply" type="button" onclick="applyFilters()" aria-label="Aplicar filtros">
+                  <i data-lucide="check"></i> Aplicar filtros
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Tabla de cobros — 8 filas demo cubriendo todos los split modes. -->
+          <div class="table-wrap" role="region" aria-label="Lista de cobros del mes">
+            <div class="table-head" role="row">
+              <span role="columnheader">Fecha</span>
+              <span role="columnheader">Cliente · Servicio</span>
+              <span role="columnheader">Profesional</span>
+              <span role="columnheader">Monto</span>
+              <span role="columnheader">Medio</span>
+              <span role="columnheader">Estado</span>
+              <span role="columnheader">Split</span>
+              <span role="columnheader">Destino</span>
+              <span role="columnheader" aria-label="Acciones"></span>
+            </div>
+
+            <!-- Fila 1: cobro completo MP al owner — ejemplo MP en side-panel detalle (CEO 2026-05-17). -->
+            <div class="table-row" role="row" data-medio="mp" onclick="openDetail('mp')">
+              <div>
+                <div class="col-date">17 May 2026</div>
+                <div class="col-date-time">15:00</div>
+              </div>
+              <div>
+                <div class="col-name">María González</div>
+                <div class="col-name-sub">Coloración + corte</div>
+              </div>
+              <div class="col-name-sub">Daniela R.</div>
+              <div>
+                <div class="col-amount">$ 35.000</div>
+                <div class="col-amount-currency">ARS</div>
+              </div>
+              <span class="pay-badge is-mp"><i data-lucide="credit-card"></i> MP</span>
+              <span class="state-badge is-paid"><span class="state-dot"></span> Pagado</span>
+              <span class="split-badge is-full"><i data-lucide="building-2"></i> Cobro completo</span>
+              <div class="col-name-sub">Tu cuenta</div>
+              <button class="kebab-btn" type="button" aria-label="Más acciones"><i data-lucide="more-vertical"></i></button>
+            </div>
+
+            <!-- Fila 2: split activo — seña owner + resto profesional. PayPal USD (Laura). -->
+            <div class="table-row" role="row" data-medio="paypal" onclick="openDetail('paypal')">
+              <div>
+                <div class="col-date">17 May 2026</div>
+                <div class="col-date-time">11:30</div>
+              </div>
+              <div>
+                <div class="col-name">John Smith</div>
+                <div class="col-name-sub">Sesión psicológica online</div>
+              </div>
+              <div class="col-name-sub">Laura Martín</div>
+              <div>
+                <div class="col-amount">USD 80,00</div>
+                <div class="col-amount-currency">≈ $ 80.000 ARS</div>
+              </div>
+              <span class="pay-badge is-paypal"><i data-lucide="globe"></i> PayPal</span>
+              <span class="state-badge is-paid"><span class="state-dot"></span> Pagado</span>
+              <span class="split-badge is-sena"><i data-lucide="bookmark"></i> Seña $20 + Resto $60</span>
+              <div class="col-name-sub">Mixto</div>
+              <button class="kebab-btn" type="button" aria-label="Más acciones"><i data-lucide="more-vertical"></i></button>
+            </div>
+
+            <!-- Fila 3: turno señado — solo seña pagada, saldo restante todavía pendiente (CEO 2026-05-17). -->
+            <div class="table-row" role="row" data-medio="mp" onclick="openDetail('mp')">
+              <div>
+                <div class="col-date">18 May 2026</div>
+                <div class="col-date-time">10:00</div>
+              </div>
+              <div>
+                <div class="col-name">Carolina Pérez</div>
+                <div class="col-name-sub">Brushing</div>
+              </div>
+              <div class="col-name-sub">Camila R.</div>
+              <div>
+                <div class="col-amount">$ 4.000</div>
+                <div class="col-amount-currency">de $ 12.000</div>
+              </div>
+              <span class="pay-badge is-mp"><i data-lucide="credit-card"></i> MP</span>
+              <span class="state-badge is-pending"><span class="state-dot"></span> Señado</span>
+              <span class="split-badge is-sena"><i data-lucide="bookmark"></i> Solo seña</span>
+              <div class="col-name-sub">Tu cuenta</div>
+              <button class="kebab-btn" type="button" aria-label="Más acciones"><i data-lucide="more-vertical"></i></button>
+            </div>
+
+            <!-- Fila 4: efectivo (sin split, owner cobra todo al finalizar) — ejemplo Efectivo en side-panel detalle (CEO 2026-05-17). -->
+            <div class="table-row" role="row" data-medio="efectivo" onclick="openDetail('efectivo')">
+              <div>
+                <div class="col-date">16 May 2026</div>
+                <div class="col-date-time">14:30</div>
+              </div>
+              <div>
+                <div class="col-name">Patricia López</div>
+                <div class="col-name-sub">Manicura + esmaltado</div>
+              </div>
+              <div class="col-name-sub">Camila R.</div>
+              <div>
+                <div class="col-amount">$ 18.000</div>
+                <div class="col-amount-currency">ARS</div>
+              </div>
+              <span class="pay-badge is-efectivo"><i data-lucide="banknote"></i> Efectivo</span>
+              <span class="state-badge is-paid"><span class="state-dot"></span> Pagado</span>
+              <span class="split-badge is-full"><i data-lucide="building-2"></i> Cobro completo</span>
+              <div class="col-name-sub">Caja</div>
+              <button class="kebab-btn" type="button" aria-label="Más acciones"><i data-lucide="more-vertical"></i></button>
+            </div>
+
+            <!-- Fila 5: cobro reembolsado. -->
+            <div class="table-row" role="row" data-medio="mp" onclick="openDetail('mp')">
+              <div>
+                <div class="col-date">15 May 2026</div>
+                <div class="col-date-time">09:00</div>
+              </div>
+              <div>
+                <div class="col-name">Federico Ruiz</div>
+                <div class="col-name-sub">Corte caballero</div>
+              </div>
+              <div class="col-name-sub">Lucas M.</div>
+              <div>
+                <div class="col-amount">$ 14.000</div>
+                <div class="col-amount-currency">Reembolsado</div>
+              </div>
+              <span class="pay-badge is-mp"><i data-lucide="credit-card"></i> MP</span>
+              <span class="state-badge is-cancel"><span class="state-dot"></span> Cancelado</span>
+              <span class="split-badge is-full"><i data-lucide="rotate-ccw"></i> Reembolso total</span>
+              <div class="col-name-sub">Devuelto</div>
+              <button class="kebab-btn" type="button" aria-label="Más acciones"><i data-lucide="more-vertical"></i></button>
+            </div>
+
+            <!-- Fila 6: split — resto profesional PayPal Laura. -->
+            <div class="table-row" role="row" data-medio="paypal" onclick="openDetail('paypal')">
+              <div>
+                <div class="col-date">15 May 2026</div>
+                <div class="col-date-time">17:00</div>
+              </div>
+              <div>
+                <div class="col-name">Sarah Johnson</div>
+                <div class="col-name-sub">Sesión psicológica · saldo</div>
+              </div>
+              <div class="col-name-sub">Laura Martín</div>
+              <div>
+                <div class="col-amount">USD 60,00</div>
+                <div class="col-amount-currency">resto del cobro</div>
+              </div>
+              <span class="pay-badge is-paypal"><i data-lucide="globe"></i> PayPal</span>
+              <span class="state-badge is-paid"><span class="state-dot"></span> Pagado</span>
+              <span class="split-badge is-resto"><i data-lucide="user"></i> Resto al profesional</span>
+              <div class="col-name-sub">Laura</div>
+              <button class="kebab-btn" type="button" aria-label="Más acciones"><i data-lucide="more-vertical"></i></button>
+            </div>
+
+            <!-- Fila 7: disputa abierta. -->
+            <div class="table-row" role="row" data-medio="mp" onclick="openDetail('mp')">
+              <div>
+                <div class="col-date">12 May 2026</div>
+                <div class="col-date-time">11:00</div>
+              </div>
+              <div>
+                <div class="col-name">Lucía Méndez</div>
+                <div class="col-name-sub">Tratamiento capilar</div>
+              </div>
+              <div class="col-name-sub">Daniela R.</div>
+              <div>
+                <div class="col-amount">$ 52.000</div>
+                <div class="col-amount-currency">en disputa</div>
+              </div>
+              <span class="pay-badge is-mp"><i data-lucide="credit-card"></i> MP</span>
+              <span class="state-badge is-dispute"><span class="state-dot"></span> Disputa</span>
+              <span class="split-badge is-full"><i data-lucide="alert-triangle"></i> Retenido</span>
+              <div class="col-name-sub">MP retiene</div>
+              <button class="kebab-btn" type="button" aria-label="Más acciones"><i data-lucide="more-vertical"></i></button>
+            </div>
+
+            <!-- Fila 8: cobro completo USD virtual. -->
+            <div class="table-row" role="row" data-medio="paypal" onclick="openDetail('paypal')">
+              <div>
+                <div class="col-date">10 May 2026</div>
+                <div class="col-date-time">19:00</div>
+              </div>
+              <div>
+                <div class="col-name">Anna Müller</div>
+                <div class="col-name-sub">Sesión psicológica online</div>
+              </div>
+              <div class="col-name-sub">Laura Martín</div>
+              <div>
+                <div class="col-amount">USD 100,00</div>
+                <div class="col-amount-currency">cobro completo</div>
+              </div>
+              <span class="pay-badge is-paypal"><i data-lucide="globe"></i> PayPal</span>
+              <span class="state-badge is-paid"><span class="state-dot"></span> Pagado</span>
+              <span class="split-badge is-full"><i data-lucide="building-2"></i> Cobro completo</span>
+              <div class="col-name-sub">Laura</div>
+              <button class="kebab-btn" type="button" aria-label="Más acciones"><i data-lucide="more-vertical"></i></button>
+            </div>
+
+          </div>
+
+          <!-- Estados alternos R-52 (escondidos por default). -->
+          <div class="empty-state" hidden id="empty-cobros">
+            <span class="empty-state-icon"><i data-lucide="banknote"></i></span>
+            <h3 class="empty-state-title">Todavía no tenés cobros este mes</h3>
+            <p class="empty-state-text">Cuando un cliente reserve un turno y pague la seña, aparecerá acá automáticamente.</p>
+            <button class="btn-ghost" type="button"><i data-lucide="link"></i> Conectar Mercado Pago</button>
+          </div>
+
+          <div class="table-wrap" hidden id="loading-cobros">
+            <div class="table-head"><span>Fecha</span><span>Cliente</span><span>Profesional</span><span>Monto</span><span>Medio</span><span>Estado</span><span>Split</span><span>Destino</span><span></span></div>
+            <div class="skeleton-row"><div class="skeleton-bar"></div><div class="skeleton-bar"></div><div class="skeleton-bar"></div><div class="skeleton-bar"></div><div class="skeleton-bar"></div><div class="skeleton-bar"></div><div class="skeleton-bar"></div><div class="skeleton-bar"></div><div></div></div>
+            <div class="skeleton-row"><div class="skeleton-bar"></div><div class="skeleton-bar"></div><div class="skeleton-bar"></div><div class="skeleton-bar"></div><div class="skeleton-bar"></div><div class="skeleton-bar"></div><div class="skeleton-bar"></div><div class="skeleton-bar"></div><div></div></div>
+            <div class="skeleton-row"><div class="skeleton-bar"></div><div class="skeleton-bar"></div><div class="skeleton-bar"></div><div class="skeleton-bar"></div><div class="skeleton-bar"></div><div class="skeleton-bar"></div><div class="skeleton-bar"></div><div class="skeleton-bar"></div><div></div></div>
+          </div>
+
+          <div class="empty-state" hidden id="error-cobros" style="border-color: var(--color-danger-border);">
+            <span class="empty-state-icon" style="background: var(--color-danger-bg); color: var(--color-danger);"><i data-lucide="alert-triangle"></i></span>
+            <h3 class="empty-state-title">No pudimos cargar los cobros</h3>
+            <p class="empty-state-text">Hubo un problema al conectarnos. Intentá de nuevo en unos segundos.</p>
+            <button class="btn-primary" type="button"><i data-lucide="rotate-cw"></i> Reintentar</button>
+          </div>
+
+        </div>
+      </main>
+
+    </div>
+  </div>
+</div>
+
+<!--
+  ══ SIDE-PANEL DETALLE DE COBRO — 2 VARIANTES (CEO 2026-05-17) ══
+  El click sobre cada fila pasa el data-medio (mp/paypal/efectivo) a openDetail()
+  que muestra el panel correspondiente. Cada panel tiene tracking distinto:
+    · MP: ID Payment + ID Preference + tarjeta + comisión 4.9% + webhook event
+    · PayPal: ID Order + ID Payout + comisión PayPal + webhook
+    · Efectivo: registrado por (profesional) + comprobante interno + sin comisión + sin webhook
+-->
+<div class="detail-overlay" id="detail-overlay" onclick="closeDetail()"></div>
+
+<!-- ─── PANEL A · MercadoPago ───────────────────────────────────────
+     Ejemplo: Coloración + corte, $35.000 ARS, pago completo (sin split, profesional Daniela trabaja para empresa).
+     Tracking MP-específico visible: ID Payment, Preference, tarjeta, comisión 4.9%, webhook event. -->
+<aside class="detail-panel" id="detail-panel-mp" role="dialog" aria-modal="true" aria-labelledby="detail-title-mp" data-variant="mp">
+  <header class="detail-head">
+    <div>
+      <!-- Badge inline en el subtitulo refuerza el medio sin redundar la sección "Datos del cobro". -->
+      <h2 class="detail-title" id="detail-title-mp">Cobro · María González</h2>
+      <p class="detail-subtitle">17 May 2026 · 15:00 hs · Coloración + corte</p>
+    </div>
+    <button class="detail-close" type="button" aria-label="Cerrar detalle" onclick="closeDetail()"><i data-lucide="x"></i></button>
+  </header>
+  <div class="detail-body">
+
+    <!-- Datos básicos: cliente/profesional/servicio/medio/estado. Badge MP azul en la celda Medio. -->
+    <section>
+      <div class="detail-section-label">Datos del cobro</div>
+      <div class="detail-row"><span class="detail-row-label">Cliente</span><span class="detail-row-value">María González · maria.g@email.com</span></div>
+      <div class="detail-row"><span class="detail-row-label">Profesional</span><span class="detail-row-value">Daniela R.</span></div>
+      <div class="detail-row"><span class="detail-row-label">Servicio</span><span class="detail-row-value">Coloración + corte · 90 min</span></div>
+      <div class="detail-row"><span class="detail-row-label">Medio de pago</span><span class="detail-row-value"><span class="pay-badge is-mp"><i data-lucide="credit-card"></i> MercadoPago</span></span></div>
+      <div class="detail-row"><span class="detail-row-label">Estado</span><span class="detail-row-value"><span class="state-badge is-paid"><span class="state-dot"></span> Pagado</span></span></div>
+    </section>
+
+    <!--
+      Desglose MP: sin split — profesional Daniela está bajo régimen empresa, todo va a cuenta empresa.
+      Mostramos la comisión MP (4.9%) como fila separada, y el net empresa post-comisión como total.
+    -->
+    <section>
+      <div class="detail-section-label">Desglose del cobro</div>
+      <div class="breakdown">
+        <div class="breakdown-row">
+          <div>
+            <div class="breakdown-label"><i data-lucide="building-2" style="width:14px;height:14px;color:var(--color-accent);"></i> Cobro completo</div>
+            <div class="breakdown-dest">Va a tu cuenta MercadoPago (empresa)</div>
+          </div>
+          <div class="breakdown-amount">$ 35.000,00</div>
+        </div>
+        <div class="breakdown-row">
+          <div>
+            <!-- Comisión MP visible: 4.9% es la tasa fija standard MercadoPago para cobros con tarjeta. -->
+            <div class="breakdown-label"><i data-lucide="percent" style="width:14px;height:14px;color:var(--color-warning);"></i> Comisión MercadoPago · 4,9 %</div>
+            <div class="breakdown-dest">Descontada automáticamente por MP</div>
+          </div>
+          <div class="breakdown-amount" style="color: var(--color-warning);">− $ 1.715,00</div>
+        </div>
+        <div class="breakdown-row is-total">
+          <div class="breakdown-label is-total">Neto acreditado</div>
+          <div class="breakdown-amount">$ 33.285,00</div>
+        </div>
+      </div>
+    </section>
+
+    <!--
+      Trazabilidad MP — claves específicas que NO existen en PayPal ni Efectivo:
+        · ID Payment: identificador único del pago en MP (numérico-AR).
+        · ID Preference: identificador de la preferencia de pago previo al payment.
+        · Método: tipo de tarjeta + últimos 4 dígitos (terminal-like).
+        · Webhook event: payment.updated / payment.created que MP envió.
+    -->
+    <section>
+      <div class="detail-section-label">Trazabilidad MercadoPago</div>
+      <div class="detail-row"><span class="detail-row-label">ID Payment</span><span class="detail-row-value is-mono">MP-1234567890-AR</span></div>
+      <div class="detail-row"><span class="detail-row-label">ID Preference</span><span class="detail-row-value is-mono">1234567890-aaaaa-bbbbb</span></div>
+      <div class="detail-row"><span class="detail-row-label">Método</span><span class="detail-row-value">Visa **** 4242</span></div>
+      <div class="detail-row"><span class="detail-row-label">ID interno VINDA</span><span class="detail-row-value is-mono">pay_2026_0517_0117</span></div>
+      <div class="detail-row"><span class="detail-row-label">Webhook event</span><span class="detail-row-value">payment.updated</span></div>
+      <div class="detail-row"><span class="detail-row-label">Webhook recibido</span><span class="detail-row-value">17 May 15:01:08</span></div>
+    </section>
+
+  </div>
+  <footer class="detail-foot">
+    <!-- Acciones MP: ver recibo MP (link a comprobante) + reembolsar (digital, soportado por MP API). -->
+    <button class="btn-ghost" type="button"><i data-lucide="receipt"></i> Ver recibo MP</button>
+    <button class="btn-danger-ghost" type="button"><i data-lucide="rotate-ccw"></i> Reembolsar</button>
+  </footer>
+</aside>
+
+<!-- ─── PANEL B · PayPal ────────────────────────────────────────────
+     Ejemplo: Sesión psicológica online USD 80 con split (seña owner + resto profesional Laura).
+     Tracking PayPal-específico: ID Order + ID Payout (al profesional) + comisión + webhook. -->
+<aside class="detail-panel" id="detail-panel-paypal" role="dialog" aria-modal="true" aria-labelledby="detail-title-paypal" data-variant="paypal">
+  <header class="detail-head">
+    <div>
+      <h2 class="detail-title" id="detail-title-paypal">Cobro · John Smith</h2>
+      <p class="detail-subtitle">17 May 2026 · 11:30 hs · Sesión psicológica online</p>
+    </div>
+    <button class="detail-close" type="button" aria-label="Cerrar detalle" onclick="closeDetail()"><i data-lucide="x"></i></button>
+  </header>
+  <div class="detail-body">
+
+    <section>
+      <div class="detail-section-label">Datos del cobro</div>
+      <div class="detail-row"><span class="detail-row-label">Cliente</span><span class="detail-row-value">John Smith · john@email.com</span></div>
+      <div class="detail-row"><span class="detail-row-label">Profesional</span><span class="detail-row-value">Laura Martín</span></div>
+      <div class="detail-row"><span class="detail-row-label">Servicio</span><span class="detail-row-value">Sesión psicológica online · 50 min</span></div>
+      <div class="detail-row"><span class="detail-row-label">Medio de pago</span><span class="detail-row-value"><span class="pay-badge is-paypal"><i data-lucide="globe"></i> PayPal</span></span></div>
+      <div class="detail-row"><span class="detail-row-label">Estado</span><span class="detail-row-value"><span class="state-badge is-paid"><span class="state-dot"></span> Pagado</span></span></div>
+    </section>
+
+    <section>
+      <div class="detail-section-label">Desglose del cobro</div>
+      <div class="breakdown">
+        <div class="breakdown-row">
+          <div>
+            <div class="breakdown-label"><i data-lucide="bookmark" style="width:14px;height:14px;color:#93c5fd;"></i> Seña · 25 %</div>
+            <div class="breakdown-dest">Va a tu cuenta PayPal (empresa)</div>
+          </div>
+          <div class="breakdown-amount">USD 20,00</div>
+        </div>
+        <div class="breakdown-row">
+          <div>
+            <div class="breakdown-label"><i data-lucide="user" style="width:14px;height:14px;color:var(--color-success);"></i> Resto · 75 %</div>
+            <div class="breakdown-dest">Va a la cuenta PayPal de Laura Martín</div>
+          </div>
+          <div class="breakdown-amount">USD 60,00</div>
+        </div>
+        <div class="breakdown-row is-total">
+          <div class="breakdown-label is-total">Total cobrado</div>
+          <div class="breakdown-amount">USD 80,00</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="detail-section-label">Trazabilidad PayPal</div>
+      <div class="detail-row"><span class="detail-row-label">ID PayPal Order</span><span class="detail-row-value is-mono">5O190127TN364715T</span></div>
+      <div class="detail-row"><span class="detail-row-label">ID PayPal Payout</span><span class="detail-row-value is-mono">7XJ8390217A123456</span></div>
+      <div class="detail-row"><span class="detail-row-label">ID interno VINDA</span><span class="detail-row-value is-mono">pay_2026_0517_0042</span></div>
+      <div class="detail-row"><span class="detail-row-label">Webhook recibido</span><span class="detail-row-value">17 May 11:31:04</span></div>
+    </section>
+
+  </div>
+  <footer class="detail-foot">
+    <button class="btn-ghost" type="button"><i data-lucide="receipt"></i> Ver recibo PayPal</button>
+    <button class="btn-danger-ghost" type="button"><i data-lucide="rotate-ccw"></i> Reembolsar</button>
+  </footer>
+</aside>
+
+<!-- ─── PANEL C · Efectivo ──────────────────────────────────────────
+     Ejemplo: Manicura + esmaltado $18.000 ARS, pagado en el lugar al finalizar.
+     SIN comisión (efectivo no tiene comisión digital).
+     SIN webhook (registro manual del profesional).
+     "Ver recibo" cambia a "Ver comprobante interno" (no hay recibo digital MP/PayPal).
+     "Reembolsar" se reemplaza por "Anular" (no se puede reembolsar digital lo cobrado en efectivo). -->
+<aside class="detail-panel" id="detail-panel-efectivo" role="dialog" aria-modal="true" aria-labelledby="detail-title-efectivo" data-variant="efectivo">
+  <header class="detail-head">
+    <div>
+      <h2 class="detail-title" id="detail-title-efectivo">Cobro · Patricia López</h2>
+      <p class="detail-subtitle">16 May 2026 · 14:30 hs · Manicura + esmaltado</p>
+    </div>
+    <button class="detail-close" type="button" aria-label="Cerrar detalle" onclick="closeDetail()"><i data-lucide="x"></i></button>
+  </header>
+  <div class="detail-body">
+
+    <!-- Badge Efectivo gris-neutro en la celda Medio (vs azul MP / navy PayPal). -->
+    <section>
+      <div class="detail-section-label">Datos del cobro</div>
+      <div class="detail-row"><span class="detail-row-label">Cliente</span><span class="detail-row-value">Patricia López · patricia.l@email.com</span></div>
+      <div class="detail-row"><span class="detail-row-label">Profesional</span><span class="detail-row-value">Camila R.</span></div>
+      <div class="detail-row"><span class="detail-row-label">Servicio</span><span class="detail-row-value">Manicura + esmaltado · 45 min</span></div>
+      <div class="detail-row"><span class="detail-row-label">Medio de pago</span><span class="detail-row-value"><span class="pay-badge is-efectivo"><i data-lucide="banknote"></i> Efectivo</span></span></div>
+      <div class="detail-row"><span class="detail-row-label">Estado</span><span class="detail-row-value"><span class="state-badge is-paid"><span class="state-dot"></span> Pagado (registro manual)</span></span></div>
+    </section>
+
+    <!--
+      Desglose Efectivo: 100 % a caja empresa (no aplica split — efectivo cobrado en el local va a caja).
+      NO incluye fila de comisión (efectivo no tiene comisión digital). El total = monto cobrado.
+    -->
+    <section>
+      <div class="detail-section-label">Desglose del cobro</div>
+      <div class="breakdown">
+        <div class="breakdown-row">
+          <div>
+            <div class="breakdown-label"><i data-lucide="building-2" style="width:14px;height:14px;color:var(--color-accent);"></i> Cobro completo</div>
+            <div class="breakdown-dest">Caja efectivo · empresa</div>
+          </div>
+          <div class="breakdown-amount">$ 18.000,00</div>
+        </div>
+        <div class="breakdown-row">
+          <div>
+            <!-- Fila explícita "Comisión N/A" — refuerza al CEO que efectivo NO descuenta comisión. -->
+            <div class="breakdown-label"><i data-lucide="ban" style="width:14px;height:14px;color:var(--color-text-dim);"></i> Comisión</div>
+            <div class="breakdown-dest">Efectivo no tiene comisión digital</div>
+          </div>
+          <div class="breakdown-amount" style="color: var(--color-text-dim);">N/A</div>
+        </div>
+        <div class="breakdown-row is-total">
+          <div class="breakdown-label is-total">Neto a caja</div>
+          <div class="breakdown-amount">$ 18.000,00</div>
+        </div>
+      </div>
+    </section>
+
+    <!--
+      Trazabilidad Efectivo — KEYS DISTINTAS A MP/PAYPAL:
+        · "Registrado por" en lugar de "Webhook recibido" (no hay webhook — es input manual).
+        · "Fecha registro" (timestamp del clic del profesional, no del cobro digital).
+        · "Comprobante" es nota interna (texto libre del profesional), no recibo MP/PayPal.
+        · NO hay ID Payment / Preference / Order — efectivo no tiene IDs externos.
+    -->
+    <section>
+      <div class="detail-section-label">Trazabilidad</div>
+      <div class="detail-row"><span class="detail-row-label">Registrado por</span><span class="detail-row-value">Camila R. (profesional)</span></div>
+      <div class="detail-row"><span class="detail-row-label">Fecha registro</span><span class="detail-row-value">16 May 14:30:00</span></div>
+      <div class="detail-row"><span class="detail-row-label">Comprobante interno</span><span class="detail-row-value">Ticket nº 0042 · sin recibo digital</span></div>
+      <div class="detail-row"><span class="detail-row-label">Nota</span><span class="detail-row-value" style="text-align:right;max-width:60%;">Cliente pagó al terminar el servicio. Ticket entregado.</span></div>
+      <div class="detail-row"><span class="detail-row-label">ID interno VINDA</span><span class="detail-row-value is-mono">pay_2026_0516_0033</span></div>
+    </section>
+
+  </div>
+  <footer class="detail-foot">
+    <!--
+      Footer Efectivo:
+        · "Ver comprobante" abre nota interna (NO hay recibo MP/PayPal descargable).
+        · "Editar registro" en lugar de "Reembolsar" — el CEO puede corregir monto si hubo error manual.
+        · "Anular" para revertir el registro (no es "reembolso" porque no hay devolución digital).
+    -->
+    <button class="btn-ghost" type="button"><i data-lucide="file-text"></i> Ver comprobante</button>
+    <button class="btn-ghost" type="button"><i data-lucide="pencil"></i> Editar</button>
+    <button class="btn-danger-ghost" type="button"><i data-lucide="x-circle"></i> Anular</button>
+  </footer>
+</aside>
+
+<script>
+  lucide.createIcons();
+  function toggleSidebar() {
+    const s = document.getElementById('sidebar');
+    const b = document.getElementById('toggle-btn');
+    const isCollapsed = s.classList.toggle('is-collapsed');
+    b.setAttribute('aria-expanded', !isCollapsed);
+    const ic = b.querySelector('[data-lucide]');
+    if (ic) { ic.setAttribute('data-lucide', isCollapsed ? 'chevrons-right' : 'chevrons-left'); lucide.createIcons({ nodes: [ic] }); }
+    const lbl = b.querySelector('.sb-toggle-label');
+    if (lbl) lbl.textContent = isCollapsed ? 'Expandir' : 'Colapsar';
+  }
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('is-active'));
+    document.querySelector(`.theme-btn[aria-label="Tema ${t === 'dark' ? 'oscuro' : 'claro'}"]`).classList.add('is-active');
+  }
+  /*
+    Detail panel — 3 variantes (mp/paypal/efectivo) coexisten en el DOM.
+    openDetail(variant) marca el panel correspondiente con .is-active-variant + .is-open,
+    los otros 2 quedan ocultos (display:none via :not(.is-active-variant)).
+    Esto permite que el CEO compare visualmente cómo se ve cada medio sin recargar la página.
+  */
+  const DETAIL_PANELS = ['detail-panel-mp', 'detail-panel-paypal', 'detail-panel-efectivo'];
+  function openDetail(variant) {
+    // Fallback defensivo: si el row no manda variante, default a 'mp' (más común).
+    if (!variant) variant = 'mp';
+    DETAIL_PANELS.forEach(function(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const isActive = (el.dataset.variant === variant);
+      el.classList.toggle('is-active-variant', isActive);
+      el.classList.toggle('is-open', isActive);
+    });
+    document.getElementById('detail-overlay').classList.add('is-open');
+    // Re-render lucide icons inside the freshly displayed panel (icons cached only render once).
+    lucide.createIcons();
+  }
+  function closeDetail() {
+    document.getElementById('detail-overlay').classList.remove('is-open');
+    DETAIL_PANELS.forEach(function(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('is-open');
+    });
+    // No quitamos is-active-variant — mantenerlo evita flash mientras el panel cierra (transición 260ms).
+  }
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeDetail();
+  });
+
+  /*
+    Filtros — panel colapsable completo (CEO 2026-05-17).
+    Default colapsado en desktop + mobile. El usuario lo abre con el header (botón completo clickable).
+    Animación: max-height + opacity 320ms cubic-bezier (definida en CSS).
+  */
+  function toggleFiltersPanel() {
+    const body = document.getElementById('filters-body');
+    const btn = document.getElementById('filters-header-btn');
+    const willOpen = !body.classList.contains('is-open');
+    body.classList.toggle('is-open', willOpen);
+    btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  }
+
+  /*
+    Cuenta filtros con valor distinto del default. Sirve para mostrar "Filtros · N activos" en el header.
+    Defaults: fechas 2026-05-01 / 2026-05-31, montos vacíos, todos los selects en value="".
+    Cualquier cambio respecto a esto cuenta como filtro activo.
+  */
+  function countActiveFilters() {
+    const fromDefault = '2026-05-01';
+    const toDefault = '2026-05-31';
+    let count = 0;
+    const from = document.getElementById('f-date-from');
+    const to = document.getElementById('f-date-to');
+    if (from && from.value && from.value !== fromDefault) count++;
+    if (to && to.value && to.value !== toDefault) count++;
+    ['f-amount-min', 'f-amount-max'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.value && el.value.trim() !== '') count++;
+    });
+    ['f-cliente', 'f-servicio', 'f-profesional', 'f-medio', 'f-estado', 'f-split', 'f-destino'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.value && el.value !== '') count++;
+    });
+    return count;
+  }
+
+  function refreshFiltersCounter() {
+    const wrap = document.getElementById('filters-active-count');
+    const num = document.getElementById('filters-active-num');
+    const n = countActiveFilters();
+    if (num) num.textContent = String(n);
+    if (wrap) wrap.classList.toggle('is-visible', n > 0);
+  }
+
+  function applyFilters() {
+    refreshFiltersCounter();
+    // Demo: no hay backend; en producción acá se gatilla el fetch al endpoint con los filtros serializados.
+  }
+
+  function clearFilters() {
+    const from = document.getElementById('f-date-from');
+    const to = document.getElementById('f-date-to');
+    if (from) from.value = '2026-05-01';
+    if (to) to.value = '2026-05-31';
+    ['f-amount-min', 'f-amount-max'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    ['f-cliente', 'f-servicio', 'f-profesional', 'f-medio', 'f-estado', 'f-split', 'f-destino'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    refreshFiltersCounter();
+  }
+</script>
+
+</body>
+</html>

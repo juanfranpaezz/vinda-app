@@ -1,0 +1,174 @@
+---
+description: Literal CEO Request — no parafrasear, citar literal en briefs. Carga antes de cualquier dispatch que venga de un mensaje CEO directo.
+globs: ["**/*"]
+alwaysApply: false
+---
+
+# Literal CEO Request Protocol (2026-05-09)
+
+**Status:** lazy-loaded. Read BEFORE drafting any agent brief that originates from a direct CEO request.
+
+**Created:** 2026-05-09 by @protocoler. Triggered by CEO directive 2026-05-09 morning after 2 incidents same day where orchestrator paraphrased CEO requests in agent briefs and agents delivered partial/wrong results.
+
+**Why this rule exists:** the orchestrator has a documented tendency to interpret/paraphrase CEO requests when drafting agent briefs instead of quoting the literal text. The agent then interprets that paraphrase (which has already lost nuance), often adding invented workarounds, and the result fails to match what the CEO actually asked. Cost: re-dispatch + 2-3 hours lost + CEO frustration.
+
+**Distinct from MI-6 (PO gate):** MI-6 fires when the CEO statement is conceptual / ambiguous and intent must be verified before P / I. This rule fires when **the CEO statement IS already concrete and specific** but the orchestrator paraphrases it in the brief, dropping the load-bearing matiz. Both rules can apply to the same dispatch.
+
+---
+
+## 1. The rule
+
+**BEFORE** drafting any agent brief whose dispatch originates from a CEO request:
+
+1. **Re-read the CEO message verbatim** in the current chat (or the most recent CEO message that defines the work).
+2. **Quote the literal CEO text** between quotes in the brief's `in:` field BEFORE any paraphrase.
+3. **Do NOT paraphrase, summarize, or "translate to technical"** the CEO request inside the brief. The literal quote is the source of truth.
+4. **Do NOT introduce workarounds, scope reductions, or technical caveats** that the CEO did not request. Workarounds are the agent's territory during Implementación, justified in the report — NOT the orchestrator's territory in the brief.
+5. **If the CEO request seems ambiguous after literal re-read** → MI-6 PO gate fires. Verify intent with CEO in chat before dispatching P / I.
+
+---
+
+## 2. When this rule applies
+
+**SÍ aplica** cuando:
+
+- El dispatch viene de un mensaje CEO directo en chat (actual o reciente)
+- El dispatch viene de una tarea del CEO en `.planning/TAREAS_CEO.md` (texto literal del CEO)
+- El dispatch viene de un mensaje CEO citado por otro agent en su report
+
+**NO aplica** cuando:
+
+- El dispatch viene de auto-launch proactivo (ver orchestrator.md §4 — análisis sources del orchestrator, NO mensaje CEO)
+- El dispatch viene de un trigger automático (build failure, hooks, etc.)
+- El dispatch viene de la propia E (Evaluación) del agent (ej: agent reporta gap en R, orchestrator dispatcha fix)
+
+**Si dudás:** ¿hay un mensaje CEO concreto detrás de este dispatch? SÍ → aplica. NO → no aplica.
+
+---
+
+## 3. Brief format with literal quote
+
+El campo `in:` del brief (esquema en `agent-brief-format.md` §1) DEBE incluir la cita literal del pedido CEO ANTES de cualquier interpretación. Ejemplo:
+
+### MAL (parafraseado — incidente real 2026-05-09 Issue #1)
+
+```
+task:   Mejorar Step 3 PlanResultStep — mostrar límites de planes alternativos
+scope:  frontend/src/components/onboarding-wizard/steps/PlanResultStep.tsx
+in:     STATE.md, PlanResultStep.tsx, plansData.ts
+out:    componente actualizado con caps visibles en dropdown
+verify: npm run build
+iapi:   I->P->I->R
+```
+
+Problema: orchestrator interpretó "límites de cada uno EN LA DATA QUE TRAEN" como "límites cuantitativos del plan recomendado + alternativas en dropdown". El agent leyó la paráfrasis, agregó workaround inventado (`<option> HTML no soporta multiline`) y entregó solo el plan SELECCIONADO con caps en párrafo separado — NO los caps de CADA plan en cada `<option>`.
+
+### BIEN (literal quote primero)
+
+```
+task:   Mejorar Step 3 PlanResultStep
+scope:  frontend/src/components/onboarding-wizard/steps/PlanResultStep.tsx
+in:     CEO LITERAL: "abajo tengo el botón 'También podés elegir:' y cualquier plan, y eso la caga porque debería indicar los **límites de cada uno EN LA DATA QUE TRAEN**"
+        | PlanResultStep.tsx, plansData.ts
+out:    cada <option> del dropdown muestra los caps del plan correspondiente (NO solo del plan seleccionado, NO en párrafo separado)
+verify: npm run build + render mental: dropdown muestra "Plan Pro — 50 turnos / 5 servicios / 2 empleados", "Plan Premium — ilimitado / ilimitado / 10 empleados", etc.
+iapi:   I->P->I->R
+```
+
+Diferencias clave:
+- `in:` arranca con `CEO LITERAL: "..."` antes de los archivos
+- `out:` reproduce el matiz "EN LA DATA QUE TRAEN" → cada `<option>` debe mostrar los caps de ESE plan, NO solo del seleccionado
+- `verify:` incluye render mental que valida el literal CEO
+
+---
+
+## 4. Anti-patterns documentados (incidentes reales 2026-05-09)
+
+### A. Paráfrasis que pierde el matiz
+
+**Pedido CEO**: "límites de cada uno EN LA DATA QUE TRAEN" → cada plan en el dropdown muestra sus propios límites en su `<option>`.
+
+**Brief orchestrator**: "límites cuantitativos del plan recomendado + alternativas en dropdown" → ambiguo. El agent leyó "del plan recomendado" y armó solo eso.
+
+**Lección**: cita literal en `in:` + reproducir el matiz exacto en `out:`. Las palabras "de cada uno" y "EN LA DATA QUE TRAEN" son load-bearing — no son ornamento.
+
+### B. Workaround inventado por el agent acepta el brief parcial
+
+**Pedido CEO**: caps de cada plan visibles.
+
+**Brief orchestrator**: ambiguo (ver A).
+
+**Workaround agent**: "`<option>` HTML no soporta multiline" → entregó solo el plan seleccionado en párrafo separado. **El workaround era inválido** (`<option>` SÍ acepta texto largo en 1 línea: "Plan Pro — 50 turnos / 5 servicios / 2 empleados" cabe perfecto).
+
+**Lección**: si el agent inventa un workaround para escapar del scope, el brief parcial es la causa raíz. El orchestrator debe pre-validar el workaround técnico ANTES de aceptar el report DONE — o mejor, no parafrasear el pedido en primer lugar para que el agent no necesite workarounds.
+
+### C. Cambio de categoría del pedido (audit estético → semántico)
+
+**Pedido CEO**: audit ESTÉTICO PURO del HTML V25 (qué elementos visuales tiene/faltan).
+
+**Brief orchestrator**: audit SEMÁNTICO (qué dice el HTML, blockers ground truth).
+
+**Resultado**: agent entregó audit semántico con 12 acciones A-L. CEO: "me chupa un huevo lo que diga la v25, es solo un puto html con referencias UNICAMENTE ESTÉTICAS". Re-dispatch.
+
+**Lección**: si el orchestrator está cambiando la CATEGORÍA del pedido (estético → semántico, audit → fix, fix → refactor), MI-6 PO gate fire — verificar con CEO antes. Categoría no es paráfrasis menor, es cambio de scope.
+
+---
+
+## 5. Auto-validación por el agent
+
+El agent que recibe el brief DEBE:
+
+1. **Verificar que el brief incluya `CEO LITERAL: "..."`** en el campo `in:`. Si NO está → red flag, pedir al orchestrator la cita literal antes de empezar I (Investigación).
+2. **Citar literal el pedido CEO en su report final**, junto con la confirmación de que el delivered cumple ese literal (no solo "el brief").
+3. **Si en R (Revisión) el agent detecta que cumplió el brief pero NO el literal CEO**, reportar PARTIAL — no DONE. Listar el gap entre brief y literal CEO. Orchestrator decide si re-implementa o vuelve al CEO.
+
+Plantilla en el report:
+
+```
+## CEO literal compliance
+- CEO pidió (literal): "..."
+- Delivered: <descripción concreta de lo entregado>
+- Gap vs literal: <ninguno | <descripción si hay>>
+- Confidence: HIGH | MEDIUM | LOW
+```
+
+---
+
+## 6. Signal of breach
+
+CEO replica con cualquiera de:
+
+- "no me leíste bien"
+- "te dije X y entendiste Y"
+- "rompí las bolas / qué carajo / la concha de tu hermana" (frustración)
+- "ya mismo llamás a un protocoler"
+- "después de implementar todo para el reverendo culo"
+- "me ignorás" / "me chupa un huevo lo que diga..."
+- "era literal lo que dije"
+
+→ Esta regla fue breached. Acción inmediata:
+
+1. **Acknowledge once** (1 línea, per `feedback_error_acknowledgment_brief.md`) sin cadena de explicaciones.
+2. **Halt all related agents** que estén corriendo sobre el brief parafraseado.
+3. **Re-leer el mensaje CEO literal** en chat actual.
+4. **Re-dispatch con cita literal** en `in:` + matiz preservado en `out:`.
+5. **Retro corto** en `.planning/` documentando el breach (qué se parafraseó, qué literal era, qué dispatch nuevo).
+
+---
+
+## 7. Cross-references
+
+- `.claude/rules/agent-brief-format.md` §1 — esquema del brief, campo `in:` debe incluir CEO LITERAL primero
+- `.claude/rules/orchestrator.md` §3 step 0.45 — enforcement procedural del rule
+- `.claude/rules/iapi-rec.md` §"PO gate mandatory" + `.claude/rules-lazy/meta-invariants-FULL.md` MI-6 — regla complementaria para pedidos CEO conceptuales/ambiguos
+- `.claude/rules/mistakes/literal-ceo-request.md` — mistake situacional con checklist accionable
+- `.claude/rules/mistakes/INDEX.md` M-10 — entry en tabla de mistakes
+- `feedback_audit_overstated_findings.md` — audit interpretation similar (premise no se debe asumir)
+- `feedback_iapi_rec_po_gate_mandatory.md` — PO gate origin (caso ambiguo conceptual)
+- `feedback_preguntas_explicitas_criollo.md` — formato A/B/C cuando MI-6 fire después de re-leer literal y persiste ambigüedad
+
+---
+
+*Created: 2026-05-09 by @protocoler. Triggered by CEO directive 2026-05-09 morning: "ah y recien ahora que rompí las bolas se te da por leer bien lo que dacía mi mensaje? despues de implementar todo para el reverendo culo? ya mismo llamás a un protocoler para que te ponga los puntos y no me vuelvas a ignorar". Sentinel: LITERAL_CEO_REQUEST_2026_05_09_PROTOCOLER_SENTINEL.*
+
+*Mirror of `.claude/rules/mistakes/literal-ceo-request.md` (M-10, canonical — doctrine consolidated 2026-05-17). Added Cursor frontmatter 2026-05-09 (secretary D-03 Oleada 1).*

@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Política de Privacidad — VINDA</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:        #0f3a5a;
+      --navy-light:  #1a4f7a;
+      --accent:      #2196f3;
+      --text:        #1a1a2e;
+      --text-muted:  #4a5568;
+      --bg:          #f8fafc;
+      --card-bg:     #ffffff;
+      --border:      #e2e8f0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 16px;
+    }
+
+    /* ── Header ─────────────────────────────────────────── */
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 32px 24px;
+      text-align: center;
+    }
+
+    header .logo {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      opacity: 0.85;
+      font-size: 14px;
+    }
+
+    /* ── Layout ─────────────────────────────────────────── */
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 24px 64px;
+    }
+
+    /* ── Table of Contents ───────────────────────────────── */
+    .toc {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 40px;
+    }
+
+    .toc h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 12px;
+    }
+
+    .toc ol {
+      margin-left: 20px;
+    }
+
+    .toc li {
+      margin-bottom: 6px;
+    }
+
+    .toc a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 15px;
+    }
+
+    .toc a:hover { text-decoration: underline; }
+
+    /* ── Sections ────────────────────────────────────────── */
+    section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+
+    section h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    section h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy-light);
+      margin: 20px 0 10px;
+    }
+
+    p { margin-bottom: 14px; color: var(--text); }
+    p:last-child { margin-bottom: 0; }
+
+    ul, ol {
+      margin: 10px 0 14px 20px;
+    }
+
+    li {
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    strong { color: var(--navy); }
+
+    /* ── Highlight Box ───────────────────────────────────── */
+    .highlight {
+      background: #e8f4fd;
+      border-left: 4px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      padding: 14px 18px;
+      margin: 16px 0;
+      font-size: 15px;
+    }
+
+    .highlight strong { color: var(--navy-light); }
+
+    /* ── Alert Box ───────────────────────────────────────── */
+    .alert {
+      background: #fff7ed;
+      border-left: 4px solid #f59e0b;
+      border-radius: 0 6px 6px 0;
+      padding: 14px 18px;
+      margin: 16px 0;
+      font-size: 15px;
+    }
+
+    /* ── Table ───────────────────────────────────────────── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+
+    .data-table th {
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .data-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:nth-child(even) td { background: #f8fafc; }
+
+    /* ── Footer ─────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      font-size: 14px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    footer a { color: var(--accent); text-decoration: none; }
+
+    /* ── Responsive ──────────────────────────────────────── */
+    @media (max-width: 600px) {
+      section { padding: 20px 16px; }
+      header { padding: 24px 16px; }
+      .data-table { font-size: 13px; }
+      .data-table th, .data-table td { padding: 8px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">VINDA</div>
+  <p>Política de Privacidad · Última actualización: 7 de abril de 2026</p>
+</header>
+
+<div class="container">
+
+  <!-- Table of Contents -->
+  <div class="toc">
+    <h2>Contenido</h2>
+    <ol>
+      <li><a href="#responsable">Responsable del tratamiento</a></li>
+      <li><a href="#datos-recolectados">Datos que recopilamos</a></li>
+      <li><a href="#uso-datos">Cómo usamos tus datos</a></li>
+      <li><a href="#compartir-datos">Con quién compartimos tus datos</a></li>
+      <li><a href="#politica-visitantes">Política de clientes visitantes</a></li>
+      <li><a href="#terceros">Servicios de terceros</a></li>
+      <li><a href="#almacenamiento">Almacenamiento y seguridad</a></li>
+      <li><a href="#derechos">Tus derechos (Ley 25.326)</a></li>
+      <li><a href="#cookies">Cookies y tecnologías similares</a></li>
+      <li><a href="#menores">Menores de edad</a></li>
+      <li><a href="#cambios">Cambios a esta política</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ol>
+  </div>
+
+  <!-- 1. Responsable -->
+  <section id="responsable">
+    <h2>1. Responsable del tratamiento</h2>
+    <p>
+      El responsable del tratamiento de los datos personales recopilados a través de la plataforma VINDA es
+      <strong>VINDA</strong> (en adelante "VINDA", "nosotros" o "la plataforma"), con domicilio en la
+      República Argentina y contacto electrónico: <strong>vindaappteam@gmail.com</strong>.
+    </p>
+    <p>
+      VINDA es una plataforma de gestión de turnos y servicios (ecosistema de agendamiento B2B2C) que
+      conecta a negocios con sus clientes para la reserva de citas, gestión de profesionales y procesamiento
+      de pagos.
+    </p>
+    <div class="highlight">
+      <strong>Marco legal:</strong> Esta política cumple con la <strong>Ley 25.326 de Protección de Datos Personales</strong>
+      de la República Argentina y sus normas complementarias.
+    </div>
+  </section>
+
+  <!-- 2. Datos recolectados -->
+  <section id="datos-recolectados">
+    <h2>2. Datos que recopilamos</h2>
+
+    <h3>2.1 Datos que vos nos proporcionás</h3>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Dato</th>
+          <th>Cuándo se recopila</th>
+          <th>Obligatorio</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Nombre completo</td>
+          <td>Al registrarte como usuario</td>
+          <td>Sí</td>
+        </tr>
+        <tr>
+          <td>Dirección de correo electrónico</td>
+          <td>Al registrarte o usar Google OAuth</td>
+          <td>Sí</td>
+        </tr>
+        <tr>
+          <td>Número de teléfono</td>
+          <td>Al completar tu perfil</td>
+          <td>Opcional</td>
+        </tr>
+        <tr>
+          <td>Contraseña (cifrada)</td>
+          <td>Al registrarte con email/contraseña</td>
+          <td>Sí (si no usás Google)</td>
+        </tr>
+        <tr>
+          <td>Historial de turnos</td>
+          <td>Al reservar o cancelar un turno</td>
+          <td>Generado por el servicio</td>
+        </tr>
+        <tr>
+          <td>Información de pagos (parcial)</td>
+          <td>Al realizar un pago con MercadoPago</td>
+          <td>Sólo si pagás</td>
+        </tr>
+        <tr>
+          <td>Foto de perfil</td>
+          <td>Si la subís voluntariamente</td>
+          <td>No</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>2.2 Datos generados automáticamente</h3>
+    <ul>
+      <li>Dirección IP y tipo de dispositivo (al acceder a la plataforma)</li>
+      <li>Sistema operativo y versión de la app</li>
+      <li>Registros de actividad (logs) y errores de la aplicación</li>
+      <li>Interacciones con la interfaz (clics, pantallas visitadas)</li>
+      <li>Zona horaria y configuración de idioma</li>
+    </ul>
+
+    <h3>2.3 Datos que NO recopilamos</h3>
+    <p>VINDA <strong>no recopila datos sensibles</strong> según lo definido en el Art. 2 de la Ley 25.326, tales como:</p>
+    <ul>
+      <li>Origen racial o étnico</li>
+      <li>Opiniones políticas o convicciones religiosas</li>
+      <li>Datos de salud (salvo los implícitos en el tipo de servicio reservado, que se tratan con confidencialidad)</li>
+      <li>Datos biométricos de identificación</li>
+    </ul>
+    <p>Los datos de tarjeta de crédito/débito son procesados directamente por <strong>MercadoPago</strong> y nunca se almacenan en los servidores de VINDA.</p>
+  </section>
+
+  <!-- 3. Uso de datos -->
+  <section id="uso-datos">
+    <h2>3. Cómo usamos tus datos</h2>
+    <p>Utilizamos tus datos personales para las siguientes finalidades:</p>
+
+    <h3>3.1 Prestación del servicio (base legal: ejecución contractual)</h3>
+    <ul>
+      <li>Crear y gestionar tu cuenta de usuario</li>
+      <li>Procesar reservas de turnos y notificarte de confirmaciones, recordatorios y cancelaciones</li>
+      <li>Permitir a los negocios gestionar su agenda y a sus clientes acceder a sus servicios</li>
+      <li>Procesar pagos y depósitos a través de MercadoPago</li>
+      <li>Gestionar el sistema de créditos, paquetes y suscripciones</li>
+    </ul>
+
+    <h3>3.2 Comunicaciones (base legal: ejecución contractual e interés legítimo)</h3>
+    <ul>
+      <li>Enviar notificaciones transaccionales: confirmación de turno, recordatorios, cancelaciones</li>
+      <li>Notificarte sobre cambios en los servicios o en tu cuenta</li>
+      <li>Responder consultas de soporte</li>
+    </ul>
+
+    <h3>3.3 Mejora del servicio (base legal: interés legítimo)</h3>
+    <ul>
+      <li>Analizar el uso de la plataforma para mejorar la experiencia</li>
+      <li>Detectar y corregir errores técnicos</li>
+      <li>Prevenir fraudes y usos indebidos</li>
+    </ul>
+
+    <div class="alert">
+      <strong>No vendemos tus datos.</strong> VINDA no vende, alquila ni comercializa datos personales a terceros con fines publicitarios.
+    </div>
+  </section>
+
+  <!-- 4. Compartir datos -->
+  <section id="compartir-datos">
+    <h2>4. Con quién compartimos tus datos</h2>
+
+    <h3>4.1 Con el negocio donde reservás un turno</h3>
+    <p>
+      Cuando reservás un turno con un negocio en VINDA, compartimos con ese negocio la información necesaria
+      para prestar el servicio:
+    </p>
+    <ul>
+      <li>Tu nombre</li>
+      <li>Tu correo electrónico</li>
+      <li>Tu número de teléfono (si lo tenés cargado en tu perfil)</li>
+      <li>El detalle del turno reservado</li>
+    </ul>
+    <div class="highlight">
+      <strong>Base legal (Art. 11, inc. c y Art. 5, inc. d — Ley 25.326):</strong> La cesión de datos al
+      negocio donde reservaste es necesaria para el cumplimiento del contrato de servicio entre vos y ese
+      negocio. Constituye la ejecución del servicio que explícitamente solicitaste al hacer la reserva.
+    </div>
+
+    <h3>4.2 Proveedores de servicios (encargados del tratamiento)</h3>
+    <p>Compartimos datos con proveedores tecnológicos que nos ayudan a operar la plataforma bajo acuerdos de confidencialidad:</p>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Proveedor</th>
+          <th>Finalidad</th>
+          <th>País</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>MercadoPago</td>
+          <td>Procesamiento de pagos</td>
+          <td>Argentina / Global</td>
+        </tr>
+        <tr>
+          <td>Resend</td>
+          <td>Envío de correos transaccionales</td>
+          <td>EE.UU.</td>
+        </tr>
+        <tr>
+          <td>PostHog</td>
+          <td>Análisis de uso (analytics)</td>
+          <td>EE.UU.</td>
+        </tr>
+        <tr>
+          <td>Microsoft Clarity</td>
+          <td>Análisis de comportamiento en la web</td>
+          <td>EE.UU.</td>
+        </tr>
+        <tr>
+          <td>Sentry</td>
+          <td>Monitoreo de errores técnicos</td>
+          <td>EE.UU.</td>
+        </tr>
+        <tr>
+          <td>Google (OAuth)</td>
+          <td>Autenticación con cuenta de Google</td>
+          <td>EE.UU.</td>
+        </tr>
+        <tr>
+          <td>Vultr (VPS)</td>
+          <td>Infraestructura y almacenamiento</td>
+          <td>EE.UU.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>4.3 Obligaciones legales</h3>
+    <p>
+      Podemos divulgar datos personales cuando sea requerido por ley, orden judicial o autoridad competente
+      de la República Argentina.
+    </p>
+  </section>
+
+  <!-- 5. Política visitantes -->
+  <section id="politica-visitantes">
+    <h2>5. Política de clientes visitantes</h2>
+    <div class="highlight">
+      <strong>Regla clave de privacidad:</strong> Si visitás el perfil de un negocio en VINDA pero
+      <em>no realizás ninguna reserva</em>, tu información de contacto (email, teléfono) NO será compartida
+      con ese negocio. El negocio únicamente accede a tus datos de contacto cuando existe una relación
+      contractual activa (turno reservado o historial de turnos anteriores con ese negocio).
+    </div>
+    <p>
+      Esta política protege tu privacidad como usuario navegante y asegura que los negocios sólo puedan
+      contactarte en el contexto de servicios que vos elegiste contratar.
+    </p>
+  </section>
+
+  <!-- 6. Terceros -->
+  <section id="terceros">
+    <h2>6. Servicios de terceros</h2>
+
+    <h3>MercadoPago</h3>
+    <p>
+      Los pagos se procesan a través de MercadoPago. Al realizar un pago, sos redirigido a la plataforma
+      de MercadoPago o a su SDK. VINDA no almacena datos de tarjetas de crédito/débito. La política de
+      privacidad de MercadoPago aplica a esa parte del proceso:
+      <a href="https://www.mercadopago.com.ar/privacidad" target="_blank" rel="noopener">mercadopago.com.ar/privacidad</a>.
+    </p>
+
+    <h3>Google OAuth</h3>
+    <p>
+      Si usás "Iniciar sesión con Google", Google comparte con VINDA tu nombre, dirección de correo y foto
+      de perfil pública de tu cuenta de Google. Podés revisar los permisos otorgados en
+      <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>.
+    </p>
+
+    <h3>Analytics y monitoreo</h3>
+    <p>
+      Utilizamos PostHog y Microsoft Clarity para entender cómo se usa la plataforma. Estas herramientas
+      pueden registrar interacciones en forma anonimizada o pseudonimizada. Sentry captura errores técnicos
+      para ayudarnos a mejorar la estabilidad de la app.
+    </p>
+  </section>
+
+  <!-- 7. Almacenamiento -->
+  <section id="almacenamiento">
+    <h2>7. Almacenamiento y seguridad</h2>
+
+    <h3>Ubicación de los datos</h3>
+    <p>
+      Los datos se almacenan en servidores de <strong>Vultr</strong> ubicados en los <strong>Estados Unidos</strong>.
+      Al usar VINDA, aceptás que tus datos sean transferidos y procesados en EE.UU. bajo las medidas de
+      seguridad descritas a continuación.
+    </p>
+
+    <h3>Medidas de seguridad</h3>
+    <ul>
+      <li>Contraseñas cifradas con algoritmos de hashing seguros (bcrypt)</li>
+      <li>Comunicaciones cifradas mediante TLS/HTTPS</li>
+      <li>Acceso a la base de datos restringido por firewall y credenciales únicas</li>
+      <li>Tokens de autenticación con expiración automática</li>
+      <li>Copias de seguridad periódicas</li>
+    </ul>
+
+    <h3>Retención de datos</h3>
+    <p>
+      Conservamos tus datos mientras tu cuenta esté activa o según sea necesario para prestar el servicio.
+      Si eliminás tu cuenta, tus datos personales serán borrados dentro de los <strong>30 días</strong>,
+      salvo obligación legal de conservarlos por un período mayor (ej: registros contables).
+    </p>
+  </section>
+
+  <!-- 8. Derechos -->
+  <section id="derechos">
+    <h2>8. Tus derechos (Ley 25.326)</h2>
+    <p>De conformidad con los Arts. 14 a 16 de la Ley 25.326, tenés los siguientes derechos:</p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Derecho</th>
+          <th>Qué significa</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Acceso</strong></td>
+          <td>Podés solicitar una copia de todos los datos personales que tenemos sobre vos.</td>
+        </tr>
+        <tr>
+          <td><strong>Rectificación</strong></td>
+          <td>Podés corregir datos inexactos o desactualizados desde tu perfil o mediante solicitud.</td>
+        </tr>
+        <tr>
+          <td><strong>Supresión</strong></td>
+          <td>Podés pedir que eliminemos tus datos cuando ya no sean necesarios (excepto obligación legal).</td>
+        </tr>
+        <tr>
+          <td><strong>Confidencialidad</strong></td>
+          <td>Tus datos no serán divulgados a terceros salvo los casos descritos en esta política.</td>
+        </tr>
+        <tr>
+          <td><strong>Oposición</strong></td>
+          <td>Podés oponerte al uso de tus datos para fines de marketing o análisis estadístico.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="highlight">
+      Para ejercer cualquiera de estos derechos, enviá un correo a <strong>vindaappteam@gmail.com</strong>
+      con el asunto "Solicitud de datos personales — [tu nombre]". Responderemos dentro de los 5 días
+      hábiles (Art. 14, Ley 25.326).
+    </div>
+
+    <p>
+      Si considerás que tus derechos no fueron respetados, podés presentar una denuncia ante la
+      <strong>Agencia de Acceso a la Información Pública (AAIP)</strong>:
+      <a href="https://www.argentina.gob.ar/aaip" target="_blank" rel="noopener">www.argentina.gob.ar/aaip</a>.
+    </p>
+
+    <p>
+      <em>
+        "La AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley
+        N° 25.326, tiene la atribución de atender las denuncias y reclamos que se interpongan con relación
+        al incumplimiento de las normas sobre protección de datos personales."
+      </em>
+    </p>
+  </section>
+
+  <!-- 9. Cookies -->
+  <section id="cookies">
+    <h2>9. Cookies y tecnologías similares</h2>
+    <p>Utilizamos cookies y almacenamiento local del navegador para:</p>
+    <ul>
+      <li><strong>Cookies de sesión:</strong> Mantener tu sesión activa mientras usás la plataforma web.</li>
+      <li><strong>Almacenamiento local (localStorage):</strong> Guardar preferencias de la app y tu token de autenticación en el dispositivo.</li>
+      <li><strong>Cookies de análisis:</strong> PostHog y Microsoft Clarity utilizan cookies para analizar el comportamiento en la plataforma.</li>
+    </ul>
+    <p>
+      Podés configurar tu navegador para rechazar cookies, pero esto puede afectar el funcionamiento de
+      la plataforma. Para la app móvil, el almacenamiento local es necesario para mantener la sesión.
+    </p>
+  </section>
+
+  <!-- 10. Menores -->
+  <section id="menores">
+    <h2>10. Menores de edad</h2>
+    <p>
+      VINDA está destinado a usuarios mayores de 18 años. No recopilamos intencionalmente datos de
+      menores de edad. Si sos padre/madre/tutor y creés que tu hijo menor proporcionó datos en VINDA,
+      contactanos a <strong>vindaappteam@gmail.com</strong> para solicitar su eliminación.
+    </p>
+  </section>
+
+  <!-- 11. Cambios -->
+  <section id="cambios">
+    <h2>11. Cambios a esta política</h2>
+    <p>
+      Podemos actualizar esta Política de Privacidad periódicamente. Cuando lo hagamos, actualizaremos la
+      fecha de "última actualización" al inicio del documento. Si los cambios son significativos, te
+      notificaremos por correo electrónico o mediante un aviso en la aplicación.
+    </p>
+    <p>
+      El uso continuado de VINDA después de la notificación de cambios constituye tu aceptación de la
+      política actualizada.
+    </p>
+  </section>
+
+  <!-- 12. Contacto -->
+  <section id="contacto">
+    <h2>12. Contacto</h2>
+    <p>Para consultas, solicitudes o ejercicio de derechos relacionados con tus datos personales:</p>
+    <ul>
+      <li><strong>Email:</strong> vindaappteam@gmail.com</li>
+      <li><strong>Sitio web:</strong> <a href="https://vinda.app" target="_blank" rel="noopener">vinda.app</a></li>
+      <li><strong>Asunto sugerido:</strong> "Privacidad / Datos personales"</li>
+    </ul>
+    <p>Tiempo de respuesta: hasta 5 días hábiles para consultas generales; 10 días hábiles para solicitudes formales de acceso, rectificación o supresión.</p>
+  </section>
+
+</div>
+
+<footer>
+  <p>
+    &copy; 2026 VINDA · <a href="/terms">Términos y Condiciones</a> ·
+    <a href="https://vinda.app">vinda.app</a>
+  </p>
+  <p style="margin-top: 8px;">Política de Privacidad — versión 1.0 · 7 de abril de 2026</p>
+</footer>
+
+</body>
+</html>

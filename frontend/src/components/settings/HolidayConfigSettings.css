@@ -1,0 +1,364 @@
+/* HolidayConfigSettings.css — Design tokens, dark-mode ready */
+
+.hcs-root {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.hcs-loading-wrap {
+  padding: var(--space-6);
+}
+
+/* ── Info banner ── */
+.hcs-info-banner {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1.1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}
+
+.hcs-info-icon {
+  font-size: var(--text-base);
+  line-height: 1.4;
+}
+
+/* ── Country selector ── */
+.hcs-country-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: var(--font-semibold);
+  color: var(--color-text-secondary);
+  margin-bottom: 0.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hcs-country-select {
+  width: 100%;
+  max-width: 280px;
+  padding: 0.55rem var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.hcs-country-select:disabled {
+  opacity: 0.7;
+}
+
+.hcs-saving-hint {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  margin-left: var(--space-2);
+}
+
+/* ── Holiday list header ── */
+.hcs-holidays-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.hcs-holidays-title {
+  font-size: 0.78rem;
+  font-weight: var(--font-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-tertiary);
+}
+
+.hcs-bulk-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.hcs-bulk-btn {
+  padding: 0.35rem 0.8rem;
+  font-size: 0.78rem;
+  font-weight: var(--font-semibold);
+  background: var(--color-surface);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: opacity var(--transition-fast);
+}
+
+.hcs-bulk-btn--enabled {
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+}
+
+.hcs-bulk-btn--disabled {
+  color: var(--color-text-disabled);
+  border: 1px solid var(--color-border);
+  cursor: not-allowed;
+}
+
+/* ── Holiday rows ── */
+.hcs-holiday-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.hcs-holiday-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0.6rem 0.9rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: opacity var(--transition-fast);
+}
+
+.hcs-holiday-row--loading {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.hcs-holiday-row--busy {
+  cursor: wait;
+}
+
+.hcs-holiday-checkbox {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.hcs-holiday-info {
+  flex: 1;
+}
+
+.hcs-holiday-name {
+  font-weight: var(--font-semibold);
+  font-size: 0.88rem;
+  color: var(--color-text);
+}
+
+.hcs-holiday-date {
+  color: var(--color-text-tertiary);
+  font-size: 0.8rem;
+  margin-left: var(--space-2);
+}
+
+.hcs-holiday-saving {
+  font-size: 0.72rem;
+  color: var(--color-text-disabled);
+}
+
+.hcs-holiday-work-badge {
+  font-size: 0.72rem;
+  font-weight: var(--font-semibold);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 0.15rem var(--space-1);
+}
+
+/* ── No holidays warning ── */
+.hcs-no-holidays {
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  font-size: 0.85rem;
+  color: var(--color-warning);
+}
+
+/* ── Custom blocked dates section ── */
+.hcs-custom-section {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-6);
+}
+
+.hcs-custom-title {
+  font-size: 0.78rem;
+  font-weight: var(--font-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-tertiary);
+  margin-bottom: var(--space-3);
+}
+
+.hcs-custom-desc {
+  font-size: 0.82rem;
+  color: var(--color-text-tertiary);
+  margin-bottom: var(--space-4);
+}
+
+/* ── Custom form ── */
+.hcs-custom-form {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+
+.hcs-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.hcs-form-group--flex {
+  flex: 1;
+  min-width: 160px;
+}
+
+.hcs-form-group--end {
+  justify-content: flex-end;
+}
+
+.hcs-form-label {
+  font-size: 0.72rem;
+  font-weight: var(--font-semibold);
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hcs-form-input {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.hcs-repeat-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  user-select: none;
+}
+
+.hcs-repeat-label--active {
+  border: 1px solid var(--color-primary);
+  background: var(--color-info-bg);
+}
+
+.hcs-repeat-label--inactive {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.hcs-repeat-checkbox {
+  accent-color: var(--color-primary);
+  width: 15px;
+  height: 15px;
+}
+
+.hcs-repeat-text--active {
+  color: var(--color-primary);
+  font-weight: var(--font-bold);
+}
+
+.hcs-repeat-text--inactive {
+  color: var(--color-text-secondary);
+  font-weight: var(--font-normal);
+}
+
+.hcs-add-btn {
+  padding: var(--space-2) var(--space-4);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  font-weight: var(--font-semibold);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity var(--transition-fast);
+}
+
+.hcs-add-btn--enabled {
+  background: var(--color-text);
+  color: var(--color-text-inverse);
+}
+
+.hcs-add-btn--disabled {
+  background: var(--color-border);
+  color: var(--color-text-tertiary);
+  cursor: not-allowed;
+}
+
+/* ── Custom blocked list ── */
+.hcs-custom-empty {
+  color: var(--color-text-disabled);
+  font-size: 0.85rem;
+}
+
+.hcs-custom-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.hcs-custom-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0.55rem 0.9rem;
+  background: var(--color-error-bg);
+  border: 1px solid var(--color-error-border);
+  border-radius: var(--radius-sm);
+}
+
+.hcs-custom-info {
+  flex: 1;
+}
+
+.hcs-custom-date {
+  font-weight: var(--font-semibold);
+  font-size: 0.88rem;
+  color: var(--color-text);
+}
+
+.hcs-custom-reason {
+  color: var(--color-text-tertiary);
+  font-size: 0.8rem;
+  margin-left: var(--space-2);
+}
+
+.hcs-yearly-badge {
+  margin-left: var(--space-2);
+  font-size: 0.7rem;
+  font-weight: var(--font-bold);
+  background: var(--color-info-bg);
+  color: var(--color-primary);
+  border-radius: 4px;
+  padding: 0.1rem var(--space-1);
+}
+
+.hcs-remove-btn {
+  padding: var(--space-1) 0.6rem;
+  background: var(--color-surface);
+  color: var(--color-error);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  cursor: pointer;
+  transition: opacity var(--transition-fast);
+}
+
+.hcs-remove-btn:disabled {
+  cursor: wait;
+  opacity: 0.5;
+}

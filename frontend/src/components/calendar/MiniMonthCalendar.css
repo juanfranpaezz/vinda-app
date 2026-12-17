@@ -1,0 +1,185 @@
+/* MiniMonthCalendar - Mini calendario mensual para vista anual */
+
+.mini-month-calendar {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 12px;
+  min-height: 220px;
+  max-height: 280px;
+  transition: box-shadow 150ms ease;
+}
+
+.mini-month-calendar:hover {
+  box-shadow: 0 1px 3px 0 rgba(60,64,67,0.3), 0 4px 8px 3px rgba(60,64,67,0.15);
+}
+
+/* Header del mini-calendario */
+.mini-month-header {
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.mini-month-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
+  margin: 0;
+  text-transform: capitalize;
+}
+
+/* Headers de días (L M X J V S D) */
+.mini-month-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin-bottom: 4px;
+}
+
+.mini-month-weekday {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  padding: 2px;
+}
+
+/* Grid de días */
+.mini-month-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  flex: 1;
+}
+
+/* Día individual */
+.mini-month-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  position: relative;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+  padding: 2px;
+}
+
+.mini-month-day:hover {
+  background-color: var(--color-surface-raised);
+}
+
+.mini-month-day:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+/* Día fuera del mes */
+.mini-month-day.outside-month {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.mini-month-day.outside-month:hover {
+  background-color: transparent;
+}
+
+/* Día actual (hoy) */
+.mini-month-day.is-today .mini-day-number {
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 600;
+}
+
+/* Número del día */
+.mini-day-number {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--color-text);
+  line-height: 1;
+}
+
+.mini-month-day.outside-month .mini-day-number {
+  color: var(--color-text-secondary);
+}
+
+/* Dot indicator si tiene eventos */
+.mini-event-dot {
+  position: absolute;
+  bottom: 2px;
+  width: 4px;
+  height: 4px;
+  background-color: var(--color-primary);
+  border-radius: 50%;
+}
+
+.mini-month-day.is-today .mini-event-dot {
+  background-color: var(--color-surface);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .mini-month-calendar {
+    padding: 8px;
+    min-height: 180px;
+  }
+
+  .mini-month-name {
+    font-size: 13px;
+  }
+
+  .mini-month-weekday {
+    font-size: 9px;
+  }
+
+  .mini-day-number {
+    font-size: 10px;
+  }
+
+  .mini-event-dot {
+    width: 3px;
+    height: 3px;
+    bottom: 1px;
+  }
+}
+
+@media (max-width: 480px) {
+  .mini-month-calendar {
+    padding: 12px;
+    min-height: auto;
+  }
+
+  .mini-month-name {
+    font-size: 16px;
+  }
+
+  .mini-month-weekday {
+    font-size: 11px;
+    padding: 4px;
+  }
+
+  .mini-day-number {
+    font-size: 13px;
+  }
+
+  .mini-month-day.is-today .mini-day-number {
+    width: 24px;
+    height: 24px;
+  }
+
+  .mini-event-dot {
+    width: 4px;
+    height: 4px;
+    bottom: 3px;
+  }
+}
+

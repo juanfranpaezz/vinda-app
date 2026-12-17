@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Términos y Condiciones — VINDA</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:        #0f3a5a;
+      --navy-light:  #1a4f7a;
+      --accent:      #2196f3;
+      --text:        #1a1a2e;
+      --text-muted:  #4a5568;
+      --bg:          #f8fafc;
+      --card-bg:     #ffffff;
+      --border:      #e2e8f0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 16px;
+    }
+
+    /* ── Header ─────────────────────────────────────────── */
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 32px 24px;
+      text-align: center;
+    }
+
+    header .logo {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      opacity: 0.85;
+      font-size: 14px;
+    }
+
+    /* ── Layout ─────────────────────────────────────────── */
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 24px 64px;
+    }
+
+    /* ── Table of Contents ───────────────────────────────── */
+    .toc {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 40px;
+    }
+
+    .toc h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 12px;
+    }
+
+    .toc ol { margin-left: 20px; }
+    .toc li { margin-bottom: 6px; }
+    .toc a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 15px;
+    }
+    .toc a:hover { text-decoration: underline; }
+
+    /* ── Sections ────────────────────────────────────────── */
+    section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+
+    section h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    section h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy-light);
+      margin: 20px 0 10px;
+    }
+
+    p { margin-bottom: 14px; color: var(--text); }
+    p:last-child { margin-bottom: 0; }
+
+    ul, ol { margin: 10px 0 14px 20px; }
+    li { margin-bottom: 8px; color: var(--text); }
+
+    strong { color: var(--navy); }
+
+    /* ── Boxes ───────────────────────────────────────────── */
+    .highlight {
+      background: #e8f4fd;
+      border-left: 4px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      padding: 14px 18px;
+      margin: 16px 0;
+      font-size: 15px;
+    }
+
+    .highlight strong { color: var(--navy-light); }
+
+    .warning {
+      background: #fef2f2;
+      border-left: 4px solid #ef4444;
+      border-radius: 0 6px 6px 0;
+      padding: 14px 18px;
+      margin: 16px 0;
+      font-size: 15px;
+    }
+
+    .warning strong { color: #b91c1c; }
+
+    .alert {
+      background: #fff7ed;
+      border-left: 4px solid #f59e0b;
+      border-radius: 0 6px 6px 0;
+      padding: 14px 18px;
+      margin: 16px 0;
+      font-size: 15px;
+    }
+
+    /* ── Table ───────────────────────────────────────────── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+
+    .data-table th {
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .data-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:nth-child(even) td { background: #f8fafc; }
+
+    /* ── Footer ─────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      font-size: 14px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    footer a { color: var(--accent); text-decoration: none; }
+
+    /* ── Responsive ──────────────────────────────────────── */
+    @media (max-width: 600px) {
+      section { padding: 20px 16px; }
+      header { padding: 24px 16px; }
+      .data-table { font-size: 13px; }
+      .data-table th, .data-table td { padding: 8px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">VINDA</div>
+  <p>Términos y Condiciones · Última actualización: 7 de abril de 2026 (rev. AI)</p>
+</header>
+
+<div class="container">
+
+  <!-- Table of Contents -->
+  <div class="toc">
+    <h2>Contenido</h2>
+    <ol>
+      <li><a href="#definiciones">Definiciones</a></li>
+      <li><a href="#descripcion">Descripción del servicio</a></li>
+      <li><a href="#cuentas">Cuentas de usuario</a></li>
+      <li><a href="#uso-aceptable">Uso aceptable</a></li>
+      <li><a href="#turnos">Turnos y reservas</a></li>
+      <li><a href="#cancelaciones">Cancelaciones y sistema de strikes</a></li>
+      <li><a href="#pagos">Pagos y depósitos</a></li>
+      <li><a href="#negocios">Negocios y profesionales</a></li>
+      <li><a href="#asistente-virtual">Asistente virtual con inteligencia artificial</a></li>
+      <li><a href="#propiedad-intelectual">Propiedad intelectual</a></li>
+      <li><a href="#responsabilidad">Limitación de responsabilidad</a></li>
+      <li><a href="#suspension">Suspensión y cierre de cuentas</a></li>
+      <li><a href="#ley-aplicable">Ley aplicable y resolución de disputas</a></li>
+      <li><a href="#cambios">Cambios a los términos</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ol>
+  </div>
+
+  <!-- Preámbulo -->
+  <section style="background: var(--navy); color: white; border: none;">
+    <p style="color: white; font-size: 15px; line-height: 1.8;">
+      Estos Términos y Condiciones ("Términos") rigen el uso de la plataforma VINDA, incluyendo el sitio web
+      <a href="https://vinda.app" style="color: #90cdf4;">vinda.app</a> y las aplicaciones móviles para iOS y Android.
+      Al registrarte o usar VINDA, aceptás estos Términos en su totalidad.
+      <strong style="color: white;">Si no estás de acuerdo, no uses la plataforma.</strong>
+    </p>
+  </section>
+
+  <!-- 1. Definiciones -->
+  <section id="definiciones">
+    <h2>1. Definiciones</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Término</th>
+          <th>Significa</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>VINDA</strong></td>
+          <td>La plataforma de agendamiento y gestión de turnos, operada como ecosistema B2B2C.</td>
+        </tr>
+        <tr>
+          <td><strong>Usuario</strong></td>
+          <td>Toda persona que se registra y usa la plataforma (cliente, profesional, dueño o administrador).</td>
+        </tr>
+        <tr>
+          <td><strong>Cliente</strong></td>
+          <td>Usuario que reserva turnos con negocios a través de VINDA.</td>
+        </tr>
+        <tr>
+          <td><strong>Negocio / Empresa</strong></td>
+          <td>Entidad que usa VINDA para gestionar su agenda, personal y clientes.</td>
+        </tr>
+        <tr>
+          <td><strong>Profesional</strong></td>
+          <td>Empleado o prestador de servicios que opera bajo un negocio registrado en VINDA.</td>
+        </tr>
+        <tr>
+          <td><strong>Dueño (Owner)</strong></td>
+          <td>Responsable de un negocio en VINDA con acceso de administración de esa empresa.</td>
+        </tr>
+        <tr>
+          <td><strong>Servicio</strong></td>
+          <td>Cualquier prestación ofrecida por un negocio a través de VINDA (corte de pelo, clase, consulta, etc.).</td>
+        </tr>
+        <tr>
+          <td><strong>Turno / Reserva</strong></td>
+          <td>Cita agendada entre un cliente y un negocio a través de la plataforma.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 2. Descripción del servicio -->
+  <section id="descripcion">
+    <h2>2. Descripción del servicio</h2>
+    <p>
+      VINDA es una plataforma de gestión de turnos y servicios ("ecosistema de agendamiento") que conecta
+      negocios de distintas industrias con sus clientes. VINDA permite:
+    </p>
+
+    <h3>Para clientes</h3>
+    <ul>
+      <li>Descubrir negocios y profesionales en múltiples industrias</li>
+      <li>Reservar, modificar y cancelar turnos en línea</li>
+      <li>Recibir recordatorios automáticos por email y notificaciones push</li>
+      <li>Realizar pagos y depósitos de forma segura</li>
+      <li>Gestionar créditos, paquetes y suscripciones</li>
+      <li>Visualizar historial de turnos y reseñas</li>
+    </ul>
+
+    <h3>Para negocios y profesionales</h3>
+    <ul>
+      <li>Gestionar agenda, servicios, personal y clientes desde un panel centralizado</li>
+      <li>Automatizar confirmaciones, recordatorios y notificaciones</li>
+      <li>Procesar pagos y depósitos</li>
+      <li>Gestionar listas de espera y horarios bloqueados</li>
+      <li>Generar reportes de actividad</li>
+    </ul>
+
+    <div class="highlight">
+      VINDA actúa como <strong>plataforma intermediaria</strong>. Los contratos de servicio se celebran
+      directamente entre el cliente y el negocio. VINDA no es parte de esa relación contractual ni
+      garantiza la calidad de los servicios prestados por los negocios.
+    </div>
+  </section>
+
+  <!-- 3. Cuentas de usuario -->
+  <section id="cuentas">
+    <h2>3. Cuentas de usuario</h2>
+
+    <h3>3.1 Registro</h3>
+    <p>Para usar VINDA debés crear una cuenta. Podés registrarte con:</p>
+    <ul>
+      <li>Correo electrónico y contraseña</li>
+      <li>Cuenta de Google (OAuth)</li>
+    </ul>
+    <p>Al registrarte, declarás que:</p>
+    <ul>
+      <li>Tenés al menos 18 años de edad</li>
+      <li>La información que proporcionás es verdadera, precisa y actualizada</li>
+      <li>Sos la persona que afirmás ser (no te hacés pasar por otros)</li>
+    </ul>
+
+    <h3>3.2 Tipos de cuenta</h3>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Tipo</th>
+          <th>Descripción</th>
+          <th>Acceso</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Cliente</strong></td>
+          <td>Reserva servicios en negocios</td>
+          <td>App móvil y web</td>
+        </tr>
+        <tr>
+          <td><strong>Profesional</strong></td>
+          <td>Presta servicios bajo un negocio</td>
+          <td>App móvil (perfil profesional)</td>
+        </tr>
+        <tr>
+          <td><strong>Dueño (Owner)</strong></td>
+          <td>Administra un negocio</td>
+          <td>Panel web de gestión</td>
+        </tr>
+        <tr>
+          <td><strong>Administrador (Admin)</strong></td>
+          <td>Gestión de la plataforma VINDA</td>
+          <td>Panel administrativo interno</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>3.3 Seguridad de la cuenta</h3>
+    <p>
+      Sos responsable de mantener la confidencialidad de tu contraseña y de toda actividad que ocurra
+      bajo tu cuenta. Notificanos de inmediato a <strong>vindaappteam@gmail.com</strong> si sospechás
+      acceso no autorizado.
+    </p>
+
+    <h3>3.4 Una cuenta por persona</h3>
+    <p>
+      Cada persona puede tener una sola cuenta de cliente. Los negocios pueden tener múltiples profesionales
+      bajo una misma cuenta empresa.
+    </p>
+  </section>
+
+  <!-- 4. Uso aceptable -->
+  <section id="uso-aceptable">
+    <h2>4. Uso aceptable</h2>
+    <p>Al usar VINDA, te comprometés a:</p>
+    <ul>
+      <li>Usar la plataforma sólo para fines lícitos y conforme a estos Términos</li>
+      <li>No hacer reservas falsas o spam de reservas con intención de dañar a negocios</li>
+      <li>No acosar, amenazar o intimidar a otros usuarios, profesionales o negocios</li>
+      <li>No intentar acceder a cuentas ajenas o a datos de otros usuarios</li>
+      <li>No usar bots, scripts o herramientas automatizadas no autorizadas</li>
+      <li>No publicar contenido falso, engañoso o difamatorio en reseñas o comentarios</li>
+      <li>No usar la plataforma para actividades fraudulentas o ilegales</li>
+      <li>No intentar vulnerar la seguridad de la plataforma o de su infraestructura</li>
+    </ul>
+
+    <div class="warning">
+      <strong>Consecuencias del incumplimiento:</strong> El uso indebido puede resultar en la suspensión
+      o eliminación permanente de tu cuenta, sin perjuicio de las acciones legales que correspondan.
+    </div>
+  </section>
+
+  <!-- 5. Turnos y reservas -->
+  <section id="turnos">
+    <h2>5. Turnos y reservas</h2>
+
+    <h3>5.1 Confirmación de turno</h3>
+    <p>
+      Una reserva queda confirmada cuando el negocio la acepta (manual o automáticamente, según su
+      configuración). Recibirás una confirmación por email y/o notificación push.
+    </p>
+
+    <h3>5.2 Recordatorios</h3>
+    <p>
+      VINDA puede enviarte recordatorios automáticos antes del turno. La recepción de recordatorios depende
+      de tu configuración de notificaciones y del negocio.
+    </p>
+
+    <h3>5.3 Puntualidad</h3>
+    <p>
+      La puntualidad es responsabilidad del cliente. Los negocios pueden tener políticas de tolerancia
+      propias que aplican a su criterio.
+    </p>
+
+    <h3>5.4 Lista de espera</h3>
+    <p>
+      Si un servicio no tiene disponibilidad, podés anotarte en la lista de espera. Serás notificado
+      automáticamente si se libera un lugar. La anotación en lista de espera no garantiza un turno.
+    </p>
+  </section>
+
+  <!-- 6. Cancelaciones y strikes -->
+  <section id="cancelaciones">
+    <h2>6. Cancelaciones y sistema de strikes</h2>
+
+    <h3>6.1 Cancelación por el cliente</h3>
+    <p>
+      Podés cancelar un turno dentro del período permitido por el negocio (visible en la reserva).
+      Cancelaciones fuera de término o ausencias sin aviso (no-show) pueden generar consecuencias.
+    </p>
+
+    <h3>6.2 Sistema de strikes</h3>
+    <p>
+      VINDA implementa un sistema de strikes para proteger a los negocios de cancelaciones reiteradas
+      o no-shows:
+    </p>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Situación</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>No presentarse sin cancelar (no-show)</td>
+          <td>1 strike registrado</td>
+        </tr>
+        <tr>
+          <td>Cancelación fuera de término (si el negocio lo penaliza)</td>
+          <td>1 strike registrado</td>
+        </tr>
+        <tr>
+          <td>3 strikes con el mismo negocio</td>
+          <td>El negocio puede bloquearte de sus servicios</td>
+        </tr>
+        <tr>
+          <td>Patrón generalizado de no-shows</td>
+          <td>VINDA puede suspender temporalmente tu cuenta</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      Los negocios tienen autonomía para establecer sus propias políticas de cancelación, que se mostrarán
+      al momento de la reserva.
+    </p>
+
+    <h3>6.3 Cancelación por el negocio</h3>
+    <p>
+      Si un negocio cancela un turno confirmado, el cliente será notificado de inmediato. Si se realizó
+      un depósito, este será reintegrado según la política de reembolsos (Sección 7).
+    </p>
+  </section>
+
+  <!-- 7. Pagos -->
+  <section id="pagos">
+    <h2>7. Pagos y depósitos</h2>
+
+    <h3>7.1 Procesamiento de pagos</h3>
+    <p>
+      Los pagos en VINDA se procesan a través de <strong>MercadoPago</strong>. Al realizar un pago,
+      aceptás también los
+      <a href="https://www.mercadopago.com.ar/privacidad" target="_blank" rel="noopener">términos de MercadoPago</a>.
+      VINDA no almacena datos de tarjetas de crédito/débito.
+    </p>
+
+    <h3>7.2 Depósitos</h3>
+    <p>
+      Algunos negocios pueden requerir un depósito para confirmar la reserva. El monto y las condiciones
+      del depósito son fijados por el negocio y se muestran claramente antes de confirmar la reserva.
+    </p>
+
+    <h3>7.3 Política de reembolsos</h3>
+    <ul>
+      <li>
+        <strong>Cancelación dentro del período permitido:</strong> El depósito o pago será reembolsado
+        según la política del negocio (plazo: hasta 5 días hábiles, dependiendo del método de pago).
+      </li>
+      <li>
+        <strong>Cancelación fuera del período o no-show:</strong> El negocio puede retener el depósito.
+        Esto se informará claramente en las condiciones de reserva.
+      </li>
+      <li>
+        <strong>Cancelación por parte del negocio:</strong> El cliente recibirá el reembolso completo
+        dentro de los 5 días hábiles.
+      </li>
+    </ul>
+
+    <h3>7.4 Paquetes de créditos y suscripciones</h3>
+    <p>
+      VINDA puede ofrecer créditos prepagos o paquetes de sesiones. Su vigencia y condiciones específicas
+      se informan al momento de la compra. Los créditos no utilizados dentro del período de vigencia
+      pueden expirar.
+    </p>
+
+    <div class="alert">
+      <strong>Disputas de pago:</strong> Para disputas sobre cobros, contactanos a vindaappteam@gmail.com
+      con el número de transacción. Gestionaremos la disputa con MercadoPago.
+    </div>
+  </section>
+
+  <!-- 8. Negocios y profesionales -->
+  <section id="negocios">
+    <h2>8. Negocios y profesionales</h2>
+
+    <h3>8.1 Responsabilidad de los negocios</h3>
+    <p>Los negocios que usan VINDA son responsables de:</p>
+    <ul>
+      <li>La veracidad de la información de sus servicios, precios y disponibilidad</li>
+      <li>La calidad de los servicios que prestan a sus clientes</li>
+      <li>Cumplir con las regulaciones locales aplicables a su actividad</li>
+      <li>Tratar los datos de clientes de acuerdo con la Ley 25.326 y esta política de privacidad</li>
+      <li>Mantener actualizada su agenda y disponibilidad para evitar overbooking</li>
+    </ul>
+
+    <h3>8.2 Datos de clientes</h3>
+    <p>
+      Los negocios tienen acceso a los datos de contacto de sus clientes (nombre, email, teléfono) únicamente
+      en el contexto de reservas activas o historial de servicios. No pueden usar esos datos para fines
+      ajenos al servicio reservado, spam o marketing no solicitado a través de canales externos a VINDA.
+    </p>
+
+    <h3>8.3 Contenido del negocio</h3>
+    <p>
+      Los negocios son responsables de todo el contenido que publican en VINDA (fotos, descripciones,
+      precios). VINDA se reserva el derecho de remover contenido que viole estos Términos o que sea
+      engañoso para los usuarios.
+    </p>
+  </section>
+
+  <!-- 9. Asistente virtual IA -->
+  <section id="asistente-virtual">
+    <h2>9. Asistente virtual con inteligencia artificial</h2>
+
+    <h3>9.1 Descripción del asistente</h3>
+    <p>
+      VINDA incorpora un asistente virtual de inteligencia artificial identificado como
+      <strong>"VINDA, tu asistente virtual de turnos"</strong>. Este asistente utiliza tecnología de
+      IA generativa provista por <strong>Anthropic</strong> para ayudarte a buscar disponibilidad y
+      reservar turnos a través de una interfaz de chat en lenguaje natural.
+    </p>
+
+    <h3>9.2 Alcance y limitaciones</h3>
+    <p>
+      Las respuestas generadas por el asistente son producidas automáticamente y pueden contener
+      errores, inexactitudes u omisiones. En particular:
+    </p>
+    <ul>
+      <li>
+        <strong>El asistente NO realiza reservas por su cuenta.</strong> Toda confirmación de turno
+        requiere tu aprobación explícita antes de ser procesada en el sistema.
+      </li>
+      <li>
+        El asistente <strong>no ofrece asesoramiento médico, legal, financiero ni nutricional</strong>
+        de ningún tipo. Cualquier información de esa naturaleza es meramente orientativa y no debe
+        interpretarse como consejo profesional.
+      </li>
+      <li>
+        La información de disponibilidad que el asistente presenta puede no reflejar cambios en
+        tiempo real. Siempre verificá la confirmación enviada a tu correo electrónico.
+      </li>
+    </ul>
+
+    <h3>9.3 Almacenamiento de conversaciones</h3>
+    <p>
+      Las conversaciones con el asistente virtual pueden ser almacenadas por VINDA para mejorar la
+      calidad del servicio, ajustar el asistente y resolver problemas técnicos. No compartimos el
+      contenido de tus conversaciones con terceros, salvo con el proveedor del modelo de IA
+      (Anthropic) en la medida necesaria para el funcionamiento del servicio. Ver
+      <a href="/privacy">Política de Privacidad</a>.
+    </p>
+
+    <h3>9.4 Opción de uso manual</h3>
+    <p>
+      El uso del asistente virtual es <strong>opcional</strong>. Podés reservar, modificar o cancelar
+      turnos de forma manual a través de las pantallas estándar de la aplicación en cualquier momento,
+      sin necesidad de interactuar con el asistente.
+    </p>
+
+    <h3>9.5 Responsabilidad</h3>
+    <p>
+      VINDA no se responsabiliza por decisiones tomadas basándose exclusivamente en respuestas del
+      asistente virtual. La responsabilidad final sobre la reserva y su cumplimiento recae en el
+      usuario y en el negocio (ver Sección 11).
+    </p>
+
+    <div class="highlight">
+      <strong>Identificación:</strong> El asistente de IA siempre se identifica como
+      <em>"VINDA, tu asistente virtual de turnos"</em> y nunca se hace pasar por una persona humana.
+    </div>
+  </section>
+
+  <!-- 10. Propiedad intelectual -->
+  <section id="propiedad-intelectual">
+    <h2>10. Propiedad intelectual</h2>
+
+    <h3>10.1 Propiedad de VINDA</h3>
+    <p>
+      La plataforma VINDA, incluyendo su código fuente, diseño, marca, logo, nombre, interfaz y todos
+      los elementos creados por VINDA, son propiedad exclusiva de VINDA y están protegidos por las leyes
+      de propiedad intelectual de Argentina.
+    </p>
+    <p>
+      La marca "VINDA" está en proceso de registro ante el INPI (Instituto Nacional de la Propiedad
+      Industrial), Actas N° 4689050 (Clase 42) y N° 4689051 (Clase 35).
+    </p>
+
+    <h3>10.2 Licencia de uso</h3>
+    <p>
+      VINDA te otorga una licencia limitada, no exclusiva, no transferible y revocable para usar la
+      plataforma únicamente para los fines descritos en estos Términos. No podés:
+    </p>
+    <ul>
+      <li>Copiar, modificar o crear obras derivadas de la plataforma</li>
+      <li>Hacer ingeniería inversa del código</li>
+      <li>Sublicenciar o vender acceso a la plataforma</li>
+      <li>Usar el nombre o marca VINDA sin autorización escrita</li>
+    </ul>
+
+    <h3>10.3 Contenido de los usuarios</h3>
+    <p>
+      Vos conservás la propiedad del contenido que subís a VINDA (fotos de perfil, reseñas). Sin embargo,
+      al subirlo, otorgás a VINDA una licencia mundial, gratuita y no exclusiva para usarlo, almacenarlo
+      y mostrarlo en el contexto del servicio.
+    </p>
+  </section>
+
+  <!-- 11. Responsabilidad -->
+  <section id="responsabilidad">
+    <h2>11. Limitación de responsabilidad</h2>
+
+    <h3>11.1 Intermediario</h3>
+    <p>
+      VINDA es una plataforma de intermediación tecnológica. No somos parte de los contratos de servicio
+      entre clientes y negocios, y por lo tanto <strong>no somos responsables</strong> por:
+    </p>
+    <ul>
+      <li>La calidad o resultado de los servicios prestados por los negocios</li>
+      <li>Daños físicos, materiales o morales derivados de servicios contratados a través de VINDA</li>
+      <li>Incumplimientos contractuales entre clientes y negocios</li>
+      <li>Información falsa publicada por usuarios o negocios</li>
+    </ul>
+
+    <h3>11.2 Disponibilidad del servicio</h3>
+    <p>
+      VINDA se esfuerza por mantener la plataforma disponible 24/7, pero no garantiza disponibilidad
+      ininterrumpida. No somos responsables por pérdidas causadas por interrupciones temporales del
+      servicio, mantenimiento o fallas técnicas fuera de nuestro control.
+    </p>
+
+    <h3>11.3 Limitación de daños</h3>
+    <p>
+      En la máxima medida permitida por la ley argentina, la responsabilidad total de VINDA hacia vos
+      no podrá exceder el monto que hayas pagado a través de la plataforma en los últimos 3 meses.
+      VINDA no será responsable por daños indirectos, incidentales o consecuentes.
+    </p>
+
+    <div class="alert">
+      <strong>Nota:</strong> Nada en esta sección limita los derechos que como consumidor te otorga la
+      Ley 24.240 de Defensa del Consumidor de Argentina.
+    </div>
+  </section>
+
+  <!-- 12. Suspensión -->
+  <section id="suspension">
+    <h2>12. Suspensión y cierre de cuentas</h2>
+
+    <h3>12.1 Por parte de VINDA</h3>
+    <p>VINDA puede suspender o eliminar tu cuenta si:</p>
+    <ul>
+      <li>Violás estos Términos o las políticas de uso aceptable</li>
+      <li>Detectamos actividad fraudulenta o sospechosa</li>
+      <li>Recibimos denuncias fundadas de otros usuarios o negocios</li>
+      <li>Lo requiere una autoridad legal competente</li>
+    </ul>
+    <p>
+      En casos graves (fraude, actividad ilegal) la suspensión puede ser inmediata. En otros casos,
+      te notificaremos con anticipación razonable.
+    </p>
+
+    <h3>12.2 Por parte del usuario</h3>
+    <p>
+      Podés eliminar tu cuenta en cualquier momento desde la configuración de la app o enviando un email
+      a <strong>vindaappteam@gmail.com</strong>. La eliminación no cancela automáticamente los turnos
+      futuros ya reservados; debés cancelarlos previamente.
+    </p>
+
+    <h3>12.3 Efectos del cierre</h3>
+    <p>
+      Al cerrar tu cuenta, perderás acceso a tus datos históricos en VINDA. VINDA puede retener ciertos
+      datos por el tiempo requerido por ley.
+    </p>
+  </section>
+
+  <!-- 13. Ley aplicable -->
+  <section id="ley-aplicable">
+    <h2>13. Ley aplicable y resolución de disputas</h2>
+
+    <h3>13.1 Ley aplicable</h3>
+    <p>
+      Estos Términos se rigen por las leyes de la <strong>República Argentina</strong>, incluyendo:
+    </p>
+    <ul>
+      <li>Ley 24.240 — Defensa del Consumidor</li>
+      <li>Ley 25.326 — Protección de Datos Personales</li>
+      <li>Ley 25.506 — Firma Digital</li>
+      <li>Código Civil y Comercial de la Nación</li>
+    </ul>
+
+    <h3>13.2 Resolución de disputas</h3>
+    <p>
+      Ante cualquier disputa relacionada con el uso de VINDA, las partes se comprometen a intentar
+      resolverla de manera amigable en primera instancia, contactando a <strong>vindaappteam@gmail.com</strong>.
+    </p>
+    <p>
+      Si no se alcanza un acuerdo dentro de los 30 días, las disputas serán sometidas a la jurisdicción
+      de los <strong>tribunales ordinarios de la Ciudad Autónoma de Buenos Aires</strong>, con renuncia
+      expresa a cualquier otro fuero.
+    </p>
+
+    <h3>13.3 Defensa del consumidor</h3>
+    <p>
+      Como consumidor, tenés derecho a reclamar ante las autoridades de defensa del consumidor de tu
+      jurisdicción. Para reclamos formales:
+      <a href="https://www.argentina.gob.ar/produccion/defensaconsumidor" target="_blank" rel="noopener">
+        argentina.gob.ar — Defensa del Consumidor
+      </a>.
+    </p>
+  </section>
+
+  <!-- 14. Cambios -->
+  <section id="cambios">
+    <h2>14. Cambios a los términos</h2>
+    <p>
+      VINDA puede modificar estos Términos en cualquier momento. Cuando hagamos cambios significativos:
+    </p>
+    <ul>
+      <li>Actualizaremos la fecha de "última actualización" al inicio del documento</li>
+      <li>Te notificaremos por email con al menos <strong>15 días de anticipación</strong></li>
+      <li>Mostraremos un aviso en la aplicación</li>
+    </ul>
+    <p>
+      Si continuás usando VINDA después de que los nuevos Términos entren en vigencia, se considerará
+      que los aceptaste. Si no estás de acuerdo con los cambios, podés eliminar tu cuenta antes de la
+      fecha de entrada en vigencia.
+    </p>
+  </section>
+
+  <!-- 15. Contacto -->
+  <section id="contacto">
+    <h2>15. Contacto</h2>
+    <p>Para consultas, reclamos o ejercicio de derechos:</p>
+    <ul>
+      <li><strong>Email:</strong> vindaappteam@gmail.com</li>
+      <li><strong>Sitio web:</strong> <a href="https://vinda.app" target="_blank" rel="noopener">vinda.app</a></li>
+      <li><strong>Asunto sugerido:</strong> "Términos y Condiciones / [tu consulta]"</li>
+    </ul>
+    <p>
+      Tiempo de respuesta: hasta 5 días hábiles para consultas generales. Para reclamos formales de
+      consumidores, responderemos dentro de los plazos establecidos por la Ley 24.240.
+    </p>
+    <div class="highlight">
+      <strong>Para cuestiones de privacidad y datos personales:</strong> ver la
+      <a href="/privacy">Política de Privacidad</a>.
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <p>
+    &copy; 2026 VINDA · <a href="/privacy">Política de Privacidad</a> ·
+    <a href="https://vinda.app">vinda.app</a>
+  </p>
+  <p style="margin-top: 8px;">Términos y Condiciones — versión 1.1 (rev. AI) · 7 de abril de 2026</p>
+</footer>
+
+</body>
+</html>

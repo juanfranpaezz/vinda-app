@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sin conexión — VINDA</title>
+  <!-- Inter Variable -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <!-- Lucide CDN -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <!-- VINDA Tokens -->
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: var(--leading-normal);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background var(--transition-slow), color var(--transition-slow);
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: var(--radius-full); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
+
+    /* ── Navbar mínima ── */
+    .mini-navbar {
+      height: 56px;
+      background: var(--color-bg-elevated);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-8);
+      flex-shrink: 0;
+    }
+
+    .mini-navbar__brand {
+      font-size: var(--text-sm);
+      font-weight: var(--font-bold);
+      letter-spacing: var(--tracking-widest);
+      text-transform: uppercase;
+      color: var(--color-accent);
+    }
+
+    /* Indicador de estado de conexión en navbar */
+    .mini-navbar__status {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--text-xs);
+      color: var(--color-warning);
+      background: var(--color-warning-bg);
+      border: 1px solid var(--color-warning-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-1) var(--space-3);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-warning);
+      flex-shrink: 0;
+    }
+
+    /* ── Área principal error de red ── */
+    .page-network {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-16) var(--space-8);
+      text-align: center;
+    }
+
+    /* Ícono wifi animado */
+    .page-network__icon-wrap {
+      width: 88px;
+      height: 88px;
+      border-radius: var(--radius-full);
+      background: var(--color-warning-bg);
+      border: 2px solid var(--color-warning-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: var(--space-6);
+    }
+
+    /* Pulso de "buscando conexión" */
+    @keyframes pulse-warning {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+      50% { box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); }
+    }
+
+    .page-network__icon-wrap--pulsing {
+      animation: pulse-warning 2s ease-in-out infinite;
+    }
+
+    .page-network__title {
+      font-size: var(--text-3xl);
+      font-weight: var(--font-bold);
+      color: var(--color-text);
+      margin-bottom: var(--space-4);
+      line-height: var(--leading-tight);
+    }
+
+    .page-network__description {
+      font-size: var(--text-base);
+      color: var(--color-text-secondary);
+      max-width: 400px;
+      line-height: var(--leading-relaxed);
+      margin-bottom: var(--space-8);
+    }
+
+    /* Botón único: Reintentar */
+    .vinda-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-6);
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: var(--font-semibold);
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      transition: opacity var(--transition-fast), transform var(--transition-fast);
+      min-height: var(--min-touch-target);
+    }
+
+    .vinda-btn:active { transform: scale(0.98); }
+
+    .vinda-btn--primary {
+      background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+      color: #ffffff;
+    }
+
+    .vinda-btn--primary:hover { opacity: 0.9; }
+
+    .vinda-btn--loading {
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .btn-spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    /* Pasos de diagnóstico */
+    .page-network__steps {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      max-width: 380px;
+      width: 100%;
+      text-align: left;
+      margin-top: var(--space-8);
+    }
+
+    .page-network__steps-title {
+      font-size: var(--text-sm);
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+      margin-bottom: var(--space-4);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .page-network__step {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      margin-bottom: var(--space-3);
+    }
+
+    .page-network__step:last-child { margin-bottom: 0; }
+
+    .page-network__step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--color-surface-raised);
+      border: 1px solid var(--color-border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: var(--color-text-secondary);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .page-network__step-text {
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+      line-height: var(--leading-snug);
+    }
+
+    /* Indicador de detección automática */
+    .page-network__auto-detect {
+      margin-top: var(--space-6);
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .auto-detect-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      flex-shrink: 0;
+      animation: blink 1.5s ease-in-out infinite;
+    }
+
+    /* Footer mínimo */
+    .page-network__footer {
+      padding: var(--space-4) var(--space-8);
+      text-align: center;
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      border-top: 1px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    /* Toggle tema */
+    .theme-toggle {
+      position: fixed;
+      top: var(--space-4);
+      right: var(--space-4);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      background: var(--color-surface-raised);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-2) var(--space-3);
+      cursor: pointer;
+      color: var(--color-text-secondary);
+      font-size: var(--text-xs);
+      font-family: var(--font-sans);
+      z-index: var(--z-sticky);
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .theme-toggle:hover { background: var(--color-surface-hover); color: var(--color-text); }
+  </style>
+</head>
+<body>
+
+  <!-- Toggle tema -->
+  <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema">
+    <i data-lucide="sun" width="14" height="14" id="icon-sun"></i>
+    <i data-lucide="moon" width="14" height="14" id="icon-moon" style="display:none"></i>
+    <span id="theme-label">Claro</span>
+  </button>
+
+  <!-- Navbar con indicador de estado -->
+  <nav class="mini-navbar" aria-label="Navegación principal">
+    <div class="mini-navbar__brand">VINDA</div>
+    <div class="mini-navbar__status" role="status" aria-live="polite">
+      <div class="status-dot" aria-hidden="true"></div>
+      Sin conexión
+    </div>
+  </nav>
+
+  <!-- Contenido principal -->
+  <main class="page-network" role="main">
+
+    <!-- Ícono wifi con pulso -->
+    <div class="page-network__icon-wrap page-network__icon-wrap--pulsing" aria-hidden="true">
+      <i data-lucide="wifi-off" width="40" height="40" style="color: var(--color-warning);"></i>
+    </div>
+
+    <h1 class="page-network__title">Sin conexión a internet</h1>
+
+    <p class="page-network__description">
+      No pudimos conectarnos. Revisá tu conexión a internet y volvé a intentar.
+    </p>
+
+    <!-- CTA único: Reintentar -->
+    <button id="btn-retry" class="vinda-btn vinda-btn--primary" onclick="retryConnection()" aria-label="Reintentar conexión">
+      <i data-lucide="refresh-cw" width="16" height="16"></i>
+      Reintentar
+    </button>
+
+    <!-- Pasos de diagnóstico -->
+    <div class="page-network__steps" role="complementary">
+      <div class="page-network__steps-title">
+        <i data-lucide="settings" width="16" height="16" style="color: var(--color-text-secondary); flex-shrink:0;"></i>
+        Qué podés verificar
+      </div>
+
+      <div class="page-network__step">
+        <div class="page-network__step-num" aria-hidden="true">1</div>
+        <div class="page-network__step-text">Verificá que el Wi-Fi o los datos móviles estén activos.</div>
+      </div>
+
+      <div class="page-network__step">
+        <div class="page-network__step-num" aria-hidden="true">2</div>
+        <div class="page-network__step-text">Intentá abrir otra página para confirmar que tenés internet.</div>
+      </div>
+
+      <div class="page-network__step">
+        <div class="page-network__step-num" aria-hidden="true">3</div>
+        <div class="page-network__step-text">Si estás en una red corporativa o VPN, puede estar bloqueando el acceso.</div>
+      </div>
+    </div>
+
+    <!-- Indicador de detección automática -->
+    <div class="page-network__auto-detect" aria-live="polite">
+      <div class="auto-detect-dot" aria-hidden="true"></div>
+      Detectando conexión automáticamente...
+    </div>
+
+  </main>
+
+  <!-- Footer mínimo -->
+  <div class="page-network__footer" role="contentinfo">
+    © 2026 VINDA — <a href="privacy-placeholder.html" style="color: inherit; text-decoration: underline;">Privacidad</a>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      document.getElementById('icon-sun').style.display = isDark ? 'none' : '';
+      document.getElementById('icon-moon').style.display = isDark ? '' : 'none';
+      document.getElementById('theme-label').textContent = isDark ? 'Oscuro' : 'Claro';
+    }
+
+    // Simula intento de reconexión
+    function retryConnection() {
+      const btn = document.getElementById('btn-retry');
+      btn.classList.add('vinda-btn--loading');
+      btn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span> Verificando...';
+
+      setTimeout(() => {
+        // En producción: verificar navigator.onLine + hacer fetch de ping
+        // y redirigir si hay conexión, o mostrar mensaje si sigue sin conexión.
+        btn.classList.remove('vinda-btn--loading');
+        lucide.createIcons();
+        btn.innerHTML = '<i data-lucide="refresh-cw" width="16" height="16"></i> Reintentar';
+        lucide.createIcons();
+      }, 2500);
+    }
+
+    // Detección real de estado de red (en producción React usa online/offline events)
+    window.addEventListener('online', () => {
+      // Si vuelve la conexión: location.reload() o callback de retry
+      document.querySelector('.mini-navbar__status').style.color = 'var(--color-success)';
+      document.querySelector('.mini-navbar__status').style.background = 'var(--color-success-bg)';
+      document.querySelector('.mini-navbar__status').style.borderColor = 'var(--color-success-border)';
+      document.querySelector('.mini-navbar__status').innerHTML =
+        '<div class="status-dot" style="background: var(--color-success);" aria-hidden="true"></div> Conexión restaurada';
+    });
+  </script>
+
+<!-- ENTREGA
+[DECISIONES ESTÉTICAS FUERA DE TOKENS VINDA]
+- Ícono: "wifi-off" (Lucide) — más descriptivo que un ícono genérico de error.
+- Color de warning (amarillo) en lugar de error (rojo): el error de red es transitorio,
+  no indica falla del sistema. Semántica intencional: warning = "condición temporaria",
+  error = "algo se rompió del lado del servidor".
+- Pulso en el ícono con keyframe CSS: animación de "buscando conexión" para dar feedback
+  visual sin spinner. No usa VindaOrbitLoaderV3 (que es identidad de marca para loading de datos,
+  no para estado de conectividad).
+- Punto "auto-detect" parpadeante: indica que el sistema está intentando detectar la red
+  (en React: event listener window.online/offline).
+- Badge de estado en navbar: diseño propio del externo. Si el chasis 02 ya define un componente
+  de status en navbar, reemplazar por ese al integrar.
+
+[DATOS FICTICIOS USADOS]
+- Ninguno. Página genérica de estado de conectividad.
+
+[ASUNCIONES QUE TOMÉ]
+- Un único CTA "Reintentar" es suficiente. No se ofrece "Volver al inicio" porque
+  sin conexión esa navegación tampoco funcionaría de todas formas.
+- Los 3 pasos de diagnóstico son genéricos (Wi-Fi, datos móviles, VPN). Criollo directo.
+- "Detectando conexión automáticamente..." copia patrón de Chrome offline page: da tranquilidad
+  al usuario que el sistema está trabajando para reconectarlo.
+- El event listener window.online es JS nativo y funciona igual en React (se usaría
+  en un useEffect hook, quizás como parte de un hook useNetworkStatus ya existente).
+
+[COMPONENTES NUEVOS CREADOS]
+- .page-network, .page-network__icon-wrap, .page-network__title, .page-network__description,
+  .page-network__steps, .page-network__steps-title, .page-network__step, .page-network__step-num,
+  .page-network__step-text, .page-network__auto-detect, .page-network__footer — página de error de red.
+- .mini-navbar__status — indicador de estado de conectividad en navbar (nuevo sub-elemento).
+  Al integrar: puede mapearse al OfflineBanner existente en mobile o crear un StatusBanner nuevo.
+- .auto-detect-dot, @keyframes blink — animación del indicador de detección.
+- @keyframes pulse-warning — pulso en el ícono de wifi-off.
+-->
+</body>
+</html>

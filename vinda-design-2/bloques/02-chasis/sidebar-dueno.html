@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Bloque 02 · Sidebar Dueño</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+
+  <style>
+    /* ══════════════════════════════════════════════════════════════
+       SIDEBAR-DUENO.HTML
+       Rol: DUEÑO — gestiona la empresa completa.
+       Ítems: 9 (Resumen · Agenda · Mi equipo · Servicios ·
+               Sucursales · Clientes · Cobros y Caja · Configuración ·
+               Plan y Billing).
+       Comportamiento: slim 52px (iconos) → expanded 232px (icono+label).
+       Glow sky lateral en ítem activo (O-10). Footer: avatar+nombre+rol+empresa.
+       Distinto de SUPERVISOR: tiene Cobros y Caja + Plan y Billing.
+       ══════════════════════════════════════════════════════════════ */
+
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-feature-settings: 'cv11', 'ss03', 'ss01';
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background: var(--bg-illum);
+      pointer-events: none; z-index: 0;
+    }
+    body::after {
+      content: ''; position: fixed; inset: 0;
+      background: radial-gradient(ellipse 100% 70% at 50% 50%, transparent 50%, rgba(0,0,0,0.35) 100%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── Layout principal de showcase ── */
+    .showcase-layout {
+      position: relative; z-index: 1;
+      display: flex;
+      height: 100vh;
+      gap: 0;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       SIDEBAR — sistema compartido (O-06: 52px slim → 232px expanded)
+       Diseño extraído y unificado de chrome-c.html + hello-world.html
+       ══════════════════════════════════════════════════════════════ */
+    .sidebar {
+      width: var(--sidebar-slim-w); /* 52px */
+      flex-shrink: 0;
+      background: var(--grad-sidebar);
+      border-right: 1px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0 8px;
+      position: relative;
+      /* overflow:visible permite que el dropdown del footer salga del borde del aside
+         sin quedar clipeado. El sb-nav tiene su propio overflow-y:auto para el scroll. */
+      overflow: visible;
+      /* Transición suave de ancho (O-06) */
+      transition: width 220ms cubic-bezier(0.4, 0, 0.2, 1);
+      /* z-index: auto evita stacking context propio. El dropdown adentro (z-index 400)
+         competía atrapado contra el documento, y elementos externos (navbar z-index 200
+         en chasis-completo) lo tapaban. Con z-index: auto el dropdown compite directo
+         contra el resto del documento. Fix CEO 2026-05-16 (verificado en Ctrl+Shift+R
+         que NO era caché → era stacking context real). */
+      z-index: auto;
+    }
+    .sidebar.is-expanded {
+      width: var(--sidebar-w); /* 232px */
+      align-items: stretch;
+      padding: 10px;
+    }
+
+    /* Edge glow sky — borde derecho luminoso (O-10) */
+    .sidebar::after {
+      content: '';
+      position: absolute; right: -1px; top: 20%; bottom: 20%;
+      width: 1px;
+      background: linear-gradient(to bottom,
+        transparent,
+        var(--color-accent-glow),
+        transparent);
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    /* ── Brand area (logo en sidebar) ── */
+    .sb-brand {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 12px; flex-shrink: 0;
+      padding: 0 1px;
+    }
+    .sidebar.is-expanded .sb-brand { padding: 0 4px; width: 100%; }
+
+    .sb-logo {
+      width: 32px; height: 32px;
+      border-radius: var(--radius-md);
+      background: var(--grad-brand);
+      display: grid; place-items: center;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.08),
+        var(--inner-highlight-strong),
+        var(--glow-sky-sm);
+      flex-shrink: 0;
+    }
+    .sb-logo-svg {
+      width: 18px; height: 18px;
+      color: white;
+    }
+    .sb-logo-svg svg { width: 100%; height: 100%; }
+
+    .sb-wordmark {
+      font-size: 14px; font-weight: var(--weight-bold);
+      letter-spacing: 0.04em; text-transform: uppercase;
+      color: var(--color-text);
+      white-space: nowrap;
+      /* Slide-in cuando se expande */
+      opacity: 0; transform: translateX(-8px);
+      transition: opacity 180ms 60ms ease, transform 180ms 60ms ease;
+      pointer-events: none;
+    }
+    .sidebar.is-expanded .sb-wordmark {
+      opacity: 1; transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    /* ── Divisor ── */
+    .sb-divider {
+      width: 24px; height: 1px; flex-shrink: 0; margin: 4px 0;
+      background: linear-gradient(to right,
+        transparent,
+        var(--color-border-strong),
+        transparent);
+      transition: width 220ms ease;
+    }
+    .sidebar.is-expanded .sb-divider {
+      width: 100%; margin: 4px 0;
+    }
+
+    /* ── Nav items ── */
+    .sb-nav {
+      display: flex; flex-direction: column; gap: 2px;
+      align-items: center;
+      flex: 1; min-height: 0;
+      overflow-y: auto; overflow-x: visible;
+      width: 100%; padding: 2px 0;
+    }
+    .sb-nav::-webkit-scrollbar { display: none; }
+    .sidebar.is-expanded .sb-nav {
+      align-items: stretch; padding: 2px 0;
+    }
+
+    /* Nav item */
+    .sb-item {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-md);
+      display: grid; place-items: center;
+      color: var(--color-text-muted);
+      cursor: pointer; position: relative;
+      background: transparent; border: 0;
+      font-family: inherit; text-align: left;
+      transition:
+        background var(--transition-fast),
+        color var(--transition-fast),
+        box-shadow var(--transition-fast);
+    }
+    .sidebar.is-expanded .sb-item {
+      width: 100%; height: 32px;
+      display: flex; align-items: center;
+      justify-content: flex-start;
+      gap: 10px; padding: 0 10px;
+    }
+    .sb-item [data-lucide] {
+      width: 17px; height: 17px;
+      opacity: 0.9; flex-shrink: 0;
+      transition: opacity var(--transition-fast);
+    }
+
+    /* Hover */
+    .sb-item:hover {
+      background: var(--color-bg-hover);
+      color: var(--color-text);
+      box-shadow: var(--inner-highlight);
+    }
+    .sb-item:hover [data-lucide] { opacity: 1; }
+
+    /* Activo — glow sky (O-10) */
+    .sb-item.is-active {
+      background: var(--grad-accent-soft);
+      color: var(--color-accent-hover);
+      box-shadow:
+        var(--inner-highlight-strong),
+        inset 0 0 0 1px rgba(14,165,233,0.22),
+        0 0 18px rgba(14,165,233,0.20);
+    }
+    .sb-item.is-active [data-lucide] {
+      opacity: 1;
+      filter: drop-shadow(0 0 4px rgba(14,165,233,0.6));
+    }
+    /* Barra indicadora lateral sky en activo */
+    .sb-item.is-active::before {
+      content: '';
+      position: absolute; left: -8px; top: 50%;
+      transform: translateY(-50%);
+      width: 3px; height: 20px;
+      background: linear-gradient(to bottom,
+        var(--color-accent-hover),
+        var(--color-accent));
+      border-radius: 0 2px 2px 0;
+      box-shadow: 0 0 8px var(--color-accent-glow);
+    }
+    /* En expanded la barra se recorta al padding izquierdo */
+    .sidebar.is-expanded .sb-item.is-active::before {
+      left: -4px;
+    }
+
+    /* Label del ítem (visible solo en expanded) */
+    .sb-label {
+      font-size: 13px; font-weight: var(--weight-medium);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      flex: 1;
+      /* En slim: oculto con css tooltip */
+      position: absolute;
+      left: calc(100% + 12px); top: 50%;
+      transform: translate(-4px, -50%);
+      background: linear-gradient(135deg, rgba(20,36,58,0.95), rgba(15,28,48,0.95));
+      color: var(--color-text);
+      font-size: 11.5px; font-weight: 500;
+      padding: 6px 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border-strong);
+      box-shadow: var(--shadow-md), var(--inner-highlight);
+      white-space: nowrap;
+      opacity: 0; pointer-events: none;
+      transition: opacity 120ms ease, transform 120ms ease;
+      z-index: var(--z-tooltip);
+      backdrop-filter: blur(8px);
+    }
+    /* Flecha del tooltip */
+    .sb-label::before {
+      content: '';
+      position: absolute; left: -4px; top: 50%;
+      transform: translateY(-50%) rotate(45deg);
+      width: 8px; height: 8px;
+      background: rgba(20,36,58,0.95);
+      border-left: 1px solid var(--color-border-strong);
+      border-bottom: 1px solid var(--color-border-strong);
+    }
+
+    /* Hover slim → mostrar tooltip */
+    .sb-item:hover .sb-label { opacity: 1; transform: translate(0, -50%); }
+
+    /* Expanded → label inline (no tooltip) */
+    .sidebar.is-expanded .sb-label {
+      position: static;
+      background: none; border: 0; box-shadow: none;
+      padding: 0; opacity: 1; transform: none;
+      font-size: 13px; font-weight: 500;
+      pointer-events: auto; backdrop-filter: none;
+      color: inherit;
+    }
+    .sidebar.is-expanded .sb-label::before { display: none; }
+
+    /* Spacer flexible — separa ítems del toggle al fondo del nav (v5 2026-05-15)
+       Usa flex:1 para empujar el toggle al fondo sin romper overflow scroll del nav.
+       Más robusto que margin-top:auto cuando el nav hace scroll con muchos ítems. */
+    .sb-nav-spacer { flex: 1; min-height: 4px; }
+
+    /* ── Toggle expand/collapse (Opción B — ítem de nav al fondo, v5 2026-05-15) ──
+       Vive DENTRO del <nav> como último elemento (con spacer antes).
+       En slim: mismo tamaño que los demás sb-items (36px×36px, centrado).
+       En expanded: ancho completo, alineado derecha con chevrons-left/right.
+       Distinto del sb-footer role-switcher — el toggle es ANTES del footer. */
+    .sb-toggle {
+      width: 36px; height: 36px;
+      display: grid; place-items: center;
+      color: var(--color-text-dim);
+      cursor: pointer;
+      background: transparent; border: 0;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      /* margin-top:auto empuja el toggle al fondo del nav flex-column */
+      margin-top: auto;
+      transition: background var(--transition-fast), color var(--transition-fast);
+      flex-shrink: 0;
+    }
+    .sb-toggle:hover { background: var(--color-bg-hover); color: var(--color-text-muted); }
+    .sb-toggle [data-lucide] { width: 15px; height: 15px; transition: transform 220ms ease; }
+    /* En expanded: ancho completo, texto muted xs, ícono a la derecha — como ítem de nav normal */
+    .sidebar.is-expanded .sb-toggle {
+      width: 100%; height: 32px;
+      display: flex; align-items: center;
+      justify-content: flex-start;
+      gap: 10px; padding: 0 10px;
+    }
+    /* Etiqueta del toggle visible solo en expanded (mismo patrón que sb-label inline) */
+    .sb-toggle-label {
+      font-size: 12px; font-weight: var(--weight-medium);
+      color: var(--color-text-dim);
+      white-space: nowrap; flex: 1;
+      opacity: 0; pointer-events: none;
+      /* En slim: oculto */
+    }
+    .sidebar.is-expanded .sb-toggle-label { opacity: 1; pointer-events: auto; }
+    /* En expanded: ícono empujado a la derecha (igual que la implementación anterior) */
+    .sidebar.is-expanded .sb-toggle [data-lucide] { margin-left: auto; }
+
+    /* ── Footer: usuario ── */
+    .sb-footer {
+      margin-top: 8px; flex-shrink: 0;
+      display: flex; align-items: center; gap: 10px;
+      width: 32px; height: 32px; padding: 0;
+      border-radius: 50%;
+      background: transparent; border: 0;
+      cursor: pointer;
+      transition: all 220ms ease;
+    }
+    .sidebar.is-expanded .sb-footer {
+      /* height: auto — permite acomodar 2 filas (nombre+empresa + badge rol) */
+      width: 100%; height: auto;
+      padding: 6px 8px 6px 4px;
+      border-radius: var(--radius-md);
+      background: var(--grad-surface);
+      border: 1px solid var(--color-border);
+      box-shadow: var(--inner-highlight);
+      flex-direction: column; align-items: flex-start; gap: 4px;
+    }
+
+    .sb-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%);
+      font-size: 11px; font-weight: 700; color: white;
+      display: grid; place-items: center; flex-shrink: 0;
+      box-shadow:
+        0 0 0 1.5px rgba(255,255,255,0.06),
+        var(--shadow-sm), var(--inner-highlight-strong);
+      transition: box-shadow var(--transition-fast);
+    }
+    .sb-footer:hover .sb-avatar {
+      box-shadow:
+        0 0 0 2px var(--color-accent),
+        0 0 12px var(--color-accent-glow);
+    }
+
+    .sb-user-info {
+      flex: 1; min-width: 0;
+      display: flex; flex-direction: column;
+      line-height: 1.2;
+      opacity: 0; transform: translateX(-6px);
+      transition: opacity 180ms 80ms ease, transform 180ms 80ms ease;
+      pointer-events: none;
+    }
+    .sidebar.is-expanded .sb-user-info {
+      opacity: 1; transform: translateX(0);
+      pointer-events: auto;
+    }
+    .sb-user-name {
+      font-size: 12.5px; font-weight: var(--weight-semibold);
+      color: var(--color-text);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .sb-user-role {
+      font-size: 10.5px; color: var(--color-text-dim);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .sb-role-dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--color-warm); flex-shrink: 0;
+    }
+    /* Empresa debajo del nombre (segunda línea en la primera fila del footer expandido) */
+    .sb-user-empresa {
+      font-size: 10.5px; color: var(--color-text-dim);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    /* ── Badge de rol — clase genérica aplicada a todos los sidebars (v4 2026-05-15) ── */
+    /* Mismo diseño que supervisor-tag del sidebar-supervisor.html.
+       Visible solo en expanded (oculto en slim por opacity 0). */
+    .sb-role-tag {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 7px; border-radius: var(--radius-full);
+      font-size: 9.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      background: rgba(96,165,250,0.12);
+      border: 1px solid rgba(96,165,250,0.28);
+      color: var(--color-info);
+      white-space: nowrap; flex-shrink: 0;
+      /* Oculto en slim (no cabe); visible solo en expanded */
+      opacity: 0; pointer-events: none;
+      transition: opacity 180ms 80ms ease;
+    }
+    .sidebar.is-expanded .sb-role-tag { opacity: 1; pointer-events: auto; }
+    .sb-role-tag [data-lucide] { width: 10px; height: 10px; }
+
+    /* Row de badge en footer expandido (segunda fila: padding-left para alinear bajo el nombre) */
+    .sb-footer-row { display: flex; align-items: center; gap: 8px; width: 100%; }
+
+    /* ── Role-switcher dropdown — HOVER mode (estilo Instagram, v8 dueño 2026-05-15) ──
+       El wrapper .sb-footer-hover-zone es el anchor de :hover + :focus-within.
+       El dropdown aparece al pasar el cursor sobre la zona footer; desaparece al salir.
+       CSS-only — sin JS toggle. Patrón idéntico al sidebar-cliente v7. */
+    .sb-footer-hover-zone {
+      position: relative;
+      flex-shrink: 0;
+      width: 100%;
+    }
+    /* En slim, el wrapper centra el avatar (como hacía el button antes) */
+    .sidebar:not(.is-expanded) .sb-footer-hover-zone {
+      display: flex;
+      justify-content: center;
+    }
+    /* El button ya no es el containing block del dropdown —
+       el wrapper toma ese rol; el button es position:static */
+    .sb-footer { position: static; }
+    .sb-role-dropdown {
+      position: absolute; bottom: calc(100% + 8px); left: 0;
+      width: 260px;
+      /* Opaco con tokens válidos confirmados — #0c1a2d → #081323 (CEO 2026-05-16: pediste opaco).
+         Agente anterior usó --color-surface que NO existe en tokens.css y quedó transparente. */
+      background: linear-gradient(135deg, var(--color-bg-elevated), var(--color-bg));
+      border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg, 12px);
+      box-shadow: var(--shadow-xl, 0 20px 60px rgba(0,0,0,0.5)), var(--inner-highlight);
+      overflow: hidden;
+      opacity: 0; pointer-events: none; transform: translateY(8px);
+      transition: opacity 180ms ease, transform 180ms ease;
+      /* z-index máximo — el dropdown DEBE estar por encima de TODO (CEO 2026-05-16 reiterado).
+         9999 > cualquier z-index del sidebar, items, navbar, topbar, etc. */
+      z-index: 9999;
+    }
+    /* CSS-only: mostrar con hover o focus-within sobre el wrapper.
+       :focus-within cubre Tab/teclado — el usuario tabea al footer y el dropdown aparece. */
+    .sb-footer-hover-zone:hover .sb-role-dropdown,
+    .sb-footer-hover-zone:focus-within .sb-role-dropdown {
+      opacity: 1; pointer-events: auto; transform: translateY(0);
+    }
+    /* .is-open como clase de respaldo — JS Escape handler la quita si la usó */
+    .sb-role-dropdown.is-open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .dropdown-section { padding: 8px 0; border-bottom: 1px solid var(--color-border); }
+    .dropdown-section:last-child { border-bottom: 0; }
+    .dropdown-section-label { padding: 4px 14px 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-dim); }
+    .dropdown-account-row { display: flex; align-items: center; gap: 10px; padding: 7px 14px; cursor: pointer; transition: background var(--transition-fast); }
+    .dropdown-account-row:hover { background: var(--color-bg-hover); }
+    .dropdown-account-row.is-active { background: var(--grad-accent-soft); }
+    .dropdown-acc-avatar { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: white; }
+    .dropdown-acc-info { flex: 1; min-width: 0; }
+    .dropdown-acc-name { font-size: 12.5px; font-weight: var(--weight-semibold); color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dropdown-acc-role { font-size: 10.5px; color: var(--color-text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dropdown-acc-check { width: 16px; height: 16px; flex-shrink: 0; color: var(--color-accent); opacity: 0; }
+    .dropdown-account-row.is-active .dropdown-acc-check { opacity: 1; }
+    .dropdown-action-row { display: flex; align-items: center; gap: 10px; padding: 7px 14px; cursor: pointer; font-size: 12.5px; color: var(--color-text-muted); transition: background var(--transition-fast), color var(--transition-fast); }
+    .dropdown-action-row:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .dropdown-action-row.is-danger { color: var(--color-danger, #f87171); }
+    .dropdown-action-row.is-danger:hover { background: var(--color-danger-bg, rgba(248,113,113,0.08)); }
+    .dropdown-action-row [data-lucide] { width: 15px; height: 15px; flex-shrink: 0; }
+
+    /* ── Panel main (vacío para dar contexto al showcase) ── */
+    .main-placeholder {
+      flex: 1;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .topbar-stub {
+      height: 64px;
+      background: var(--grad-topbar);
+      border-bottom: 1px solid var(--color-border);
+      display: flex; align-items: center;
+      padding: 0 20px;
+      font-size: var(--text-sm); color: var(--color-text-muted);
+      font-style: italic; flex-shrink: 0;
+    }
+    .main-content {
+      flex: 1;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--color-text-dim);
+      font-size: var(--text-md);
+    }
+    .role-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: var(--color-warm-soft);
+      border: 1px solid var(--color-border-warm-soft);
+      color: var(--color-warm);
+      font-size: var(--text-xs); font-weight: var(--weight-semibold);
+      text-transform: uppercase; letter-spacing: 0.07em;
+    }
+    .role-badge [data-lucide] { width: 12px; height: 12px; }
+  </style>
+</head>
+<body>
+<div class="showcase-layout">
+
+  <!-- SIDEBAR DUEÑO — v5 2026-05-15: default expandido (Cambio 3) -->
+  <aside class="sidebar is-expanded" id="sidebar-dueno" aria-label="Menú de navegación — Dueño">
+
+    <!-- Brand (logo en sidebar) -->
+    <div class="sb-brand" aria-hidden="true">
+      <div class="sb-logo">
+        <span class="sb-logo-svg">
+          <!-- SVG canónico V2 — logo-orbital.svg.html (anexos) — CEO-locked 2026-05-15
+               viewBox=-114 -114 1228 1228 · vAngle=60° · cy=430 · strokeV=36 · strokeOrbit=36 -->
+          <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+            <defs>
+              <clipPath id="clipFrontSidebarDueno">
+                <rect x="-1000" y="430" width="3000" height="2000"/>
+              </clipPath>
+            </defs>
+            <path d="M 188.2 180 L 500 720 L 811.8 180"
+              fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+              stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111"
+              fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111"
+              fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+            <path d="M 188.2 180 L 500 720 L 811.8 180"
+              fill="none" stroke="currentColor" stroke-width="36"
+              stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111"
+              fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+              stroke-linecap="round" clip-path="url(#clipFrontSidebarDueno)"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111"
+              fill="none" stroke="currentColor" stroke-width="36"
+              stroke-linecap="round" clip-path="url(#clipFrontSidebarDueno)"/>
+          </svg>
+        </span>
+      </div>
+      <span class="sb-wordmark">VINDA</span>
+    </div>
+
+    <div class="sb-divider" aria-hidden="true"></div>
+
+    <!-- Nav items — DUEÑO (9 ítems) -->
+    <nav class="sb-nav" aria-label="Navegación principal">
+
+      <button class="sb-item is-active" type="button" aria-current="page" aria-label="Resumen">
+        <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+        <span class="sb-label">Resumen</span>
+      </button>
+
+      <button class="sb-item" type="button" aria-label="Agenda">
+        <i data-lucide="calendar" aria-hidden="true"></i>
+        <span class="sb-label">Agenda</span>
+      </button>
+
+      <button class="sb-item" type="button" aria-label="Mi equipo">
+        <i data-lucide="users" aria-hidden="true"></i>
+        <span class="sb-label">Mi equipo</span>
+      </button>
+
+      <button class="sb-item" type="button" aria-label="Servicios">
+        <i data-lucide="scissors" aria-hidden="true"></i>
+        <span class="sb-label">Servicios</span>
+      </button>
+
+      <button class="sb-item" type="button" aria-label="Sucursales">
+        <i data-lucide="map-pin" aria-hidden="true"></i>
+        <span class="sb-label">Sucursales</span>
+      </button>
+
+      <button class="sb-item" type="button" aria-label="Clientes">
+        <i data-lucide="user-check" aria-hidden="true"></i>
+        <span class="sb-label">Clientes</span>
+      </button>
+
+      <div class="sb-divider" aria-hidden="true"></div>
+
+      <!-- Cobros y Caja — módulo financiero SOLO dueño (supervisor no lo ve) -->
+      <button class="sb-item" type="button" aria-label="Cobros y Caja">
+        <i data-lucide="banknote" aria-hidden="true"></i>
+        <span class="sb-label">Cobros y Caja</span>
+      </button>
+
+      <button class="sb-item" type="button" aria-label="Configuración">
+        <i data-lucide="settings" aria-hidden="true"></i>
+        <span class="sb-label">Configuración</span>
+      </button>
+
+      <!-- Plan y Billing — módulo de suscripción SOLO dueño -->
+      <button class="sb-item" type="button" aria-label="Plan y Billing">
+        <i data-lucide="credit-card" aria-hidden="true"></i>
+        <span class="sb-label">Plan y Billing</span>
+      </button>
+
+      <!-- Spacer flexible — empuja el toggle al fondo del nav sin depender de overflow-scroll -->
+      <div class="sb-nav-spacer" aria-hidden="true"></div>
+
+      <!-- Toggle expand/collapse (Opción B — último ítem del nav, v5 2026-05-15)
+           Está DENTRO del nav, ARRIBA del footer role-switcher. -->
+      <button class="sb-toggle" id="toggle-btn" type="button"
+        aria-label="Colapsar menú" aria-expanded="true"
+        onclick="toggleSidebar()">
+        <!-- chevrons-left cuando expandido (default), chevrons-right cuando colapsado -->
+        <i data-lucide="chevrons-left" aria-hidden="true"></i>
+        <span class="sb-toggle-label">Colapsar</span>
+      </button>
+
+    </nav>
+
+    <!-- Hover-zone: engloba button + dropdown como una zona continua.
+         CSS :hover sobre la zona muestra el dropdown (estilo Instagram).
+         CSS :focus-within también lo muestra (navegación por teclado / Tab).
+         El cursor puede moverse del button al dropdown sin que se cierre
+         porque ambos son children de .sb-footer-hover-zone. -->
+    <div class="sb-footer-hover-zone" id="sb-footer-zone-dueno">
+
+    <!-- Footer: avatar azul + badge DUEÑO en expanded -->
+    <!-- onclick eliminado (v8 2026-05-15): trigger migrado a CSS hover.
+         aria-haspopup se mantiene para lectores de pantalla. -->
+    <button class="sb-footer" id="sb-footer-dueno" type="button"
+      aria-label="Perfil — Juan Páez, Dueño. Menú de opciones al pasar el cursor"
+      aria-haspopup="true">
+      <div class="sb-footer-row">
+        <span class="sb-avatar" aria-hidden="true">JP</span>
+        <div class="sb-user-info" aria-hidden="true">
+          <span class="sb-user-name">Juan Páez</span>
+          <span class="sb-user-empresa">Salón VINDA</span>
+        </div>
+      </div>
+      <!-- Badge DUEÑO visible solo en expanded: diferenciación visual del rol -->
+      <div class="sb-footer-row" style="padding-left:40px;">
+        <span class="sb-role-tag" aria-hidden="true">
+          <i data-lucide="crown"></i>
+          Dueño
+        </span>
+      </div>
+    </button>
+
+    <!-- Role-switcher dropdown — sibling del button DENTRO del hover-zone.
+         Ambos son children del wrapper: el cursor puede pasar del button
+         al dropdown sin salir de la hover-zone, evitando el parpadeo. -->
+    <div class="sb-role-dropdown" id="role-dropdown-dueno" role="menu" aria-label="Cambiar rol o empresa">
+      <div class="dropdown-section">
+        <div class="dropdown-section-label">Tu cuenta personal</div>
+        <div class="dropdown-account-row" role="menuitem" tabindex="0">
+          <span class="dropdown-acc-avatar" style="background:linear-gradient(135deg,#0ea5e9,#0369a1)">JP</span>
+          <div class="dropdown-acc-info">
+            <div class="dropdown-acc-name">Juan Páez</div>
+            <div class="dropdown-acc-role">Cliente · vista universal</div>
+          </div>
+          <i data-lucide="check" class="dropdown-acc-check" aria-hidden="true"></i>
+        </div>
+      </div>
+      <div class="dropdown-section">
+        <div class="dropdown-section-label">Tus empresas · 2</div>
+        <div class="dropdown-account-row is-active" role="menuitem" tabindex="0">
+          <span class="dropdown-acc-avatar" style="background:linear-gradient(135deg,#4f7fd4,#2d5aa0)">SV</span>
+          <div class="dropdown-acc-info">
+            <div class="dropdown-acc-name">Salón VINDA</div>
+            <div class="dropdown-acc-role">Dueño · 2 sucursales</div>
+          </div>
+          <i data-lucide="check" class="dropdown-acc-check" aria-hidden="true"></i>
+        </div>
+        <div class="dropdown-account-row" role="menuitem" tabindex="0">
+          <span class="dropdown-acc-avatar" style="background:linear-gradient(135deg,#1e3a5a,#0f2740)">BR</span>
+          <div class="dropdown-acc-info">
+            <div class="dropdown-acc-name">Barbería Roca</div>
+            <div class="dropdown-acc-role">Supervisor · colorista</div>
+          </div>
+          <i data-lucide="check" class="dropdown-acc-check" aria-hidden="true"></i>
+        </div>
+      </div>
+      <div class="dropdown-section">
+        <div class="dropdown-action-row" role="menuitem" tabindex="0">
+          <i data-lucide="plus-circle" aria-hidden="true"></i>
+          Asociar otra empresa
+        </div>
+        <div class="dropdown-action-row is-danger" role="menuitem" tabindex="0">
+          <i data-lucide="log-out" aria-hidden="true"></i>
+          Cerrar sesión
+        </div>
+      </div>
+    </div>
+
+    </div><!-- /.sb-footer-hover-zone -->
+
+  </aside>
+
+  <!-- Área principal (stub para dar contexto visual) -->
+  <div class="main-placeholder">
+    <div class="topbar-stub">
+      Navbar + TopbarFlow (ver header.html y topbar.html para detalle)
+    </div>
+    <div class="main-content">
+      <div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:12px;">
+        <span class="role-badge">
+          <i data-lucide="crown" aria-hidden="true"></i>
+          Dueño
+        </span>
+        <span style="color:var(--color-text-dim); font-size:var(--text-sm);">
+          Sidebar: 9 ítems · Cobros y Caja + Plan y Billing incluidos
+        </span>
+        <span style="color:var(--color-text-dim); font-size:var(--text-xs);">
+          Hover la sidebar → tooltip · Click el toggle → expand 232px
+        </span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  lucide.createIcons();
+
+  /* Toggle sidebar — Opción B (ítem nav al fondo, v5 2026-05-15)
+     Arranca expandido (Cambio 3). El ícono es chevrons-left (expandido) / chevrons-right (colapsado).
+     La etiqueta cambia entre "Colapsar" y "Expandir". */
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar-dueno');
+    const btn = document.getElementById('toggle-btn');
+    const label = btn.querySelector('.sb-toggle-label');
+    const isExpanded = sidebar.classList.toggle('is-expanded');
+    btn.setAttribute('aria-expanded', isExpanded);
+    btn.setAttribute('aria-label', isExpanded ? 'Colapsar menú' : 'Expandir menú');
+    /* Actualizar ícono y etiqueta */
+    const icon = btn.querySelector('[data-lucide]');
+    if (icon) {
+      icon.setAttribute('data-lucide', isExpanded ? 'chevrons-left' : 'chevrons-right');
+      lucide.createIcons({ nodes: [icon] });
+    }
+    if (label) label.textContent = isExpanded ? 'Colapsar' : 'Expandir';
+  }
+
+  document.querySelectorAll('.sb-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.sb-item').forEach(i => { i.classList.remove('is-active'); i.removeAttribute('aria-current'); });
+      item.classList.add('is-active'); item.setAttribute('aria-current', 'page');
+    });
+  });
+
+  /* Role-switcher dropdown — v8 HOVER mode (2026-05-15)
+     El dropdown ahora se muestra/oculta por CSS hover + focus-within sobre
+     .sb-footer-hover-zone. toggleRoleDropdown() fue eliminado.
+     Click-fuera handler eliminado (v8): con CSS hover no es necesario.
+     El dropdown se cierra solo cuando el cursor sale de .sb-footer-hover-zone.
+
+     Escape: CSS hover no se puede cerrar con JS directamente (el cursor sigue
+     sobre la zona). Estrategia: blur() del footer quita el :focus-within. */
+  function closeRoleDropdown() {
+    const footer = document.getElementById('sb-footer-dueno');
+    if (footer) footer.blur();
+    const dropdown = document.getElementById('role-dropdown-dueno');
+    if (dropdown) dropdown.classList.remove('is-open');
+  }
+  /* Escape: cierre de accesibilidad por teclado */
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeRoleDropdown();
+  });
+</script>
+
+<!--
+  ENTREGA — sidebar-dueno.html (Bloque 02 · Sidebar Dueño)
+  <!-- ENTREGA v4 — fix logos+topbar+badges 2026-05-15 -->
+  <!-- ENTREGA v5 — toggle sidebar (Opción B dueño + default expanded) 2026-05-15 -->
+  Cambio 3 aplicado: footer interactivo con role-switcher dropdown.
+  Los 9 ítems del dueño NO se tocaron (preservados íntegros).
+
+  (a) Decisiones tomadas + razón:
+  - 9 ítems ordenados por frecuencia de uso esperada para un dueño:
+    Resumen (KPIs diarios) → Agenda (ver turnos) → Mi equipo →
+    Servicios → Sucursales → Clientes (menos frecuentes) →
+    [divider] → Cobros y Caja → Configuración → Plan y Billing.
+    El divider separa operacional de admin/financiero.
+  - Cobros y Caja + Plan y Billing con divider previo:
+    Módulos que el supervisor NO puede ver (decisión backend confirmada).
+    Agrupación visual refuerza la diferencia conceptual.
+  - Ícono banknote para Cobros y Caja: más intuitivo que "dollar-sign"
+    para el contexto de caja diaria de un salón/negocio local.
+  - Ícono credit-card para Plan y Billing: referencia al pago de suscripción.
+  - Footer con dot warm + "Dueño · Salón VINDA":
+    El dot warm indica rol de alta jerarquía (consistente con rs-avatar::after en chrome-c).
+  - Logo en sidebar: versión 32px del SVG orbital (más pequeña que el Navbar 40px)
+    dentro de un contenedor grad-brand redondeado — patrón de chrome-c.html.
+
+  (b) Componentes nuevos (sistema sidebar compartido):
+  - .sidebar (contenedor 52px → 232px con transition)
+  - .sb-brand / .sb-logo / .sb-wordmark
+  - .sb-nav / .sb-item (con tooltip slim → label inline)
+  - .sb-divider
+  - .sb-toggle (expand/collapse)
+  - .sb-footer (avatar + user-info)
+
+  (c) Gaps:
+  - Logo SVG en sidebar no tiene el preset "VINDA LOGO 40px" exacto
+    (usa 32px adaptado al contenedor de la sidebar). En producción
+    React se importaría VindaOrbitLoaderV3 con prop size={32}.
+  - La transición 52→232 es JS simple. En React sería state + CSS variable.
+
+  (d) Cumplimiento obligatorio:
+  - O-06 ✓ Sidebar 52px slim → 232px expanded con transition 220ms
+  - O-07 ✓ N/A aquí (el toggle PERSONAL/MI NEGOCIO está en topbar)
+  - O-10 ✓ Glow sky en ítem activo: grad-accent-soft + inset border + glow 0 0 18px
+           + barra lateral izquierda sky 3px con box-shadow
+  - O-17 ✓ N/A directa (Navbar 64px / TopbarFlow 44px — dimensiones en header+topbar)
+-->
+</body>
+</html>

@@ -1,0 +1,230 @@
+/* ============================================
+   WEEK CALENDAR GRID - DISEÑO PROFESIONAL
+   Vista previa con turnos en proporciones reales
+============================================ */
+
+.week-calendar-grid {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background-color: var(--color-surface);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  flex-grow: 1;
+  min-height: 400px;
+}
+
+.grid-header {
+  display: grid;
+  grid-template-columns: 60px repeat(7, 1fr);
+  background-color: var(--color-bg-elevated);
+  border-bottom: 1px solid var(--color-border);
+  font-weight: 600;
+  color: var(--color-text);
+  text-align: center;
+}
+
+.time-label-corner {
+  border-right: 1px solid var(--color-border);
+}
+
+.day-header {
+  padding: 0.75rem 0;
+  border-right: 1px solid var(--color-border);
+  font-size: 0.875rem;
+}
+
+.day-header:last-child {
+  border-right: none;
+}
+
+.grid-body {
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  flex-grow: 1;
+  overflow-y: auto;
+  position: relative;
+}
+
+.time-labels {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--color-border);
+  background-color: var(--color-bg-elevated);
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+
+.time-label {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 0.25rem 0.5rem 0 0;
+  border-bottom: 1px solid var(--color-border);
+  min-height: 60px;
+  box-sizing: border-box;
+}
+
+.time-label:last-child {
+  border-bottom: none;
+}
+
+.calendar-cells {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.day-column {
+  position: relative;
+  border-right: 1px solid var(--color-border);
+}
+
+.day-column:last-child {
+  border-right: none;
+}
+
+/* Fondo con líneas de hora */
+.hour-grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hour-line {
+  border-bottom: 1px solid var(--color-border);
+  min-height: 60px;
+}
+
+.hour-line:last-child {
+  border-bottom: none;
+}
+
+/* Contenedor de turnos con posicionamiento absoluto */
+.turns-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2px;
+  pointer-events: none;
+}
+
+/* Bloque de turno individual */
+.turn-block {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  pointer-events: all;
+  cursor: pointer;
+}
+
+.turn-block.active {
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+  border: 1px solid var(--color-accent);
+  color: var(--color-surface);
+}
+
+.turn-block.break {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--color-warning-bg),
+    var(--color-warning-bg) 10px,
+    var(--color-warning) 10px,
+    var(--color-warning) 20px
+  );
+  border: 1px solid var(--color-warning);
+  color: var(--color-text);
+}
+
+.turn-block:hover {
+  transform: scale(1.02);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  z-index: 10;
+}
+
+.turn-time {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.grid-footer {
+  padding: 0.75rem 1rem;
+  background-color: var(--color-bg-elevated);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.grid-footer p {
+  margin: 0;
+}
+
+/* Estado vacío */
+.calendar-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2rem;
+  text-align: center;
+  color: var(--color-text-secondary);
+  min-height: 300px;
+}
+
+.calendar-empty p {
+  margin: 0.5rem 0;
+  font-size: 0.95rem;
+}
+
+.calendar-empty p:first-child {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .grid-header,
+  .grid-body {
+    grid-template-columns: 50px repeat(7, minmax(50px, 1fr));
+  }
+
+  .day-header {
+    font-size: 0.75rem;
+    padding: 0.5rem 0.25rem;
+  }
+
+  .time-label {
+    font-size: 0.65rem;
+    padding-right: 0.25rem;
+  }
+
+  .turn-block {
+    font-size: 0.6rem;
+  }
+
+  .grid-footer {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+}

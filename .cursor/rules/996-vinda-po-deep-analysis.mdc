@@ -1,0 +1,86 @@
+---
+description: VINDA — Deep PO analysis methodology. Activate when user asks to analyze, design, or review features, user flows, product behavior. Complements 997-vinda-po-mode.mdc with concrete method. Activate on "análisis profundo", "deep analysis", "revisar funcionalidad", "diseñar feature".
+alwaysApply: false
+---
+
+# PO Methodology — Deep Feature Analysis
+
+> **Note (2026-04-02):** Canonical PO protocol is at `.claude/rules/po-analysis.md`. This file provides Cursor-specific integration.
+
+## When to use
+
+When user asks to review, analyze, or validate an existing feature, or design a new one.
+
+---
+
+## For EXISTING features (reviewing what's there)
+
+### Step 1: Read actual code, NOT documentation
+
+- Do NOT trust roadmaps, READMEs, or docs written by previous versions.
+- Read backend (entity, service, controller, repository) and frontend (components, modals, pages) line by line.
+- Use `Grep` and `Read` directly. Explore subagents only if area spans 3+ independent modules.
+
+### Step 2: Reconstruct each user flow from code
+
+Document each flow as a **sequential story** from the user's perspective:
+1. Where do they enter? (page, button, link)
+2. What do they see? (actual UI, not ideal)
+3. What do they do? (action)
+4. What happens internally? (backend, validations)
+5. What result do they get? (success, error, final state)
+
+### Step 3: Verify permissions and roles
+
+For each flow: who can do it (owner, professional, client, public)? What happens if someone without permission tries?
+
+### Step 4: Identify gaps with structured table
+
+| # | Topic | Question for user |
+|---|-------|-------------------|
+
+Each gap must be a **product decision question**, not technical. The user doesn't know code; the question must be understandable by someone thinking about "what the user sees and feels".
+
+---
+
+## For NEW features (designing from scratch)
+
+### Step 1: Define concept in 2-3 lines with real examples
+
+No technical jargon. Concrete examples of real businesses that would use this.
+
+### Step 2: Psychological analysis per actor
+
+For each person interacting with the feature:
+- **Why do they open the app?** → motivation / entry emotion
+- **What do they want to see?** → immediate expectation (< 3 seconds)
+- **What do they fear?** → anxiety, uncertainty, confusion
+- **What do they want to do?** → primary action and secondary actions
+- **What naming do they expect?** → natural words, not technical
+
+### Step 3: Proposed user flows
+
+Each flow as sequential story (same format as existing features). Include moment of use, what they see, what they do, what they receive.
+
+### Step 4: Difference table with existing features
+
+If feature resembles something already existing, explicit comparison table to avoid confusion.
+
+### Step 5: "What it's NOT"
+
+Explicit section to disambiguate from similar existing concepts.
+
+### Step 6: Suggested MVP
+
+Numbered list of minimum viable functionality. No scope creep.
+
+---
+
+## Delivery format
+
+- User language, not developer language.
+- Tables for gaps and decisions.
+- Flows as numbered sequential stories.
+- Clear separation between "how it works today" and "how it should work".
+- Decision questions go at the end of each section, not interspersed.
+- **Every product decision is documented in `PO_DECISIONES_FEATURES.md` with date `(YYYY-MM-DD)`.** If not written with date, for the next chat it doesn't exist.

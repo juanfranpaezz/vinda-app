@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- Importar configuración base de Spring Boot -->
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    
+    <!-- Property definitions -->
+    <property name="LOG_FILE" value="${LOG_FILE:-${LOG_PATH:-${LOG_TEMP:-${java.io.tmpdir:-/tmp}}/}vinda.log}"/>
+    <property name="LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"/>
+    
+    <!-- ============================================================ -->
+    <!-- APPENDER: Console con formato tradicional (para desarrollo) -->
+    <!-- ============================================================ -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+    
+    <!-- ============================================================ -->
+    <!-- APPENDER: Console con formato JSON (para producción)        -->
+    <!-- ============================================================ -->
+    <appender name="CONSOLE_JSON" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <!-- Campos personalizados para identificar la aplicación -->
+            <customFields>{"app":"vinda","service":"backend","version":"0.0.1"}</customFields>
+            
+            <!-- Incluir stack traces en JSON -->
+            <throwableConverter class="net.logstash.logback.stacktrace.ShortenedThrowableConverter">
+                <maxDepthPerThrowable>30</maxDepthPerThrowable>
+                <maxLength>2048</maxLength>
+                <shortenedClassNameLength>20</shortenedClassNameLength>
+                <exclude>^sun\..*</exclude>
+                <exclude>^java\.lang\.reflect\..*</exclude>
+                <rootCauseFirst>true</rootCauseFirst>
+            </throwableConverter>
+            
+            <!-- Incluir contexto de MDC (útil para tracing) -->
+            <includeMdcKeyName>traceId</includeMdcKeyName>
+            <includeMdcKeyName>spanId</includeMdcKeyName>
+            <includeMdcKeyName>userId</includeMdcKeyName>
+            <includeMdcKeyName>requestId</includeMdcKeyName>
+        </encoder>
+    </appender>
+    
+    <!-- ============================================================ -->
+    <!-- APPENDER: Archivo rotativo para logs generales              -->
+    <!-- ============================================================ -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_FILE}</file>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <customFields>{"app":"vinda","service":"backend","version":"0.0.1"}</customFields>
+        </encoder>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- Rotar diariamente -->
+            <fileNamePattern>${LOG_FILE}.%d{yyyy-MM-dd}.gz</fileNamePattern>
+            <!-- Mantener 30 días de logs -->
+            <maxHistory>30</maxHistory>
+            <!-- Máximo 1GB total de logs -->
+            <totalSizeCap>1GB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+    
+    <!-- ============================================================ -->
+    <!-- APPENDER: Archivo separado para errores críticos            -->
+    <!-- ============================================================ -->
+    <appender name="ERROR_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_FILE}.error</file>
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>ERROR</level>
+        </filter>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <customFields>{"app":"vinda","service":"backend","version":"0.0.1","severity":"error"}</customFields>
+        </encoder>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_FILE}.error.%d{yyyy-MM-dd}.gz</fileNamePattern>
+            <maxHistory>90</maxHistory>
+            <totalSizeCap>500MB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+    
+    <!-- ============================================================ -->
+    <!-- LOGGERS: Configuración específica por paquete               -->
+    <!-- ============================================================ -->
+    
+    <!-- Logger para código de VINDA -->
+    <logger name="com.vinda" level="INFO" additivity="false">
+        <appender-ref ref="CONSOLE_JSON"/>
+        <appender-ref ref="FILE"/>
+        <appender-ref ref="ERROR_FILE"/>
+    </logger>
+    
+    <!-- Logger para Spring Framework (reducir ruido) -->
+    <logger name="org.springframework" level="WARN" additivity="false">
+        <appender-ref ref="CONSOLE_JSON"/>
+        <appender-ref ref="FILE"/>
+    </logger>
+    
+    <!-- Logger para Hibernate (SQL queries) -->
+    <logger name="org.hibernate.SQL" level="WARN" additivity="false">
+        <appender-ref ref="CONSOLE_JSON"/>
+        <appender-ref ref="FILE"/>
+    </logger>
+    
+    <!-- Logger para HikariCP (connection pool) -->
+    <logger name="com.zaxxer.hikari" level="INFO" additivity="false">
+        <appender-ref ref="CONSOLE_JSON"/>
+        <appender-ref ref="FILE"/>
+    </logger>
+    
+    <!-- Logger para métricas y monitoreo -->
+    <logger name="com.vinda.vinda.monitoring" level="INFO" additivity="false">
+        <appender-ref ref="CONSOLE_JSON"/>
+        <appender-ref ref="FILE"/>
+    </logger>
+    
+    <!-- Logger para seguridad -->
+    <logger name="org.springframework.security" level="INFO" additivity="false">
+        <appender-ref ref="CONSOLE_JSON"/>
+        <appender-ref ref="FILE"/>
+        <appender-ref ref="ERROR_FILE"/>
+    </logger>
+    
+    <!-- ============================================================ -->
+    <!-- ROOT LOGGER: Configuración por defecto                      -->
+    <!-- ============================================================ -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE_JSON"/>
+        <appender-ref ref="FILE"/>
+        <appender-ref ref="ERROR_FILE"/>
+    </root>
+    
+    <!-- ============================================================ -->
+    <!-- PROFILES: Configuración específica por ambiente             -->
+    <!-- ============================================================ -->
+    
+    <!-- Perfil DEV: logs legibles en consola, nivel controlado -->
+    <springProfile name="dev">
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+        <logger name="com.vinda" level="INFO"/>
+        <logger name="org.springframework.web" level="WARN"/>
+        <logger name="org.hibernate.SQL" level="WARN"/>
+        <logger name="org.hibernate" level="WARN"/>
+        <logger name="org.springframework" level="WARN"/>
+    </springProfile>
+    
+    <!-- Perfil TEST: logs mínimos -->
+    <springProfile name="test">
+        <root level="WARN">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+        <logger name="com.vinda" level="INFO"/>
+    </springProfile>
+    
+    <!-- Perfil PROD: logs JSON estructurados, solo errores críticos en consola -->
+    <springProfile name="prod">
+        <root level="WARN">
+            <appender-ref ref="CONSOLE_JSON"/>
+            <appender-ref ref="FILE"/>
+            <appender-ref ref="ERROR_FILE"/>
+        </root>
+        <!-- WAVE-B4 fix CAT09-P-010 (audit 2026-04-25): com.vinda INFO -> WARN in prod.
+             978 log.info() calls in source × ~200 bytes JSON overhead each was filling tmpfs /tmp on 2GB VPS.
+             WARN-and-above only: errors stay visible, happy-path noise gone. Override per-class via Sentry breadcrumbs if needed for an incident. -->
+        <logger name="com.vinda" level="WARN"/>
+        <!-- Keep monitoring/security at INFO for ops visibility (small volume, high signal). -->
+        <logger name="com.vinda.vinda.monitoring" level="INFO"/>
+        <logger name="org.springframework" level="ERROR"/>
+        <logger name="org.hibernate" level="ERROR"/>
+    </springProfile>
+</configuration>

@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reservar — Confirmá tu reserva · VINDA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--color-bg);
+      color: var(--color-text);
+      min-height: 100vh;
+    }
+
+    /* ─── Topbar ────────────────────────────────── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-overlay);
+      height: 60px;
+      background: rgba(13, 13, 13, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      padding: 0 1.5rem;
+      gap: 1rem;
+    }
+    .topbar__brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+    .topbar__orbit-placeholder {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--gradient-text-brand);
+      opacity: 0.7;
+    }
+    .topbar__wordmark {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--gradient-text-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .topbar__spacer { flex: 1; }
+    .topbar__back {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+      text-decoration: none;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border);
+      transition: all var(--transition-fast);
+    }
+    .topbar__back:hover { border-color: var(--color-accent); color: var(--color-accent); }
+
+    /* ─── Stepper ──────────────────────────────── */
+    .stepper-wrap {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      padding: 0.75rem 1.5rem;
+    }
+    .stepper {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+    }
+    .stepper__step {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex: 1;
+    }
+    .stepper__dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: var(--color-border);
+      color: var(--color-text-muted);
+      border: 2px solid var(--color-border);
+    }
+    .stepper__step--active .stepper__dot { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+    .stepper__step--done .stepper__dot { background: var(--color-success, #22c55e); border-color: var(--color-success, #22c55e); color: #fff; }
+    .stepper__label { font-size: 0.78rem; font-weight: 500; color: var(--color-text-muted); }
+    .stepper__step--active .stepper__label { color: var(--color-text); }
+    .stepper__line { flex: 1; height: 2px; background: var(--color-border); margin: 0 0.5rem; border-radius: 2px; }
+
+    /* ─── Layout ───────────────────────────────── */
+    .booking-layout {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 8rem;
+    }
+
+    /* ─── Sección bloque ───────────────────────── */
+    .booking-section {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+    .booking-section__header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.9rem 1.25rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .booking-section__title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+    .booking-section__icon { color: var(--color-accent); flex-shrink: 0; }
+    .booking-section__body { padding: 1.25rem; }
+
+    /* ─── Resumen turno ────────────────────────── */
+    .summary-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      gap: 1rem;
+    }
+    .summary-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .summary-row:first-child { padding-top: 0; }
+    .summary-row__label {
+      font-size: 0.82rem;
+      color: var(--color-text-muted);
+      min-width: 90px;
+      flex-shrink: 0;
+    }
+    .summary-row__value {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--color-text);
+      text-align: right;
+      flex: 1;
+    }
+    .summary-row__value--accent { color: var(--color-accent); }
+    .summary-row__value--price {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+    .summary-price-note {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      font-weight: 400;
+      display: block;
+    }
+    .pro-mini {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      justify-content: flex-end;
+    }
+    .pro-mini__avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .pro-mini__name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    /* ─── Método de pago ───────────────────────── */
+    .payment-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .payment-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.1rem;
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition-base);
+      background: transparent;
+      width: 100%;
+      text-align: left;
+    }
+    .payment-card:hover {
+      border-color: var(--color-accent);
+      background: rgba(14, 165, 233, 0.04);
+    }
+    .payment-card--selected {
+      border-color: var(--color-accent);
+      background: rgba(14, 165, 233, 0.07);
+    }
+    .payment-card__radio {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--color-border);
+      background: transparent;
+      transition: all var(--transition-fast);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .payment-card--selected .payment-card__radio {
+      border-color: var(--color-accent);
+      background: var(--color-accent);
+    }
+    .payment-card--selected .payment-card__radio::after {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      background: #fff;
+    }
+    .payment-card__logo {
+      width: 44px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+    }
+    .payment-card__logo--mp {
+      background: #009ee3;
+      color: #fff;
+    }
+    .payment-card__logo--paypal {
+      background: #003087;
+      color: #fff;
+    }
+    .payment-card__body { flex: 1; min-width: 0; }
+    .payment-card__name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 0.15rem;
+    }
+    .payment-card__sub {
+      font-size: 0.78rem;
+      color: var(--color-text-muted);
+    }
+    .payment-card__badge {
+      font-size: 0.72rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-full);
+      background: rgba(14, 165, 233, 0.1);
+      color: var(--color-accent);
+      border: 1px solid rgba(14, 165, 233, 0.2);
+      flex-shrink: 0;
+    }
+
+    /* ─── Auth wall (no logueado) ───────────────── */
+    .auth-wall {
+      background: linear-gradient(135deg, rgba(15,58,90,0.25), rgba(14,165,233,0.08));
+      border: 1px solid rgba(14, 165, 233, 0.3);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      margin-bottom: 1.25rem;
+    }
+    .auth-wall__icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(14, 165, 233, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      color: var(--color-accent);
+    }
+    .auth-wall__title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--color-text);
+      margin-bottom: 0.5rem;
+    }
+    .auth-wall__sub {
+      font-size: 0.84rem;
+      color: var(--color-text-muted);
+      margin-bottom: 1.25rem;
+      line-height: 1.5;
+    }
+    .auth-wall__actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-auth-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: var(--radius-full);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--gradient-cta-glow, var(--color-accent));
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all var(--transition-base);
+    }
+    .btn-auth-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-auth-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: var(--radius-full);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--color-text);
+      background: transparent;
+      border: 1px solid var(--color-border);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all var(--transition-base);
+    }
+    .btn-auth-ghost:hover { border-color: var(--color-accent); color: var(--color-accent); }
+    .auth-wall__turnos-note {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      margin-top: 0.75rem;
+      opacity: 0.7;
+    }
+
+    /* ─── Toggle logueado / no logueado ────────── */
+    .state-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.9rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px dashed var(--color-border);
+      border-radius: var(--radius-md);
+      margin-bottom: 1.25rem;
+      font-size: 0.78rem;
+      color: var(--color-text-muted);
+    }
+    .state-toggle label { display: flex; align-items: center; gap: 0.35rem; cursor: pointer; user-select: none; }
+    .state-toggle input[type="checkbox"] { accent-color: var(--color-accent); }
+    .state-toggle__note { font-style: italic; opacity: 0.7; }
+
+    /* ─── Aviso política cancelación ───────────── */
+    .policy-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      background: rgba(251, 191, 36, 0.06);
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      border-radius: var(--radius-md);
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+      line-height: 1.5;
+    }
+    .policy-note svg { color: #fbbf24; flex-shrink: 0; margin-top: 2px; }
+
+    /* ─── Footer sticky ────────────────────────── */
+    .booking-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(13, 13, 13, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--color-border);
+      padding: 1rem 1.5rem;
+      z-index: var(--z-modal);
+    }
+    .booking-footer__inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .booking-footer__info { flex: 1; min-width: 0; }
+    .booking-footer__total {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--color-text);
+    }
+    .booking-footer__total-sub {
+      font-size: 0.78rem;
+      color: var(--color-text-muted);
+    }
+
+    /* ─── Botón principal ──────────────────────── */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--radius-full);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--gradient-cta-glow, var(--color-accent));
+      border: none;
+      cursor: pointer;
+      transition: all var(--transition-base);
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+    .btn-primary:disabled,
+    .btn-primary[aria-disabled="true"] {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+      pointer-events: none;
+    }
+    .btn-primary--locked {
+      background: var(--color-border) !important;
+      color: var(--color-text-muted) !important;
+    }
+
+    /* ─── Seguridad nota ───────────────────────── */
+    .secure-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      margin-top: 1rem;
+      opacity: 0.7;
+    }
+    .secure-note svg { color: var(--color-success, #22c55e); }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <a href="../../" class="topbar__brand">
+      <div class="topbar__orbit-placeholder" title="[VindaOrbitLoaderV3 — preset VINDA LOGO, 32px]"></div>
+      <span class="topbar__wordmark">VINDA</span>
+    </a>
+    <div class="topbar__spacer"></div>
+    <a href="reserva-paso-2-horario.html" class="topbar__back">
+      <i data-lucide="arrow-left" style="width:14px;height:14px;"></i>
+      Volver
+    </a>
+  </header>
+
+  <!-- Stepper -->
+  <div class="stepper-wrap">
+    <div class="stepper">
+      <div class="stepper__step stepper__step--done">
+        <div class="stepper__dot"><i data-lucide="check" style="width:14px;height:14px;"></i></div>
+        <span class="stepper__label">Servicio</span>
+      </div>
+      <div class="stepper__line"></div>
+      <div class="stepper__step stepper__step--done">
+        <div class="stepper__dot"><i data-lucide="check" style="width:14px;height:14px;"></i></div>
+        <span class="stepper__label">Horario</span>
+      </div>
+      <div class="stepper__line"></div>
+      <div class="stepper__step stepper__step--active">
+        <div class="stepper__dot">3</div>
+        <span class="stepper__label">Confirmar</span>
+      </div>
+      <div class="stepper__line"></div>
+      <div class="stepper__step">
+        <div class="stepper__dot">4</div>
+        <span class="stepper__label">Listo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenido -->
+  <main class="booking-layout">
+
+    <!-- Toggle estado auth (demo only) -->
+    <div class="state-toggle">
+      <label>
+        <input type="checkbox" id="toggle-auth" onchange="toggleAuth(this.checked)" checked />
+        Usuario logueado
+      </label>
+      <span class="state-toggle__note">&nbsp;·&nbsp; Toggle de demo para mostrar los dos estados</span>
+    </div>
+
+    <!-- Resumen del turno -->
+    <div class="booking-section">
+      <div class="booking-section__header">
+        <i data-lucide="calendar-check" class="booking-section__icon" style="width:18px;height:18px;"></i>
+        <span class="booking-section__title">Resumen de tu turno</span>
+      </div>
+      <div class="booking-section__body">
+
+        <div class="summary-row">
+          <span class="summary-row__label">Profesional</span>
+          <div class="pro-mini">
+            <div class="pro-mini__avatar">SR</div>
+            <span class="pro-mini__name">Sofía Robles</span>
+          </div>
+        </div>
+
+        <div class="summary-row">
+          <span class="summary-row__label">Centro</span>
+          <span class="summary-row__value">Espacio Mente Plena</span>
+        </div>
+
+        <div class="summary-row">
+          <span class="summary-row__label">Servicio</span>
+          <span class="summary-row__value">Sesión individual · 50 min</span>
+        </div>
+
+        <div class="summary-row">
+          <span class="summary-row__label">Fecha</span>
+          <span class="summary-row__value">Miércoles 20 de Mayo, 2026</span>
+        </div>
+
+        <div class="summary-row">
+          <span class="summary-row__label">Hora</span>
+          <span class="summary-row__value summary-row__value--accent">14:00 hs</span>
+        </div>
+
+        <div class="summary-row">
+          <span class="summary-row__label">Sucursal</span>
+          <span class="summary-row__value">Online <span style="font-size:0.78rem;color:var(--color-text-muted);font-weight:400;">(Zoom)</span></span>
+        </div>
+
+        <div class="summary-row">
+          <span class="summary-row__label">Precio</span>
+          <span class="summary-row__value summary-row__value--price">
+            $35.000 ARS
+            <span class="summary-price-note">/ $35 USD</span>
+          </span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Auth wall (no logueado) -->
+    <div class="auth-wall" id="auth-wall" style="display:none;">
+      <div class="auth-wall__icon">
+        <i data-lucide="lock" style="width:24px;height:24px;"></i>
+      </div>
+      <div class="auth-wall__title">Iniciá sesión para reservar</div>
+      <div class="auth-wall__sub">
+        VINDA no permite reservas sin cuenta. Tu turno quedará guardado mientras iniciás sesión — llegás directo acá después.
+      </div>
+      <div class="auth-wall__actions">
+        <a href="../04-auth-onboarding/login.html" class="btn-auth-primary">
+          <i data-lucide="log-in" style="width:15px;height:15px;"></i>
+          Iniciar sesión
+        </a>
+        <a href="../04-auth-onboarding/register.html" class="btn-auth-ghost">
+          Crear cuenta gratis
+        </a>
+      </div>
+      <div class="auth-wall__turnos-note">Tu selección se mantiene guardada por 30 minutos</div>
+    </div>
+
+    <!-- Método de pago (visible si logueado) -->
+    <div class="booking-section" id="payment-section">
+      <div class="booking-section__header">
+        <i data-lucide="credit-card" class="booking-section__icon" style="width:18px;height:18px;"></i>
+        <span class="booking-section__title">Método de pago</span>
+      </div>
+      <div class="booking-section__body">
+        <div class="payment-options">
+
+          <!-- Mercado Pago -->
+          <button class="payment-card" id="pay-mp" onclick="selectPayment('mp')" type="button">
+            <div class="payment-card__radio"></div>
+            <div class="payment-card__logo payment-card__logo--mp" aria-label="Mercado Pago">MP</div>
+            <div class="payment-card__body">
+              <div class="payment-card__name">Mercado Pago</div>
+              <div class="payment-card__sub">Tarjeta, débito o saldo MP · Pago en ARS</div>
+            </div>
+          </button>
+
+          <!-- PayPal -->
+          <button class="payment-card payment-card--selected" id="pay-paypal" onclick="selectPayment('paypal')" type="button">
+            <div class="payment-card__radio"></div>
+            <div class="payment-card__body">
+              <div class="payment-card__name">PayPal</div>
+              <div class="payment-card__sub">Pago en USD · Recomendado para sesiones online</div>
+            </div>
+            <span class="payment-card__badge">Pre-seleccionado</span>
+          </button>
+          <!-- PayPal logo: fuera del body para alinearlo a la derecha de la radio -->
+
+        </div>
+
+        <div class="secure-note">
+          <i data-lucide="shield-check" style="width:14px;height:14px;"></i>
+          Pago seguro procesado por el proveedor elegido. VINDA no almacena datos de tarjeta.
+        </div>
+      </div>
+    </div>
+
+    <!-- Política de cancelación -->
+    <div class="policy-note">
+      <i data-lucide="info" style="width:15px;height:15px;"></i>
+      Podés cancelar sin cargo hasta 24 hs antes del turno. Después de ese plazo, la política de cada profesional aplica.
+    </div>
+
+  </main>
+
+  <!-- Footer sticky CTA -->
+  <div class="booking-footer">
+    <div class="booking-footer__inner">
+      <div class="booking-footer__info">
+        <div class="booking-footer__total" id="footer-total">$35.000 ARS</div>
+        <div class="booking-footer__total-sub" id="footer-sub">PayPal · Sesión individual</div>
+      </div>
+      <a href="reserva-paso-4-confirmacion.html" id="btn-pagar" class="btn-primary">
+        <i data-lucide="shield-check" style="width:16px;height:16px;"></i>
+        Pagar y reservar
+      </a>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    let loggedIn = true; // toggle demo
+    let selectedPayment = 'paypal'; // PayPal pre-seleccionado (per flujos-criticos §2.2 — USD default)
+
+    function toggleAuth(checked) {
+      loggedIn = checked;
+      const authWall = document.getElementById('auth-wall');
+      const paymentSection = document.getElementById('payment-section');
+      const btnPagar = document.getElementById('btn-pagar');
+
+      if (loggedIn) {
+        authWall.style.display = 'none';
+        paymentSection.style.display = '';
+        btnPagar.removeAttribute('aria-disabled');
+        btnPagar.classList.remove('btn-primary--locked');
+      } else {
+        authWall.style.display = '';
+        paymentSection.style.display = 'none';
+        btnPagar.setAttribute('aria-disabled', 'true');
+        btnPagar.classList.add('btn-primary--locked');
+        document.getElementById('footer-total').textContent = '$35.000 ARS';
+        document.getElementById('footer-sub').textContent = 'Iniciá sesión para pagar';
+      }
+    }
+
+    function selectPayment(method) {
+      selectedPayment = method;
+
+      document.getElementById('pay-mp').classList.remove('payment-card--selected');
+      document.getElementById('pay-paypal').classList.remove('payment-card--selected');
+
+      if (method === 'mp') {
+        document.getElementById('pay-mp').classList.add('payment-card--selected');
+        document.getElementById('footer-total').textContent = '$35.000 ARS';
+        document.getElementById('footer-sub').textContent = 'Mercado Pago · Sesión individual';
+      } else {
+        document.getElementById('pay-paypal').classList.add('payment-card--selected');
+        document.getElementById('footer-total').textContent = '$35 USD';
+        document.getElementById('footer-sub').textContent = 'PayPal · Sesión individual';
+      }
+    }
+  </script>
+
+  <!-- ─── ENTREGA ────────────────────────────────────────────────────
+    Archivo: reserva-paso-3-confirmar.html
+    Bloque: 03-paginas-publicas
+    Fecha: 2026-05-15
+    Datos ficticios: Sofía Robles / Espacio Mente Plena / Sesión individual — guion-ficticio.md §1
+    UX-LOCK: Login forzado pre-booking — auth-wall visible cuando toggle=off (flujos-criticos §5.1)
+    UX-LOCK: PayPal pre-seleccionado (sesión online/USD) — flujos-criticos §2.2 + componentes-core
+    UX-LOCK: Selector LIVE/SANDBOX NO aplica aquí (es modal del DUEÑO, no del cliente reservando)
+    Multi-currency: resumen muestra ARS+USD; footer cambia según método elegido
+    Links auth: apuntan a ../04-auth-onboarding/login.html y register.html (Bloque 04)
+    Toggle demo: permite ver estado logueado vs no-logueado en el mismo archivo
+    Política cancelación: 24 hs sin cargo — dato ficticio coherente con producto
+  ─────────────────────────────────────────────────────────────────── -->
+
+</body>
+</html>

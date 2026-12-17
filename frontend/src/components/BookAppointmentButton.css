@@ -1,0 +1,34 @@
+.book-appointment-btn {
+  padding: 0.5rem 1rem;
+  background: var(--color-success);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.book-appointment-btn:hover:not(:disabled) {
+  background: var(--color-success);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+}
+
+.book-appointment-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.book-appointment-btn:disabled {
+  background: var(--color-text-disabled);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.book-appointment-btn:disabled:hover {
+  transform: none;
+  box-shadow: none;
+}
+

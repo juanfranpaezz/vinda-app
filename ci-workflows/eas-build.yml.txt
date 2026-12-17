@@ -1,0 +1,129 @@
+# EAS Build Workflow — VINDA Mobile (Expo SDK 55)
+#
+# WHY THIS EXISTS:
+#   EAS builds fail when run from Windows (OneDrive permission issues corrupt
+#   the tar archive sent to Expo servers). This workflow runs the build from
+#   a Linux GitHub Actions runner where there are no such issues.
+#
+# SETUP (one-time, done by you):
+#
+#   1. Get your EXPO_TOKEN:
+#      - Go to https://expo.dev/accounts/juanfranpaez/settings/access-tokens
+#      - Click "Create Token" → give it a name (e.g. "github-actions-vinda")
+#      - Copy the token immediately (only shown once)
+#
+#   2. Add the secret to GitHub:
+#      - Go to your repo → Settings → Secrets and variables → Actions
+#      - Click "New repository secret"
+#      - Name: EXPO_TOKEN
+#      - Value: (paste the token)
+#      - Click "Add secret"
+#
+#   After that, every push to main that touches mobile/ will auto-trigger
+#   an Android development build. You can also trigger manually with any
+#   profile/platform combination.
+
+name: EAS Build
+
+on:
+  # ─── Manual trigger ─────────────────────────────────────────────────────────
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: "Platform to build"
+        required: true
+        default: "android"
+        type: choice
+        options:
+          - android
+          - ios
+          - all
+      profile:
+        description: "Build profile (see mobile/eas.json)"
+        required: true
+        default: "development"
+        type: choice
+        options:
+          - development
+          - preview
+          - production
+
+  # ─── Auto-trigger on push to main when mobile files change ──────────────────
+  push:
+    branches:
+      - main
+    paths:
+      - "mobile/**"
+
+jobs:
+  # Security audit runs independently from EAS build to avoid blocking expensive cloud builds.
+  # Fails CI on HIGH or CRITICAL CVEs — mirrors backend OWASP gate (CVSS>=8).
+  # Mobile deps (node-forge, xmldom) are HIGH as of 2026-04-23. CEO must approve fix plan before
+  # running npm audit fix — React Native / Expo upgrades often have breaking changes.
+  security-audit:
+    name: Mobile Security Audit (HIGH/CRITICAL)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+          cache: "npm"
+          cache-dependency-path: mobile/package-lock.json
+      - name: Install dependencies
+        working-directory: mobile
+        run: npm ci
+      - name: Security audit (HIGH/CRITICAL)
+        working-directory: mobile
+        run: npm audit --audit-level=high
+
+  build:
+    name: EAS Build (${{ github.event.inputs.platform || 'android' }} / ${{ github.event.inputs.profile || 'development' }})
+    needs: security-audit
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout the full monorepo
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Set up Node.js 18 (matches local dev environment)
+      - name: Setup Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+          cache: "npm"
+          cache-dependency-path: mobile/package-lock.json
+
+      # 3. Install mobile dependencies (clean install — no Windows path issues)
+      - name: Install dependencies
+        working-directory: mobile
+        run: npm ci
+
+      # 4. Install EAS CLI globally
+      #    Pinned to ">= 18.5.0" as required in mobile/eas.json
+      - name: Install EAS CLI
+        run: npm install -g eas-cli
+
+      # 5. Authenticate with Expo using the secret token
+      #    EXPO_TOKEN must be set in repo Settings → Secrets → Actions
+      - name: Authenticate with Expo
+        run: eas whoami
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      # 6. Run the EAS build
+      #    --non-interactive: required for CI (no prompts)
+      #    Profile and platform come from workflow_dispatch inputs on manual runs,
+      #    or fall back to development/android for push-triggered runs.
+      - name: Build with EAS
+        working-directory: mobile
+        run: |
+          eas build \
+            --profile ${{ github.event.inputs.profile || 'development' }} \
+            --platform ${{ github.event.inputs.platform || 'android' }} \
+            --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}

@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<!--
+  ═══════════════════════════════════════════════════════════════════════════
+  BLOQUE 10 auxiliares · vinda-design-2 · 2026-05-17
+  error-generico.html — Error genérico (500 / network / servicio no disponible)
+  ═══════════════════════════════════════════════════════════════════════════
+  Diferencias vs 404:
+  - Icono diferente (alert-triangle en lugar de map-pin-off)
+  - Copy empático de "inconveniente temporal" — da contexto de que es un problema
+    del sistema, no del usuario, y que estamos trabajando en solucionarlo.
+  - CTA primario: "Reintentar" (espera que el problema sea transitorio)
+  - CTA secundario: "Volver al inicio"
+  - ID de error mock con UUID para referencia al soporte
+  ═══════════════════════════════════════════════════════════════════════════
+-->
+<html lang="es-AR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ocurrió un error — VINDA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+<!-- [R-46] Tokens canónicos antes de estilos propios. -->
+<link rel="stylesheet" href="../../anexos/tokens.css">
+
+<style>
+/* ════════════════════════════════════════════════════════════════════════
+   BASE
+   ════════════════════════════════════════════════════════════════════════ */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* [R-46] Mismo patrón de iluminación radial que el 404 — consistencia
+   entre páginas de error. El warm sutil es más notorio aquí para dar
+   tono "cautela / atención" sin llegar a ser una alarma roja. */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 55% 40% at 50% 15%, rgba(251, 191, 36, 0.06), transparent 55%),
+    radial-gradient(ellipse 40% 35% at 80% 90%, rgba(14, 165, 233, 0.05), transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   TOPBAR SLIM
+   ════════════════════════════════════════════════════════════════════════ */
+.topbar {
+  position: sticky; top: 0; left: 0; right: 0;
+  height: var(--topbar-h);
+  background: var(--color-bg-overlay);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-6);
+  z-index: var(--z-sticky);
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-decoration: none;
+  color: var(--color-text);
+}
+
+.topbar-logo { width: 28px; height: 28px; color: var(--color-accent); }
+.topbar-logo svg { width: 100%; height: 100%; }
+
+.topbar-name {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.topbar-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-4);
+  height: var(--row-md);
+  background: var(--grad-accent);
+  color: var(--color-text-inverse);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  border-radius: var(--radius-md);
+  transition: opacity var(--transition-fast);
+}
+.topbar-cta:hover { opacity: 0.88; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   MAIN
+   ════════════════════════════════════════════════════════════════════════ */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-12) var(--space-6);
+  position: relative; z-index: 1;
+  text-align: center;
+}
+
+/* [R-46] Icono warning en warm-soft para señalar problema del sistema
+   sin provocar ansiedad (no se usa danger/red — el error es transitorio). */
+.error-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px; height: 80px;
+  border-radius: var(--radius-full);
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  margin: 0 auto var(--space-6);
+  color: var(--color-warning);
+}
+.error-icon-wrap svg { width: 36px; height: 36px; }
+
+.error-code-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-warning);
+  margin-bottom: var(--space-4);
+  letter-spacing: 0.04em;
+}
+
+.error-title {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+  margin-bottom: var(--space-3);
+}
+
+.error-subtitle {
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
+  max-width: 460px;
+  line-height: var(--leading-snug);
+  margin-bottom: var(--space-8);
+}
+
+.error-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-8);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-6);
+  height: var(--row-lg);
+  background: var(--grad-accent);
+  color: var(--color-text-inverse);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  border-radius: var(--radius-md);
+  transition: opacity var(--transition-fast), box-shadow var(--transition-fast);
+  box-shadow: var(--glow-sky-sm);
+}
+.btn-primary:hover { opacity: 0.9; box-shadow: var(--glow-sky); }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-5);
+  height: var(--row-lg);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+.btn-ghost:hover {
+  color: var(--color-text);
+  border-color: var(--color-border-hover);
+  background: var(--color-bg-hover);
+}
+
+/* ID de error para soporte */
+.error-id-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(8px);
+}
+
+.error-id-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-dim);
+}
+
+.error-id-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  letter-spacing: 0.04em;
+  user-select: all; /* [R-46] user-select:all para copiar fácil el UUID al contactar soporte */
+}
+
+.error-id-hint {
+  font-size: var(--text-xs);
+  color: var(--color-text-dim);
+  font-style: italic;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   FOOTER INSTITUCIONAL (idéntico al bloque 04 y al error-404)
+   ════════════════════════════════════════════════════════════════════════ */
+.footer-institutional {
+  position: relative; z-index: 1;
+  background: var(--color-bg-elevated);
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-10) var(--space-6) 0;
+}
+
+.footer-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+  gap: var(--space-8);
+  padding-bottom: var(--space-8);
+}
+
+.footer-brand-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.footer-logo { width: 28px; height: 28px; color: var(--color-accent); }
+.footer-logo svg { width: 100%; height: 100%; }
+
+.footer-brand-name {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.footer-tagline {
+  font-size: var(--text-sm);
+  color: var(--color-text-dim);
+  line-height: var(--leading-snug);
+  max-width: 240px;
+}
+
+.footer-col-title {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: var(--space-3);
+}
+
+.footer-col ul { display: flex; flex-direction: column; gap: var(--space-2); }
+.footer-col ul li a {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  transition: color var(--transition-fast);
+}
+.footer-col ul li a:hover { color: var(--color-text); }
+
+.footer-bottom {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.footer-bottom-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  font-size: var(--text-xs);
+  color: var(--color-text-dim);
+}
+
+.legal-placeholder { color: var(--color-text-disabled); font-style: italic; }
+
+.footer-bottom-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.footer-trust-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-text-dim);
+  transition: color var(--transition-fast);
+}
+.footer-trust-badge:hover { color: var(--color-text-muted); }
+.footer-trust-badge svg { width: 12px; height: 12px; }
+
+.footer-social {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.footer-social a {
+  width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-dim);
+  border: 1px solid var(--color-border);
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+.footer-social a:hover { color: var(--color-accent); border-color: var(--color-border-focus); }
+.footer-social a svg { width: 13px; height: 13px; }
+</style>
+</head>
+
+<body>
+<a href="#main-content" class="sr-only" style="
+  position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;
+">Ir al contenido principal</a>
+
+<!-- TOPBAR -->
+<header class="topbar" role="banner">
+  <a href="/" class="topbar-brand" aria-label="VINDA — Volver al inicio">
+    <div class="topbar-logo">
+      <!-- SVG canónico V2 — CEO-locked 2026-05-15 · viewBox=-114 -114 1228 1228 · cy=430 · strokeV=36 -->
+      <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+        <defs>
+          <clipPath id="clipFrontTopbarErr">
+            <rect x="-1000" y="430" width="3000" height="2000"/>
+          </clipPath>
+        </defs>
+        <path d="M 188.2 180 L 500 720 L 811.8 180"
+          fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+          stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+        <ellipse cx="500" cy="430" rx="434" ry="111"
+          fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+        <ellipse cx="500" cy="430" rx="434" ry="111"
+          fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+        <path d="M 188.2 180 L 500 720 L 811.8 180"
+          fill="none" stroke="currentColor" stroke-width="36"
+          stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="500" cy="430" rx="434" ry="111"
+          fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+          stroke-linecap="round" clip-path="url(#clipFrontTopbarErr)"/>
+        <ellipse cx="500" cy="430" rx="434" ry="111"
+          fill="none" stroke="currentColor" stroke-width="36"
+          stroke-linecap="round" clip-path="url(#clipFrontTopbarErr)"/>
+      </svg>
+    </div>
+    <span class="topbar-name">VINDA</span>
+  </a>
+  <a href="/" class="topbar-cta">
+    <i data-lucide="home" aria-hidden="true"></i>
+    Volver al inicio
+  </a>
+</header>
+
+<!-- CONTENIDO PRINCIPAL -->
+<main id="main-content" class="main" role="main">
+
+  <div class="error-code-badge" aria-hidden="true">
+    <i data-lucide="zap-off"></i>
+    Error del servidor
+  </div>
+
+  <div class="error-icon-wrap" aria-hidden="true">
+    <i data-lucide="alert-triangle"></i>
+  </div>
+
+  <h1 class="error-title">Tuvimos un inconveniente</h1>
+  <p class="error-subtitle">
+    Algo salió mal de nuestro lado. Estamos trabajando para solucionarlo.
+    Podés intentar de nuevo en unos minutos — en la mayoría de los casos
+    el problema se resuelve solo.
+  </p>
+
+  <div class="error-actions">
+    <a href="javascript:location.reload()" class="btn-primary">
+      <i data-lucide="refresh-cw" aria-hidden="true"></i>
+      Reintentar
+    </a>
+    <a href="/" class="btn-ghost">
+      <i data-lucide="home" aria-hidden="true"></i>
+      Volver al inicio
+    </a>
+  </div>
+
+  <!-- ID de error para facilitar soporte — generado client-side como mock -->
+  <div class="error-id-block" role="group" aria-labelledby="error-id-label">
+    <span class="error-id-label" id="error-id-label">ID del error (para soporte)</span>
+    <code class="error-id-value" id="error-id-value">ERR-2026-A3F8B2D1</code>
+    <span class="error-id-hint">Mencionalo si contactás a soporte para agilizar la atención</span>
+  </div>
+
+</main>
+
+<!-- FOOTER INSTITUCIONAL -->
+<footer class="footer-institutional" role="contentinfo">
+  <div class="footer-main">
+    <div class="footer-brand">
+      <div class="footer-brand-row">
+        <div class="footer-logo">
+          <!-- SVG canónico V2 — CEO-locked 2026-05-15 · viewBox=-114 -114 1228 1228 · cy=430 · strokeV=36 -->
+          <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+            <defs>
+              <clipPath id="clipFrontFooterErr">
+                <rect x="-1000" y="430" width="3000" height="2000"/>
+              </clipPath>
+            </defs>
+            <path d="M 188.2 180 L 500 720 L 811.8 180"
+              fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+              stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111"
+              fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111"
+              fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+            <path d="M 188.2 180 L 500 720 L 811.8 180"
+              fill="none" stroke="currentColor" stroke-width="36"
+              stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111"
+              fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+              stroke-linecap="round" clip-path="url(#clipFrontFooterErr)"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111"
+              fill="none" stroke="currentColor" stroke-width="36"
+              stroke-linecap="round" clip-path="url(#clipFrontFooterErr)"/>
+          </svg>
+        </div>
+        <span class="footer-brand-name">VINDA</span>
+      </div>
+      <p class="footer-tagline">La plataforma para gestionar tu agenda. Hecha en Argentina.</p>
+      <div class="footer-social">
+        <a href="#" aria-label="Instagram de VINDA"><i data-lucide="instagram"></i></a>
+        <a href="#" aria-label="LinkedIn de VINDA"><i data-lucide="linkedin"></i></a>
+        <a href="#" aria-label="Twitter / X de VINDA"><i data-lucide="twitter"></i></a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <div class="footer-col-title">Producto</div>
+      <ul>
+        <li><a href="#">Para clientes</a></li>
+        <li><a href="#">Para profesionales</a></li>
+        <li><a href="#">Para negocios</a></li>
+        <li><a href="#">Para empresas</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Empresa</div>
+      <ul>
+        <li><a href="#">Nosotros</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Sumate al equipo</a></li>
+        <li><a href="#">Contacto</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Recursos</div>
+      <ul>
+        <li><a href="#">Centro de ayuda</a></li>
+        <li><a href="#">Estado del servicio</a></li>
+        <li><a href="#">Novedades</a></li>
+        <li><a href="#">Comunidad</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Legal</div>
+      <ul>
+        <li><a href="privacy-policy.html">Política de privacidad</a></li>
+        <li><a href="terms-of-service.html">Términos y condiciones</a></li>
+        <li><a href="cookies-policy.html">Política de cookies</a></li>
+        <li><a href="#">Defensa al consumidor</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="footer-bottom-left">
+      <span>© 2026 VINDA</span>
+      <span>Razón social: <span class="legal-placeholder">[completar]</span></span>
+      <span>CUIT: <span class="legal-placeholder">[completar]</span></span>
+      <span>Domicilio fiscal: <span class="legal-placeholder">[completar]</span></span>
+    </div>
+    <div class="footer-bottom-right">
+      <a href="#" class="footer-trust-badge"><i data-lucide="shield-check" aria-hidden="true"></i> Inscripción AFIP pendiente</a>
+      <a href="#" class="footer-trust-badge"><i data-lucide="credit-card" aria-hidden="true"></i> Cobros por MercadoPago</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // [R-46] ID de error con timestamp — más realista que UUID hardcoded.
+  // En prod vendría del servidor (X-Request-Id header o similar).
+  (function () {
+    const el = document.getElementById('error-id-value');
+    if (el) {
+      const ts = Date.now().toString(36).toUpperCase();
+      el.textContent = 'ERR-' + ts;
+    }
+  })();
+
+  if (window.lucide && window.lucide.createIcons) {
+    window.lucide.createIcons({ attrs: { 'stroke-width': 1.5 } });
+  }
+</script>
+</body>
+</html>
+
+<!-- ENTREGA
+[DECISIONES ESTÉTICAS FUERA DE TOKENS VINDA]
+- Badge "Error del servidor" usa var(--color-warning-*) en lugar de danger/red.
+  Decisión consciente: el error 500 es transitorio y de sistema, no un error del
+  usuario. Warning (amarillo) comunica "atención" sin provocar ansiedad. Danger
+  (rojo) se reserva para errores de validación de formulario (irreversibles del lado user).
+
+[DATOS FICTICIOS USADOS]
+- ID de error: generado dinámicamente con Date.now().toString(36) — siempre
+  diferente, realista pero claramente mock.
+
+[ASUNCIONES QUE TOMÉ]
+- "Reintentar" hace location.reload() — en prod conectaría con el retry logic del SPA.
+- No hay status page link explícito (sería href="#" en el footer) — en prod apuntaría
+  al panel de status del servicio.
+- El bloque "ID del error" es `user-select: all` para que el usuario pueda copiar
+  con un clic triple — facilita el soporte.
+
+[COMPONENTES NUEVOS CREADOS]
+- .error-code-badge — pill de categoría de error (warning vs info vs danger)
+- .error-id-block — bloque monoespaciado para ID de referencia de soporte
+-->

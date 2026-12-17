@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <!-- VINDA PWA Icon 192x192 — navy background, white V+orbit logo -->
+  <rect width="192" height="192" rx="36" fill="#0f3a5a"/>
+
+  <!-- Logo centered: x=12, y=12, w=168, h=168 (~87.5% = good for 192px) -->
+  <svg x="12" y="12" width="168" height="168" viewBox="-134 -134 1268 1268">
+    <defs>
+      <clipPath id="clipFront192">
+        <rect x="-1000" y="530" width="3000" height="2000" />
+      </clipPath>
+    </defs>
+    <ellipse cx="500" cy="530" rx="452" ry="116"
+      fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+    <path d="M 206.8 180 L 500 720 L 793.2 180"
+      fill="none" stroke="#ffffff" stroke-width="56"
+      stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="500" cy="530" rx="452" ry="116"
+      fill="none" stroke="#ffffff" stroke-width="8"
+      stroke-linecap="round" clip-path="url(#clipFront192)"/>
+  </svg>
+</svg>

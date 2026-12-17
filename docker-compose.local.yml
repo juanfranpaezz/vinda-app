@@ -1,0 +1,92 @@
+# Stack local sin Caddy/TLS — verificación de imágenes y red interna.
+# Requiere `.env` (copiar desde `.env.example` y reemplazar CHANGE_ME).
+#
+#   docker compose -f docker-compose.local.yml up -d --build
+#
+# Abrir http://localhost:8081 (SPA; /api y /ws proxeados a backend).
+# MySQL expuesto en 3307 para no chocar con una instalación local en 3306.
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: vinda-db-local
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: vinda_db
+      MYSQL_USER: ${DB_USERNAME:-vinda}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "3307:3306"
+    volumes:
+      - vinda-mysql-local:/var/lib/mysql
+      - ./backups:/backups
+      - ./scripts:/opt/vinda-scripts:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 45s
+    networks:
+      - vinda-local
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: vinda-backend-local
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/vinda_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=America/Argentina/Buenos_Aires&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:-vinda}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8081}
+      WS_ALLOWED_ORIGINS: ${WS_ALLOWED_ORIGINS:-http://localhost:8081}
+      CACHE_TYPE: simple
+      REDIS_HEALTH_ENABLED: "false"
+      JAVA_OPTS: -Xmx512m -Xms256m
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 120s
+    networks:
+      - vinda-local
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
+        VITE_WS_URL: ${VITE_WS_URL:-}
+    container_name: vinda-frontend-local
+    ports:
+      - "8081:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:80/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    networks:
+      - vinda-local
+
+volumes:
+  vinda-mysql-local:
+
+networks:
+  vinda-local:
+    driver: bridge

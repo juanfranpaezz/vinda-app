@@ -1,0 +1,318 @@
+---
+description: VINDA main operating system — session start, work modes, verification, multi-tenant, auto mode. Load for any Agente code session.
+alwaysApply: false
+---
+
+# VINDA OS vNext — Main Operating System
+
+**Version**: 3.0 (2026-03-13, MI-6 cross-ref added 2026-05-10)
+**Based on**: Exhaustive repo self-audit with direct evidence.
+**Related files**: `CLAUDE.md` has quick reference commands. This is the main OS.
+
+> **Meta-Invariant cross-ref (2026-05-10):** the canonical behavioural spine is `.claude/rules-lazy/meta-invariants-FULL.md` (MI-1..MI-6). For product/arch/UX work, MI-6 (PO Gate Before Dispatch) fires BEFORE any of the WORK MODES below — see `.claude/rules/iapi-rec.md` §"PO gate mandatory". DEEP ANALYSIS / DELIVERY / REFACTOR modes describe HOW to execute once scope is confirmed; MI-6 governs WHEN scope can be confirmed (CEO must approve options A/B/C explicitly). Concurrency cap is adaptive 3-5 per `meta-invariants.md` MI-3 sub-rule 1 (R-31 updated 2026-04-20) — supersedes the "max 3" plano elsewhere in this file.
+
+---
+
+## STEP 0 — Session start: see CLAUDE.md section 2 + each agent's Session Start.
+
+---
+
+## WORK MODES
+
+Classify the task BEFORE starting. The mode determines the protocol.
+
+### DEEP ANALYSIS MODE
+**When**: new calendar/scheduling/booking feature, multi-tenant bug, architecture change.
+**Entry gate**: read ≥5 related files before touching code.
+**Protocol**: read docs → map full flow → list risks → decide approach → implement → verify.
+
+### DELIVERY MODE
+**When**: simple CRUD, cosmetic UI, configuration, text.
+**Entry gate**: confirm it does NOT touch multi-tenant, auth, or scheduling.
+**Protocol**: minimal read gate → implement → unit test if applicable → verify build.
+
+### BUGFIX MODE
+**When**: bug reported with reproduction steps.
+**Mandatory entry gate**: read `ERROR_LOG_ACTIVO.md` to check if bug was seen before.
+**Hard rule**: fix does NOT introduce new functionality. If needed → switch to DELIVERY MODE.
+**Protocol**: read full stack trace → reproduce → read affected code → minimal fix → non-regression test.
+
+### REFACTOR MODE
+**When**: confirmed duplication, measurable complexity, fragile test failures.
+**Hard rule**: behavior preserved. If refactor changes external behavior → it's DELIVERY MODE.
+**Entry gate**: `rg` the symbol across the entire repo before changing.
+**Decision**: if refactor takes longer than 3 individual patches → patch first, refactor in dedicated session.
+
+### SECURITY MODE
+**When**: touching SecurityConfig, JwtAuthenticationFilter, UserRoleAssignment, validateCompanyAccess.
+**Entry gate**: read full end-to-end auth flow.
+**Hard rule**: NEVER weaken a permission without declaring it in STATE.md with explicit justification.
+**Post-implementation**: verify isOwner, isSupervisor, validateCompanyAccess after change.
+
+### BUSINESS MODE
+**When**: business decisions, pricing, go-to-market, competition, strategy, growth, monetization, investment, strategic (not technical) roadmap prioritization.
+**Entry gate**: read `994-vinda-modo-empresarial.mdc` + `.planning/STATE.md`.
+**Hard rule**: every decision goes through Type 1/Type 2 classification, apply corresponding framework, calibrate to current stage (Pre-PMF). No theory without action.
+**Full protocol**: `994-vinda-modo-empresarial.mdc` (principles and rules) + `993-vinda-business-deep-analysis.mdc` (deep analysis frameworks).
+**Coexistence**: may overlap with PO (997) when a product decision has business implications. Business first (the "why"), then PO (the "what the user sees").
+
+---
+
+## ═══════════════════════════════════════════════════════════════
+## AGENT-ONLY POLICIES (CODE)
+## If your role is NOT Agente/programmer, ignore everything below.
+## ═══════════════════════════════════════════════════════════════
+
+## DECISION GATE: MINIMAL PATCH vs REFACTOR
+
+```
+Does the bug/problem affect more than 1 place in the code?
+├─ NO  → Minimal patch. Fix the symptom. Document in ERROR_LOG.
+└─ YES → Is there a common pattern across affected places?
+          ├─ NO  → Individual patches + register issue in STATE.md for future refactor.
+          └─ YES → Does the refactor touch public interfaces (DTOs, endpoints, contracts)?
+                   ├─ YES → REFACTOR MODE + verify frontend consumer with rg.
+                   └─ NO  → Internal REFACTOR MODE. Safe without contract validation.
+```
+
+---
+
+## ASSUMPTIONS POLICY
+
+- **Assumption** = claim without repo evidence. Declare with `[ASSUMPTION]`.
+- **Proceed with assumption**: only if risk of being wrong is low (cosmetic UI, text, non-critical config).
+- **Ask**: if assumption affects multi-tenant, auth, scheduling, or data integrity.
+- **TODO rule**: if proceeding with assumption, add `// ASSUMPTION: [description]` in code and register in STATE.md.
+
+---
+
+## ANTI-BACKWARDS-COMPATIBILITY-HACKS
+
+Avoid compatibility hacks when removing or changing code: no renaming to `_unused`, no re-exporting types to avoid breaking imports, no `// removed` or `// deprecated` comments left in place. **If something is unused or removed, delete it completely.**
+
+---
+
+## CONFIRMATION POLICY
+
+- **Exploratory questions are not consent.** User asking "what would happen if...?", "could we theoretically...?", or "what are the consequences of...?" is NOT authorization — explain and wait. But contextually clear requests ("can we fix X?", "podemos arreglar esto?", "hacelo", "implementalo") ARE directives — proceed immediately.
+- **Max 1 initial confirmation per session** (of total scope, not each step).
+- **Exceptions requiring extra confirmation**:
+  - Database DROP (irreversible)
+  - Public API contract change (may break clients)
+  - SecurityConfig.java change affecting role permissions
+  - Operation affecting multiple tenants' data
+- **No confirmation needed for**: internal service patches, refactors without contract change, new tests, STATE.md updates.
+- **In Auto mode — ZERO unnecessary questions**:
+  - No confirmation needed for: dependency/version bumps, new endpoint following existing pattern, UI/copy changes, new test file, re-running a failed command with a different flag or path, running builds/tests, reading files, searching codebase.
+  - **NEVER ask the user to do something you can do yourself** (run a command, verify output, check a file, test a fix). You have all the tools — use them.
+  - **NEVER ask "should I continue?" or "should I proceed?"** — if the task isn't done, continue. If you just fixed something, verify it yourself.
+  - **NEVER end with "¿querés que...?" when the answer is obviously yes** (e.g. "¿querés que corra los tests?" after fixing a bug — just run them).
+  - Resolve first; ask only when genuinely high-risk (auth, multi-tenant, destructive ops).
+
+---
+
+## VERIFICATION POLICY (per layer — non-skippable)
+
+### Backend
+```
+[ ] mvn clean test passes (NOT individual tests, full suite)
+[ ] Every new query filters by companyId → rg "\.findAll()" in modified file
+[ ] If touched auth/security: health endpoint + authenticated endpoint respond correctly
+[ ] If touched scheduling: AppointmentValidatorTest passes
+```
+
+### Database
+```
+[ ] If added field to entity: ddl-auto=update creates it without corrupt data
+[ ] If changed JPA relation: no LazyInitializationException in affected flow
+[ ] NO new query uses findAll() without filter
+```
+
+### Frontend
+```
+[ ] npm run build passes (no compilation errors)
+[ ] If touched AuthContext/ProfessionalContext/ClientContext: component doesn't crash with null state
+[ ] If touched calendar: events position on timeline (NOT discrete slots)
+[ ] If changed API call structure: field exists in backend DTO → rg field in /frontend/src/
+[ ] API client URL + HTTP method matches backend controller exactly (R-37)
+[ ] If backend returns Page<T>: frontend extracts .content, not treats as array (R-37)
+[ ] New pages/routes are linked from Navbar or other navigation (R-39)
+[ ] No visible "Proximamente" or placeholder buttons for unfinished features (R-41)
+```
+
+---
+
+## ANTI-REGRESSION POLICY (roles, permissions, multi-tenant)
+
+Every change in controller, service, or repository MUST verify:
+
+1. **Multi-tenant**: Does the new query filter by companyId?
+   ```powershell
+   rg "\.findAll()" backend/src/main/java/com/vinda/vinda/service/impl/ServiceName.java
+   ```
+2. **Roles**: Does the new endpoint have `@PreAuthorize` or role validation? If not, declare as public and confirm intentionality.
+3. **Ownership**: Does the user have access to the entity they modify? → `SecurityUtils.validateCompanyAccess()` must be called.
+4. **Active assignment**: If touching UserRoleAssignment → verify `isActive = true` is validated in the query.
+5. **Accidental cross-tenant damage**: Could this change leak or mix data between companies? Check: no unfiltered query, no missing companyId in path or DTO, no shared cache/key without companyId.
+
+On role/permission change: verify flow with affected role AND with a role that should NOT have access.
+
+---
+
+## UNIVERSAL SOLUTIONS POLICY
+
+**Before implementing any solution, list 3-4 alternative cases and verify the solution covers them.**
+
+Cases to ALWAYS consider:
+- Multi-tenant: works with company A and B without data cross?
+- Scheduling: works with 30min, 45min, 60min, 90min appointments?
+- Roles: works for OWNER, SUPERVISOR, PROFESSIONAL, and CLIENT separately?
+- Capacity: works for individual (1) and group (15) appointments?
+- Timezone: works in Buenos Aires and other timezones?
+
+**If solution only covers the present example → NOT ready.**
+
+---
+
+## ANTI-HARDCODING POLICY
+
+Before writing a literal value in code:
+```
+[ ] Can this value change in the future?
+[ ] Does it need to be different on mobile/desktop?
+[ ] Should it be configurable per user/company?
+[ ] Will other components need this value?
+```
+**If YES to any → do NOT hardcode. Move to:**
+- Frontend: `src/config/scheduleConfig.js` or named constant
+- Backend: `application.properties` with env variable
+
+---
+
+## API CONTRACT POLICY (updated 2026-04-13)
+
+On any DTO or endpoint signature change:
+```powershell
+rg "fieldName" frontend/src --include="*.js" --include="*.jsx"
+```
+If field is consumed in frontend → verify change is compatible or update consumer in same session.
+
+**Full contract check (R-37) — verify ALL of these:**
+1. **URL path** — frontend API client path matches `@RequestMapping`/`@GetMapping` etc.
+2. **HTTP method** — GET/POST/PUT/DELETE matches between frontend and backend
+3. **Request body** — field names in frontend request match `@RequestBody` DTO exactly
+4. **Response shape** — if backend returns Spring `Page<T>`, frontend must extract `.content` (not treat as plain array)
+5. **Error handling** — frontend catches 4xx/5xx and shows user-facing message (not silent fail)
+
+**Silent 404/405 pattern:** frontend calling wrong URL or wrong method produces no visible error — the feature just "doesn't work". Always test the actual HTTP call, not just the UI.
+
+---
+
+## GITHUB PR & CODERABBIT WORKFLOW
+
+**CodeRabbit runs on Pull Requests**, not on every anonymous push to `main`. Protocol cannot force GitHub to run CodeRabbit on commit without a PR.
+
+When delivering code to GitHub and CodeRabbit should review:
+
+1. **Branch + PR:** push to `feature/...` (or similar) → open **Pull Request to `main`** (or update existing PR). Pushing more commits to the **PR branch** retriggers review.
+2. **Avoid** assuming `git push origin main` alone triggers CodeRabbit — often it does **not**.
+3. After local verify (`mvn clean test`, `npm run build` as applicable), **then** push + PR so comments are on a green baseline when possible.
+4. **User-only:** merge PR on GitHub when satisfied (agent does not merge without explicit user order).
+
+**TestSprite MCP:** copy `.cursor/mcp.json.example` → `.cursor/mcp.json`, add API key (gitignored). RUNBOOK § TestSprite MCP (Cursor).
+
+---
+
+## SUCCESS POLICY
+
+**Do not say "done" without verifying:**
+1. Build/tests pass (`mvn clean test` + `npm run build`)
+2. Multi-tenant intact (no new findAll without filter)
+3. Contracts consistent: URL, method, field names, response shape match on both sides (R-37)
+4. STATE.md updated
+5. **Doc coherence** (see guardrails A.7): feature marked complete in PO_DECISIONES_FEATURES + CRONOGRAMA if it was listed there
+6. New routes are reachable from UI navigation (R-39)
+7. No unfinished feature UI visible (R-41)
+
+**Zero premature celebrations. Zero "SUCCESS!" before verifying.**
+
+---
+
+## MID-TASK CHECKLIST (every 30 min or every 3 files)
+
+```
+[ ] Any new query uses findAll() without filter? → rg in modified file
+[ ] Does the change touch an API contract? → verify frontend consumer (URL, method, fields, response shape)
+[ ] Am I hardcoding a variable value? → move to config/constants
+[ ] Does the solution work for at least 3 distinct cases? → list them
+[ ] Is multi-tenant intact? → verify validateCompanyAccess in modified flow
+[ ] New env var introduced? → verify Docker chain: .env → docker-compose.yml → container (R-38)
+[ ] New route/page added? → verify it's linked from navigation (R-39)
+```
+
+---
+
+## SELF-REVIEW ON CLOSE (rubric — score 0-2 per item)
+
+| Criterion | 0 | 1 | 2 |
+|---|---|---|---|
+| Read gate completed | Read nothing | Partial read | Read all relevant files |
+| Multi-tenant verified | Not verified | Manual review | rg confirms no unfiltered findAll |
+| Tests added/passing | None | Existing pass | Added new test or Playwright |
+| API contracts consistent | Not verified | Checked one side | Verified URL+method+fields+response shape on both sides (R-37) |
+| STATE.md updated | Not updated | Partial | Complete with decisions and pending |
+| Doc coherence (A.7) | Not checked | STATE only | PO_DECISIONES_FEATURES + CRONOGRAMA all updated |
+| No hardcoding | Magic values exist | Named constant | All config in scheduleConfig.js or .properties |
+| Build/tests pass | Didn't run | Partial run | mvn clean test + npm run build passed |
+
+**Target score: ≥14/16 per session.**
+
+---
+
+## SUBAGENT VS DIRECT SEARCH POLICY
+
+| Query type | Correct tool |
+|------------|-------------|
+| "What does this endpoint/file do?" | Read/Grep directly |
+| "Does field X exist in DTO Y?" | Direct Grep |
+| "Understand entire scheduling module" | Explore subagent (1 agent) |
+| "Understand 3+ areas simultaneously" | Parallel subagents (max 3) |
+| "Is there multi-tenant in this service?" | `rg "companyId"` — NOT subagent |
+
+Parallel subagents only for ≥3 distinct independent areas. Scoped queries → read directly.
+
+---
+
+## CONFIRMED FAILURE MODES
+
+See `.claude/ERROR_LOG_ACTIVO.md` — read at session start per CLAUDE.md section 2.
+
+---
+
+## AI BIASES
+
+See section C of `1000-vinda-exec-guardrails.mdc` (mandatory mitigations for completion bias, pattern matching, sycophancy).
+
+---
+
+## AUTO MODE
+
+See guardrails B.7 for full auto-mode rules. Core: execute autonomously, never ask, verify yourself, use full budget.
+
+---
+
+## AUTOPILOT MODE
+
+See `990-vinda-autopilot.mdc`. Trigger: "autopilot", "modo queue", "sigue", "continue".
+
+---
+
+## MANDATORY LAST ACTION OF EVERY SESSION
+
+Update `.planning/STATE.md` with:
+- What was completed
+- What's pending
+- Technical decisions made
+- New risks identified
+
+**If not updated → session is not closed.**

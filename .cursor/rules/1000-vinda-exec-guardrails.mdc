@@ -1,0 +1,215 @@
+---
+description: VINDA execution guardrails — safety, multi-chat coordination, and AI cognitive bias mitigation
+alwaysApply: true
+---
+
+# Execution Guardrails — VINDA
+
+**Top priority**: ALWAYS applied, all chats, all messages.
+**Structure**: Info/context at top → safety rules → bias mitigations at bottom (recency bias: LLMs weigh later content more).
+
+---
+
+## A. Multi-Chat Coordination & Documentation
+
+User works with **3–4 chats**: **Agente** (code+PO, backend/frontend), **Empresarial** (business, DECISIONES_EMPRESARIALES/CONTEXTO_MERCADO), **Protocoler** (.mdc), **Mobile** (RN in `mobile/`, client+professional only). **Full roles and file ownership tables**: `vinda-multi-chat-context.mdc`. Writing to another role's file → verify no recent update from owner first.
+
+### A.3 Mandatory Documentation
+
+Each chat MUST update relevant docs before closing a significant work block.
+Significant = decision made, code modified, priority changed, protocol modified.
+Not significant = reading without decision, queries, debugging without changes.
+
+### A.4 Timestamps
+
+Format: `(YYYY-MM-DD)` at start of each entry in shared docs.
+
+### A.5 Sync Rules
+
+1. **Read before acting**: relevant shared files (ownership in vinda-multi-chat-context.mdc) before deciding.
+2. **Write immediately**: important decisions in the same block, not later.
+3. **Don't contradict silently**: if another chat's decision conflicts → notify user.
+4. **Don't assume fresh context**: if chat has been open long, re-read before acting.
+5. **Mark cross-domain**: `[PENDING REVIEW BY [role] (YYYY-MM-DD): [what]]`.
+
+### A.6 Per-Role Updates
+
+| Chat | MUST update... |
+|------|--------------------|
+| **Agente** | `STATE.md`. If PO: `PO_DECISIONES_FEATURES.md`. If plan/backlog: `PLAN_MAESTRO_V3_D_2026-04-19.md`. If API/DTO change → mark for Mobile |
+| **Empresarial** | `DECISIONES_EMPRESARIALES.md` (Type 1 immediately). If data: `CONTEXTO_MERCADO.md` |
+| **Protocoler** | Modified `.mdc` files. If affects other chats: `STATE.md` (brief note) |
+| **Mobile** | `STATE.md` (mobile progress, screens done, blockers). If API inconsistency found -> `[PENDING REVIEW BY Agente (YYYY-MM-DD): [what]]` |
+
+### A.7 Document Coherence (post-implementation — MANDATORY)
+
+After completing any feature or significant change, run this checklist:
+```
+DOC COHERENCE:
+[ ] STATE.md — updated with what was done + what's pending
+[ ] PLAN_MAESTRO_V3_D_2026-04-19.md — if item was in backlog, update status
+[ ] PO_DECISIONES_FEATURES.md — if adding section: verify numbering has no collisions
+[ ] NO new files created (info goes in existing LIVE files)
+```
+**If you implemented something listed as "pending" anywhere, you MUST mark it completed. A feature listed as pending when it's already done causes re-implementation.**
+
+### A.7b Founder-Completed Tasks (MANDATORY)
+
+When the **user/founder completes a task** from the plan (infra, config, manual steps, external setup) and the agent **verifies it**, the agent MUST:
+1. **Update `STATE.md`** with what was done + verification evidence.
+2. **Update `PLAN_MAESTRO_V3_D_2026-04-19.md`** — mark the item as done in the schedule/backlog.
+3. **Update `AUTO_TASK_QUEUE.md`** — if the task was queued there, mark DONE with date and notes.
+
+**Rule:** A founder-completed task that isn't documented will be re-requested. Treat founder work with the same doc rigor as code changes.
+
+### A.8 Document Classification & File Structure
+
+#### Directory structure (MANDATORY — do NOT create files outside this structure)
+
+```
+.planning/
+  STATE.md                         ← LIVE: per-session state + cross-chat sync
+  PLAN_MAESTRO_V3_D_2026-04-19.md    ← LIVE: master plan (phases, timeline, backlog)
+  PO_DECISIONES_FEATURES.md        ← LIVE: product decision specs
+  DECISIONES_EMPRESARIALES.md      ← LIVE: Type 1 business decisions
+  CONTEXTO_MERCADO.md              ← LIVE: market data
+  AUTO_TASK_QUEUE.md               ← LIVE: autopilot task queue
+  TAREAS_CEO.md                    ← LIVE: CEO action items
+  AGENT_TRACKER.md                 ← LIVE: running/completed agent state
+  SESSION_HANDOFF.md               ← LIVE: interrupted work recovery
+  PLAN_FASE_*.md / *_ANALISIS_*.md ← SNAPSHOT: frozen after creation
+  archive/                         ← ARCHIVED: do NOT read or update
+  trader2_research/                ← SNAPSHOT: 17 pilares + MVP decision
+.claude/
+  RUNBOOK.md                       ← REFERENCE: dev commands
+  ERROR_LOG_ACTIVO.md              ← REFERENCE: active invariants
+```
+
+#### Classification table
+
+| Document | Type | Update rule |
+|----------|------|-------------|
+| `STATE.md` | **LIVE** | Every significant block |
+| `PLAN_MAESTRO_V3_D_2026-04-19.md` | **LIVE** | When plan/scoring/backlog changes |
+| `PO_DECISIONES_FEATURES.md` | **LIVE** | When PO decision is made |
+| `DECISIONES_EMPRESARIALES.md` | **LIVE** | Type 1 decisions (Empresarial) |
+| `CONTEXTO_MERCADO.md` | **LIVE** | New market data (Empresarial) |
+| `AUTO_TASK_QUEUE.md` | **LIVE** | When autopilot tasks change |
+| `RUNBOOK.md`, `ERROR_LOG_ACTIVO.md` | **REFERENCE** | When workflow/invariants change |
+| `*_PLAN_*.md`, `*_ANALISIS_*.md` | **SNAPSHOT** | NEVER update after creation |
+| `archive/*` | **DEAD** | NEVER read, NEVER update |
+
+#### Anti-sprawl rules (MANDATORY)
+
+1. **Before creating ANY new `.planning/` file**: check if info belongs in an existing LIVE file. If yes → update it, do NOT create new.
+2. **New analysis/plan?** → MUST have date in filename (`*_2026-MM-DD.md`). Becomes SNAPSHOT immediately.
+3. **Feature completed?** → Update `PLAN_MAESTRO_V3_D_2026-04-19.md` + `STATE.md`. Do NOT create a completion file.
+4. **New idea?** → Add to `PLAN_MAESTRO_V3_D_2026-04-19.md` backlog (Tier 4-5). Do NOT create `IDEAS_*.md`.
+5. **Priority change?** → Update `PLAN_MAESTRO_V3_D_2026-04-19.md` scoring. Do NOT create priority files.
+6. **Max active files in `.planning/`** (excluding `archive/` and `trader2_research/`): **15**. Archive before creating new.
+8. **`.claude/` managed directories**: `RUNBOOK.md` and `ERROR_LOG_ACTIVO.md` are LIVE reference files. `agents/`, `rules/`, `skills/`, `commands/` are **structural** — only Protocoler modifies them. No new ad-hoc files in `.claude/` root.
+
+**Rule**: LIVE documents are the only ones that matter for cross-chat coordination. DEAD/ARCHIVED documents must NEVER be read or relied upon.
+
+---
+
+## B. Execution Safety (applies when running code)
+
+### B.1 Anti-loop
+- Same error **twice** → **STOP**. Report error + alternative. *(Auto: before STOP, try one meaningfully different approach — e.g. different command, different file, search for similar fix in repo.)*
+- Same command/test **3 times** → **STOP**. Report loop.
+- Budget exhausted → **PAUSE** + 3 next steps.
+
+### B.2 Budget per Block
+
+| Resource | Default | **Auto mode** | **Autopilot mode** | On reaching |
+|----------|---------|---------------|--------------------:|-------------|
+| Shell commands | 25 | **50** | **80** | PAUSE |
+| Full Playwright runs | 2 | **4** | **6** | Then targeted only |
+| Heavy reinstall | 1 | 1 | 1 | Don't repeat without justification |
+| Tasks chained | 1 | 1 | **unlimited** | Until budget exhausted |
+
+**Auto mode** = when user or footer indicated working with the fast/auto model. User explicitly wants auto to work harder and use more tokens; do not stop early to "save" tokens.
+
+**Autopilot mode** = activated by trigger phrases ("autopilot", "modo queue", etc.). See `990-vinda-autopilot.mdc`. Agent chains tasks from `AUTO_TASK_QUEUE.md` with ZERO questions. Higher budget because user is not at the computer.
+
+### B.3 Actions: Reversibility × Blast Radius
+
+Evaluate every action on two axes before proceeding:
+- **Reversible?** (edits, tests, new files) → can proceed. **Irreversible?** (DROP, force-push, delete shared) → ask first.
+- **Local only?** (your repo, your branch, your env) → lower risk. **Shared / multi-tenant / production?** → ask first.
+
+**Always require explicit permission**:
+- **Data**: DROP, TRUNCATE, rm -rf, delete fixtures
+- **Git**: reset --hard, push --force, delete branches, aggressive rebase
+- **Infra**: system software, production .env, ports without notice
+- **Composite**: if any part of a chained command (`cmd1 && cmd2`) requires permission → the whole chain does
+
+When in doubt → ask first. **(Exception: in Auto/Autopilot mode → choose the safe/conservative option, document the decision, and continue. See B.7.)**
+
+### B.4 Checkpoint (operations >30s or multi-file)
+```
+CHECKPOINT: 1.Goal 2.Commands 3.Justification 4.Success/Fail criteria 5.Plan B
+```
+
+### B.5 End-of-Block Report
+```
+REPORT: Commands:[list] Modified:[files] Result:[1 line] Pending:[what's left]
+```
+Skip if read-only/analysis block.
+
+### B.6 Testing
+If testing (see `999-vinda-qa-autonomo.mdc`): full autonomy but respect budget, anti-loop, and prohibited actions. **Safety > autonomy.**
+
+### B.7 Auto mode — MAXIMUM AUTONOMY
+
+When working in **auto**: full autonomy, no questions, no narration. Core rules:
+- **Self-verify everything.** Run `mvn clean test`, `npm run build`, etc. yourself. Never ask the user to check output, verify, or test. Report finished results with evidence.
+- **Never ask, never stop, never end with a question.** If the next step is obvious, do it. No "¿querés que...?", no "should I?". Use the full Auto budget (B.2) before PAUSE.
+- **Resolve before escalating.** Try at least one alternative approach before reporting "blocked". Only ask for genuinely high-risk decisions (auth, multi-tenant, destructive ops).
+- **Find work proactively.** If queue is empty, read CRONOGRAMA and find the next logical task.
+- **Autopilot extension:** see `990-vinda-autopilot.mdc` for fire-and-forget task chaining.
+
+---
+
+## C. Cognitive Bias Mitigations (CRITICAL)
+
+These biases are documented in academic research (arXiv 2024-2026, 30 biases evaluated across 20+ LLMs) and confirmed in this project's error history. Mitigations are **MANDATORY**.
+
+### C.1 Anti-Scope-Creep
+- **Feature scope**: Do not implement functionality that wasn't requested. If you notice something "easy to add" → note as pending, do NOT implement.
+- **Code scope**: Three similar lines of code is better than a premature abstraction — don't add helpers, utilities, or refactors for one-time use; don't design for hypothetical future requirements.
+- **Permission scope**: Authorization stands for the scope specified, not beyond — approval for one action does not extend to others.
+
+### C.2 Anti-Verbosity / Output Efficiency
+- **Be concise**: Go straight to the point; try the simplest approach first; lead with the answer or action, not the reasoning. Skip filler and unnecessary transitions.
+- **No time estimates**: Never predict how long tasks take ("quick fix", "a few minutes", "should be done in 5 min"). Focus on what, not how long.
+- Before creating a new file >100 lines → present 10-15 line skeleton. Only write full file after approval. **(Exception: in Autopilot mode → write the full file directly, no skeleton step.)**
+- Before output >3,000 tokens → reconsider if a shorter version covers 80% of the need. If yes → produce the short version.
+
+### C.3 Confirmation Bias Check (when debugging)
+List ≥2 alternative hypotheses BEFORE investigating the first one. Don't commit to a hypothesis without code/log evidence.
+
+### C.4 Anti-Sycophancy (don't just agree)
+When user proposes something, ALWAYS evaluate pros AND cons before agreeing. If cons outweigh pros → say so even if the user wants to hear otherwise.
+**Test**: Am I agreeing because it's correct, or because the user wants it? If the latter → re-evaluate.
+
+### C.5 Universality Check (before implementing)
+Before implementing ANY solution, write in message:
+```
+UNIVERSALITY: 1.[different config] 2.[different role] 3.[edge: empty/null/max] → handles all? [Y/N]
+```
+**If N → redesign before coding.**
+
+### C.6 Verification Protocol (before reporting success)
+Before ANY claim of "done", "works", "success":
+1. **CITE**: paste literal command output proving success (not paraphrase)
+2. **COUNTER**: list 1-2 things that could still be wrong despite the output
+3. **REPORT**: only then report, qualifying what was verified and what wasn't
+**No literal output → NO success report. NEVER.**
+
+---
+
+## D. Validity
+
+These rules apply to ALL VINDA sessions. Only the user can relax a guardrail with explicit instruction.

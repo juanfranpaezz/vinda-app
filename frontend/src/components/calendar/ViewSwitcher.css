@@ -1,0 +1,84 @@
+/* ViewSwitcher - Segmented Control (Google Calendar style) */
+
+.view-switcher {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.view-switcher-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.view-switcher-divider {
+  width: 1px;
+  height: 24px;
+  background-color: var(--color-border);
+  margin: 0 4px;
+}
+
+.view-switcher-btn {
+  background: transparent;
+  border: none;
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text);
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.view-switcher-btn:hover:not(.active) {
+  background-color: var(--color-surface-raised);
+}
+
+.view-switcher-btn.active {
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+  cursor: default;
+}
+
+.view-switcher-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .view-switcher {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .view-switcher-group {
+    flex: 1;
+    justify-content: stretch;
+  }
+
+  .view-switcher-btn {
+    flex: 1;
+    padding: 8px 8px;
+    font-size: 11px;
+  }
+
+  .view-switcher-divider {
+    margin: 0 2px;
+  }
+}
+
+@media (max-width: 480px) {
+  .view-switcher-btn {
+    padding: 8px 4px;
+    font-size: 10px;
+  }
+}
+

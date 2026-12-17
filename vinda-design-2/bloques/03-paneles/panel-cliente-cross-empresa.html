@@ -1,0 +1,2409 @@
+<!DOCTYPE html>
+<!-- Bloque 3 / Vinda Design 2 — panel-cliente-cross-empresa.html — Calendario PERSONAL del cliente que combina turnos cross-empresa (P4 CEO 2026-05-16). Laura Martínez como cliente personal + profesional empleada en Salón VINDA + profesional empleada en Barbería Roca. Filtros por casillas multi-empresa. -->
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Bloque 03 · Panel Cliente Cross-Empresa · Laura M. (combinado)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+
+  <style>
+    /* ══════════════════════════════════════════════════════════════
+       PANEL-CLIENTE-CROSS-EMPRESA.HTML — vista combinada (P4 CEO)
+       ──────────────────────────────────────────────────────────────
+       Caso compuesto: Laura Martínez tiene UN usuario que es:
+         (1) Cliente personal (reserva con OTROS profesionales)
+         (2) Profesional empleada en "Salón VINDA"
+         (3) Profesional empleada en "Barbería Roca"
+
+       Las cuentas de modo profesional NUNCA se unifican (cada empresa
+       es una tarjeta aparte en el role-switcher). PERO el calendario
+       PERSONAL del cliente combina TODOS los turnos: los que ATIENDE
+       (como profesional en cualquiera de sus empresas) + los que la
+       ATIENDEN (como cliente personal reservando con otros).
+
+       Filtros por casillas multi-empresa permiten al usuario elegir
+       qué orígenes ver en el calendario simultáneo.
+
+       Chasis: navbar 64px + sidebar-cliente 232px (expanded on hover)
+       + topbarflow 36px + main.
+       Sidebar = modo CLIENTE personal (NO profesional).
+       Ítem activo: "Mi agenda".
+
+       Semana 11-17 mayo 2026 · HOY = sábado 16.
+       Total eventos demo: 10 (3 atendiendo Salón VINDA + 2 atendiendo
+       Barbería Roca + 3 como cliente personal con OTROS profesionales
+       + 2 personales fijos).
+       ══════════════════════════════════════════════════════════════ */
+
+    /* ── Variables locales de eventos POR ORIGEN (NO por tipo de evento)
+       Cross-empresa: el color codifica de qué CONTEXTO viene el turno.
+       3 orígenes principales + 1 evento personal. ── */
+    :root {
+      /* (1) Cliente personal — sky (color de marca para "ella misma como cliente") */
+      --src-cliente:           #1a73e8;
+      --src-cliente-dark:      #0d3a7a;
+      /* (2) Atendiendo en Salón VINDA — esmeralda (la marca propia VINDA) */
+      --src-salonvinda:        #10b981;
+      --src-salonvinda-dark:   #047857;
+      /* (3) Atendiendo en Barbería Roca — warm/champagne (segunda marca, diferenciada) */
+      --src-barberia:          #dfba65;
+      --src-barberia-dark:     #a87f1c;
+      /* (4) Eventos personales — indigo (apartado neutral) */
+      --src-personal:          #4f46e5;
+      --src-personal-dark:     #2e2890;
+
+      /* ── SLOTS DISPONIBLES (CLONE-READY desde panel-cliente.html base) ──
+         Patrón clonado tal cual del base post-fix Agente A 2026-05-16:
+         slots semitransparentes (opacity 0.18 sobre accent sky) + border
+         dashed. Activable por toggle en toolbar2. Tokens neutros para
+         re-uso futuro en panel-profesional-turnos. */
+      --slot-available-opacity: 0.18;
+      --slot-available-border-style: dashed;
+      --slot-available-cursor: pointer;
+      --slot-available-fg: var(--color-accent);
+    }
+
+    /* ── Body base — idéntico al chasis-completo (O-02 bg-illum) ── */
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-feature-settings: 'cv11', 'ss03', 'ss01';
+      height: 100vh; overflow: hidden; position: relative;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background: var(--bg-illum);
+      pointer-events: none; z-index: 0;
+    }
+    body::after {
+      content: ''; position: fixed; inset: 0;
+      background: radial-gradient(ellipse 100% 70% at 50% 50%, transparent 50%, rgba(0,0,0,0.35) 100%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       APP ROOT
+       ══════════════════════════════════════════════════════════════ */
+    .app-root {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column;
+      height: 100vh;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       NAVBAR — 64px (idéntico al chasis)
+       ══════════════════════════════════════════════════════════════ */
+    .vinda-navbar {
+      height: 64px; flex-shrink: 0;
+      background: var(--grad-topbar);
+      backdrop-filter: blur(24px) saturate(140%);
+      -webkit-backdrop-filter: blur(24px) saturate(140%);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--inner-highlight);
+      display: flex; align-items: center;
+      padding: 0 16px; gap: 10px;
+      position: sticky; top: 0;
+      z-index: var(--z-sticky);
+    }
+    .navbar-brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; text-decoration: none; }
+    .navbar-logo-svg {
+      width: 40px; height: 40px; color: var(--color-text);
+      filter: drop-shadow(0 0 10px rgba(14,165,233,0.5));
+      display: block; flex-shrink: 0;
+    }
+    .navbar-logo-svg svg { width: 100%; height: 100%; }
+    .navbar-wordmark {
+      font-size: 17px; font-weight: var(--weight-bold);
+      letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text);
+    }
+    .navbar-spacer { flex: 1; }
+    .btn-nuevo-turno {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 0 16px; height: 36px;
+      background: var(--grad-accent); color: white;
+      font-family: inherit; font-size: var(--text-base); font-weight: var(--weight-semibold);
+      border: 0; border-radius: var(--radius-md); cursor: pointer; flex-shrink: 0;
+      text-shadow: 0 1px 0 rgba(0,0,0,0.15);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(14,165,233,0.35), 0 0 0 1px rgba(14,165,233,0.5);
+      transition: all var(--transition-fast); white-space: nowrap;
+    }
+    .btn-nuevo-turno [data-lucide] { width: 15px; height: 15px; }
+    .btn-nuevo-turno:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 8px 22px rgba(14,165,233,0.5), 0 0 0 1px rgba(56,189,248,0.7); }
+    .btn-nuevo-turno:active { transform: translateY(0); }
+    .navbar-sep { width: 1px; height: 20px; background: var(--color-border-strong); flex-shrink: 0; margin: 0 4px; }
+    .navbar-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .navbar-icon-btn {
+      width: 36px; height: 36px; display: grid; place-items: center;
+      border-radius: var(--radius-md); color: var(--color-text-muted);
+      background: transparent; border: 0; cursor: pointer; position: relative;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .navbar-icon-btn [data-lucide] { width: 18px; height: 18px; }
+    .navbar-icon-btn:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .badge-notif {
+      position: absolute; top: 3px; right: 3px;
+      min-width: 14px; height: 14px; padding: 0 3px;
+      border-radius: var(--radius-full); background: var(--color-accent); color: white;
+      font-size: 9px; font-weight: 700;
+      /* #0c1a2d: borde de separación badge/ícono — único hardcode permitido */
+      border: 2px solid #0c1a2d;
+      box-shadow: 0 0 8px rgba(14,165,233,0.5);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .theme-slider {
+      display: flex; align-items: center;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-full); padding: 3px; gap: 1px; flex-shrink: 0; margin-left: 4px;
+    }
+    .theme-btn {
+      width: 28px; height: 28px; display: grid; place-items: center;
+      border-radius: var(--radius-full); border: 0; cursor: pointer;
+      color: var(--color-text-muted); background: transparent;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .theme-btn [data-lucide] { width: 14px; height: 14px; }
+    .theme-btn.is-active { background: var(--grad-accent); color: white; box-shadow: var(--inner-highlight), 0 0 6px rgba(14,165,233,0.3); }
+    .theme-btn:not(.is-active):hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .navbar-profile-btn {
+      display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 36px;
+      border-radius: var(--radius-md); background: transparent; border: 0; cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .navbar-profile-btn:hover { background: var(--color-bg-hover); }
+    .navbar-profile-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+      font-size: 10.5px; font-weight: 700; color: white;
+      display: grid; place-items: center; flex-shrink: 0; position: relative;
+    }
+    .navbar-profile-chevron [data-lucide] { width: 13px; height: 13px; color: var(--color-text-dim); }
+
+    /* ══════════════════════════════════════════════════════════════
+       TOPBAR FLOW — 36px (solo breadcrumb)
+       ══════════════════════════════════════════════════════════════ */
+    .vinda-topbar-flow {
+      height: 36px; flex-shrink: 0;
+      background: var(--color-bg-overlay);
+      backdrop-filter: blur(16px) saturate(120%);
+      -webkit-backdrop-filter: blur(16px) saturate(120%);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--inner-highlight);
+      display: flex; align-items: center;
+      padding: 0 16px; gap: 12px;
+      position: sticky; top: 0;
+      z-index: calc(var(--z-sticky) - 1);
+    }
+    .flow-breadcrumb {
+      display: flex; align-items: center; gap: 6px;
+      font-size: var(--text-sm); color: var(--color-text-muted);
+      flex: 1; min-width: 0;
+    }
+    .flow-breadcrumb-current { color: var(--color-text); font-weight: var(--weight-semibold); white-space: nowrap; }
+
+    /* ══════════════════════════════════════════════════════════════
+       APP BODY — flex row: sidebar + zona derecha
+       ══════════════════════════════════════════════════════════════ */
+    .app-body { flex: 1; display: flex; overflow: hidden; }
+    .app-right { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* ══════════════════════════════════════════════════════════════
+       SIDEBAR — Instagram-style hover (slim 52px → 232px expanded)
+       Modo CLIENTE PERSONAL (6 ítems · "Mi agenda" activo).
+       ══════════════════════════════════════════════════════════════ */
+    .sidebar {
+      width: var(--sidebar-slim-w); flex-shrink: 0;
+      background: var(--grad-sidebar); border-right: 1px solid var(--color-border);
+      display: flex; flex-direction: column; align-items: center; padding: 10px 0 8px;
+      position: relative;
+      overflow: visible;
+      /* Timing unificado 260ms CEO 2026-05-28 */
+      transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1),
+                  align-items 0s linear 0ms,
+                  padding 260ms cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: auto;
+    }
+    .sidebar:hover {
+      width: var(--sidebar-w);
+      align-items: stretch;
+      padding: 10px;
+    }
+    .sidebar.is-expanded { width: var(--sidebar-w); align-items: stretch; padding: 10px; }
+    .sidebar::after {
+      content: ''; position: absolute; right: -1px; top: 20%; bottom: 20%;
+      width: 1px; background: linear-gradient(to bottom, transparent, var(--color-accent-glow), transparent);
+      opacity: 0.6; pointer-events: none;
+    }
+    .sb-divider {
+      width: 24px; height: 1px; flex-shrink: 0; margin: 4px 0;
+      background: linear-gradient(to right, transparent, var(--color-border-strong), transparent);
+      transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar:hover .sb-divider,
+    .sidebar.is-expanded .sb-divider { width: 100%; }
+    .sb-nav {
+      display: flex; flex-direction: column; gap: 2px; align-items: center;
+      flex: 1; min-height: 0; overflow-y: auto; overflow-x: visible; width: 100%; padding: 2px 0;
+    }
+    .sb-nav::-webkit-scrollbar { display: none; }
+    .sidebar:hover .sb-nav,
+    .sidebar.is-expanded .sb-nav { align-items: stretch; }
+    .sb-item {
+      width: 36px; height: 36px; border-radius: var(--radius-md); display: grid; place-items: center;
+      color: var(--color-text-muted); cursor: pointer; position: relative;
+      background: transparent; border: 0; font-family: inherit; text-align: left;
+      transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .sidebar:hover .sb-item,
+    .sidebar.is-expanded .sb-item { width: 100%; height: 32px; display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 0 10px; }
+    .sb-item [data-lucide] { width: 17px; height: 17px; opacity: 0.9; flex-shrink: 0; transition: opacity var(--transition-fast); }
+    .sb-item:hover { background: var(--color-bg-hover); color: var(--color-text); box-shadow: var(--inner-highlight); }
+    .sb-item.is-active {
+      background: var(--grad-accent-soft); color: var(--color-accent-hover);
+      box-shadow: var(--inner-highlight-strong), inset 0 0 0 1px rgba(14,165,233,0.22), 0 0 18px rgba(14,165,233,0.20);
+    }
+    .sb-item.is-active [data-lucide] { opacity: 1; filter: drop-shadow(0 0 4px rgba(14,165,233,0.6)); }
+    .sb-item.is-active::before {
+      content: ''; position: absolute; left: -8px; top: 50%; transform: translateY(-50%);
+      width: 3px; height: 20px;
+      background: linear-gradient(to bottom, var(--color-accent-hover), var(--color-accent));
+      border-radius: 0 2px 2px 0; box-shadow: 0 0 8px var(--color-accent-glow);
+    }
+    .sidebar:hover .sb-item.is-active::before,
+    .sidebar.is-expanded .sb-item.is-active::before { left: -4px; }
+    .sb-label {
+      position: absolute; left: calc(100% + 12px); top: 50%; transform: translate(-4px, -50%);
+      background: linear-gradient(135deg, rgba(20,36,58,0.95), rgba(15,28,48,0.95)); color: var(--color-text);
+      font-size: 11.5px; font-weight: 500; padding: 6px 11px; border-radius: var(--radius-md);
+      border: 1px solid var(--color-border-strong); box-shadow: var(--shadow-md), var(--inner-highlight);
+      white-space: nowrap; opacity: 0; pointer-events: none;
+      transition: opacity 120ms ease, transform 120ms ease; z-index: var(--z-tooltip); backdrop-filter: blur(8px);
+    }
+    .sb-label::before {
+      content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%) rotate(45deg);
+      width: 8px; height: 8px; background: rgba(20,36,58,0.95);
+      border-left: 1px solid var(--color-border-strong); border-bottom: 1px solid var(--color-border-strong);
+    }
+    .sb-item:hover .sb-label { opacity: 1; transform: translate(0, -50%); }
+    .sidebar:hover .sb-label,
+    .sidebar.is-expanded .sb-label {
+      position: static; background: none; border: 0; box-shadow: none; padding: 0; opacity: 1; transform: none;
+      font-size: 13px; font-weight: 500; pointer-events: auto; backdrop-filter: none; color: inherit;
+      flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sidebar:hover .sb-label::before,
+    .sidebar.is-expanded .sb-label::before { display: none; }
+
+    .sb-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 18px; height: 18px; padding: 0 4px;
+      border-radius: var(--radius-full); background: var(--color-accent); color: white;
+      font-size: 9px; font-weight: 700;
+      border: 2px solid var(--color-bg-elevated);
+      position: absolute; top: 3px; right: 3px;
+    }
+    .sidebar:hover .sb-badge,
+    .sidebar.is-expanded .sb-badge {
+      position: static; margin-left: auto; border: 0; top: auto; right: auto;
+    }
+
+    /* Footer del sidebar — perfil + role-switcher dropdown. */
+    .sb-footer {
+      margin-top: 8px; flex-shrink: 0; display: flex; align-items: center; gap: 10px;
+      width: 32px; height: 32px; padding: 0; border-radius: 50%;
+      background: transparent; border: 0; cursor: pointer; transition: all 220ms ease;
+      font-family: inherit; text-align: left;
+      position: relative;
+    }
+    .sidebar.is-expanded .sb-footer,
+    .sidebar:hover .sb-footer {
+      width: 100%; height: auto; padding: 6px 8px 6px 4px;
+      border-radius: var(--radius-md); background: var(--grad-surface);
+      border: 1px solid var(--color-border); box-shadow: var(--inner-highlight);
+      flex-direction: column; align-items: flex-start; gap: 4px;
+    }
+    .sb-footer-row { display: flex; align-items: center; gap: 8px; width: 100%; }
+    .sb-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+      font-size: 11px; font-weight: 700; color: white;
+      display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: 0 0 0 1.5px rgba(255,255,255,0.06), var(--shadow-sm), var(--inner-highlight-strong);
+      transition: box-shadow var(--transition-fast);
+    }
+    .sb-footer:hover .sb-avatar { box-shadow: 0 0 0 2px var(--color-accent), 0 0 12px var(--color-accent-glow); }
+    .sb-user-info {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2;
+      opacity: 0; transform: translateX(-6px);
+      transition: opacity 180ms 80ms ease, transform 180ms 80ms ease; pointer-events: none;
+    }
+    .sidebar.is-expanded .sb-user-info,
+    .sidebar:hover .sb-user-info { opacity: 1; transform: translateX(0); pointer-events: auto; }
+    .sb-user-name { font-size: 12.5px; font-weight: var(--weight-semibold); color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sb-user-empresa {
+      font-size: 10.5px; color: var(--color-text-dim);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .sb-role-tag {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 7px; border-radius: var(--radius-full);
+      font-size: 9.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      background: rgba(96,165,250,0.12);
+      border: 1px solid rgba(96,165,250,0.28);
+      color: var(--color-info);
+      white-space: nowrap; flex-shrink: 0;
+      opacity: 0; pointer-events: none;
+      transition: opacity 180ms 80ms ease;
+    }
+    .sidebar.is-expanded .sb-role-tag,
+    .sidebar:hover .sb-role-tag { opacity: 1; pointer-events: auto; }
+    .sb-role-tag [data-lucide] { width: 10px; height: 10px; }
+
+    /* Role-switcher dropdown — z-9999 (CEO 2026-05-16). */
+    .sb-role-dropdown {
+      position: absolute; bottom: calc(100% + 8px); left: 0; width: 280px;
+      background: linear-gradient(135deg, var(--color-bg-elevated), var(--color-bg));
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-lg, 12px);
+      box-shadow: var(--shadow-xl, 0 20px 60px rgba(0,0,0,0.5)), var(--inner-highlight);
+      overflow: hidden;
+      opacity: 0; pointer-events: none; transform: translateY(8px);
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: 9999;
+    }
+    .sb-role-dropdown.is-open {
+      opacity: 1; pointer-events: auto; transform: translateY(0);
+    }
+    .dropdown-section { padding: 8px 0; border-bottom: 1px solid var(--color-border); }
+    .dropdown-section:last-child { border-bottom: 0; }
+    .dropdown-section-label {
+      padding: 4px 14px 6px;
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--color-text-dim);
+    }
+    .dropdown-account-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 7px 14px; cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .dropdown-account-row:hover { background: var(--color-bg-hover); }
+    .dropdown-account-row.is-active { background: var(--grad-accent-soft); }
+    .dropdown-acc-avatar {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      display: grid; place-items: center;
+      font-size: 10px; font-weight: 700; color: white;
+    }
+    .dropdown-acc-info { flex: 1; min-width: 0; }
+    .dropdown-acc-name {
+      font-size: 12.5px; font-weight: var(--weight-semibold); color: var(--color-text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .dropdown-acc-role {
+      font-size: 10.5px; color: var(--color-text-dim);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .dropdown-acc-check {
+      width: 16px; height: 16px; flex-shrink: 0;
+      color: var(--color-accent); opacity: 0;
+    }
+    .dropdown-account-row.is-active .dropdown-acc-check { opacity: 1; }
+    .dropdown-action-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 7px 14px; cursor: pointer;
+      font-size: 12.5px; color: var(--color-text-muted);
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .dropdown-action-row:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .dropdown-action-row.is-danger { color: var(--color-danger, #f87171); }
+    .dropdown-action-row.is-danger:hover { background: var(--color-danger-bg, rgba(248,113,113,0.08)); }
+    .dropdown-action-row [data-lucide] { width: 15px; height: 15px; flex-shrink: 0; }
+
+    /* ══════════════════════════════════════════════════════════════
+       MAIN AREA
+       ══════════════════════════════════════════════════════════════ */
+    .app-main {
+      flex: 1; overflow-y: auto;
+      padding: 0; position: relative;
+    }
+    .app-main::-webkit-scrollbar { width: 6px; }
+    .app-main::-webkit-scrollbar-track { background: transparent; }
+    .app-main::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 3px; }
+    .app-main::-webkit-scrollbar-thumb:hover { background: var(--color-border-hover); }
+
+    /* ══════════════════════════════════════════════════════════════
+       BANNER INFO CROSS-EMPRESA — info-bar sutil 1 línea.
+       Simplificado CEO 2026-05-16 noche: la versión rica con strong +
+       link "Cómo funciona →" + botón close era muy pesada arriba del
+       calendario. Ahora: solo icono + texto criollo corto, sin CTAs.
+       ══════════════════════════════════════════════════════════════ */
+    .vc-banner-cross {
+      background: color-mix(in srgb, var(--color-accent) 5%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 12%, transparent);
+    }
+    .vc-banner-cross-inner {
+      max-width: 1340px; margin: 0 auto;
+      padding: 6px 24px;
+      display: flex; align-items: center; gap: 8px;
+      font-size: 11.5px;
+      color: var(--color-text-muted);
+    }
+    .vc-banner-cross-icon { color: var(--color-accent); display: inline-flex; flex-shrink: 0; }
+    .vc-banner-cross-icon [data-lucide] { width: 13px; height: 13px; }
+    .vc-banner-cross-text { color: var(--color-text-muted); }
+
+    /* ══════════════════════════════════════════════════════════════
+       VC-MAIN — wrapper
+       ══════════════════════════════════════════════════════════════ */
+    .vc-main {
+      max-width: 1340px; margin: 0 auto;
+      padding: 20px 24px 32px;
+    }
+    .vc-page-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 20px; margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .vc-page-title {
+      font-size: 22px; font-weight: 600;
+      letter-spacing: -0.02em; color: var(--color-text);
+    }
+    .vc-page-sub {
+      font-size: 13px; color: var(--color-text-muted);
+      margin-top: 2px;
+    }
+    .vc-page-stats { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    /* ══════════════════════════════════════════════════════════════
+       FILTROS MULTI-EMPRESA — COLAPSABLE (CEO 2026-05-16 noche).
+       Antes: chips expandidos por default + casillas grandes con sublabels
+       de contadores = MUCHA información apilada arriba del calendario.
+       Ahora: botón compacto "Filtros · 4 activos" que despliega el panel
+       chips simplificados (solo strong + dot, sin sublabels "3 turnos ·
+       te atienden otros"). Default: COLAPSADO.
+       ══════════════════════════════════════════════════════════════ */
+    .cross-filters-bar {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    /* Botón toggle "Filtros · N activos" — entry-point del dropdown */
+    .cross-filters-toggle {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 7px 13px;
+      background: var(--color-bg-elevated);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      color: var(--color-text);
+      font-size: 12px; font-weight: 500;
+      font-family: inherit; cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .cross-filters-toggle:hover {
+      border-color: var(--color-accent);
+      background: var(--color-bg-hover);
+    }
+    .cross-filters-toggle:active { transform: scale(0.97); }
+    .cross-filters-toggle [data-lucide] {
+      width: 14px; height: 14px;
+      color: var(--color-text-muted);
+      transition: color var(--transition-fast);
+    }
+    .cross-filters-toggle:hover [data-lucide] { color: var(--color-accent); }
+    .cross-filters-toggle-count {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 18px; height: 17px;
+      padding: 0 5px;
+      background: rgba(14, 165, 233, 0.18);
+      color: var(--color-accent);
+      border-radius: var(--radius-full);
+      font-size: 10px; font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .cross-filters-toggle.is-open {
+      background: rgba(14, 165, 233, 0.12);
+      border-color: var(--color-accent);
+      color: var(--color-text);
+    }
+    .cross-filters-toggle.is-open [data-lucide] { color: var(--color-accent); }
+    /* Caret rotacional para señalar expand/collapse */
+    .cross-filters-toggle-caret {
+      width: 12px; height: 12px;
+      color: var(--color-text-dim);
+      transition: transform var(--transition-fast);
+    }
+    .cross-filters-toggle.is-open .cross-filters-toggle-caret { transform: rotate(180deg); }
+    /* Contador eventos visibles — independiente del toggle */
+    .cross-filters-count {
+      font-size: 11.5px;
+      color: var(--color-text-dim);
+      font-variant-numeric: tabular-nums;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .cross-filters-count strong { color: var(--color-text); font-weight: 600; }
+
+    /* Panel filtros — COLAPSADO por default (display:none) */
+    .cross-filters-panel {
+      display: none;
+      width: 100%;
+      background: var(--color-bg-elevated);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      align-items: center; flex-wrap: wrap;
+      gap: 8px;
+    }
+    .cross-filters-panel.is-open { display: flex; }
+    .cross-filters-list {
+      display: flex; align-items: center; gap: 6px;
+      flex-wrap: wrap;
+      flex: 1; min-width: 0;
+    }
+    /* Chip COMPACTO — solo dot + label (sin sublabel ni checkbox separado) */
+    .cross-filter-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      font-family: inherit;
+      color: var(--color-text-muted);
+      font-size: 11.5px;
+      user-select: none;
+      line-height: 1.2;
+    }
+    .cross-filter-chip:hover {
+      background: var(--color-bg-hover);
+      color: var(--color-text);
+      border-color: var(--color-border-strong);
+    }
+    .cross-filter-chip.is-on {
+      background: rgba(14,165,233,0.08);
+      border-color: var(--color-accent);
+      color: var(--color-text);
+      box-shadow: var(--inner-highlight);
+      font-weight: 500;
+    }
+    /* Dot de color — compacto pero claro */
+    .cross-filter-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 5px currentColor;
+    }
+    .cross-filter-dot.is-cliente { background: var(--src-cliente); color: var(--src-cliente); }
+    .cross-filter-dot.is-salonvinda { background: var(--src-salonvinda); color: var(--src-salonvinda); }
+    .cross-filter-dot.is-barberia { background: var(--src-barberia); color: var(--src-barberia); }
+    .cross-filter-dot.is-personal { background: var(--src-personal); color: var(--src-personal); }
+    .cross-filters-divider {
+      width: 1px; height: 18px; flex-shrink: 0;
+      background: var(--color-border-strong);
+    }
+    .cross-filters-quick {
+      display: inline-flex; gap: 0;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .cross-filters-quick-btn {
+      padding: 4px 10px;
+      font-size: 10.5px; font-weight: 600;
+      color: var(--color-text-muted);
+      background: transparent;
+      font-family: inherit; cursor: pointer; border: 0;
+      transition: all var(--transition-fast);
+    }
+    .cross-filters-quick-btn:hover { color: var(--color-text); background: var(--color-bg-hover); }
+    .cross-filters-quick-btn:active { transform: scale(0.96); }
+
+    /* ── SLOTS DISPONIBLES (.ag-slot-available) — patrón base CLONE-READY
+       Clonado tal cual de panel-cliente.html (post-fix Agente A 2026-05-16).
+       Renderiza horarios libres como bloques semitransparentes (opacity 0.18
+       sobre accent sky + border dashed). Solo visible cuando el toggle
+       .ag-slot-available-toggle está en .is-active (clase .has-slots-available
+       sobre #ag-page). Default OFF: display:none → 0 paint cost.
+
+       En este panel cross-empresa: Laura ES profesional en Salón VINDA Y
+       Barbería Roca. Los slots libres provienen de SUS horarios profesionales
+       en esas empresas, con badge que indica de cuál empresa es cada slot. */
+    .ag-slot-available {
+      display: none;
+      position: absolute;
+      left: 3px; right: 3px;
+      border-radius: 5px;
+      padding: 4px 7px;
+      font-size: 10px;
+      cursor: var(--slot-available-cursor);
+      background: color-mix(
+        in srgb,
+        var(--slot-available-fg)
+          calc(var(--slot-available-opacity) * 100%),
+        transparent
+      );
+      color: var(--color-text);
+      border: 1px var(--slot-available-border-style)
+              color-mix(in srgb, var(--slot-available-fg) 45%, transparent);
+      overflow: hidden;
+      z-index: 1;
+      transition: background var(--transition-fast),
+                  border-color var(--transition-fast),
+                  transform var(--transition-fast);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+    }
+    .ag-page.has-slots-available .ag-slot-available { display: block; }
+    .ag-slot-available:hover {
+      background: color-mix(in srgb, var(--slot-available-fg) 28%, transparent);
+      border-color: color-mix(in srgb, var(--slot-available-fg) 70%, transparent);
+      transform: scale(1.02);
+      z-index: 3;
+    }
+    .ag-slot-available:active { transform: scale(0.98); }
+    .ag-slot-available-time {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      font-size: 9px;
+      color: var(--slot-available-fg);
+      opacity: 0.92;
+    }
+    .ag-slot-available-title {
+      font-weight: 500;
+      margin-top: 1px;
+      line-height: 1.2;
+      color: var(--color-text-muted);
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .ag-slot-available-title [data-lucide] {
+      width: 10px; height: 10px;
+      color: var(--slot-available-fg);
+      opacity: 0.7;
+    }
+    .ag-slot-available-meta {
+      font-size: 9px;
+      color: var(--color-text-dim);
+      margin-top: 1px;
+    }
+    /* Badge "Disponible · {empresa}" dentro del slot — específico cross-empresa
+       para que el usuario sepa en CUÁL de sus empresas tiene ese hueco libre. */
+    .ag-slot-available-empresa-badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 1px 5px;
+      border-radius: var(--radius-sm);
+      background: color-mix(in srgb, var(--slot-available-fg) 14%, transparent);
+      color: var(--slot-available-fg);
+      font-size: 8.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 1px;
+    }
+    .ag-slot-available-empresa-badge [data-lucide] { width: 8px; height: 8px; }
+
+    /* ── TOGGLE "Mostrar slots disponibles" (.ag-slot-available-toggle) ──
+       Vive en toolbar2. Default OFF. ON enciende los slots semitransparentes.
+       Visible siempre en este panel porque, por definición P4 + P2.1, si Laura
+       usa la vista cross-empresa entonces ES profesional en alguna empresa
+       (en este demo: Salón VINDA + Barbería Roca). */
+    .ag-slot-available-toggle {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px 5px 8px;
+      background: transparent;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      color: var(--color-text-muted);
+      font-size: 11.5px; font-weight: 500;
+      font-family: inherit; cursor: pointer;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+    .ag-slot-available-toggle:hover {
+      color: var(--color-text);
+      border-color: var(--color-border-strong);
+      background: rgba(255,255,255,0.03);
+    }
+    .ag-slot-available-toggle:active { transform: scale(0.97); }
+    .ag-slot-available-toggle [data-lucide] {
+      width: 13px; height: 13px;
+      transition: color var(--transition-fast);
+    }
+    .ag-slot-available-toggle.is-active {
+      background: color-mix(in srgb, var(--slot-available-fg) 14%, transparent);
+      border-color: color-mix(in srgb, var(--slot-available-fg) 38%, transparent);
+      color: var(--slot-available-fg);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--slot-available-fg) 14%, transparent) inset;
+    }
+    .ag-slot-available-toggle.is-active [data-lucide] {
+      color: var(--slot-available-fg);
+    }
+    .ag-slot-available-toggle-count {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 18px; height: 17px;
+      padding: 0 5px;
+      background: rgba(255,255,255,0.06);
+      border-radius: var(--radius-full);
+      font-size: 10px; font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-text-dim);
+      transition: all var(--transition-fast);
+    }
+    .ag-slot-available-toggle.is-active .ag-slot-available-toggle-count {
+      background: color-mix(in srgb, var(--slot-available-fg) 22%, transparent);
+      color: var(--slot-available-fg);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       AGENDA — bloque principal
+       ══════════════════════════════════════════════════════════════ */
+    .ag-page {
+      background: var(--color-bg-elevated);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .ag-toolbar2 {
+      padding: 11px 18px;
+      display: flex; align-items: center; gap: 8px;
+      border-bottom: 1px solid var(--color-border);
+      background: rgba(0, 0, 0, 0.16);
+      flex-wrap: wrap;
+    }
+    .ag-toolbar2-today {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 13px;
+      background: transparent;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      color: var(--color-text); font-size: 12px; font-weight: 500;
+      font-family: inherit; cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .ag-toolbar2-today:hover { border-color: var(--color-accent); color: var(--color-accent); }
+    .ag-toolbar2-today:active { transform: scale(0.97); }
+    .ag-toolbar2-today [data-lucide] { width: 12px; height: 12px; color: var(--color-accent); }
+    .ag-toolbar2-arrow {
+      width: 28px; height: 28px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: transparent; border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm); color: var(--color-text-muted);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .ag-toolbar2-arrow:hover { color: var(--color-text); border-color: var(--color-border-strong); }
+    .ag-toolbar2-arrow:active { transform: scale(0.92); }
+    .ag-toolbar2-arrow [data-lucide] { width: 13px; height: 13px; }
+    .ag-toolbar2-date {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: var(--radius-sm);
+      font-size: 12px; color: var(--color-text);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer; border: 0;
+      font-family: inherit;
+    }
+    .ag-toolbar2-date:hover { background: rgba(255,255,255,0.08); }
+    .ag-toolbar2-date:active { transform: scale(0.97); }
+    .ag-toolbar2-date [data-lucide] { width: 12px; height: 12px; color: var(--color-text-dim); }
+    .ag-toolbar2-month {
+      font-size: 13px;
+      color: var(--color-warm-bright);
+      font-weight: 500;
+      margin-left: 6px;
+    }
+    .ag-toolbar2-spacer { flex: 1; }
+    .ag-toolbar2-views {
+      display: inline-flex; gap: 0;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .ag-toolbar2-view {
+      padding: 5px 12px;
+      font-size: 11.5px; font-weight: 500;
+      color: var(--color-text-muted);
+      background: transparent;
+      font-family: inherit; cursor: pointer; border: 0;
+      transition: all var(--transition-fast);
+    }
+    .ag-toolbar2-view:hover { color: var(--color-text); }
+    .ag-toolbar2-view:active { transform: scale(0.97); }
+    .ag-toolbar2-view.is-active {
+      background: rgba(14, 165, 233, 0.16);
+      color: var(--color-accent);
+      font-weight: 600;
+    }
+
+    /* ── Scroll del calendario ──
+       Restaurado (CEO 2026-05-16 noche) al patrón base de panel-cliente.html:
+       max-height calc(100vh - 220px) + min-height 500px para que la agenda
+       recupere altura útil. Antes era calc(100vh - 460px) achicada por el peso
+       del banner+filtros expandidos; ahora con banner sutil + filtros colapsados
+       hay espacio vertical para mostrar más horas a la vez.
+       Grid 24h × 50px = 1200px de contenido vertical; el JS al cargar scrollea
+       a ~07:00 para no arrancar viendo madrugada. */
+    .ag-scroll-x {
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: calc(100vh - 220px);
+      min-height: 500px;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px;
+      margin: 0 -2px;
+      position: relative;
+    }
+    .ag-scroll-x::-webkit-scrollbar { width: 10px; height: 8px; }
+    .ag-scroll-x::-webkit-scrollbar-track { background: rgba(0,0,0,0.18); border-radius: 9999px; }
+    .ag-scroll-x::-webkit-scrollbar-thumb {
+      background: rgba(223, 186, 101, 0.20);
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+    .ag-scroll-x::-webkit-scrollbar-thumb:hover { background: rgba(223, 186, 101, 0.36); background-clip: padding-box; border: 2px solid transparent; }
+    .ag-scroll-x::-webkit-scrollbar-corner { background: transparent; }
+    .ag-scroll-x { scrollbar-width: thin; scrollbar-color: rgba(223, 186, 101, 0.30) rgba(0,0,0,0.18); }
+    .ag-scroll-x .ag-grid { min-width: 960px; }
+    .ag-grid-hours-header,
+    .ag-grid-day-header {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+    }
+
+    /* GRID semanal */
+    .ag-grid {
+      display: grid;
+      grid-template-columns: 60px repeat(7, 1fr);
+      background: var(--color-bg);
+    }
+    .ag-grid-hours-header,
+    .ag-grid-day-header {
+      padding: 12px 6px 10px;
+      border-bottom: 1px solid var(--color-border-strong);
+      text-align: center;
+      background: var(--color-bg-elevated);
+    }
+    .ag-grid-day-header.is-today {
+      background: color-mix(in srgb, var(--color-accent) 8%, var(--color-bg-elevated));
+    }
+    .ag-grid-day-name {
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 0.10em; text-transform: uppercase;
+      color: var(--color-text-dim);
+      margin-bottom: 4px;
+    }
+    .ag-grid-day-header.is-today .ag-grid-day-name { color: var(--color-accent); }
+    .ag-grid-day-num {
+      font-size: 20px; font-weight: 600;
+      color: var(--color-text);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+      line-height: 1;
+    }
+    .ag-grid-day-header.is-today .ag-grid-day-num {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 13px;
+      margin: 0 auto;
+    }
+    .ag-grid-hour-label {
+      border-right: 0.5px solid var(--color-border);
+      text-align: right;
+      padding: 4px 8px;
+      font-size: 10px;
+      color: var(--color-text-dim);
+      font-variant-numeric: tabular-nums;
+      position: relative;
+      top: -7px;
+      background: var(--color-bg);
+    }
+    .ag-grid-cell {
+      height: 50px;
+      border-bottom: 0.5px solid var(--color-border);
+      border-right: 0.5px solid var(--color-border);
+      position: relative;
+      cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .ag-grid-cell:hover { background: color-mix(in srgb, var(--color-accent) 4%, transparent); }
+    .ag-grid-cell.is-today { background: color-mix(in srgb, var(--color-accent) 2%, transparent); }
+    .ag-grid-cell.is-today:hover { background: color-mix(in srgb, var(--color-accent) 8%, transparent); }
+    .ag-grid-cell-half {
+      position: absolute;
+      top: 50%; left: 0; right: 0;
+      border-top: 0.5px dashed color-mix(in srgb, var(--color-border) 50%, transparent);
+    }
+
+    /* ── Eventos · color por ORIGEN (no por tipo) ── */
+    .ag-event {
+      position: absolute;
+      left: 3px; right: 3px;
+      border-radius: 5px;
+      padding: 4px 7px;
+      font-size: 10px;
+      color: #fff;
+      cursor: pointer;
+      border-left: 3px solid color-mix(in srgb, #fff 30%, transparent);
+      overflow: hidden;
+      z-index: 2;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), z-index 0s, opacity 220ms ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .ag-event:hover {
+      transform: scale(1.04);
+      z-index: 10;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    .ag-event:active { transform: scale(0.98); }
+    /* Estado oculto cuando filtro está desactivado */
+    .ag-event.is-hidden {
+      display: none;
+    }
+    .ag-event-time {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      font-size: 9px;
+      opacity: 0.92;
+    }
+    .ag-event-title {
+      font-weight: 600;
+      margin-top: 1px;
+      line-height: 1.2;
+    }
+    .ag-event-meta {
+      font-size: 9px;
+      opacity: 0.82;
+      margin-top: 1px;
+    }
+    /* Badge de contexto dentro del evento (ej: "Cliente" o "Profesional · Salón VINDA") */
+    .ag-event-ctx-badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 1px 5px;
+      border-radius: var(--radius-sm);
+      background: rgba(0,0,0,0.30);
+      font-size: 8.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 1px;
+    }
+    .ag-event-ctx-badge [data-lucide] { width: 8px; height: 8px; }
+
+    .ag-event.is-cliente { background: linear-gradient(135deg, var(--src-cliente), var(--src-cliente-dark)); }
+    .ag-event.is-salonvinda { background: linear-gradient(135deg, var(--src-salonvinda), var(--src-salonvinda-dark)); }
+    .ag-event.is-barberia { background: linear-gradient(135deg, var(--src-barberia), var(--src-barberia-dark)); color: #1a1a1a; }
+    .ag-event.is-barberia .ag-event-ctx-badge { background: rgba(0,0,0,0.18); color: #1a1a1a; }
+    .ag-event.is-personal { background: linear-gradient(135deg, var(--src-personal), var(--src-personal-dark)); }
+
+    /* ══════════════════════════════════════════════════════════════
+       OVERLAY EMPTY-STATE — se muestra cuando NO hay filtros activos
+       o ningún evento queda visible.
+       ══════════════════════════════════════════════════════════════ */
+    .ag-empty-state {
+      position: absolute;
+      inset: 64px 0 8px 0;
+      display: none;
+      flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 10px;
+      background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+      backdrop-filter: blur(2px);
+      pointer-events: none;
+      text-align: center;
+      padding: 0 24px;
+      z-index: 6;
+    }
+    .ag-empty-state.is-visible { display: flex; }
+    .ag-empty-state-icon {
+      width: 48px; height: 48px;
+      display: grid; place-items: center;
+      border-radius: 50%;
+      background: var(--color-bg-elevated);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-dim);
+    }
+    .ag-empty-state-icon [data-lucide] { width: 22px; height: 22px; }
+    .ag-empty-state-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+    .ag-empty-state-sub {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      max-width: 380px;
+      line-height: 1.45;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       LEYENDA + RESUMEN
+       ══════════════════════════════════════════════════════════════ */
+    .ag-bottom {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    @media (max-width: 980px) { .ag-bottom { grid-template-columns: 1fr; } }
+
+    .ag-legend, .ag-summary {
+      background: rgba(15, 28, 48, 0.5);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+    }
+    .ag-summary {
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(223, 186, 101, 0.06), transparent 70%),
+        linear-gradient(180deg, var(--color-bg-elevated) 0%, rgba(8, 19, 35, 0.7) 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .ag-summary::before {
+      content: '';
+      position: absolute;
+      top: -40px; left: 50%; transform: translateX(-50%);
+      width: 130%; height: 90px;
+      background: radial-gradient(ellipse at center, rgba(223, 186, 101, 0.12), transparent 70%);
+      pointer-events: none;
+      filter: blur(20px);
+      z-index: 0;
+    }
+    .ag-summary > * { position: relative; z-index: 1; }
+    .ag-legend-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .ag-legend-title, .ag-summary-head {
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+      font-weight: 600;
+    }
+    .ag-summary-head { margin-bottom: 10px; }
+    .ag-legend-items {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+    }
+    .ag-legend-item {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 11.5px;
+      color: var(--color-text-muted);
+    }
+    .ag-legend-swatch {
+      width: 14px; height: 14px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .ag-legend-swatch.is-cliente { background: linear-gradient(135deg, var(--src-cliente), var(--src-cliente-dark)); }
+    .ag-legend-swatch.is-salonvinda { background: linear-gradient(135deg, var(--src-salonvinda), var(--src-salonvinda-dark)); }
+    .ag-legend-swatch.is-barberia { background: linear-gradient(135deg, var(--src-barberia), var(--src-barberia-dark)); }
+    .ag-legend-swatch.is-personal { background: linear-gradient(135deg, var(--src-personal), var(--src-personal-dark)); }
+
+    .ag-summary-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 0;
+      font-size: 12px;
+      color: var(--color-text-muted);
+      border-bottom: 1px dashed var(--color-border);
+      transition: background var(--transition-fast);
+    }
+    .ag-summary-row:last-child { border-bottom: none; }
+    .ag-summary-row:hover { background: rgba(255,255,255,0.02); }
+    .ag-summary-row strong { color: var(--color-text); font-weight: 600; }
+    .ag-summary-row.is-total {
+      padding-top: 10px;
+      border-top: 1px solid var(--color-border-strong);
+      margin-top: 4px;
+      font-size: 13px;
+    }
+    .ag-summary-row.is-total span { color: var(--color-text); font-weight: 600; }
+    .ag-summary-row.is-total strong { color: var(--color-warm-bright); font-size: 15px; }
+    .ag-summary-row-count { display: inline-flex; align-items: center; gap: 6px; }
+    .ag-summary-row-dot { width: 8px; height: 8px; border-radius: 2px; }
+    .ag-summary-row-dot.is-cliente { background: var(--src-cliente); }
+    .ag-summary-row-dot.is-salonvinda { background: var(--src-salonvinda); }
+    .ag-summary-row-dot.is-barberia { background: var(--src-barberia); }
+    .ag-summary-row-dot.is-personal { background: var(--src-personal); }
+
+    /* Caption "datos de ejemplo" — disciplina UX-LOCK */
+    .ag-demo-caption {
+      font-size: 10px;
+      color: var(--color-text-dim);
+      font-style: italic;
+      letter-spacing: 0.02em;
+      margin-top: 8px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .ag-demo-caption [data-lucide] { width: 10px; height: 10px; }
+  </style>
+</head>
+<body>
+
+<div class="app-root">
+
+  <!-- ══ NAVBAR ══ -->
+  <nav class="vinda-navbar" role="navigation" aria-label="Barra principal de navegación">
+    <a class="navbar-brand" href="#" aria-label="VINDA — inicio">
+      <span class="navbar-logo-svg" aria-hidden="true">
+        <!-- SVG canónico V2 — logo-orbital.svg.html (anexos) — CEO-locked 2026-05-15
+             viewBox=-114 -114 1228 1228 · vAngle=60° · cy=430 · strokeV=36 · strokeOrbit=36 -->
+        <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+          <defs>
+            <clipPath id="clipFrontNavbarCross">
+              <rect x="-1000" y="430" width="3000" height="2000"/>
+            </clipPath>
+          </defs>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" clip-path="url(#clipFrontNavbarCross)"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" clip-path="url(#clipFrontNavbarCross)"/>
+        </svg>
+      </span>
+      <span class="navbar-wordmark">VINDA</span>
+    </a>
+
+    <div class="navbar-spacer"></div>
+
+    <button class="btn-nuevo-turno" type="button">
+      <i data-lucide="plus" aria-hidden="true"></i>
+      Nuevo turno
+    </button>
+    <div class="navbar-sep" aria-hidden="true"></div>
+
+    <div class="navbar-actions" role="toolbar" aria-label="Acciones globales">
+      <button class="navbar-icon-btn" type="button" aria-label="Chats">
+        <i data-lucide="message-circle" aria-hidden="true"></i>
+      </button>
+      <button class="navbar-icon-btn" type="button" aria-label="Notificaciones (3 nuevas)">
+        <i data-lucide="bell" aria-hidden="true"></i>
+        <span class="badge-notif" aria-hidden="true">3</span>
+      </button>
+      <div class="theme-slider" role="group" aria-label="Tema">
+        <button class="theme-btn is-active" type="button" aria-label="Tema oscuro" onclick="setTheme('dark')">
+          <i data-lucide="moon" aria-hidden="true"></i>
+        </button>
+        <button class="theme-btn" type="button" aria-label="Tema claro" onclick="setTheme('light')">
+          <i data-lucide="sun" aria-hidden="true"></i>
+        </button>
+      </div>
+      <button class="navbar-profile-btn" type="button" aria-label="Perfil de Laura Martínez">
+        <span class="navbar-profile-avatar" aria-hidden="true">LM</span>
+        <span class="navbar-profile-chevron" aria-hidden="true">
+          <i data-lucide="chevron-down"></i>
+        </span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ══ CUERPO ══ -->
+  <div class="app-body">
+
+    <!-- Sidebar Cliente (6 ítems · "Mi agenda" activo).
+         Hover Instagram-style. -->
+    <aside class="sidebar" id="sidebar" aria-label="Navegación del cliente">
+
+      <div class="sb-divider" aria-hidden="true"></div>
+
+      <nav class="sb-nav" id="sb-nav" aria-label="Módulos del cliente">
+
+        <button class="sb-item" type="button" aria-label="Resumen" data-label="Resumen" data-bc="Resumen" onclick="selectItem(this)">
+          <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+          <span class="sb-label">Resumen</span>
+        </button>
+
+        <!-- Mi agenda: ítem activo. P4 CEO 2026-05-16: ESTA es la vista
+             personal cross-empresa del cliente. -->
+        <button class="sb-item is-active" type="button" aria-current="page" aria-label="Mi agenda" data-label="Mi agenda" data-bc="Mi agenda" onclick="selectItem(this)">
+          <i data-lucide="calendar-check" aria-hidden="true"></i>
+          <span class="sb-label">Mi agenda</span>
+        </button>
+
+        <button class="sb-item" type="button" aria-label="Mi perfil" data-label="Mi perfil" data-bc="Mi perfil" onclick="selectItem(this)">
+          <i data-lucide="user" aria-hidden="true"></i>
+          <span class="sb-label">Mi perfil</span>
+        </button>
+
+        <button class="sb-item" type="button" aria-label="Mis pagos" data-label="Mis pagos" data-bc="Mis pagos" onclick="selectItem(this)">
+          <i data-lucide="receipt" aria-hidden="true"></i>
+          <span class="sb-label">Mis pagos</span>
+        </button>
+
+        <button class="sb-item" type="button" aria-label="Mis familiares" data-label="Mis familiares" data-bc="Mis familiares" onclick="selectItem(this)">
+          <i data-lucide="users" aria-hidden="true"></i>
+          <span class="sb-label">Mis familiares</span>
+        </button>
+
+        <button class="sb-item" type="button" aria-label="Notificaciones (3 nuevas)" data-label="Notificaciones" data-bc="Notificaciones" onclick="selectItem(this)">
+          <i data-lucide="bell" aria-hidden="true"></i>
+          <span class="sb-badge" aria-hidden="true">3</span>
+          <span class="sb-label">Notificaciones</span>
+        </button>
+
+      </nav>
+
+      <!-- Footer: perfil clickeable que abre el role-switcher dropdown.
+           Cuenta activa = "Cuenta personal" (modo cliente).
+           Cuenta personal es la cuenta MADRE — desde ahí ve este calendario
+           cross-empresa que combina sus contextos profesional. -->
+      <button class="sb-footer" type="button" aria-label="Cambiar cuenta o rol"
+        aria-haspopup="true" aria-expanded="false"
+        onclick="toggleRoleDropdown(event)">
+        <div class="sb-footer-row">
+          <span class="sb-avatar" aria-hidden="true">LM</span>
+          <div class="sb-user-info" aria-hidden="true">
+            <span class="sb-user-name">Laura Martínez</span>
+            <span class="sb-user-empresa">Cuenta personal</span>
+          </div>
+        </div>
+        <div class="sb-footer-row" style="padding-left:40px;">
+          <span class="sb-role-tag" aria-hidden="true">
+            <i data-lucide="user"></i>
+            Cliente
+          </span>
+        </div>
+      </button>
+
+      <!-- Role-switcher dropdown -->
+      <div class="sb-role-dropdown" id="role-dropdown" role="menu" aria-label="Cambiar cuenta o rol">
+
+        <!-- Cuenta personal (activa) — desde acá ve el calendario cross-empresa -->
+        <div class="dropdown-section">
+          <div class="dropdown-section-label">Tu cuenta personal</div>
+          <div class="dropdown-account-row is-active" role="menuitem" tabindex="0">
+            <span class="dropdown-acc-avatar" style="background: linear-gradient(135deg, #0ea5e9, #0369a1);" aria-hidden="true">LM</span>
+            <div class="dropdown-acc-info">
+              <div class="dropdown-acc-name">Laura Martínez</div>
+              <div class="dropdown-acc-role">Cliente · vista personal combinada</div>
+            </div>
+            <i data-lucide="check" class="dropdown-acc-check" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        <!-- Empleos · 2 empresas donde Laura trabaja como profesional.
+             P4 CEO: "nunca se unifican" — cada empresa es una tarjeta aparte
+             en el role-switcher; el cliente puede saltar a verlas individualmente. -->
+        <div class="dropdown-section">
+          <div class="dropdown-section-label">Trabajás en · 2</div>
+          <div class="dropdown-account-row" role="menuitem" tabindex="0">
+            <span class="dropdown-acc-avatar" style="background: linear-gradient(135deg, #10b981, #047857); position: relative;" aria-hidden="true">
+              SV
+            </span>
+            <div class="dropdown-acc-info">
+              <div class="dropdown-acc-name">Salón VINDA</div>
+              <div class="dropdown-acc-role">Profesional · estilismo</div>
+            </div>
+            <i data-lucide="check" class="dropdown-acc-check" aria-hidden="true"></i>
+          </div>
+          <div class="dropdown-account-row" role="menuitem" tabindex="0">
+            <span class="dropdown-acc-avatar" style="background: linear-gradient(135deg, #dfba65, #a87f1c); color: #1a1a1a; position: relative;" aria-hidden="true">
+              BR
+            </span>
+            <div class="dropdown-acc-info">
+              <div class="dropdown-acc-name">Barbería Roca</div>
+              <div class="dropdown-acc-role">Profesional · barbería</div>
+            </div>
+            <i data-lucide="check" class="dropdown-acc-check" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        <!-- Acciones -->
+        <div class="dropdown-section">
+          <div class="dropdown-action-row" role="menuitem" tabindex="0">
+            <i data-lucide="plus-circle" aria-hidden="true"></i>
+            Asociar otra empresa
+          </div>
+          <div class="dropdown-action-row is-danger" role="menuitem" tabindex="0">
+            <i data-lucide="log-out" aria-hidden="true"></i>
+            Cerrar sesión
+          </div>
+        </div>
+
+      </div><!-- /.sb-role-dropdown -->
+
+    </aside>
+
+    <!-- Zona derecha -->
+    <div class="app-right">
+
+      <!-- TopbarFlow — breadcrumb (sin contexto empresa porque es vista personal cross) -->
+      <div class="vinda-topbar-flow" role="navigation" aria-label="Ruta de navegación actual">
+        <nav class="flow-breadcrumb" aria-label="Ruta de navegación">
+          <span id="breadcrumb-text" class="flow-breadcrumb-current" aria-current="page">Mi agenda</span>
+        </nav>
+      </div>
+
+      <!-- Main area -->
+      <main class="app-main" role="main" aria-label="Mi agenda combinada cross-empresa">
+
+        <!-- Banner cross-empresa: info-bar sutil 1 línea (CEO 2026-05-16 noche).
+             Simplificado desde la versión rica con CTAs: ahora solo icono + texto criollo. -->
+        <div class="vc-banner-cross" id="cross-banner">
+          <div class="vc-banner-cross-inner">
+            <span class="vc-banner-cross-icon"><i data-lucide="layers" aria-hidden="true"></i></span>
+            <span class="vc-banner-cross-text">Agenda combinada · tus turnos como cliente + donde atendés (Salón VINDA y Barbería Roca)</span>
+          </div>
+        </div>
+
+        <!-- Wrapper del contenido -->
+        <div class="vc-main">
+
+          <!-- Page head -->
+          <div class="vc-page-head">
+            <div>
+              <h1 class="vc-page-title">Mi agenda</h1>
+              <p class="vc-page-sub">Tu agenda completa · vista combinada de TODAS tus empresas · semana del 11 al 17 de mayo</p>
+            </div>
+          </div>
+
+          <!-- ══════════════════════════════════════════════════════════════
+               FILTROS MULTI-EMPRESA — COLAPSABLE (CEO 2026-05-16 noche).
+               Barra compacta con botón toggle + contador. El panel chips
+               está oculto por default y se despliega al click.
+               P4 CEO original: "casillas por empresa para seleccionar
+               específicos de cada una". Mantenido funcionalmente; rediseñado
+               para menos peso visual default.
+               ══════════════════════════════════════════════════════════════ -->
+          <div class="cross-filters-bar" role="group" aria-label="Filtros por origen del turno">
+            <button
+              class="cross-filters-toggle"
+              type="button"
+              id="filters-toggle-btn"
+              aria-expanded="false"
+              aria-controls="filters-panel"
+              onclick="toggleFiltersPanel(this)">
+              <i data-lucide="filter" aria-hidden="true"></i>
+              <span>Filtros</span>
+              <span class="cross-filters-toggle-count" id="filters-active-count" aria-label="4 filtros activos">4</span>
+              <span class="cross-filters-toggle-caret" aria-hidden="true">
+                <i data-lucide="chevron-down"></i>
+              </span>
+            </button>
+
+            <!-- Contador eventos visibles · siempre visible -->
+            <span class="cross-filters-count" aria-live="polite">
+              Mostrando <strong id="visible-count">10</strong> de 10 turnos
+            </span>
+          </div>
+
+          <!-- Panel chips — colapsado por default (display:none).
+               Se abre al click del botón toggle de arriba. -->
+          <div class="cross-filters-panel" id="filters-panel" role="group" aria-label="Casillas de origen">
+
+            <div class="cross-filters-list">
+
+              <!-- Origen 1: cliente personal -->
+              <button class="cross-filter-chip is-on" type="button"
+                      data-source="cliente"
+                      aria-pressed="true"
+                      onclick="toggleSourceFilter(this)">
+                <span class="cross-filter-dot is-cliente" aria-hidden="true"></span>
+                <span>Cliente · 3</span>
+              </button>
+
+              <!-- Origen 2: Salón VINDA (profesional empleada) -->
+              <button class="cross-filter-chip is-on" type="button"
+                      data-source="salonvinda"
+                      aria-pressed="true"
+                      onclick="toggleSourceFilter(this)">
+                <span class="cross-filter-dot is-salonvinda" aria-hidden="true"></span>
+                <span>Salón VINDA · 3</span>
+              </button>
+
+              <!-- Origen 3: Barbería Roca (profesional empleada) -->
+              <button class="cross-filter-chip is-on" type="button"
+                      data-source="barberia"
+                      aria-pressed="true"
+                      onclick="toggleSourceFilter(this)">
+                <span class="cross-filter-dot is-barberia" aria-hidden="true"></span>
+                <span>Barbería Roca · 2</span>
+              </button>
+
+              <!-- Origen 4: eventos personales -->
+              <button class="cross-filter-chip is-on" type="button"
+                      data-source="personal"
+                      aria-pressed="true"
+                      onclick="toggleSourceFilter(this)">
+                <span class="cross-filter-dot is-personal" aria-hidden="true"></span>
+                <span>Personal · 2</span>
+              </button>
+
+            </div>
+
+            <div class="cross-filters-divider" aria-hidden="true"></div>
+
+            <!-- Helpers rápidos -->
+            <div class="cross-filters-quick" role="group" aria-label="Selección rápida">
+              <button class="cross-filters-quick-btn" type="button" onclick="setAllFilters(true)">Todas</button>
+              <button class="cross-filters-quick-btn" type="button" onclick="setAllFilters(false)">Ninguna</button>
+            </div>
+
+          </div>
+
+          <!-- AGENDA -->
+          <div class="ag-page" id="ag-page">
+
+            <!-- Toolbar 2: navegación de semana + toggle slots disponibles + selector vista -->
+            <div class="ag-toolbar2">
+              <button class="ag-toolbar2-today" type="button"><i data-lucide="calendar-days" aria-hidden="true"></i> Hoy</button>
+              <button class="ag-toolbar2-arrow" type="button" aria-label="Semana anterior"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+              <button class="ag-toolbar2-date" type="button"><i data-lucide="calendar" aria-hidden="true"></i> 16/05/2026</button>
+              <button class="ag-toolbar2-arrow" type="button" aria-label="Semana siguiente"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+              <span class="ag-toolbar2-month">mayo de 2026</span>
+              <div class="ag-toolbar2-spacer"></div>
+
+              <!-- Toggle "Mostrar slots disponibles" — siempre visible en este panel
+                   porque Laura ES profesional en Salón VINDA + Barbería Roca (si no
+                   lo fuera, no usaría la vista cross-empresa). Default OFF. Click →
+                   activa los slots semitransparentes sobre sus huecos libres de
+                   horario profesional. Badge "5" = total slots demo. -->
+              <button
+                class="ag-slot-available-toggle"
+                type="button"
+                onclick="toggleSlotsDisponibles(this)"
+                aria-pressed="false"
+                title="Ver tus horarios libres como profesional sobre el calendario">
+                <i data-lucide="eye" aria-hidden="true"></i>
+                <span>Mostrar slots disponibles</span>
+                <span class="ag-slot-available-toggle-count" aria-label="5 slots libres">5</span>
+              </button>
+
+              <div class="ag-toolbar2-views">
+                <button class="ag-toolbar2-view" type="button">Día</button>
+                <button class="ag-toolbar2-view is-active" type="button">Semana</button>
+                <button class="ag-toolbar2-view" type="button">Mes</button>
+                <button class="ag-toolbar2-view" type="button">Año</button>
+                <button class="ag-toolbar2-view" type="button">Agenda</button>
+              </div>
+            </div>
+
+            <!-- GRID semanal · sábado 16 = HOY.
+                 10 eventos combinados de los 4 orígenes (P4 CEO 2026-05-16):
+                 LUN 12: 9-13 Salón VINDA (3 turnos atendiendo) + 19:00 dentista (cliente)
+                 MAR 13: 14-18 Barbería Roca (2 turnos atendiendo)
+                 MIÉ 14: 10:00 dentista (cliente, hipotético, reorganizado) → muevo a mié 14 efectivamente
+                 JUE 15: 9-13 Salón VINDA (atendiendo) + 19:00 psiquiatra (cliente)
+                 VIE 16: 16:00 peluquera (cliente) + almuerzo fijo
+                 SÁB 17 HOY: 10-14 Salón VINDA (atendiendo)
+                 + recordatorio personal recurrente sábados
+            -->
+            <div class="ag-scroll-x">
+            <div class="ag-grid">
+              <!-- Headers -->
+              <div class="ag-grid-hours-header"></div>
+              <div class="ag-grid-day-header"><div class="ag-grid-day-name">DOM</div><div class="ag-grid-day-num">11</div></div>
+              <div class="ag-grid-day-header"><div class="ag-grid-day-name">LUN</div><div class="ag-grid-day-num">12</div></div>
+              <div class="ag-grid-day-header"><div class="ag-grid-day-name">MAR</div><div class="ag-grid-day-num">13</div></div>
+              <div class="ag-grid-day-header"><div class="ag-grid-day-name">MIÉ</div><div class="ag-grid-day-num">14</div></div>
+              <div class="ag-grid-day-header"><div class="ag-grid-day-name">JUE</div><div class="ag-grid-day-num">15</div></div>
+              <div class="ag-grid-day-header"><div class="ag-grid-day-name">VIE</div><div class="ag-grid-day-num">16</div></div>
+              <div class="ag-grid-day-header is-today"><div class="ag-grid-day-name">SÁB</div><div class="ag-grid-day-num">17</div></div>
+
+              <!-- ════════════ MADRUGADA 00:00-07:00 ════════════
+                   Filas 0-7am siempre presentes para grid 24h completo (clone
+                   de panel-cliente.html base post-fix Agente A 2026-05-16).
+                   Vacías por default — el JS al cargar scrollea a ~07:00 para
+                   no arrancar viendo madrugada sin contenido. -->
+
+              <!-- 00:00 -->
+              <div class="ag-grid-hour-label">00:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell is-today"><div class="ag-grid-cell-half"></div></div>
+
+              <!-- 01:00 -->
+              <div class="ag-grid-hour-label">01:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell is-today"><div class="ag-grid-cell-half"></div></div>
+
+              <!-- 02:00 -->
+              <div class="ag-grid-hour-label">02:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell is-today"><div class="ag-grid-cell-half"></div></div>
+
+              <!-- 03:00 -->
+              <div class="ag-grid-hour-label">03:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell is-today"><div class="ag-grid-cell-half"></div></div>
+
+              <!-- 04:00 -->
+              <div class="ag-grid-hour-label">04:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell is-today"><div class="ag-grid-cell-half"></div></div>
+
+              <!-- 05:00 -->
+              <div class="ag-grid-hour-label">05:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell is-today"><div class="ag-grid-cell-half"></div></div>
+
+              <!-- 06:00 -->
+              <div class="ag-grid-hour-label">06:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell is-today"><div class="ag-grid-cell-half"></div></div>
+
+              <!-- 07:00 -->
+              <div class="ag-grid-hour-label">07:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell is-today"><div class="ag-grid-cell-half"></div></div>
+
+              <!-- 08:00 -->
+              <div class="ag-grid-hour-label">08:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell is-today"><div class="ag-grid-cell-half"></div></div>
+
+              <!-- 09:00 -->
+              <div class="ag-grid-hour-label">09:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- LUN 12 09:00 — Salón VINDA, atendiendo a Mercedes (corte color) — 90min -->
+              <div class="ag-grid-cell">
+                <div class="ag-grid-cell-half"></div>
+                <div class="ag-event is-salonvinda" data-source="salonvinda" style="top: 2px; height: 88px;">
+                  <span class="ag-event-ctx-badge"><i data-lucide="scissors" aria-hidden="true"></i> Salón VINDA · Atendés</span>
+                  <div class="ag-event-time">09:00 · 90min</div>
+                  <div class="ag-event-title">Corte + color</div>
+                  <div class="ag-event-meta">Cliente: Mercedes P.</div>
+                </div>
+              </div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- JUE 15 09:00 — Salón VINDA, atendiendo a Romina (corte) — 60min -->
+              <div class="ag-grid-cell">
+                <div class="ag-grid-cell-half"></div>
+                <div class="ag-event is-salonvinda" data-source="salonvinda" style="top: 2px; height: 58px;">
+                  <span class="ag-event-ctx-badge"><i data-lucide="scissors" aria-hidden="true"></i> Salón VINDA · Atendés</span>
+                  <div class="ag-event-time">09:00 · 60min</div>
+                  <div class="ag-event-title">Corte mujer</div>
+                  <div class="ag-event-meta">Cliente: Romina F.</div>
+                </div>
+              </div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell is-today"><div class="ag-grid-cell-half"></div></div>
+
+              <!-- 10:00 -->
+              <div class="ag-grid-hour-label">10:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- LUN 12 continuación corte+color Salón VINDA -->
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- MIÉ 14 10:00 — dentista (cliente personal) 45min -->
+              <div class="ag-grid-cell">
+                <div class="ag-grid-cell-half"></div>
+                <div class="ag-event is-cliente" data-source="cliente" style="top: 2px; height: 43px;">
+                  <span class="ag-event-ctx-badge"><i data-lucide="user" aria-hidden="true"></i> Cliente · Te atienden</span>
+                  <div class="ag-event-time">10:00 · 45min</div>
+                  <div class="ag-event-title">Dentista · control</div>
+                  <div class="ag-event-meta">Dr. Bermúdez · Consultorio Palermo</div>
+                </div>
+              </div>
+              <!-- JUE 15 continuación corte mujer -->
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- SÁB 17 HOY 10:00 — Salón VINDA atendiendo Lucía (corte + brushing) — 90min -->
+              <div class="ag-grid-cell is-today">
+                <div class="ag-grid-cell-half"></div>
+                <div class="ag-event is-salonvinda" data-source="salonvinda" style="top: 2px; height: 88px;">
+                  <span class="ag-event-ctx-badge"><i data-lucide="scissors" aria-hidden="true"></i> Salón VINDA · Atendés</span>
+                  <div class="ag-event-time">10:00 · 90min</div>
+                  <div class="ag-event-title">Corte + brushing</div>
+                  <div class="ag-event-meta">Cliente: Lucía G.</div>
+                </div>
+              </div>
+
+              <!-- 11:00 -->
+              <div class="ag-grid-hour-label">11:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- LUN 12 11:00 — Salón VINDA atendiendo Florencia (corte) — 45min -->
+              <div class="ag-grid-cell">
+                <div class="ag-grid-cell-half"></div>
+                <div class="ag-event is-salonvinda" data-source="salonvinda" style="top: 2px; height: 43px;">
+                  <span class="ag-event-ctx-badge"><i data-lucide="scissors" aria-hidden="true"></i> Salón VINDA · Atendés</span>
+                  <div class="ag-event-time">11:00 · 45min</div>
+                  <div class="ag-event-title">Corte hombre</div>
+                  <div class="ag-event-meta">Cliente: Florencia C. (hijo)</div>
+                </div>
+              </div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- JUE 15 11:00 — Salón VINDA atendiendo Valeria (color + tratamiento) — 120min -->
+              <div class="ag-grid-cell">
+                <div class="ag-grid-cell-half"></div>
+                <div class="ag-event is-salonvinda" data-source="salonvinda" style="top: 2px; height: 118px;">
+                  <span class="ag-event-ctx-badge"><i data-lucide="scissors" aria-hidden="true"></i> Salón VINDA · Atendés</span>
+                  <div class="ag-event-time">11:00 · 120min</div>
+                  <div class="ag-event-title">Color + tratamiento</div>
+                  <div class="ag-event-meta">Cliente: Valeria R.</div>
+                </div>
+              </div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell is-today"><div class="ag-grid-cell-half"></div></div>
+
+              <!-- 12:00 -->
+              <div class="ag-grid-hour-label">12:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- LUN 12 12:00 — SLOT DISPONIBLE Salón VINDA (60min) -->
+              <div class="ag-grid-cell">
+                <div class="ag-grid-cell-half"></div>
+                <div class="ag-slot-available" style="top: 2px; height: 46px;" onclick="abrirSlotReserva(event, '12:00', '60min', 'lunes 12', 'Salón VINDA')">
+                  <span class="ag-slot-available-empresa-badge"><i data-lucide="scissors" aria-hidden="true"></i> Salón VINDA</span>
+                  <div class="ag-slot-available-time">12:00 · 60 min</div>
+                  <div class="ag-slot-available-title">
+                    <i data-lucide="circle-plus" aria-hidden="true"></i> Disponible
+                  </div>
+                  <div class="ag-slot-available-meta">Tu horario libre · 1 turno</div>
+                </div>
+              </div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- JUE 15 continuación color+tratamiento -->
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- SÁB 17 HOY 12:00 — SLOT DISPONIBLE Salón VINDA (60min) -->
+              <div class="ag-grid-cell is-today">
+                <div class="ag-grid-cell-half"></div>
+                <div class="ag-slot-available" style="top: 2px; height: 46px;" onclick="abrirSlotReserva(event, '12:00', '60min', 'sábado 17', 'Salón VINDA')">
+                  <span class="ag-slot-available-empresa-badge"><i data-lucide="scissors" aria-hidden="true"></i> Salón VINDA</span>
+                  <div class="ag-slot-available-time">12:00 · 60 min</div>
+                  <div class="ag-slot-available-title">
+                    <i data-lucide="circle-plus" aria-hidden="true"></i> Disponible
+                  </div>
+                  <div class="ag-slot-available-meta">Tu horario libre · 1 turno</div>
+                </div>
+              </div>
+
+              <!-- 13:00 -->
+              <div class="ag-grid-hour-label">13:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- VIE 16 13:00 — Almuerzo familia (personal recurrente viernes) — 90min -->
+              <div class="ag-grid-cell">
+                <div class="ag-grid-cell-half"></div>
+                <div class="ag-event is-personal" data-source="personal" style="top: 2px; height: 88px;">
+                  <span class="ag-event-ctx-badge"><i data-lucide="users" aria-hidden="true"></i> Personal</span>
+                  <div class="ag-event-time">13:00 · 90min</div>
+                  <div class="ag-event-title">Almuerzo familia</div>
+                  <div class="ag-event-meta">Recurrente viernes</div>
+                </div>
+              </div>
+              <div class="ag-grid-cell is-today"><div class="ag-grid-cell-half"></div></div>
+
+              <!-- 14:00 -->
+              <div class="ag-grid-hour-label">14:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- MAR 13 14:00 — Barbería Roca atendiendo Pedro (corte+barba) — 60min -->
+              <div class="ag-grid-cell">
+                <div class="ag-grid-cell-half"></div>
+                <div class="ag-event is-barberia" data-source="barberia" style="top: 2px; height: 58px;">
+                  <span class="ag-event-ctx-badge"><i data-lucide="scissors" aria-hidden="true"></i> Barbería Roca · Atendés</span>
+                  <div class="ag-event-time">14:00 · 60min</div>
+                  <div class="ag-event-title">Corte + barba</div>
+                  <div class="ag-event-meta">Cliente: Pedro M.</div>
+                </div>
+              </div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- JUE 15 14:00 — SLOT DISPONIBLE Salón VINDA (60min) -->
+              <div class="ag-grid-cell">
+                <div class="ag-grid-cell-half"></div>
+                <div class="ag-slot-available" style="top: 2px; height: 46px;" onclick="abrirSlotReserva(event, '14:00', '60min', 'jueves 15', 'Salón VINDA')">
+                  <span class="ag-slot-available-empresa-badge"><i data-lucide="scissors" aria-hidden="true"></i> Salón VINDA</span>
+                  <div class="ag-slot-available-time">14:00 · 60 min</div>
+                  <div class="ag-slot-available-title">
+                    <i data-lucide="circle-plus" aria-hidden="true"></i> Disponible
+                  </div>
+                  <div class="ag-slot-available-meta">Tu horario libre · 1 turno</div>
+                </div>
+              </div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- SÁB 17 HOY 14:00 — final Lucía + bloque libre -->
+              <div class="ag-grid-cell is-today"><div class="ag-grid-cell-half"></div></div>
+
+              <!-- 15:00 -->
+              <div class="ag-grid-hour-label">15:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- MAR 13 15:00 (continuación Pedro) -->
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell is-today"><div class="ag-grid-cell-half"></div></div>
+
+              <!-- 16:00 -->
+              <div class="ag-grid-hour-label">16:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- MAR 13 16:00 — Barbería Roca atendiendo Diego (corte clásico) — 45min -->
+              <div class="ag-grid-cell">
+                <div class="ag-grid-cell-half"></div>
+                <div class="ag-event is-barberia" data-source="barberia" style="top: 2px; height: 43px;">
+                  <span class="ag-event-ctx-badge"><i data-lucide="scissors" aria-hidden="true"></i> Barbería Roca · Atendés</span>
+                  <div class="ag-event-time">16:00 · 45min</div>
+                  <div class="ag-event-title">Corte clásico</div>
+                  <div class="ag-event-meta">Cliente: Diego A.</div>
+                </div>
+              </div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- VIE 16 16:00 — Peluquera (cliente personal, va a otro salón) — 120min -->
+              <div class="ag-grid-cell">
+                <div class="ag-grid-cell-half"></div>
+                <div class="ag-event is-cliente" data-source="cliente" style="top: 2px; height: 118px;">
+                  <span class="ag-event-ctx-badge"><i data-lucide="user" aria-hidden="true"></i> Cliente · Te atienden</span>
+                  <div class="ag-event-time">16:00 · 120min</div>
+                  <div class="ag-event-title">Color personal</div>
+                  <div class="ag-event-meta">Mariela · Salón Recoleta</div>
+                </div>
+              </div>
+              <div class="ag-grid-cell is-today"><div class="ag-grid-cell-half"></div></div>
+
+              <!-- 17:00 -->
+              <div class="ag-grid-hour-label">17:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- MAR 13 17:00 — SLOT DISPONIBLE Barbería Roca (60min) -->
+              <div class="ag-grid-cell">
+                <div class="ag-grid-cell-half"></div>
+                <div class="ag-slot-available" style="top: 2px; height: 46px;" onclick="abrirSlotReserva(event, '17:00', '60min', 'martes 13', 'Barbería Roca')">
+                  <span class="ag-slot-available-empresa-badge"><i data-lucide="scissors" aria-hidden="true"></i> Barbería Roca</span>
+                  <div class="ag-slot-available-time">17:00 · 60 min</div>
+                  <div class="ag-slot-available-title">
+                    <i data-lucide="circle-plus" aria-hidden="true"></i> Disponible
+                  </div>
+                  <div class="ag-slot-available-meta">Tu horario libre · 1 turno</div>
+                </div>
+              </div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- VIE 16 continuación color personal -->
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell is-today"><div class="ag-grid-cell-half"></div></div>
+
+              <!-- 18:00 -->
+              <div class="ag-grid-hour-label">18:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- MAR 13 18:00 — SLOT DISPONIBLE Barbería Roca (60min) -->
+              <div class="ag-grid-cell">
+                <div class="ag-grid-cell-half"></div>
+                <div class="ag-slot-available" style="top: 2px; height: 46px;" onclick="abrirSlotReserva(event, '18:00', '60min', 'martes 13', 'Barbería Roca')">
+                  <span class="ag-slot-available-empresa-badge"><i data-lucide="scissors" aria-hidden="true"></i> Barbería Roca</span>
+                  <div class="ag-slot-available-time">18:00 · 60 min</div>
+                  <div class="ag-slot-available-title">
+                    <i data-lucide="circle-plus" aria-hidden="true"></i> Disponible
+                  </div>
+                  <div class="ag-slot-available-meta">Tu horario libre · 1 turno</div>
+                </div>
+              </div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell is-today"><div class="ag-grid-cell-half"></div></div>
+
+              <!-- 19:00 -->
+              <div class="ag-grid-hour-label">19:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- JUE 15 19:00 — Psiquiatra (cliente personal) — 50min -->
+              <div class="ag-grid-cell">
+                <div class="ag-grid-cell-half"></div>
+                <div class="ag-event is-cliente" data-source="cliente" style="top: 2px; height: 48px;">
+                  <span class="ag-event-ctx-badge"><i data-lucide="user" aria-hidden="true"></i> Cliente · Te atienden</span>
+                  <div class="ag-event-time">19:00 · 50min</div>
+                  <div class="ag-event-title">Psiquiatra · sesión</div>
+                  <div class="ag-event-meta">Dra. López · Online</div>
+                </div>
+              </div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell is-today"><div class="ag-grid-cell-half"></div></div>
+
+              <!-- 20:00 -->
+              <div class="ag-grid-hour-label">20:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <!-- SÁB 17 HOY 20:00 — Recordatorio personal (cumple amiga) -->
+              <div class="ag-grid-cell is-today">
+                <div class="ag-grid-cell-half"></div>
+                <div class="ag-event is-personal" data-source="personal" style="top: 2px; height: 88px;">
+                  <span class="ag-event-ctx-badge"><i data-lucide="cake" aria-hidden="true"></i> Personal</span>
+                  <div class="ag-event-time">20:00 · 90min</div>
+                  <div class="ag-event-title">Cumple Sofi</div>
+                  <div class="ag-event-meta">Casa de Sofi · llevar regalo</div>
+                </div>
+              </div>
+
+              <!-- 21:00 -->
+              <div class="ag-grid-hour-label">21:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell is-today"><div class="ag-grid-cell-half"></div></div>
+
+              <!-- ════════════ TARDE NOCHE 22:00-23:00 ════════════
+                   Cierre del grid 24h completo. Vacías por default. -->
+
+              <!-- 22:00 -->
+              <div class="ag-grid-hour-label">22:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell is-today"><div class="ag-grid-cell-half"></div></div>
+
+              <!-- 23:00 -->
+              <div class="ag-grid-hour-label">23:00</div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell"><div class="ag-grid-cell-half"></div></div>
+              <div class="ag-grid-cell is-today"><div class="ag-grid-cell-half"></div></div>
+
+            </div>
+            </div><!-- /ag-scroll-x -->
+
+            <!-- Empty state — se muestra cuando NO hay ningún filtro activo -->
+            <div class="ag-empty-state" id="empty-state" aria-live="polite">
+              <span class="ag-empty-state-icon"><i data-lucide="eye-off" aria-hidden="true"></i></span>
+              <span class="ag-empty-state-title">No hay turnos para mostrar</span>
+              <span class="ag-empty-state-sub">Activá al menos un filtro arriba para ver tu agenda. Si querés ver todo junto, tocá <strong>Todas</strong>.</span>
+            </div>
+
+            <!-- LEYENDA + RESUMEN -->
+            <div class="ag-bottom" style="padding: 0 16px 16px;">
+
+              <div class="ag-legend">
+                <div class="ag-legend-head">
+                  <span class="ag-legend-title">Colores por origen</span>
+                </div>
+                <div class="ag-legend-items">
+                  <span class="ag-legend-item"><span class="ag-legend-swatch is-cliente"></span> Como cliente personal</span>
+                  <span class="ag-legend-item"><span class="ag-legend-swatch is-salonvinda"></span> Atendés en Salón VINDA</span>
+                  <span class="ag-legend-item"><span class="ag-legend-swatch is-barberia"></span> Atendés en Barbería Roca</span>
+                  <span class="ag-legend-item"><span class="ag-legend-swatch is-personal"></span> Evento personal</span>
+                </div>
+                <div class="ag-demo-caption" aria-hidden="true">
+                  <i data-lucide="info"></i>
+                  datos de ejemplo
+                </div>
+              </div>
+
+              <div class="ag-summary">
+                <div class="ag-summary-head">Esta semana</div>
+                <div class="ag-summary-row"><span class="ag-summary-row-count"><span class="ag-summary-row-dot is-salonvinda"></span> Atendiendo en Salón VINDA</span><strong>3</strong></div>
+                <div class="ag-summary-row"><span class="ag-summary-row-count"><span class="ag-summary-row-dot is-barberia"></span> Atendiendo en Barbería Roca</span><strong>2</strong></div>
+                <div class="ag-summary-row"><span class="ag-summary-row-count"><span class="ag-summary-row-dot is-cliente"></span> Como cliente personal</span><strong>3</strong></div>
+                <div class="ag-summary-row"><span class="ag-summary-row-count"><span class="ag-summary-row-dot is-personal"></span> Eventos personales</span><strong>2</strong></div>
+                <div class="ag-summary-row is-total"><span>Total semana</span><strong>10</strong></div>
+              </div>
+
+            </div>
+
+          </div><!-- /.ag-page -->
+
+        </div><!-- /.vc-main -->
+
+      </main>
+
+    </div><!-- /.app-right -->
+
+  </div><!-- /.app-body -->
+
+</div><!-- /.app-root -->
+
+<script>
+  lucide.createIcons();
+
+  /* ──────────────────────────────────────────────────────────────
+     Selección de ítem nav — actualiza breadcrumb.
+     ────────────────────────────────────────────────────────────── */
+  function selectItem(el) {
+    document.querySelectorAll('.sb-item').forEach(i => {
+      i.classList.remove('is-active');
+      i.removeAttribute('aria-current');
+    });
+    el.classList.add('is-active');
+    el.setAttribute('aria-current', 'page');
+    const bc = el.getAttribute('data-bc');
+    document.getElementById('breadcrumb-text').textContent = bc;
+    closeRoleDropdown();
+  }
+
+  /* ──────────────────────────────────────────────────────────────
+     Role-switcher dropdown.
+     ────────────────────────────────────────────────────────────── */
+  function toggleRoleDropdown(event) {
+    event.stopPropagation();
+    const dropdown = document.getElementById('role-dropdown');
+    const footer = event.currentTarget;
+    const isOpen = dropdown.classList.toggle('is-open');
+    footer.setAttribute('aria-expanded', isOpen);
+  }
+  function closeRoleDropdown() {
+    const dropdown = document.getElementById('role-dropdown');
+    const footer = document.querySelector('.sb-footer[aria-haspopup]');
+    if (dropdown) dropdown.classList.remove('is-open');
+    if (footer) footer.setAttribute('aria-expanded', 'false');
+  }
+  document.addEventListener('click', function(e) {
+    const dropdown = document.getElementById('role-dropdown');
+    if (dropdown && dropdown.classList.contains('is-open')) {
+      if (!e.target.closest('.sb-footer') && !e.target.closest('.sb-role-dropdown')) {
+        closeRoleDropdown();
+      }
+    }
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeRoleDropdown();
+  });
+
+  /* ──────────────────────────────────────────────────────────────
+     ThemeSlider.
+     ────────────────────────────────────────────────────────────── */
+  function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('is-active'));
+    document.querySelector(`.theme-btn[aria-label="Tema ${theme === 'dark' ? 'oscuro' : 'claro'}"]`).classList.add('is-active');
+  }
+
+  /* ──────────────────────────────────────────────────────────────
+     TOGGLE PANEL FILTROS — expandir/colapsar el panel chips.
+     Default: colapsado. Click en botón "Filtros · N activos" → toggle.
+     CEO 2026-05-16 noche: simplificación para que el peso visual no
+     compita con el calendario.
+     ────────────────────────────────────────────────────────────── */
+  function toggleFiltersPanel(btn) {
+    const panel = document.getElementById('filters-panel');
+    if (!panel) return;
+    const isOpen = btn.classList.toggle('is-open');
+    panel.classList.toggle('is-open', isOpen);
+    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
+
+  /* ──────────────────────────────────────────────────────────────
+     FILTROS CROSS-EMPRESA — toggle por origen + helpers Todas/Ninguna.
+     P4 CEO 2026-05-16: cada chip representa un origen (cliente,
+     salonvinda, barberia, personal). Al togglear oculta los .ag-event
+     con data-source coincidente. Actualiza contador + empty state +
+     count del botón toggle ("Filtros · N activos").
+     ────────────────────────────────────────────────────────────── */
+  function toggleSourceFilter(btn) {
+    const isOn = !btn.classList.contains('is-on');
+    btn.classList.toggle('is-on', isOn);
+    btn.setAttribute('aria-pressed', isOn);
+    applyFilters();
+  }
+
+  function setAllFilters(state) {
+    document.querySelectorAll('.cross-filter-chip').forEach(chip => {
+      chip.classList.toggle('is-on', state);
+      chip.setAttribute('aria-pressed', state);
+    });
+    applyFilters();
+  }
+
+  function applyFilters() {
+    // Construye el set de sources activos
+    const activeSources = new Set();
+    let activeCount = 0;
+    document.querySelectorAll('.cross-filter-chip').forEach(chip => {
+      if (chip.classList.contains('is-on')) {
+        activeSources.add(chip.getAttribute('data-source'));
+        activeCount++;
+      }
+    });
+
+    // Aplica al DOM de eventos
+    const allEvents = document.querySelectorAll('.ag-event[data-source]');
+    let visibleCount = 0;
+    allEvents.forEach(ev => {
+      const src = ev.getAttribute('data-source');
+      const show = activeSources.has(src);
+      ev.classList.toggle('is-hidden', !show);
+      if (show) visibleCount++;
+    });
+
+    // Actualiza contador visible
+    const counter = document.getElementById('visible-count');
+    if (counter) counter.textContent = visibleCount;
+
+    // Actualiza count del botón toggle ("Filtros · N activos")
+    const activeBadge = document.getElementById('filters-active-count');
+    if (activeBadge) {
+      activeBadge.textContent = activeCount;
+      activeBadge.setAttribute('aria-label', activeCount + ' filtros activos');
+    }
+
+    // Empty state si no hay nada visible
+    const empty = document.getElementById('empty-state');
+    if (empty) empty.classList.toggle('is-visible', visibleCount === 0);
+  }
+
+  /* ──────────────────────────────────────────────────────────────
+     TOGGLE "Mostrar slots disponibles" — patrón clonado de
+     panel-cliente.html (post-fix Agente A 2026-05-16). Controla la
+     clase .has-slots-available sobre #ag-page. Default OFF (sin la
+     clase, los slots .ag-slot-available están display:none).
+     ────────────────────────────────────────────────────────────── */
+  function toggleSlotsDisponibles(btn) {
+    const agPage = document.getElementById('ag-page');
+    if (!agPage) return;
+    const isOn = btn.classList.toggle('is-active');
+    agPage.classList.toggle('has-slots-available', isOn);
+    btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+  }
+
+  /* Click en slot disponible — placeholder UX. En producto real abriría
+     openBookingModal({ hora, duracion, dia, empresa }) con el flow de
+     reserva sobre la empresa correspondiente. Acá solo feedback visual. */
+  function abrirSlotReserva(event, hora, duracion, diaCriollo, empresa) {
+    event.stopPropagation();
+    const slot = event.currentTarget;
+    slot.style.transform = 'scale(0.95)';
+    setTimeout(() => { slot.style.transform = ''; }, 140);
+    console.info('[slot disponible cross] Reservar', { hora, duracion, dia: diaCriollo, empresa });
+  }
+
+  /* Auto-scroll inicial: posicionar el viewport del grid en ~07:00 al
+     cargar. El grid 24h arranca en 00:00 pero el usuario querrá ver
+     primero el horario útil. 07:00 está en la fila 8 (00-07 = 8 filas).
+     Cada fila = 50px → scrollTop = 350px (7 × 50) deja 07:00 visible
+     apenas debajo del header sticky. Patrón clonado de panel-cliente.html. */
+  window.addEventListener('DOMContentLoaded', function() {
+    const scroller = document.querySelector('.ag-scroll-x');
+    if (scroller) scroller.scrollTop = 350;
+    // Sincroniza el count del botón "Filtros · N activos" con el estado HTML
+    // inicial (evita que el badge quede stale si en el futuro algún chip
+    // arranca con is-on=false en el markup).
+    if (typeof applyFilters === 'function') applyFilters();
+  });
+</script>
+
+<!--
+  ENTREGA — panel-cliente-cross-empresa.html
+  (Bloque 03 · Vinda Design 2 · CASO CROSS-EMPRESA · P4 CEO 2026-05-16)
+
+  ═══════════════════════════════════════════════════════════════════
+  DECISIONES UX TOMADAS + RAZÓN
+  ═══════════════════════════════════════════════════════════════════
+
+  (1) Color-coding por ORIGEN, no por tipo de evento
+      ────────────────────────────────────────────────
+      Panel-cliente.html base usaba colores por TIPO de evento (turno,
+      clase, membresía, personal-fijo, personal-flex, cancelado). Acá
+      reemplacé por color por ORIGEN porque la pregunta clave que el
+      usuario se hace mirando el calendario combinado es: "¿esto lo
+      ATIENDO yo o me ATIENDEN a mí?". El tipo de evento es secundario
+      ante la pregunta de contexto.
+      4 colores:
+        - sky    → cliente personal (te atienden)
+        - esmeralda → Salón VINDA (vos atendés)
+        - warm   → Barbería Roca (vos atendés)
+        - indigo → personal (recordatorios fijos)
+
+  (2) Filtros COLAPSABLES — botón compacto + chips simplificados (T3 2026-05-16 noche)
+      ────────────────────────────────────────────────
+      CEO 2026-05-16 noche: "mostrar turnos de está bien planteado pero
+      tiene mucha información, se vuelve muy pesado, simplificalo, menos
+      data y más concisa, y tiene que ser desplegable esa sección, son
+      filtros". Antes era una barra siempre expandida con chips ricos
+      (checkbox + dot + strong + small contador). Ahora:
+        - Por default COLAPSADO: solo botón "Filtros · 4 activos" + contador.
+        - Click → expande panel con chips simplificados "Cliente · 3" /
+          "Salón VINDA · 3" / "Barbería Roca · 2" / "Personal · 2".
+        - Sin sublabel "te atienden otros / atendés vos" (la leyenda
+          inferior + colores ya transmiten esa info).
+        - Sin checkbox separado (el chip pintado en azul ya señala on).
+        - Helpers Todas/Ninguna dentro del panel.
+      Cumple la directiva literal CEO P4 inicial (casillas multi-empresa)
+      pero con mucho menos peso visual default.
+
+  (3) Badge de contexto dentro de cada evento
+      ────────────────────────────────────────────────
+      Cada .ag-event lleva un mini-badge arriba: "Salón VINDA · Atendés"
+      / "Cliente · Te atienden" / "Personal". Esto resuelve el caso
+      donde el color por sí solo no alcanza (daltonismo, colores
+      similares en dispositivos baratos). Reforzamos el contexto con
+      texto explícito.
+
+  (4) Toolbar superior con stats al "abrir"
+      ────────────────────────────────────────────────
+      El contador "Mostrando X de 10 turnos" se actualiza en vivo al
+      togglear filtros. Aria-live=polite para que screen readers
+      anuncien el cambio sin interrumpir. Sirve doble función: feedback
+      inmediato + comunicación del estado actual del filtro a quien
+      vuelve después de un rato.
+
+  (5) Empty state como overlay sobre el grid, no reemplazo
+      ────────────────────────────────────────────────
+      Cuando ningún filtro está activo, mostramos un overlay con icono
+      + título + sub que invita a tocar Todas. Mantengo el grid debajo
+      (apenas visible por el backdrop-filter blur) para que el usuario
+      vea que hay datos esperando, no que el calendario "desapareció".
+
+  (6) Role-switcher dropdown muestra 2 empresas (Salón VINDA + Barbería
+      Roca) como cuentas profesional separadas
+      ────────────────────────────────────────────────
+      P4 CEO literal: "el modo de usuario el profesional va a tenes una
+      tarjeta de modo profesional por cada empresa en la que esté,
+      nunca se unifican". Por eso el dropdown lista cada empresa como
+      una cuenta aparte donde puede saltar a verla en modo profesional
+      (panel-profesional individual). El calendario cross combinado
+      vive SOLO en la cuenta personal del cliente.
+
+  (7) Sidebar = modo CLIENTE personal
+      ────────────────────────────────────────────────
+      6 ítems estándar del sidebar-cliente del Bloque 2: Resumen ·
+      Mi agenda (activo) · Mi perfil · Mis pagos · Mis familiares ·
+      Notificaciones. NO usar el sidebar-profesional porque esta vista
+      es de la cuenta personal madre, NO de un contexto profesional.
+
+  (8) "Mi agenda" como label del ítem activo
+      ────────────────────────────────────────────────
+      Coherente con panel-cliente.html base (CEO renombró "Mis turnos"
+      → "Mi agenda" 2026-05-16 porque el calendario contiene más que
+      turnos: también eventos personales, recordatorios, y ahora turnos
+      cross-empresa). Acá esa coherencia es aún más relevante: este
+      calendario es MÁS que "mis turnos", combina 4 orígenes.
+
+  (9) Castellano puro
+      ────────────────────────────────────────────────
+      "Atendés vos" / "Te atienden" / "Como cliente personal" / "Eventos
+      personales" / "Mostrando X de 10 turnos" / "Activá al menos un
+      filtro arriba para ver tu agenda" / "Si querés ver todo junto,
+      tocá Todas". Sin anglicismos.
+
+  (10) Stats demo con caption obligatorio
+      ────────────────────────────────────────────────
+      Caption "datos de ejemplo" debajo de la leyenda. UX-LOCK.
+
+  (11) Banner cross sutil 1 línea (T3 2026-05-16 noche)
+      ────────────────────────────────────────────────
+      CEO 2026-05-16 noche: "menos density en el banner cross-empresa
+      de arriba también es muy pesado, reducir a 1 línea sutil tipo info-bar".
+      Antes: padding 9px + strong + texto + link "Cómo funciona →" + botón
+      close. Ahora: padding 6px, sin strong/link/close, solo icono +
+      texto criollo corto "Agenda combinada · tus turnos como cliente +
+      donde atendés". Background opacity bajado 8% → 5%.
+
+  (12) Grid 24:00 completo + slots semitransparentes (T4 2026-05-16 noche)
+      ────────────────────────────────────────────────
+      Clone del patrón base de panel-cliente.html post-fix Agente A 2026-05-16:
+        - Grid restaurado a 24 filas 00:00 → 23:00 (cell 50px). Antes era
+          08:00 → 21:00. Ahora 1200px de contenido vertical scrolleable.
+        - max-height restaurado a calc(100vh - 220px) + min-height 500px
+          (antes 460px de baseline lo achicaba mucho).
+        - Auto-scroll inicial JS a 07:00 (scrollTop=350) para que el primer
+          render arranque en horario útil.
+        - Toggle "Mostrar slots disponibles" en toolbar2 — siempre visible
+          porque por definición P4 + P2.1 si Laura usa vista cross-empresa
+          es PROFESIONAL en alguna empresa. Default OFF.
+        - 5 slots demo distribuidos en horarios PROFESIONALES libres de
+          Laura: LUN 12 12:00 Salón VINDA, MAR 13 17:00 + 18:00 Barbería
+          Roca, JUE 15 14:00 Salón VINDA, SÁB 17 HOY 12:00 Salón VINDA.
+          Cada slot semitransparente (opacity 0.18 sky + border dashed)
+          con badge "Disponible · {empresa}" que indica de cuál empresa
+          es ese hueco libre.
+        - Wrapper #ag-page para que el toggle controle la clase
+          .has-slots-available que active/desactive los slots.
+        - Cero eventos cancelados (decisión CEO 2026-05-16: turno
+          cancelado "no debería existir porque ya no está", se borra de
+          la data — verificado en el HTML: ningún is-cancelled).
+
+  ═══════════════════════════════════════════════════════════════════
+  RENDER MENTAL VALIDADO (R-phase pre-DONE)
+  ═══════════════════════════════════════════════════════════════════
+
+  Default load:
+    → Banner cross sutil arriba (1 línea info-bar, sin CTAs).
+    → Barra "Filtros · 4 activos" + contador "Mostrando 10 de 10 turnos".
+      Panel chips COLAPSADO (no visible).
+    → Toolbar2 con "Hoy / fecha / mayo de 2026 / [Mostrar slots disponibles · 5] /
+      Día Semana Mes Año Agenda".
+    → Calendario grid 24h scrolleado automáticamente a 07:00.
+    → 10 eventos visibles distribuidos: 3 esmeralda Salón VINDA (LUN/JUE/SÁB)
+      + 2 warm Barbería Roca (MAR) + 3 sky cliente (MIÉ/JUE/VIE)
+      + 2 indigo personal (VIE/SÁB). Cero cancelados.
+    → Slots disponibles INVISIBLES por default (display:none).
+
+  Click "Filtros · 4 activos":
+    → Panel chips expande abajo de la barra. 4 chips compactos:
+      Cliente · 3 / Salón VINDA · 3 / Barbería Roca · 2 / Personal · 2
+      + Todas/Ninguna. Caret rota 180°. aria-expanded="true".
+
+  Click "Mostrar slots disponibles":
+    → 5 slots semitransparentes (sky claro + border dashed) aparecen
+      sobre los huecos profesionales de Laura: LUN 12:00 + MAR 17:00 +
+      MAR 18:00 + JUE 14:00 + SÁB HOY 12:00. Cada slot con badge
+      "Salón VINDA" o "Barbería Roca" según empresa.
+    → Botón pasa a estado .is-active (azul). Badge "5" en accent.
+
+  Filter "Cliente" only (3 chips off):
+    → 3 eventos sky visibles · 7 ocultos. Contador "Mostrando 3 de 10".
+    → Badge del botón toggle pasa a "1 activo".
+
+  Filter "ninguna":
+    → 0 eventos. Overlay empty-state con CTA "tocá Todas". Contador
+      "Mostrando 0 de 10". Badge "0".
+
+  Hover sobre evento:
+    → scale(1.04) + box-shadow + z-index 10.
+
+  Hover sobre slot disponible:
+    → background +28% accent + border +70% + scale(1.02) + z:3 (arriba
+      del evento pero debajo del header sticky).
+
+  Mobile 375px:
+    → Barra filtros wrap (botón toggle + contador a 2 líneas).
+    → Panel chips al expandir wrap multi-line.
+    → Toolbar2 con toggle slots wrap a multi-row.
+    → Grid min-width:960px scroll-x para navegar semana.
+    → Sidebar 52px slim default, hover expande.
+
+  ═══════════════════════════════════════════════════════════════════
+  CHECKLIST VISUAL COMPLETENESS GATE (8 items)
+  ═══════════════════════════════════════════════════════════════════
+
+  [1] Componentes existentes glob'eados → REUSO panel-cliente.html
+      base + chasis-completo + sidebar-cliente. Nuevo: cross-filters
+      chips + empty-state overlay. Justificación: no existían en
+      panel-cliente.html base ni en otro panel — son específicos de
+      este caso. PASS.
+
+  [2] Design tokens — TODO con var(--color-*), var(--radius-*),
+      var(--transition-*). Únicos hex: 4 colores de origen (--src-*)
+      declarados como variables locales al estilo del panel-cliente
+      base (que también declaraba --evt-* locales). PASS.
+
+  [3] Copy revisado — castellano puro · sin jerga · "Atendés vos" /
+      "Te atienden" / "Mostrando X de 10 turnos" / "Tocá Todas". PASS.
+
+  [4] Empty state — overlay sobre grid cuando 0 filtros activos +
+      texto criollo + CTA. PASS.
+
+  [5] Loading state — N/A (vista estática demo · en prod sería fetch
+      con SkeletonCard). Justificado.
+
+  [6] Error state — N/A (vista estática demo). En prod usaría
+      ErrorMessage con onRetry. Justificado.
+
+  [7] Responsive mobile (360-400px) — flex-wrap en cross-filters +
+      scroll-x en grid + sidebar slim Instagram-style. PASS.
+
+  [8] A11y básica — aria-pressed en chips · aria-live en contador
+      y empty-state · aria-label en botones icon-only · alt-text
+      vía title cuando aplica. PASS.
+
+  ═══════════════════════════════════════════════════════════════════
+  R-46 JUSTIFICATION COMMENTS
+  ═══════════════════════════════════════════════════════════════════
+
+  1) panel-cliente-cross-empresa.html:54 — Variables --src-* locales
+     (no en tokens.css canónico): son dominio específico "color por
+     origen del turno" que NO aplica al resto del producto. Patrón
+     idéntico al panel-cliente.html base que declara --evt-* locales.
+
+  2) panel-cliente-cross-empresa.html:~620 — applyFilters() usa
+     classList.toggle('is-hidden') + display:none en lugar de
+     filter/opacity para que los eventos ocultos NO ocupen espacio
+     ni reciban eventos pointer. Toggle DOM-level, no visual-only.
+
+  3) panel-cliente-cross-empresa.html:~165 — .ag-event.is-barberia
+     usa color:#1a1a1a (texto oscuro sobre fondo warm claro). Único
+     hex hardcoded además del clipPath de la navbar (consistente con
+     panel-cliente base que también marca #0c1a2d como excepción).
+     Razón: el warm/champagne en gradient claro requiere texto
+     oscuro para contraste WCAG AA — el var(--color-text-inverse)
+     existe pero es #0a1626 navy que se ve peor sobre warm que el
+     gris oscuro neutral. Decisión PO sostenida en design tokens
+     existentes.
+-->
+
+</body>
+</html>

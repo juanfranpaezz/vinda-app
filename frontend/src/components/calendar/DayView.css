@@ -1,0 +1,99 @@
+/* DayView - Vista de calendario por DÍA (single column) */
+
+.day-view-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--color-surface);
+  overflow: hidden;
+}
+
+/* Header con día y fecha */
+.day-view-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px 16px 16px;
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  flex-shrink: 0;
+}
+
+.day-view-header-info {
+  text-align: center;
+}
+
+.day-view-day-name {
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--color-text);
+  margin: 0 0 4px 0;
+  text-transform: capitalize;
+  line-height: 1.2;
+}
+
+.day-view-date {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Grid principal */
+.day-view-grid {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Scroll container para la columna del día */
+.day-view-scroll-container {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) var(--color-surface-raised);
+}
+
+.day-view-scroll-container::-webkit-scrollbar {
+  width: 12px;
+}
+
+.day-view-scroll-container::-webkit-scrollbar-track {
+  background: var(--color-surface-raised);
+}
+
+.day-view-scroll-container::-webkit-scrollbar-thumb {
+  background-color: var(--color-border);
+  border-radius: 6px;
+  border: 2px solid var(--color-surface-raised);
+}
+
+.day-view-scroll-container::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-border);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .day-view-header {
+    padding: 16px 12px 12px 12px;
+  }
+
+  .day-view-day-name {
+    font-size: 24px;
+  }
+
+  .day-view-date {
+    font-size: 13px;
+  }
+}
+
+/* Accesibilidad: Focus visible */
+.day-view-scroll-container:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+

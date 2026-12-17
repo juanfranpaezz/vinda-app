@@ -1,0 +1,539 @@
+/* SetupComplete — design tokens */
+/* Ola 3 (2026-05-09): reducido a 3 bloques — Q1=A/Q2=A/Q3=A CEO votos consolidados */
+.sc-page {
+  min-height: 100vh;
+  background: var(--color-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 48px 16px 80px;
+}
+
+/* ── BLOQUE 1: Header — confirmación + chips de plan/tarjeta ── */
+.sc-header {
+  text-align: center;
+  margin-bottom: 32px;
+  max-width: 480px;
+}
+
+.sc-header__icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+}
+
+.sc-header__title {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0 0 10px;
+}
+
+/* Plan chip — 1 línea (reemplaza TrialPlanCard con countdown grande) */
+.sc-header__plan-chip {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  display: inline-block;
+  padding: 4px 14px;
+  margin: 8px 0 4px;
+}
+
+/* Payment chip — pasivo sin CTA (Q1=A: sin "Guardar tarjeta ahora") */
+.sc-header__payment-chip {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin: 4px 0 0;
+}
+
+/* ── BLOQUE 2: Próximo paso único ── */
+.sc-next-step {
+  width: 100%;
+  max-width: 520px;
+  margin-bottom: 24px;
+}
+
+.sc-next-step__label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  margin: 0 0 10px;
+}
+
+.sc-next-step__card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sc-next-step__card--highlight {
+  border: 2px solid var(--color-text);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.10);
+}
+
+.sc-next-step__card-body {
+  flex: 1;
+}
+
+.sc-next-step__card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.sc-next-step__card-desc {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.sc-next-step__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--color-text);
+  color: var(--color-text-inverse, #fff);
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 11px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  align-self: flex-start;
+  min-height: 44px;
+  transition: opacity 150ms ease;
+}
+
+.sc-next-step__cta:hover {
+  opacity: 0.88;
+}
+
+/* Botón toggle para acordeón de guía completa (Q2=A) */
+.sc-checklist-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 10px 0 4px;
+  /* frontend.md: min 44px tap target para mobile (accesibilidad WCAG AA) */
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sc-checklist-toggle:hover {
+  color: var(--color-text);
+}
+
+/* Acordeón con la guía completa — in-page, sin navegación extra */
+.sc-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* ── BLOQUE 3: Share link colapsado (Q1=A: movido abajo, cerrado por default) ── */
+.sc-share-collapsed {
+  width: 100%;
+  max-width: 520px;
+  margin-top: 16px;
+  text-align: center;
+}
+
+.sc-share-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 4px 0;
+  /* frontend.md: min 44px tap target para mobile (accesibilidad WCAG AA) */
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sc-share-toggle:hover {
+  color: var(--color-text);
+}
+
+.sc-share-inner {
+  margin-top: 10px;
+  text-align: center;
+}
+
+/* ── Share card (legacy — usada solo en sc-share-inner ahora) ── */
+.sc-share-card {
+  width: 100%;
+  max-width: 520px;
+  background: var(--color-surface);
+  border: 2px solid #25D366;
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.sc-share-card__label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 6px;
+}
+
+.sc-share-card__url {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin: 0 0 14px;
+  word-break: break-all;
+}
+
+.sc-share-card__actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.sc-btn-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #25D366;
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sc-btn-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius-md);
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.sc-btn-copy--copied {
+  background: var(--color-text);
+  color: var(--color-text-inverse);
+}
+
+/* ── Steps list ── */
+.sc-steps {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sc-step {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.sc-step--highlight {
+  border: 2px solid var(--color-text);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.10);
+}
+
+.sc-step__icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.sc-step__icon-empty {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.sc-step__body {
+  flex: 1;
+}
+
+.sc-step__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sc-step__label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.sc-step__label--done {
+  color: var(--color-text-secondary);
+  text-decoration: line-through;
+}
+
+.sc-step__badge {
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--color-text);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+  letter-spacing: 0.5px;
+}
+
+.sc-step__cta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 0;
+  white-space: nowrap;
+}
+
+.sc-step__desc {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin: 4px 0 0;
+  line-height: 1.5;
+}
+
+/* ── Main CTA ── */
+.sc-main-cta {
+  margin-top: 32px;
+  background: var(--color-text);
+  color: var(--color-text-inverse);
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 13px 32px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.2px;
+}
+
+.sc-main-cta:hover {
+  opacity: 0.9;
+}
+
+.sc-main-cta--secondary {
+  background: transparent;
+  color: var(--color-text);
+  border: 1.5px solid var(--color-border);
+}
+
+/* ── Billing section (D2 2026-04-19) — plan + trial + payment method cards ── */
+.sc-billing-section {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.sc-billing-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+/* Trial card — plan info with countdown */
+.sc-billing-card--trial {
+  border-left: 4px solid #18181b;
+}
+
+.sc-billing-card__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.sc-billing-card__badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  background: #18181b;
+  color: #fff;
+  border-radius: 4px;
+  padding: 3px 7px;
+  text-transform: uppercase;
+}
+
+.sc-billing-card__plan-name {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #18181b;
+}
+
+.sc-billing-card__detail {
+  font-size: 0.875rem;
+  color: #52525b;
+  margin: 0 0 6px;
+}
+
+.sc-billing-card__countdown {
+  font-size: 1rem;
+  color: #18181b;
+  margin: 0 0 6px;
+  font-weight: 500;
+}
+
+.sc-billing-card__countdown strong {
+  font-weight: 700;
+}
+
+.sc-billing-card__note {
+  font-size: 0.8125rem;
+  color: #71717a;
+  margin: 0;
+}
+
+/* Payment method card */
+.sc-billing-card--payment {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+/* Saved state — green left border */
+.sc-billing-card--ok {
+  border-left: 4px solid #16a34a;
+}
+
+/* Pending state — amber left border */
+.sc-billing-card--pending {
+  border-left: 4px solid #d97706;
+}
+
+.sc-billing-card__check-icon {
+  font-size: 1.25rem;
+  color: #16a34a;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.sc-billing-card__warn-icon {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.sc-billing-card__pm-content {
+  flex: 1;
+}
+
+.sc-billing-card__pm-label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #18181b;
+  margin: 0 0 4px;
+}
+
+.sc-billing-card__pm-detail {
+  font-size: 0.8125rem;
+  color: #71717a;
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+.sc-billing-card__pm-cta {
+  background: #18181b;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease-out;
+  min-height: 44px;
+}
+
+.sc-billing-card__pm-cta:hover {
+  background: #27272a;
+}
+
+/* AI CTA — primary (most prominent) */
+.sc-main-cta--ai {
+  background: var(--color-accent, #14b8a6);
+  color: #fff;
+  font-size: 16px;
+  padding: 15px 36px;
+  box-shadow: 0 4px 16px rgba(20, 184, 166, 0.3);
+}
+
+.sc-main-cta--ai:hover {
+  opacity: 1;
+  box-shadow: 0 6px 20px rgba(20, 184, 166, 0.45);
+}
+
+/* Secondary CTA — less prominent */
+.sc-main-cta--secondary {
+  background: transparent;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  margin-top: 12px;
+  font-size: 14px;
+  padding: 11px 28px;
+}
+
+.sc-main-cta--secondary:hover {
+  color: var(--color-text);
+  border-color: var(--color-text-muted);
+  opacity: 1;
+}

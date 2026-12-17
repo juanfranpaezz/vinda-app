@@ -1,0 +1,11 @@
+/* QuestionList — wizard preguntas (EJE 17 — 2026-05-22).
+   Estilos inline en JSX. Reservo este file para responsive y posibles animaciones.
+*/
+
+@media (max-width: 600px) {
+  /* Las acciones por pregunta pueden necesitar stack vertical en pantallas chicas. */
+  .bfw-question-actions {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+}

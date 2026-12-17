@@ -1,0 +1,22 @@
+/* QuestionForm — modal wizard (EJE 17 — 2026-05-22).
+   Estilos mayormente inline en el JSX (consistent con Modal/Button del design system).
+   Este archivo reserva nombres de clase para casos donde inline no alcanza (animaciones, media queries).
+*/
+
+/* Animación de error inline (opcional — el error block ya es visible por su color). */
+@keyframes bfw-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.bfw-error-shake {
+  animation: bfw-shake 0.3s ease-in-out;
+}
+
+/* Mobile: las opciones inline pueden necesitar ajuste de gap en pantallas chicas. */
+@media (max-width: 600px) {
+  .bfw-question-form-option-row {
+    flex-direction: column;
+  }
+}

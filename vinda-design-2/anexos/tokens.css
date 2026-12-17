@@ -1,0 +1,327 @@
+/* ============================================================================
+   VINDA · TOKENS CANÓNICOS · v1.0
+   Single source of truth para colores, tipografía, espaciado, radius, shadows.
+   Densidad: Notion/Linear (compacta, máxima info en viewport, breathing mínimo).
+   Tema: dark default. Light viene después.
+   ──────────────────────────────────────────────────────────────────────────
+   Para Claude Code: estos tokens deben mapearse 1:1 a tu sistema de design
+   tokens en React (ej. theme.ts o CSS-in-JS). Cada variable está agrupada
+   por dominio. NO inventar valores fuera de este archivo en componentes.
+   ============================================================================ */
+
+:root {
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SURFACES · jerarquía de fondos en dark
+     ─────────────────────────────────────────────────────────────────
+     bg            → fondo de la app (todo lo que no está elevado)
+     bg-elevated   → app-shell, sidebar, topbar
+     bg-card       → cards y paneles flotantes (translúcidos sobre bg)
+     bg-card-hover → hover de cards
+     bg-overlay    → topbar al hacer scroll (translúcido con blur)
+     bg-input      → inputs, selects
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --color-bg:               #081323;
+  --color-bg-elevated:      #0c1a2d;
+  --color-bg-card:          rgba(15, 28, 48, 0.55);
+  --color-bg-card-hover:    rgba(20, 36, 58, 0.72);
+  --color-bg-overlay:       rgba(8, 19, 35, 0.82);
+  --color-bg-input:         rgba(15, 28, 48, 0.7);
+  --color-bg-input-hover:   rgba(20, 36, 58, 0.85);
+  --color-bg-hover:         rgba(255, 255, 255, 0.035);
+  --color-bg-active:        rgba(14, 165, 233, 0.10);
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     BORDERS · neutrales por default (warm solo en detalles premium)
+     ─────────────────────────────────────────────────────────────────
+     Border default = blanco con alpha bajísimo (sutil, no compite).
+     Border warm    = SOLO en momentos premium (cards destacadas,
+                      verified ticks, planes pagos, favoritos).
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --color-border:           rgba(232, 237, 243, 0.08);
+  --color-border-strong:    rgba(232, 237, 243, 0.14);
+  --color-border-hover:     rgba(232, 237, 243, 0.22);
+  --color-border-focus:     rgba(14, 165, 233, 0.55);
+  --color-border-warm:      rgba(223, 186, 101, 0.28);   /* solo premium */
+  --color-border-warm-soft: rgba(223, 186, 101, 0.14);
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     TEXT · 4 niveles de jerarquía
+     ─────────────────────────────────────────────────────────────────
+     text       → títulos, labels primarios, valores destacados
+     text-muted → body text, descripciones (62% opacity equivalente)
+     text-dim   → metadata, timestamps, helper text (42%)
+     text-disabled → estados deshabilitados (24%)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --color-text:             #e8edf3;
+  --color-text-muted:       rgba(232, 237, 243, 0.62);
+  --color-text-dim:         rgba(232, 237, 243, 0.42);
+  --color-text-disabled:    rgba(232, 237, 243, 0.24);
+  --color-text-inverse:     #0a1626;   /* texto sobre fills brillantes (sky, warm) */
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     BRAND · Vinda primary palette
+     ─────────────────────────────────────────────────────────────────
+     primary  → navy profundo (fondos densos, headers, footers)
+     accent   → sky/celeste (CTAs, links activos, focus rings)
+     warm     → champagne/gold (detalles premium ONLY: verified,
+                favoritos, planes destacados, sello calidad)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --color-primary:          #0f3a5a;
+  --color-primary-hover:    #14507a;
+  --color-primary-active:   #0a2b45;
+  --color-primary-soft:     rgba(15, 58, 90, 0.18);
+
+  --color-accent:           #0ea5e9;
+  --color-accent-hover:     #38bdf8;
+  --color-accent-active:    #0284c7;
+  --color-accent-soft:      rgba(14, 165, 233, 0.14);
+  --color-accent-glow:      rgba(14, 165, 233, 0.32);
+
+  --color-warm:             #dfba65;          /* champagne base */
+  --color-warm-bright:      #f5e9c4;          /* highlight */
+  --color-warm-dark:        #a87f1c;          /* hover state */
+  --color-warm-soft:        rgba(223, 186, 101, 0.14);
+  --color-warm-glow:        rgba(223, 186, 101, 0.28);
+
+  /* "Materiales" por rubro · USAR SOLO EN DETALLES (no fondos completos):
+     - tick verificado          → esmeralda
+     - estrella favorito        → champagne
+     - badge médico             → bordeaux
+     - badge premium            → champagne
+     - badge barbería contemp.  → petróleo
+     - badge maquillaje editor. → plum                                       */
+  --color-mat-esmeralda:    #2dd4bf;
+  --color-mat-champagne:    #dfba65;
+  --color-mat-bordeaux:     #b85c5c;
+  --color-mat-petroleo:     #1e7a8c;
+  --color-mat-plum:         #9b6b9e;
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SEMANTIC · estados sistémicos (success/warning/danger/info)
+     ─────────────────────────────────────────────────────────────────
+     Cada uno tiene: color base + bg (alpha) + border (alpha).
+     Usar TRÍO completo en alerts, badges, banners.
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --color-success:          #2dd4bf;
+  --color-success-bg:       rgba(45, 212, 191, 0.12);
+  --color-success-border:   rgba(45, 212, 191, 0.30);
+
+  --color-warning:          #fbbf24;
+  --color-warning-bg:       rgba(251, 191, 36, 0.12);
+  --color-warning-border:   rgba(251, 191, 36, 0.30);
+
+  --color-danger:           #f87171;
+  --color-danger-bg:        rgba(248, 113, 113, 0.12);
+  --color-danger-border:    rgba(248, 113, 113, 0.30);
+
+  --color-info:             #60a5fa;
+  --color-info-bg:          rgba(96, 165, 250, 0.12);
+  --color-info-border:      rgba(96, 165, 250, 0.30);
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     TYPOGRAPHY · Inter, escala compacta Notion/Linear
+     ─────────────────────────────────────────────────────────────────
+     Base body = 13px. Headers compactos. NO ir más chico que 11px.
+     Usar font-feature-settings para tabular nums en data tables.
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --font-sans:        'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono:        ui-monospace, 'SF Mono', 'Menlo', monospace;
+
+  --text-xs:          11px;     /* badges, metadata, tags */
+  --text-sm:          12px;     /* labels, captions, small ui */
+  --text-base:        13px;     /* body default · Notion-like */
+  --text-md:          14px;     /* énfasis menor */
+  --text-lg:          16px;     /* títulos de card */
+  --text-xl:          20px;     /* títulos de sección */
+  --text-2xl:         24px;     /* page title */
+  --text-3xl:         32px;     /* hero título */
+
+  --leading-tight:    1.25;
+  --leading-snug:     1.4;
+  --leading-normal:   1.55;
+
+  --weight-regular:   400;
+  --weight-medium:    500;
+  --weight-semibold:  600;
+  --weight-bold:      700;
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SPACING · escala base 4px, denso
+     ─────────────────────────────────────────────────────────────────
+     1 = 4, 2 = 8, 3 = 12, 4 = 16, 5 = 20, 6 = 24, 8 = 32, 10 = 40, 12 = 48
+     Cards usan padding 12-16 (no 24).
+     Gaps entre items usan 6-8.
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SIZING · alturas canónicas para controles y rows
+     ─────────────────────────────────────────────────────────────────
+     row-sm = filas de tabla densas (Notion-like)
+     row    = ítems de sidebar, list items
+     row-lg = inputs, buttons, dropdowns
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --row-xs:           24px;     /* dense table rows */
+  --row-sm:           28px;     /* secondary buttons sm */
+  --row:              32px;     /* sidebar items, dense buttons */
+  --row-md:           36px;     /* default buttons, inputs */
+  --row-lg:           40px;     /* primary CTA */
+  --row-xl:           48px;     /* hero CTA */
+
+  /* Heights de cromos (chasis) — calibrados a Notion/Linear, no Material */
+  --topbar-h:         48px;     /* topbar principal slim */
+  --subheader-h:      40px;     /* subheader contextual (cuando aplica) */
+  --sidebar-w:        232px;    /* sidebar full ancho cómodo */
+  --sidebar-slim-w:   52px;     /* sidebar slim de iconos */
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     RADIUS · escala progresiva
+     ─────────────────────────────────────────────────────────────────
+     sm  = 4  → inputs, badges
+     md  = 8  → buttons, list items
+     lg  = 12 → cards, dropdowns
+     xl  = 16 → modales, paneles grandes
+     full = pill (chips, avatares)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --radius-xs:        2px;
+  --radius-sm:        4px;
+  --radius-md:        8px;
+  --radius-lg:        12px;
+  --radius-xl:        16px;
+  --radius-2xl:       20px;
+  --radius-full:      9999px;
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SHADOWS + GLOWS · jerarquía vía elevation + luminosidad por accent
+     ─────────────────────────────────────────────────────────────────
+     En dark, las shadows son fuertes (profundidad real). Los glows
+     suman luz acentuada (sky por default, warm para premium).
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --shadow-sm:        0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow:           0 4px 12px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0,0,0,0.25);
+  --shadow-md:        0 8px 24px rgba(0, 0, 0, 0.55);
+  --shadow-lg:        0 20px 48px rgba(0, 0, 0, 0.6);
+  --shadow-focus:     0 0 0 3px var(--color-accent-soft);
+  --shadow-focus-warm:0 0 0 3px var(--color-warm-soft);
+
+  /* Glows · halo luminoso al rededor de elementos activos / hover */
+  --glow-sky-sm:      0 0 12px rgba(14, 165, 233, 0.35);
+  --glow-sky:         0 0 20px rgba(14, 165, 233, 0.45), 0 0 4px rgba(14, 165, 233, 0.55);
+  --glow-sky-lg:      0 0 36px rgba(14, 165, 233, 0.5), 0 0 8px rgba(14, 165, 233, 0.6);
+  --glow-warm:        0 0 16px rgba(223, 186, 101, 0.35), 0 0 4px rgba(223, 186, 101, 0.55);
+  --glow-success:     0 0 14px rgba(45, 212, 191, 0.35);
+
+  /* Inner highlight · línea sutil de luz en el borde superior de cards
+     (simula reflejo de "light from above" tipo Linear/Stripe).             */
+  --inner-highlight:  inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --inner-highlight-strong: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     GRADIENTS · superficies con vida (no flat colors)
+     ─────────────────────────────────────────────────────────────────
+     surface-card     → card con sutil degradé top-bright bottom-deep
+     surface-elevated → sidebar / topbar con luz desde arriba
+     surface-glass    → translúcido con backdrop-blur
+     accent-fill      → CTA con gradient sky (no flat)
+     warm-fill        → CTA premium / plan pill con gradient champagne
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --grad-surface:        linear-gradient(180deg, rgba(20, 36, 58, 0.72) 0%, rgba(15, 28, 48, 0.42) 100%);
+  --grad-surface-active: linear-gradient(180deg, rgba(28, 50, 78, 0.85) 0%, rgba(15, 28, 48, 0.55) 100%);
+  --grad-sidebar:        linear-gradient(180deg, #0e1c30 0%, #081424 100%);
+  --grad-topbar:         linear-gradient(180deg, rgba(12, 26, 45, 0.85) 0%, rgba(8, 19, 35, 0.75) 100%);
+  --grad-accent:         linear-gradient(135deg, #38bdf8 0%, #0ea5e9 55%, #0284c7 100%);
+  --grad-accent-soft:    linear-gradient(135deg, rgba(14, 165, 233, 0.16) 0%, rgba(14, 165, 233, 0.06) 100%);
+  --grad-warm:           linear-gradient(135deg, #f5e9c4 0%, #dfba65 55%, #a87f1c 100%);
+  --grad-warm-soft:      linear-gradient(135deg, rgba(223, 186, 101, 0.20) 0%, rgba(223, 186, 101, 0.06) 100%);
+  --grad-brand:          linear-gradient(135deg, #0ea5e9 0%, #1e4f7a 60%, #0a2b45 100%);
+
+  /* Body background · iluminación radial difusa desde arriba (sky + warm sutil) */
+  --bg-illum:
+    radial-gradient(ellipse 65% 50% at 25% 0%, rgba(14, 165, 233, 0.10), transparent 55%),
+    radial-gradient(ellipse 55% 45% at 85% 100%, rgba(223, 186, 101, 0.05), transparent 60%);
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Z-INDEX · escalera canónica
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --z-base:           0;
+  --z-raised:         10;
+  --z-dropdown:       100;
+  --z-popover:        150;
+  --z-sticky:         200;
+  --z-overlay:        300;
+  --z-modal:          400;
+  --z-toast:          500;
+  --z-tooltip:        600;
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     MOTION · todas las transiciones
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --ease:             cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out:         cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out:      cubic-bezier(0.4, 0, 0.6, 1);
+  --transition-fast:  120ms var(--ease);
+  --transition:       180ms var(--ease);
+  --transition-slow:  280ms var(--ease);
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     LAYOUT · max widths
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  --max-content:      1280px;
+  --max-narrow:       720px;
+  --max-prose:        640px;
+}
+
+/* ============================================================================
+   RESET MÍNIMO + BASE TYPOGRAPHIC
+   Solo lo esencial. No reseteo agresivo, asumo que CC va a usar su propio
+   reset si lo necesita. Esto solo asegura que los mockups se vean correctos.
+   ============================================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv11', 'ss03', 'ss01';   /* Inter discretionary */
+}
+
+/* Inputs · default neutro que TODOS los chasis comparten */
+input, select, textarea, button { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+
+/* Scrollbar fino tipo Linear/Notion */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(232, 237, 243, 0.08);
+  border-radius: var(--radius-full);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(232, 237, 243, 0.18); background-clip: content-box; }
+
+/* Selection con tinte sky */
+::selection { background: var(--color-accent-soft); color: var(--color-text); }
+
+/* Numbers tabulares en data displays */
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Focus ring común — accent sky */
+.focus-ring:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}

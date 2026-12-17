@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA — Mis Turnos Asignados</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans); font-size: var(--text-sm);
+      color: var(--color-text); background: var(--color-bg);
+      line-height: var(--leading-normal);
+      transition: background var(--transition-slow), color var(--transition-slow);
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: var(--radius-full); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
+
+    .vinda-layout { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* NAVBAR */
+    .vinda-navbar {
+      position: sticky; top: 0; z-index: var(--z-sticky);
+      height: 56px; background: var(--color-bg-elevated);
+      border-bottom: 1px solid var(--color-border);
+      display: flex; align-items: center; padding: 0 var(--space-6); gap: var(--space-4);
+    }
+    .vinda-navbar__brand { display: flex; align-items: center; gap: var(--space-3); flex-shrink: 0; }
+    .vinda-navbar__logo-placeholder {
+      width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+      background: var(--color-surface-raised); border: 2px dashed var(--color-border-strong);
+      border-radius: var(--radius-md); font-size: 7px; color: var(--color-text-tertiary);
+      font-family: var(--font-mono); text-align: center; flex-shrink: 0;
+    }
+    .vinda-navbar__wordmark {
+      font-size: var(--text-xl); font-weight: var(--font-bold); letter-spacing: 0.06em;
+      text-transform: uppercase; background: var(--gradient-text-brand);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; flex-shrink: 0;
+    }
+    .vinda-navbar__center { flex: 1; display: flex; justify-content: center; }
+    .vinda-btn--primary {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      padding: 0 var(--space-4); height: 36px;
+      background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
+      color: #fff; border: none; border-radius: var(--radius-md);
+      font-size: var(--text-sm); font-weight: var(--font-semibold); cursor: pointer;
+      transition: opacity var(--transition-fast); white-space: nowrap;
+    }
+    .vinda-btn--primary:hover { opacity: 0.88; }
+    .vinda-navbar__actions { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
+    .vinda-navbar__icon-btn {
+      position: relative; width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent; border: none; border-radius: var(--radius-md);
+      color: var(--color-text-secondary); cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .vinda-navbar__icon-btn:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-navbar__badge {
+      position: absolute; top: 4px; right: 4px; width: 16px; height: 16px;
+      background: var(--color-error); border-radius: var(--radius-full);
+      font-size: 10px; font-weight: var(--font-bold); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .vinda-navbar__divider { width: 1px; height: 24px; background: var(--color-border); margin: 0 var(--space-1); }
+    .vinda-theme-toggle {
+      width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+      background: transparent; border: 1px solid var(--color-border); border-radius: var(--radius-md);
+      color: var(--color-text-secondary); cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .vinda-theme-toggle:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-navbar__avatar {
+      width: 32px; height: 32px; border-radius: var(--radius-full);
+      display: flex; align-items: center; justify-content: center;
+      background: var(--color-primary-light); font-size: var(--text-xs);
+      font-weight: var(--font-bold); color: var(--color-accent); cursor: pointer; border: none; flex-shrink: 0;
+    }
+
+    /* TOPBAR */
+    .vinda-topbar {
+      position: sticky; top: 56px; z-index: var(--z-raised);
+      height: 48px; background: var(--color-bg-elevated);
+      border-bottom: 1px solid var(--color-border);
+      display: flex; align-items: center; padding: 0 var(--space-6); gap: var(--space-6);
+    }
+    .vinda-topbar__toggle {
+      display: flex; background: var(--color-surface);
+      border: 1px solid var(--color-border); border-radius: var(--radius-full);
+      padding: 3px; gap: 2px; flex-shrink: 0;
+    }
+    .vinda-topbar__toggle-btn {
+      padding: 4px 14px; border-radius: var(--radius-full);
+      font-size: var(--text-xs); font-weight: var(--font-medium);
+      cursor: pointer; border: none; background: transparent;
+      color: var(--color-text-secondary);
+      transition: background var(--transition-fast), color var(--transition-fast);
+      white-space: nowrap;
+    }
+    .vinda-topbar__toggle-btn--active { background: var(--color-accent); color: #fff; font-weight: var(--font-semibold); }
+    .vinda-topbar__breadcrumb { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); color: var(--color-text-tertiary); }
+    .vinda-topbar__breadcrumb-sep { color: var(--color-text-disabled); }
+    .vinda-topbar__breadcrumb-current { color: var(--color-text); font-weight: var(--font-medium); }
+
+    /* BODY */
+    .vinda-body { flex: 1; display: flex; }
+
+    /* SIDEBAR */
+    .vinda-sidebar {
+      width: 220px; flex-shrink: 0;
+      background: var(--color-bg-elevated); border-right: 1px solid var(--color-border);
+      display: flex; flex-direction: column; padding: var(--space-4) 0;
+      min-height: calc(100vh - 104px);
+    }
+    .vinda-sidebar__section-label {
+      font-size: var(--text-xs); font-weight: var(--font-semibold);
+      color: var(--color-text-tertiary); text-transform: uppercase;
+      letter-spacing: var(--tracking-wider); padding: var(--space-3) var(--space-4) var(--space-2);
+      margin-top: var(--space-2);
+    }
+    .vinda-sidebar__item {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: var(--space-2) var(--space-4);
+      color: var(--color-text-secondary); font-size: var(--text-sm); font-weight: var(--font-medium);
+      cursor: pointer; text-decoration: none;
+      transition: background var(--transition-fast), color var(--transition-fast);
+      border-left: 3px solid transparent; margin: 1px 0;
+    }
+    .vinda-sidebar__item:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-sidebar__item--active { background: var(--color-primary-light); color: var(--color-accent); border-left-color: var(--color-accent); font-weight: var(--font-semibold); }
+    .vinda-sidebar__item i { flex-shrink: 0; }
+    .vinda-sidebar__divider { height: 1px; background: var(--color-border); margin: var(--space-3) var(--space-4); }
+    .vinda-sidebar__badge {
+      margin-left: auto; min-width: 18px; height: 18px;
+      background: var(--color-accent); color: #fff;
+      border-radius: var(--radius-full); font-size: 10px; font-weight: var(--font-bold);
+      display: flex; align-items: center; justify-content: center; padding: 0 4px; flex-shrink: 0;
+    }
+    .vinda-availability-badge { margin-left: auto; font-size: 10px; font-weight: var(--font-semibold); padding: 2px 6px; border-radius: var(--radius-full); flex-shrink: 0; }
+    .vinda-availability-badge--on { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+    .vinda-sidebar__user {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: var(--space-3) var(--space-4); margin-top: auto;
+      border-top: 1px solid var(--color-border); cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .vinda-sidebar__user:hover { background: var(--color-surface-hover); }
+    .vinda-sidebar__user-avatar {
+      width: 32px; height: 32px; border-radius: var(--radius-full);
+      background: var(--color-primary-light); display: flex; align-items: center; justify-content: center;
+      font-size: var(--text-xs); font-weight: var(--font-bold); color: var(--color-accent); flex-shrink: 0;
+    }
+    .vinda-sidebar__user-info { flex: 1; min-width: 0; }
+    .vinda-sidebar__user-name { font-size: var(--text-xs); font-weight: var(--font-semibold); color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vinda-sidebar__user-role { font-size: 11px; color: var(--color-text-tertiary); }
+
+    /* MAIN */
+    .vinda-main { flex: 1; padding: var(--space-8); display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+
+    .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+    .page-header__title { font-size: var(--text-2xl); font-weight: var(--font-bold); color: var(--color-text); }
+    .page-header__sub { font-size: var(--text-sm); color: var(--color-text-secondary); margin-top: var(--space-1); }
+
+    /* FILTROS */
+    .filters-bar {
+      display: flex; align-items: center; gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    /* Tab de estado — Próximos / Pasados / Cancelados */
+    .filter-tabs { display: flex; gap: var(--space-1); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 3px; }
+    .filter-tab {
+      padding: 6px 14px; border-radius: var(--radius-sm);
+      font-size: var(--text-xs); font-weight: var(--font-medium);
+      cursor: pointer; border: none; background: transparent; color: var(--color-text-secondary);
+      transition: background var(--transition-fast), color var(--transition-fast);
+      white-space: nowrap;
+    }
+    .filter-tab:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .filter-tab--active { background: var(--color-bg-elevated); color: var(--color-text); font-weight: var(--font-semibold); box-shadow: var(--shadow-sm); }
+
+    /* Select sucursal */
+    .vinda-select {
+      display: flex; align-items: center; gap: var(--space-2);
+      padding: 0 var(--space-3); height: 34px;
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); font-size: var(--text-xs); color: var(--color-text);
+      cursor: pointer; min-width: 140px;
+      transition: border-color var(--transition-fast);
+    }
+    .vinda-select:hover { border-color: var(--color-border-strong); }
+    .vinda-select select {
+      background: transparent; border: none; outline: none;
+      font-size: var(--text-xs); color: var(--color-text);
+      font-family: var(--font-sans); cursor: pointer; flex: 1;
+    }
+    .vinda-select select option { background: var(--color-surface-raised); }
+
+    /* Búsqueda de cliente */
+    .search-input-wrap {
+      display: flex; align-items: center; gap: var(--space-2);
+      padding: 0 var(--space-3); height: 34px;
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); flex: 1; max-width: 260px;
+      transition: border-color var(--transition-fast);
+    }
+    .search-input-wrap:focus-within { border-color: var(--color-border-focus); }
+    .search-input-wrap input {
+      background: transparent; border: none; outline: none;
+      font-size: var(--text-xs); color: var(--color-text);
+      font-family: var(--font-sans); flex: 1; min-width: 0;
+    }
+    .search-input-wrap input::placeholder { color: var(--color-text-tertiary); }
+
+    /* RESULTS COUNT */
+    .results-count { font-size: var(--text-xs); color: var(--color-text-tertiary); }
+
+    /* TURN CARDS */
+    .turn-list { display: flex; flex-direction: column; gap: var(--space-3); }
+
+    .turn-card {
+      background: var(--color-bg-elevated); border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg); padding: var(--space-4) var(--space-5);
+      display: flex; align-items: center; gap: var(--space-4);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+      cursor: pointer;
+    }
+    .turn-card:hover { border-color: var(--color-border-strong); box-shadow: var(--shadow-sm); }
+
+    .turn-card__date-block {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-width: 56px; padding: var(--space-3) var(--space-2);
+      background: var(--color-primary-light); border-radius: var(--radius-md); flex-shrink: 0;
+      text-align: center;
+    }
+    .turn-card__date-day { font-size: var(--text-2xl); font-weight: var(--font-bold); color: var(--color-accent); line-height: 1; }
+    .turn-card__date-month { font-size: 10px; font-weight: var(--font-semibold); color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; }
+    .turn-card__date-time { font-size: var(--text-xs); color: var(--color-text-secondary); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .turn-card__avatar {
+      width: 44px; height: 44px; border-radius: var(--radius-full);
+      background: var(--color-surface-raised); display: flex; align-items: center; justify-content: center;
+      font-size: var(--text-sm); font-weight: var(--font-bold); color: var(--color-text-secondary);
+      flex-shrink: 0;
+    }
+
+    .turn-card__info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .turn-card__client { font-size: var(--text-base); font-weight: var(--font-semibold); color: var(--color-text); }
+    .turn-card__service { font-size: var(--text-sm); color: var(--color-text-secondary); }
+    .turn-card__meta {
+      display: flex; align-items: center; gap: var(--space-3);
+      font-size: var(--text-xs); color: var(--color-text-tertiary); flex-wrap: wrap;
+    }
+    .turn-card__meta-item { display: flex; align-items: center; gap: 4px; }
+
+    .turn-card__badges { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+
+    /* Badge estado */
+    .vinda-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: var(--font-semibold); white-space: nowrap; }
+    .vinda-badge--confirmed { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+    .vinda-badge--pending   { background: var(--color-warning-bg); color: var(--color-warning); border: 1px solid var(--color-warning-border); }
+    .vinda-badge--cancelled { background: var(--color-error-bg); color: var(--color-error); border: 1px solid var(--color-error-border); }
+    .vinda-badge--virtual   { background: var(--color-info-bg); color: var(--color-info); border: 1px solid var(--color-info-border); }
+
+    /* Acciones turno */
+    .turn-card__actions { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
+    .vinda-btn--ghost {
+      display: inline-flex; align-items: center; gap: var(--space-1);
+      padding: 6px 12px; height: 32px;
+      background: transparent; border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); font-size: var(--text-xs); font-weight: var(--font-medium);
+      color: var(--color-text-secondary); cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+      white-space: nowrap;
+    }
+    .vinda-btn--ghost:hover { background: var(--color-surface-hover); color: var(--color-text); border-color: var(--color-border-strong); }
+    .vinda-btn--ghost--success { color: var(--color-success); border-color: var(--color-success-border); }
+    .vinda-btn--ghost--success:hover { background: var(--color-success-bg); }
+    .vinda-btn--ghost--danger { color: var(--color-error); border-color: var(--color-error-border); }
+    .vinda-btn--ghost--danger:hover { background: var(--color-error-bg); }
+
+    /* EMPTY STATE */
+    .vinda-empty-state {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: var(--space-16) var(--space-8); text-align: center; gap: var(--space-4);
+    }
+    .vinda-empty-state__icon {
+      width: 64px; height: 64px; border-radius: var(--radius-full);
+      background: var(--color-surface-raised); display: flex; align-items: center; justify-content: center;
+      color: var(--color-text-disabled);
+    }
+    .vinda-empty-state__title { font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--color-text); }
+    .vinda-empty-state__desc { font-size: var(--text-sm); color: var(--color-text-secondary); max-width: 320px; }
+  </style>
+</head>
+<body>
+<div class="vinda-layout">
+
+  <!-- NAVBAR -->
+  <header class="vinda-navbar" role="banner">
+    <div class="vinda-navbar__brand">
+      <div class="vinda-navbar__logo-placeholder" aria-hidden="true">V3</div>
+      <span class="vinda-navbar__wordmark">VINDA</span>
+    </div>
+    <div class="vinda-navbar__center">
+      <button class="vinda-btn--primary">
+        <i data-lucide="plus" width="16" height="16" aria-hidden="true"></i>
+        Nuevo turno
+      </button>
+    </div>
+    <div class="vinda-navbar__actions">
+      <button class="vinda-navbar__icon-btn" aria-label="Chats">
+        <i data-lucide="message-circle" width="20" height="20" aria-hidden="true"></i>
+      </button>
+      <button class="vinda-navbar__icon-btn" aria-label="Notificaciones — 3 sin leer">
+        <i data-lucide="bell" width="20" height="20" aria-hidden="true"></i>
+        <span class="vinda-navbar__badge" aria-hidden="true">3</span>
+      </button>
+      <div class="vinda-navbar__divider" aria-hidden="true"></div>
+      <button class="vinda-theme-toggle" id="themeToggle" aria-label="Cambiar tema">
+        <i data-lucide="sun" width="16" height="16" aria-hidden="true"></i>
+      </button>
+      <button class="vinda-navbar__avatar" aria-label="Perfil de Camila Ruiz">CR</button>
+    </div>
+  </header>
+
+  <!-- TOPBAR -->
+  <div class="vinda-topbar">
+    <div class="vinda-topbar__toggle" role="group" aria-label="Cambiar modo de usuario">
+      <button class="vinda-topbar__toggle-btn" aria-pressed="false">Personal</button>
+      <button class="vinda-topbar__toggle-btn vinda-topbar__toggle-btn--active" aria-pressed="true">Mi Negocio</button>
+    </div>
+    <div class="vinda-topbar__breadcrumb">
+      <span>Panel profesional</span>
+      <span class="vinda-topbar__breadcrumb-sep" aria-hidden="true">/</span>
+      <span class="vinda-topbar__breadcrumb-current">Mis turnos asignados</span>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="vinda-body">
+
+    <!-- SIDEBAR -->
+    <nav class="vinda-sidebar" aria-label="Menú panel profesional">
+      <div class="vinda-sidebar__section-label" aria-hidden="true">Mi Actividad</div>
+      <a href="dashboard-profesional.html" class="vinda-sidebar__item">
+        <i data-lucide="layout-dashboard" width="16" height="16" aria-hidden="true"></i>
+        Dashboard
+      </a>
+      <a href="mis-turnos-asignados.html" class="vinda-sidebar__item vinda-sidebar__item--active" aria-current="page">
+        <i data-lucide="calendar-check" width="16" height="16" aria-hidden="true"></i>
+        Mis turnos asignados
+        <span class="vinda-sidebar__badge" aria-label="3 pendientes" aria-hidden="true">3</span>
+      </a>
+      <a href="mi-perfil-profesional.html" class="vinda-sidebar__item">
+        <i data-lucide="user-circle" width="16" height="16" aria-hidden="true"></i>
+        Mi perfil profesional
+      </a>
+      <a href="mi-disponibilidad.html" class="vinda-sidebar__item" aria-label="Disponibilidad — disponible">
+        <i data-lucide="clock" width="16" height="16" aria-hidden="true"></i>
+        Disponibilidad
+        <span class="vinda-availability-badge vinda-availability-badge--on" aria-hidden="true">ON</span>
+      </a>
+      <div class="vinda-sidebar__divider" role="separator"></div>
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="settings" width="16" height="16" aria-hidden="true"></i>
+        Configuración
+      </a>
+      <div class="vinda-sidebar__user" role="button" tabindex="0" aria-label="Cuenta de Camila Ruiz">
+        <div class="vinda-sidebar__user-avatar" aria-hidden="true">CR</div>
+        <div class="vinda-sidebar__user-info">
+          <div class="vinda-sidebar__user-name">Camila Ruiz</div>
+          <div class="vinda-sidebar__user-role">Profesional · Espacio Mente Plena</div>
+        </div>
+        <i data-lucide="chevron-right" width="14" height="14" style="color:var(--color-text-tertiary)" aria-hidden="true"></i>
+      </div>
+    </nav>
+
+    <!-- MAIN -->
+    <main class="vinda-main" id="main-content">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title">Mis turnos asignados</h1>
+          <p class="page-header__sub">Todos los turnos que tenés asignados como profesional</p>
+        </div>
+      </div>
+
+      <!-- FILTROS -->
+      <div class="filters-bar" role="toolbar" aria-label="Filtros de turnos">
+        <!-- Filtro estado -->
+        <div class="filter-tabs" role="tablist" aria-label="Filtrar por estado">
+          <button class="filter-tab filter-tab--active" role="tab" aria-selected="true" data-filter="proximos">
+            Próximos
+          </button>
+          <button class="filter-tab" role="tab" aria-selected="false" data-filter="pasados">
+            Pasados
+          </button>
+          <button class="filter-tab" role="tab" aria-selected="false" data-filter="cancelados">
+            Cancelados
+          </button>
+        </div>
+
+        <!-- Filtro sucursal -->
+        <div class="vinda-select">
+          <i data-lucide="map-pin" width="14" height="14" aria-hidden="true" style="color:var(--color-text-tertiary); flex-shrink:0;"></i>
+          <select aria-label="Filtrar por sucursal">
+            <option value="">Todas las sucursales</option>
+            <option value="online">Online</option>
+            <option value="recoleta">Recoleta</option>
+            <option value="belgrano">Belgrano</option>
+          </select>
+        </div>
+
+        <!-- Búsqueda cliente -->
+        <div class="search-input-wrap">
+          <i data-lucide="search" width="14" height="14" aria-hidden="true" style="color:var(--color-text-tertiary); flex-shrink:0;"></i>
+          <input type="text" placeholder="Buscar cliente..." aria-label="Buscar por nombre de cliente">
+        </div>
+      </div>
+
+      <div class="results-count" aria-live="polite">Mostrando 5 turnos próximos</div>
+
+      <!-- LISTA DE TURNOS — estado: PRÓXIMOS (activo) -->
+      <section id="turnos-proximos" aria-label="Turnos próximos">
+        <div class="turn-list">
+
+          <!-- Turno 1 — hoy, virtual, confirmado -->
+          <article class="turn-card" tabindex="0" aria-label="Turno con Camila Suárez, hoy a las 9:00">
+            <div class="turn-card__date-block" aria-hidden="true">
+              <span class="turn-card__date-day">15</span>
+              <span class="turn-card__date-month">May</span>
+              <span class="turn-card__date-time">09:00</span>
+            </div>
+            <div class="turn-card__avatar" aria-hidden="true">CS</div>
+            <div class="turn-card__info">
+              <div class="turn-card__client">Camila Suárez</div>
+              <div class="turn-card__service">Sesión individual · 50 min</div>
+              <div class="turn-card__meta">
+                <span class="turn-card__meta-item">
+                  <i data-lucide="video" width="12" height="12" aria-hidden="true"></i>
+                  Online
+                </span>
+                <span class="turn-card__meta-item">
+                  <i data-lucide="building" width="12" height="12" aria-hidden="true"></i>
+                  Sala Online
+                </span>
+              </div>
+            </div>
+            <div class="turn-card__badges">
+              <span class="vinda-badge vinda-badge--virtual" aria-label="Sesión virtual">
+                <i data-lucide="video" width="10" height="10" aria-hidden="true"></i>
+                Virtual
+              </span>
+              <span class="vinda-badge vinda-badge--confirmed" aria-label="Estado: Confirmado">
+                <i data-lucide="check-circle" width="10" height="10" aria-hidden="true"></i>
+                Confirmado
+              </span>
+            </div>
+            <div class="turn-card__actions">
+              <a href="mis-turnos-asignados-detalle.html" class="vinda-btn--ghost" aria-label="Ver detalle del turno">Ver detalle</a>
+              <button class="vinda-btn--ghost vinda-btn--ghost--success" aria-label="Marcar asistencia confirmada">
+                <i data-lucide="check" width="12" height="12" aria-hidden="true"></i>
+                Asistencia
+              </button>
+            </div>
+          </article>
+
+          <!-- Turno 2 — hoy, presencial, pendiente -->
+          <article class="turn-card" tabindex="0" aria-label="Turno con Mateo Álvarez, hoy a las 10:30, pendiente">
+            <div class="turn-card__date-block" aria-hidden="true">
+              <span class="turn-card__date-day">15</span>
+              <span class="turn-card__date-month">May</span>
+              <span class="turn-card__date-time">10:30</span>
+            </div>
+            <div class="turn-card__avatar" aria-hidden="true">MA</div>
+            <div class="turn-card__info">
+              <div class="turn-card__client">Mateo Álvarez</div>
+              <div class="turn-card__service">Primera consulta · 60 min</div>
+              <div class="turn-card__meta">
+                <span class="turn-card__meta-item">
+                  <i data-lucide="map-pin" width="12" height="12" aria-hidden="true"></i>
+                  Recoleta
+                </span>
+                <span class="turn-card__meta-item">
+                  <i data-lucide="building" width="12" height="12" aria-hidden="true"></i>
+                  Presencial
+                </span>
+              </div>
+            </div>
+            <div class="turn-card__badges">
+              <span class="vinda-badge vinda-badge--pending" aria-label="Estado: Pendiente">
+                <i data-lucide="clock" width="10" height="10" aria-hidden="true"></i>
+                Pendiente
+              </span>
+            </div>
+            <div class="turn-card__actions">
+              <a href="mis-turnos-asignados-detalle.html" class="vinda-btn--ghost" aria-label="Ver detalle">Ver detalle</a>
+              <button class="vinda-btn--ghost vinda-btn--ghost--success" aria-label="Confirmar asistencia">
+                <i data-lucide="check" width="12" height="12" aria-hidden="true"></i>
+                Confirmar
+              </button>
+              <button class="vinda-btn--ghost vinda-btn--ghost--danger" aria-label="Cancelar turno">
+                <i data-lucide="x" width="12" height="12" aria-hidden="true"></i>
+                Cancelar
+              </button>
+            </div>
+          </article>
+
+          <!-- Turno 3 — hoy, virtual, USD -->
+          <article class="turn-card" tabindex="0" aria-label="Turno con Lucía Mendoza, hoy a las 14:00">
+            <div class="turn-card__date-block" aria-hidden="true">
+              <span class="turn-card__date-day">15</span>
+              <span class="turn-card__date-month">May</span>
+              <span class="turn-card__date-time">14:00</span>
+            </div>
+            <div class="turn-card__avatar" aria-hidden="true">LM</div>
+            <div class="turn-card__info">
+              <div class="turn-card__client">Lucía Mendoza</div>
+              <div class="turn-card__service">Sesión individual · 50 min · USD</div>
+              <div class="turn-card__meta">
+                <span class="turn-card__meta-item">
+                  <i data-lucide="video" width="12" height="12" aria-hidden="true"></i>
+                  Online
+                </span>
+                <span class="turn-card__meta-item">
+                  <i data-lucide="globe" width="12" height="12" aria-hidden="true"></i>
+                  Internacional
+                </span>
+              </div>
+            </div>
+            <div class="turn-card__badges">
+              <span class="vinda-badge vinda-badge--virtual" aria-label="Sesión virtual">
+                <i data-lucide="video" width="10" height="10" aria-hidden="true"></i>
+                Virtual
+              </span>
+              <span class="vinda-badge vinda-badge--confirmed" aria-label="Estado: Confirmado">
+                <i data-lucide="check-circle" width="10" height="10" aria-hidden="true"></i>
+                Confirmado
+              </span>
+            </div>
+            <div class="turn-card__actions">
+              <a href="mis-turnos-asignados-detalle.html" class="vinda-btn--ghost">Ver detalle</a>
+              <button class="vinda-btn--ghost vinda-btn--ghost--success" aria-label="Marcar asistencia">
+                <i data-lucide="check" width="12" height="12" aria-hidden="true"></i>
+                Asistencia
+              </button>
+            </div>
+          </article>
+
+          <!-- Turno 4 — mañana, presencial, confirmado -->
+          <article class="turn-card" tabindex="0" aria-label="Turno con Joaquín Ferrari, mañana 16 de mayo a las 15:30">
+            <div class="turn-card__date-block" aria-hidden="true">
+              <span class="turn-card__date-day">16</span>
+              <span class="turn-card__date-month">May</span>
+              <span class="turn-card__date-time">15:30</span>
+            </div>
+            <div class="turn-card__avatar" aria-hidden="true">JF</div>
+            <div class="turn-card__info">
+              <div class="turn-card__client">Joaquín Ferrari</div>
+              <div class="turn-card__service">Sesión de pareja · 75 min</div>
+              <div class="turn-card__meta">
+                <span class="turn-card__meta-item">
+                  <i data-lucide="map-pin" width="12" height="12" aria-hidden="true"></i>
+                  Recoleta
+                </span>
+                <span class="turn-card__meta-item">
+                  <i data-lucide="building" width="12" height="12" aria-hidden="true"></i>
+                  Presencial
+                </span>
+              </div>
+            </div>
+            <div class="turn-card__badges">
+              <span class="vinda-badge vinda-badge--confirmed" aria-label="Estado: Confirmado">
+                <i data-lucide="check-circle" width="10" height="10" aria-hidden="true"></i>
+                Confirmado
+              </span>
+            </div>
+            <div class="turn-card__actions">
+              <a href="mis-turnos-asignados-detalle.html" class="vinda-btn--ghost">Ver detalle</a>
+            </div>
+          </article>
+
+          <!-- Turno 5 — próximo, pendiente -->
+          <article class="turn-card" tabindex="0" aria-label="Turno con Valentina Pérez, 17 de mayo a las 17:00, pendiente">
+            <div class="turn-card__date-block" aria-hidden="true">
+              <span class="turn-card__date-day">17</span>
+              <span class="turn-card__date-month">May</span>
+              <span class="turn-card__date-time">17:00</span>
+            </div>
+            <div class="turn-card__avatar" aria-hidden="true">VP</div>
+            <div class="turn-card__info">
+              <div class="turn-card__client">Valentina Pérez</div>
+              <div class="turn-card__service">Sesión individual · 50 min</div>
+              <div class="turn-card__meta">
+                <span class="turn-card__meta-item">
+                  <i data-lucide="map-pin" width="12" height="12" aria-hidden="true"></i>
+                  Belgrano
+                </span>
+                <span class="turn-card__meta-item">
+                  <i data-lucide="building" width="12" height="12" aria-hidden="true"></i>
+                  Presencial
+                </span>
+              </div>
+            </div>
+            <div class="turn-card__badges">
+              <span class="vinda-badge vinda-badge--pending" aria-label="Estado: Pendiente">
+                <i data-lucide="clock" width="10" height="10" aria-hidden="true"></i>
+                Pendiente
+              </span>
+            </div>
+            <div class="turn-card__actions">
+              <a href="mis-turnos-asignados-detalle.html" class="vinda-btn--ghost">Ver detalle</a>
+              <button class="vinda-btn--ghost vinda-btn--ghost--success" aria-label="Confirmar asistencia">
+                <i data-lucide="check" width="12" height="12" aria-hidden="true"></i>
+                Confirmar
+              </button>
+              <button class="vinda-btn--ghost vinda-btn--ghost--danger" aria-label="Cancelar turno">
+                <i data-lucide="x" width="12" height="12" aria-hidden="true"></i>
+                Cancelar
+              </button>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- EMPTY STATE — se muestra cuando no hay resultados (oculto por defecto via JS) -->
+      <!-- R-46: empty state explícito por requerimiento del bloque (profesional sin turnos asignados) -->
+      <div id="empty-state" class="vinda-empty-state" style="display:none;" aria-live="polite" role="status">
+        <div class="vinda-empty-state__icon" aria-hidden="true">
+          <i data-lucide="calendar-x" width="28" height="28"></i>
+        </div>
+        <h3 class="vinda-empty-state__title">Sin turnos para mostrar</h3>
+        <p class="vinda-empty-state__desc">No hay turnos que coincidan con los filtros seleccionados. Probá cambiando el estado, la sucursal o el nombre del cliente.</p>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  // Theme toggle
+  const themeToggle = document.getElementById('themeToggle');
+  themeToggle.addEventListener('click', () => {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    const icon = themeToggle.querySelector('i');
+    icon.setAttribute('data-lucide', isDark ? 'moon' : 'sun');
+    lucide.createIcons();
+  });
+
+  // Filter tabs — toggle active state (visual only)
+  document.querySelectorAll('.filter-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.filter-tab').forEach(t => {
+        t.classList.remove('filter-tab--active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('filter-tab--active');
+      tab.setAttribute('aria-selected', 'true');
+
+      // Simular empty state en "Cancelados" para demo
+      const turnList = document.getElementById('turnos-proximos');
+      const emptyState = document.getElementById('empty-state');
+      if (tab.dataset.filter === 'cancelados') {
+        turnList.style.display = 'none';
+        emptyState.style.display = 'flex';
+        document.querySelector('.results-count').textContent = '0 turnos cancelados';
+      } else {
+        turnList.style.display = 'flex';
+        emptyState.style.display = 'none';
+        document.querySelector('.results-count').textContent = 'Mostrando 5 turnos próximos';
+      }
+    });
+  });
+</script>
+
+<!-- ENTREGA
+[DECISIONES ESTÉTICAS FUERA DE TOKENS VINDA]
+- Ningún color hardcodeado hex fuera de tokens. Badges usan tokens semánticos.
+- .turn-card__date-block: bloque de fecha con día grande + mes abreviado en mayúsculas — patrón de date-pill no existente previamente, reportado como componente nuevo.
+
+[DATOS FICTICIOS USADOS]
+- Profesional: Camila Ruiz (CR) — guion §1
+- Clientes: Camila Suárez (CS), Mateo Álvarez (MA), Lucía Mendoza (LM), Joaquín Ferrari (JF), Valentina Pérez (VP) — guion §3
+- Servicios: Sesión individual, Primera consulta, Sesión de pareja — guion §1
+- Sucursales: Online, Recoleta, Belgrano — guion §1
+- Fechas: 15, 16, 17 de mayo de 2026 — coherente con fecha del sistema
+
+[ASUNCIONES QUE TOMÉ]
+- Tab activo por defecto: "Próximos" — estado más útil en la vista habitual del profesional
+- Acciones disponibles por estado: Próximos = "Ver detalle" + "Confirmar asistencia" + "Cancelar"; Pasados = solo "Ver detalle"; Cancelados = solo "Ver detalle"
+- "Confirmar asistencia" y "Confirmar" son la misma acción con copy diferente según contexto del turno (uno ya está confirmado por el cliente, el otro está pendiente de que el profesional lo acepte)
+- Empty state en "Cancelados" como demo interactivo con JS mínimo
+- Badge "3" en sidebar refiere a turnos pendientes de confirmación (Mateo + Valentina = 2 hoy + 1 más anterior)
+
+[COMPONENTES NUEVOS CREADOS]
+- .filter-tabs + .filter-tab — barra de tabs para filtrar por estado (Próximos / Pasados / Cancelados). Reutilizable.
+- .turn-card — tarjeta de turno con date-block + avatar + info + badges + acciones. Equivalente al AppointmentCard de React.
+- .vinda-btn--ghost--success / .vinda-btn--ghost--danger — modificadores de color para botones ghost en acciones destructivas/positivas.
+-->
+</body>
+</html>

@@ -1,0 +1,120 @@
+/**
+ * BookingWelcome.css — V1.0 Laura SIN cobro VINDA (2026-05-22)
+ *
+ * Convenciones (matching BranchBookingModal/styles.css):
+ * - Design tokens var(--*) — NO hex hardcoded
+ * - 4/8/16px grid spacing
+ * - Mobile responsive @media (max-width: 480px)
+ * - WCAG: min-height var(--min-touch-target) en interactivos (Button ya lo aplica)
+ */
+
+.booking-welcome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-2) 0;
+}
+
+/* Título — usa el nombre real de la empresa.
+   text-2xl matches BranchBookingModal title size para coherencia visual entre steps. */
+.booking-welcome__title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+  line-height: var(--leading-tight);
+}
+
+/* Mensaje del owner — texto plano con saltos de línea preservados.
+   max-width para legibilidad (~65ch es el sweet spot según UX research). */
+.booking-welcome__message {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-relaxed);
+  white-space: pre-wrap; /* preserva los \n del owner sin interpretar HTML */
+  max-width: 65ch;
+}
+
+/* Sección de servicios — card sutil con borde para diferenciar del mensaje principal */
+.booking-welcome__services {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.booking-welcome__services-title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+}
+
+.booking-welcome__services-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.booking-welcome__service-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Último item sin borde inferior — evita doble borde con la card */
+.booking-welcome__service-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.booking-welcome__service-name {
+  font-size: var(--text-base);
+  color: var(--color-text);
+  font-weight: var(--font-medium);
+}
+
+.booking-welcome__service-duration {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  white-space: nowrap; /* "30 min" no debe romper en 2 líneas */
+}
+
+/* Actions — CTA al final, alineado derecha en desktop, full-width en mobile */
+.booking-welcome__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-2);
+}
+
+/* Mobile — CTA full-width para que sea fácil de tap con pulgar.
+   375px breakpoint matches el resto del codebase. */
+@media (max-width: 480px) {
+  .booking-welcome__title {
+    font-size: var(--text-xl);
+  }
+
+  .booking-welcome__actions {
+    justify-content: stretch;
+  }
+
+  .booking-welcome__actions > button {
+    width: 100%;
+  }
+
+  .booking-welcome__service-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+}

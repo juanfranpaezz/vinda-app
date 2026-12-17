@@ -1,0 +1,122 @@
+.walkin-clients-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.walkin-clients-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: var(--color-text);
+}
+
+.walkin-clients-subtitle {
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  margin: 0.25rem 0 1rem;
+}
+
+.walkin-clients-search {
+  margin-bottom: 1rem;
+}
+
+.walkin-clients-loading,
+.walkin-clients-empty {
+  text-align: center;
+  padding: 2rem;
+  color: var(--color-text-tertiary);
+}
+
+.walkin-clients-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.walkin-client-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.walkin-client-main {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.walkin-client-name {
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--color-text);
+}
+
+.walkin-status-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.walkin-status-badge.unresolved {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.walkin-status-badge.linked {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.walkin-status-badge.declined {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+.walkin-client-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}
+
+.walkin-client-notes {
+  color: var(--color-text-tertiary);
+  font-style: italic;
+}
+
+.walkin-client-meta {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.8rem;
+  color: var(--color-text-tertiary);
+}
+
+.walkin-client-actions {
+  margin-top: 0.25rem;
+}
+
+.walkin-client-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.walkin-edit-notes {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  resize: vertical;
+}
+
+.walkin-edit-actions {
+  display: flex;
+  gap: 0.5rem;
+}

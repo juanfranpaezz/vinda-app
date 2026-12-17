@@ -1,0 +1,461 @@
+/* ==================== EmergencyAppointmentsPage ==================== */
+
+.emp-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.emp-page--no-company {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+  color: var(--color-text-secondary);
+}
+
+/* === HEADER === */
+.emp-header {
+  margin-bottom: 2rem;
+}
+
+.emp-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0 0 0.4rem;
+}
+
+.emp-subtitle {
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+/* === TABS === */
+.emp-tabs {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 2px solid var(--color-border);
+  margin-bottom: 2rem;
+}
+
+.emp-tab {
+  padding: 0.65rem 1.25rem;
+  border: none;
+  background: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.emp-tab:hover {
+  color: var(--color-warning);
+}
+
+.emp-tab--active {
+  color: var(--color-warning);
+  border-bottom-color: var(--color-warning);
+  font-weight: 600;
+}
+
+.emp-badge {
+  background: var(--color-warning);
+  color: var(--color-surface);
+  border-radius: 12px;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* === ESTADOS VACÍOS / CARGA === */
+.emp-loading {
+  text-align: center;
+  color: var(--color-text-disabled);
+  padding: 3rem;
+  font-size: 0.95rem;
+}
+
+.emp-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 3rem;
+  color: var(--color-text-secondary);
+}
+
+.emp-empty__icon {
+  font-size: 2.5rem;
+}
+
+/* === LISTA DE TURNOS === */
+.emp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.emp-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 5px solid var(--color-warning);
+  border-radius: 10px;
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07);
+  transition: box-shadow 0.2s;
+}
+
+.emp-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.emp-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.emp-card__badge {
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning);
+  color: var(--color-warning);
+  border-radius: 20px;
+  padding: 0.25rem 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.emp-card__id {
+  color: var(--color-text-disabled);
+  font-size: 0.8rem;
+}
+
+.emp-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.emp-card__row {
+  display: flex;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.emp-card__label {
+  color: var(--color-text-secondary);
+  min-width: 150px;
+  flex-shrink: 0;
+}
+
+.emp-card__value {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.emp-card__row--surcharge {
+  background: var(--color-warning-bg);
+  border-radius: 6px;
+  padding: 0.35rem 0.6rem;
+  margin-top: 0.25rem;
+}
+
+.emp-card__value--highlight {
+  color: var(--color-warning);
+  font-weight: 700;
+}
+
+.emp-card__actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  border-top: 1px solid var(--color-surface-raised);
+  padding-top: 0.85rem;
+}
+
+/* === BOTONES === */
+.emp-btn {
+  padding: 0.55rem 1.25rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.emp-btn--approve {
+  background: var(--color-success);
+  color: var(--color-surface);
+}
+
+.emp-btn--approve:hover {
+  background: var(--color-success);
+  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.3);
+}
+
+.emp-btn--reject {
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-strong);
+}
+
+.emp-btn--reject:hover {
+  background: var(--color-error-bg);
+  border-color: var(--color-error-border);
+  color: var(--color-error);
+}
+
+.emp-btn--save {
+  background: var(--color-warning);
+  color: var(--color-surface);
+  padding: 0.7rem 2rem;
+  font-size: 0.95rem;
+}
+
+.emp-btn--save:hover:not(:disabled) {
+  background: var(--color-warning);
+  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.35);
+}
+
+.emp-btn--save:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* === CAJA INFORMATIVA === */
+.emp-info-box {
+  background: var(--color-surface-hover);
+  border: 1px solid var(--color-surface-raised);
+  border-left: 4px solid var(--color-primary);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  font-size: 0.88rem;
+  color: var(--color-primary);
+  line-height: 1.6;
+}
+
+.emp-info-box strong {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.emp-info-box p {
+  margin: 0;
+}
+
+/* === FORMULARIO DE CONFIGURACIÓN === */
+.emp-config-form {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  max-width: 600px;
+}
+
+.emp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.emp-field--readonly {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+}
+
+.emp-field__label {
+  font-weight: 600;
+  color: var(--color-text);
+  font-size: 0.95rem;
+}
+
+.emp-field__desc {
+  font-size: 0.83rem;
+  color: var(--color-text-secondary);
+  margin: 0 0 0.25rem;
+  line-height: 1.55;
+}
+
+/* === READ-ONLY: PLAZO DE EMERGENCIA === */
+.emp-readonly-value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.emp-readonly-number {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--color-warning);
+  line-height: 1;
+}
+
+.emp-readonly-unit {
+  font-size: 1rem;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.emp-readonly-empty {
+  font-size: 0.88rem;
+  color: var(--color-text-disabled);
+  font-style: italic;
+}
+
+/* === BOTÓN LINK INLINE === */
+.emp-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-warning);
+  font-size: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.emp-link-btn:hover {
+  color: var(--color-warning);
+}
+
+.emp-link-btn--small {
+  font-size: 0.82rem;
+  display: inline-block;
+  margin-top: 0.15rem;
+}
+
+/* === TOGGLE ACTIVAR/DESACTIVAR === */
+.emp-toggle-row {
+  display: flex;
+}
+
+.emp-toggle {
+  padding: 0.55rem 1.25rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 2px solid;
+  transition: all 0.2s;
+}
+
+.emp-toggle--on {
+  background: var(--color-success-bg);
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.emp-toggle--on:hover {
+  background: var(--color-success-bg);
+}
+
+.emp-toggle--off {
+  background: var(--color-surface-raised);
+  border-color: var(--color-border-strong);
+  color: var(--color-text-secondary);
+}
+
+.emp-toggle--off:hover {
+  background: var(--color-border);
+}
+
+/* === BUTTON GROUP (auto-aprobar / manual) === */
+.emp-btn-group {
+  display: inline-flex;
+  gap: 0.5rem;
+}
+
+.emp-btn-group__btn {
+  padding: 0.6rem 1.4rem;
+  border: 2px solid var(--color-border-strong);
+  border-radius: 8px;
+  background: var(--color-bg-elevated);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+
+.emp-btn-group__btn:hover:not(.emp-btn-group__btn--active) {
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+  border-color: var(--color-text-disabled);
+}
+
+.emp-btn-group__btn--active {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  font-weight: 700;
+  border: 2px solid var(--color-success);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+}
+
+/* Hint contextual debajo del button group */
+.emp-mode-hint {
+  font-size: 0.82rem;
+  color: var(--color-text-secondary);
+  margin: 0.25rem 0 0;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+/* === INPUT NUMÉRICO === */
+.emp-input {
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  color: var(--color-text);
+  width: 180px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.emp-input:focus {
+  border-color: var(--color-warning);
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+}
+
+/* === ACCIONES DEL FORMULARIO === */
+.emp-config-actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 600px) {
+  .emp-page {
+    padding: 1rem;
+  }
+
+  .emp-card__label {
+    min-width: 120px;
+  }
+
+  .emp-card__actions {
+    flex-direction: column;
+  }
+
+  .emp-btn {
+    width: 100%;
+    text-align: center;
+  }
+}
+

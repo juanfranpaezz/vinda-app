@@ -1,0 +1,280 @@
+/* AdminFinancePage.css — Design tokens, dark-mode ready */
+
+.afp-root {
+  max-width: var(--max-width-content);
+}
+
+/* ── Top bar ── */
+.afp-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-6);
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.afp-title {
+  font-size: var(--text-2xl);
+  font-weight: var(--font-bold);
+  color: var(--color-text);
+  margin: 0;
+}
+
+.afp-period-select {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.afp-period-select:focus {
+  outline: none;
+  border-color: var(--color-border-focus);
+}
+
+/* ── Stat cards grid ── */
+.afp-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
+.afp-stat-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.afp-stat-card-label {
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+  color: var(--color-text-tertiary);
+}
+
+.afp-stat-card-value {
+  font-size: var(--text-4xl);
+  font-weight: var(--font-bold);
+  color: var(--color-accent);
+}
+
+.afp-stat-card-sub {
+  font-size: 0.8125rem;
+  color: var(--color-text-tertiary);
+}
+
+/* ── Section title ── */
+.afp-section-title {
+  font-size: var(--text-base);
+  font-weight: var(--font-bold);
+  color: var(--color-text);
+  margin-bottom: var(--space-3);
+}
+
+/* ── Health grid ── */
+.afp-health-section {
+  margin-bottom: var(--space-8);
+}
+
+.afp-health-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-4);
+}
+
+.afp-health-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+}
+
+.afp-health-card--warning {
+  border-color: var(--color-warning-border);
+}
+
+.afp-health-card--error {
+  border-color: var(--color-error-border);
+}
+
+.afp-health-card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.afp-health-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.afp-health-dot--ok {
+  background: var(--color-success);
+}
+
+.afp-health-dot--warning {
+  background: var(--color-warning);
+}
+
+.afp-health-dot--error {
+  background: var(--color-error);
+}
+
+.afp-health-card-label {
+  font-size: var(--text-xs);
+  font-weight: var(--font-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+  color: var(--color-text-tertiary);
+}
+
+.afp-health-value {
+  font-size: 1.75rem;
+  font-weight: var(--font-bold);
+}
+
+.afp-health-value--ok {
+  color: var(--color-success);
+}
+
+.afp-health-value--warning {
+  color: var(--color-warning);
+}
+
+.afp-health-value--error {
+  color: var(--color-error);
+}
+
+.afp-health-list {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.afp-health-list-item {
+  font-size: 0.8125rem;
+  color: var(--color-text-tertiary);
+  padding: 0.125rem 0;
+}
+
+/* ── Table ── */
+.afp-table-wrapper {
+  overflow-x: auto;
+}
+
+.afp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.afp-table-head-row {
+  border-bottom: 2px solid var(--color-border);
+}
+
+.afp-th {
+  padding: 0.625rem var(--space-3);
+  text-align: left;
+  font-size: var(--text-xs);
+  font-weight: var(--font-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+
+.afp-td {
+  padding: 0.625rem var(--space-3);
+}
+
+.afp-td--name {
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+}
+
+.afp-td--muted {
+  color: var(--color-text-tertiary);
+}
+
+.afp-td--center {
+  color: var(--color-text-tertiary);
+  text-align: center;
+}
+
+.afp-td--nowrap {
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+
+.afp-td--capitalize {
+  color: var(--color-text-tertiary);
+  text-transform: capitalize;
+}
+
+.afp-table-row {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.afp-empty-row td {
+  padding: var(--space-8);
+  text-align: center;
+  color: var(--color-text-tertiary);
+}
+
+/* ── Pagination ── */
+.afp-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.afp-page-btn {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  color: var(--color-text);
+  transition: opacity var(--transition-fast);
+}
+
+.afp-page-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.afp-page-info {
+  font-size: var(--text-sm);
+  color: var(--color-text-tertiary);
+}
+
+/* Inline-style replacements */
+.afp-text-error {
+  color: var(--color-error);
+}
+
+.afp-text-warning {
+  color: var(--color-warning);
+}
+
+.afp-td--revenue {
+  font-weight: var(--font-semibold);
+  color: var(--color-success);
+}

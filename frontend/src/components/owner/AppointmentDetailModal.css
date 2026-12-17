@@ -1,0 +1,484 @@
+/* Overlay del Modal */
+.appointment-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--color-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+/* Modal Container */
+.appointment-modal {
+  background: white;
+  border-radius: 12px;
+  max-width: 600px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* Header */
+.appointment-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 24px 24px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.appointment-modal-header-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.appointment-modal-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.appointment-modal-status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  align-self: flex-start;
+}
+
+.appointment-modal-close {
+  background: none;
+  border: none;
+  font-size: 2rem;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.appointment-modal-close:hover {
+  background: var(--color-surface-raised);
+  color: var(--color-text-inverse);
+}
+
+/* Body */
+.appointment-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.appointment-modal-section {
+  margin-bottom: 24px;
+}
+
+.appointment-modal-section:last-child {
+  margin-bottom: 0;
+}
+
+.appointment-modal-section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 12px;
+}
+
+.appointment-modal-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.appointment-modal-icon {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.appointment-modal-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.appointment-modal-label {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 500;
+}
+
+.appointment-modal-value {
+  font-size: 0.95rem;
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.appointment-modal-value-small {
+  font-size: 0.85rem;
+}
+
+.appointment-modal-divider {
+  height: 1px;
+  background: var(--color-border);
+  margin: 16px 0;
+}
+
+/* ✅ V20: Capacidad bar mejorada */
+.appointment-modal-capacity-bar {
+  width: 100%;
+  height: 12px;
+  background: var(--color-border);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-top: 8px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+.appointment-modal-capacity-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-success) 0%, var(--color-success) 100%);
+  transition: width 0.3s ease, background 0.3s ease;
+  border-radius: 6px;
+}
+
+/* ✅ V20: Nota de capacidad */
+.appointment-modal-capacity-note {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+/* ✅ V20: Lista de clientes expandible */
+.appointment-modal-clients-section {
+  margin-top: 16px;
+}
+
+.appointment-modal-clients-toggle {
+  width: 100%;
+  padding: 12px 16px;
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.appointment-modal-clients-toggle:hover {
+  background-color: var(--color-border);
+  border-color: var(--color-border-strong);
+  transform: translateY(-1px);
+}
+
+.appointment-modal-clients-toggle:active {
+  transform: translateY(0);
+}
+
+.appointment-modal-clients-list {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 8px;
+  background-color: var(--color-bg-elevated);
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+}
+
+.appointment-modal-client-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background-color: white;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  transition: all 0.2s ease;
+}
+
+.appointment-modal-client-item:hover {
+  border-color: var(--color-primary);
+  box-shadow: 0 2px 4px rgba(59, 130, 246, 0.1);
+  transform: translateX(4px);
+}
+
+.appointment-modal-client-icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.appointment-modal-client-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.appointment-modal-client-name {
+  font-weight: 600;
+  color: var(--color-text);
+  font-size: 0.95rem;
+}
+
+.appointment-modal-client-email {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+  word-break: break-all;
+}
+
+.appointment-modal-client-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  background-color: var(--color-surface-hover);
+  color: var(--color-primary);
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  width: fit-content;
+}
+
+/* Footer */
+.appointment-modal-footer {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  padding: 16px 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+.appointment-modal-btn {
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.appointment-modal-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.appointment-modal-btn-secondary {
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+}
+
+.appointment-modal-btn-secondary:hover:not(:disabled) {
+  background: var(--color-border);
+}
+
+.appointment-modal-btn-primary {
+  background: var(--color-primary);
+  color: white;
+}
+
+.appointment-modal-btn-primary:hover:not(:disabled) {
+  background: var(--color-primary);
+}
+
+.appointment-modal-btn-danger {
+  background: var(--color-error);
+  color: white;
+}
+
+.appointment-modal-btn-danger:hover:not(:disabled) {
+  background: var(--color-error);
+}
+
+.appointment-modal-btn-success {
+  background: var(--color-success);
+  color: white;
+}
+
+.appointment-modal-btn-success:hover:not(:disabled) {
+  background: var(--color-success);
+}
+
+/* No-Show form */
+.appointment-modal-noshow-form {
+  padding: 0 24px 16px;
+}
+
+.appointment-modal-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+
+.appointment-modal-checkbox-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-warning);
+}
+
+.appointment-modal-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  margin-bottom: 12px;
+}
+
+.appointment-modal-textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+}
+
+.appointment-modal-noshow-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.appointment-modal-ical-row {
+  margin-top: 12px;
+}
+
+.appointment-modal-ical-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-surface-hover);
+  border: 1px solid var(--color-surface-raised);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.appointment-modal-ical-btn:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+  border-color: var(--color-border);
+}
+
+.appointment-modal-ical-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Payment section */
+.appointment-modal-payment-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.appointment-modal-payment-form {
+  margin-top: 0.75rem;
+}
+
+.appointment-modal-payment-label {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.appointment-modal-payment-field {
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+
+.appointment-modal-payment-amount {
+  width: 100%;
+  margin-bottom: 0.75rem;
+}
+
+/* WhatsApp reminder link */
+.appointment-modal-wa-row {
+  margin-top: 0.75rem;
+}
+
+.appointment-modal-wa-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #25D366;
+  color: #fff;
+  padding: 0.45rem 1rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+
+/* Virtual session link */
+.appointment-modal-stream-link {
+  color: #0369a1;
+  text-decoration: underline;
+}
+
+/* No-show note display */
+.appointment-modal-noshow-note-section {
+  padding: 0 24px 12px;
+}
+
+.appointment-modal-noshow-note-text {
+  font-size: 14px;
+  color: var(--color-text);
+  margin: 0;
+}
+
+/* Rating done state */
+.appointment-modal-rating-done {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Walk-in badge variant */
+.appointment-modal-status-badge--walkin {
+  background-color: #f59e0b;
+  margin-left: 0.4rem;
+}
+
+/* Capacity bar fill color variants — applied via inline style (runtime computed) */

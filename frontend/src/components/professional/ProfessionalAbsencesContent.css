@@ -1,0 +1,232 @@
+/* ProfessionalAbsencesContent — design tokens */
+.pac-section {
+  margin-bottom: 1.5rem;
+}
+
+.pac-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.3rem;
+}
+
+.pac-input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  box-sizing: border-box;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.pac-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.pac-field {
+  margin-bottom: 0.75rem;
+}
+
+.pac-type-toggle {
+  display: flex;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.pac-type-btn {
+  flex: 1;
+  padding: 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: none;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.pac-type-btn + .pac-type-btn {
+  border-left: 1px solid var(--color-border);
+}
+
+.pac-type-btn--active {
+  background: var(--color-text);
+  color: var(--color-text-inverse);
+}
+
+.pac-pattern-list {
+  margin-bottom: 0.75rem;
+}
+
+.pac-pattern-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.pac-pattern-select,
+.pac-time-input {
+  padding: 0.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.pac-time-input {
+  padding: 0.35rem;
+}
+
+.pac-allday-label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.pac-time-sep {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}
+
+.pac-remove-btn {
+  background: none;
+  border: none;
+  color: var(--color-error);
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 0 0.3rem;
+  line-height: 1;
+}
+
+.pac-add-pattern-btn {
+  padding: 0.35rem 0.75rem;
+  background: var(--color-surface-hover);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.82rem;
+  color: var(--color-text);
+}
+
+.pac-pattern-hint {
+  font-size: 0.82rem;
+  color: var(--color-text-secondary);
+  margin-top: 0.3rem;
+  margin-bottom: 0;
+}
+
+.pac-info-banner {
+  background: #eef4f8;
+  border: 1px solid #a8c9e0;
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.85rem;
+  font-size: 0.825rem;
+  color: #0f3a5a;
+  margin-bottom: 0.85rem;
+}
+
+.pac-submit-btn {
+  padding: 0.55rem 1.25rem;
+  background: var(--color-text);
+  color: var(--color-text-inverse);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.pac-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Absences list ── */
+.pac-list-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.75rem;
+}
+
+.pac-loading {
+  display: flex;
+  justify-content: flex-start;
+  padding: 0.5rem 0;
+}
+
+.pac-empty {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.pac-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.pac-card--final {
+  opacity: 0.75;
+  border-color: var(--color-border);
+}
+
+.pac-card__info {
+  flex: 1;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.pac-card__dates {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.pac-card__meta {
+  color: var(--color-text-secondary);
+  margin-top: 0.15rem;
+}
+
+.pac-card__meta--error {
+  color: var(--color-error);
+}
+
+.pac-card__meta--warning {
+  color: #e67e22;
+}
+
+.pac-card__patterns {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  margin-top: 0.15rem;
+}
+
+.pac-cancel-btn {
+  padding: 0.3rem 0.7rem;
+  background: var(--color-surface);
+  color: var(--color-error);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}

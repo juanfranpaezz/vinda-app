@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar sesión — VINDA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: var(--leading-normal);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: var(--radius-full); }
+
+    .auth-page {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-8) var(--space-4);
+      background: var(--color-bg);
+      background-image: var(--gradient-hero-spotlight);
+    }
+
+    .auth-logo {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-8);
+      text-decoration: none;
+      color: var(--color-text);
+    }
+
+    .auth-logo__orbit-placeholder {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: var(--color-primary-light);
+      border: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      flex-shrink: 0;
+    }
+
+    .auth-logo__name {
+      font-size: var(--text-xl);
+      font-weight: var(--font-bold);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--gradient-text-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .auth-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xl);
+      padding: var(--space-10) var(--space-12);
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .auth-card__title {
+      font-size: var(--text-2xl);
+      font-weight: var(--font-bold);
+      color: var(--color-text);
+      margin-bottom: var(--space-2);
+    }
+
+    .auth-card__subtitle {
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-8);
+    }
+
+    .auth-form { display: flex; flex-direction: column; gap: var(--space-5); }
+
+    .form-group { display: flex; flex-direction: column; gap: var(--space-2); }
+
+    .form-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-label {
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      color: var(--color-text-secondary);
+    }
+
+    .form-link {
+      font-size: var(--text-sm);
+      color: var(--color-accent);
+      text-decoration: none;
+    }
+    .form-link:hover { text-decoration: underline; }
+
+    .form-input {
+      width: 100%;
+      padding: var(--space-3) var(--space-4);
+      font-size: var(--text-base);
+      font-family: var(--font-sans);
+      color: var(--color-text);
+      background: var(--color-bg-elevated);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+      min-height: 44px;
+    }
+    .form-input:focus {
+      border-color: var(--color-border-focus);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+    }
+    .form-input.error {
+      border-color: var(--color-error);
+      box-shadow: 0 0 0 3px var(--color-error-bg);
+    }
+
+    .form-input-wrapper { position: relative; }
+    .form-input-toggle {
+      position: absolute;
+      right: var(--space-3);
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--color-text-tertiary);
+      cursor: pointer;
+      padding: var(--space-1);
+      display: flex;
+      align-items: center;
+    }
+    .form-input-toggle:hover { color: var(--color-text-secondary); }
+
+    .alert-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+    }
+    .alert-banner--error {
+      background: var(--color-error-bg);
+      border: 1px solid var(--color-error-border);
+      color: var(--color-error);
+    }
+
+    .vinda-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      font-weight: var(--font-semibold);
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      min-height: 44px;
+      padding: var(--space-3) var(--space-6);
+      text-decoration: none;
+    }
+    .vinda-btn--primary {
+      background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+      color: white;
+      width: 100%;
+    }
+    .vinda-btn--primary:hover {
+      background: linear-gradient(135deg, var(--color-accent-hover) 0%, var(--color-primary-hover) 100%);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
+    }
+    .vinda-btn--primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .auth-footer {
+      text-align: center;
+      margin-top: var(--space-6);
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+    }
+    .auth-footer a { color: var(--color-accent); text-decoration: none; font-weight: var(--font-medium); }
+    .auth-footer a:hover { text-decoration: underline; }
+
+    /* ── Modal email no verificado ── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--color-overlay);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: var(--z-modal);
+      padding: var(--space-4);
+    }
+    .modal-backdrop.hidden { display: none; }
+
+    .vinda-modal {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xl);
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .vinda-modal__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-6) var(--space-6) var(--space-4);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .vinda-modal__title {
+      font-size: var(--text-lg);
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--color-text-tertiary);
+      cursor: pointer;
+      padding: var(--space-1);
+      border-radius: var(--radius-sm);
+      display: flex;
+    }
+    .modal-close:hover { color: var(--color-text); background: var(--color-surface-hover); }
+
+    .vinda-modal__body {
+      padding: var(--space-6);
+    }
+
+    .modal-icon-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: var(--space-4);
+    }
+
+    .modal-icon-bg {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-full);
+      background: var(--color-warning-bg);
+      border: 1px solid var(--color-warning-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-warning);
+    }
+
+    .modal-desc {
+      text-align: center;
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-6);
+      line-height: var(--leading-relaxed);
+    }
+
+    .modal-desc strong { color: var(--color-text); }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .vinda-btn--secondary {
+      background: transparent;
+      border: 1px solid var(--color-border);
+      color: var(--color-text-secondary);
+      width: 100%;
+    }
+    .vinda-btn--secondary:hover {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+
+    /* State selector */
+    .theme-toggle {
+      position: fixed;
+      top: var(--space-4);
+      right: var(--space-4);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-2);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      color: var(--color-text-secondary);
+      z-index: var(--z-sticky);
+    }
+    .theme-toggle:hover { color: var(--color-accent); }
+
+    .state-selector {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-4);
+    }
+    .state-btn {
+      padding: var(--space-1) var(--space-3);
+      font-size: var(--text-xs);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: all var(--transition-fast);
+    }
+    .state-btn.active, .state-btn:hover {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+      background: var(--color-info-bg);
+    }
+
+    [data-state]:not(.active-state) { display: none; }
+    [data-state].active-state { display: block; }
+  </style>
+</head>
+<body>
+
+<button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema">
+  <i data-lucide="sun" width="16" height="16" id="icon-sun" style="display:none"></i>
+  <i data-lucide="moon" width="16" height="16" id="icon-moon"></i>
+</button>
+
+<div style="position:fixed;top:var(--space-4);left:var(--space-4);z-index:var(--z-sticky)">
+  <div class="state-selector">
+    <button class="state-btn active" onclick="showState('default')">Default</button>
+    <button class="state-btn" onclick="showState('error-creds')">Error credenciales</button>
+    <button class="state-btn" onclick="showState('loading')">Ingresando...</button>
+    <button class="state-btn" onclick="showState('unverified')">Email no verificado</button>
+  </div>
+</div>
+
+<!-- Modal email no verificado (global, por encima de todo) -->
+<div class="modal-backdrop hidden" id="modal-unverified" onclick="closeModalIfBackdrop(event)">
+  <div class="vinda-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="vinda-modal__header">
+      <span class="vinda-modal__title" id="modal-title">Verificá tu mail</span>
+      <button class="modal-close" onclick="document.getElementById('modal-unverified').classList.add('hidden')" aria-label="Cerrar">
+        <i data-lucide="x" width="18" height="18"></i>
+      </button>
+    </div>
+    <div class="vinda-modal__body">
+      <div class="modal-icon-row">
+        <div class="modal-icon-bg">
+          <i data-lucide="mail-warning" width="24" height="24"></i>
+        </div>
+      </div>
+      <p class="modal-desc">
+        Antes de continuar, verificá tu cuenta. Te enviamos un mail a<br>
+        <strong>laura.garcia@ejemplo.com</strong>
+      </p>
+      <div class="modal-actions">
+        <button class="vinda-btn vinda-btn--primary" type="button" onclick="document.getElementById('modal-unverified').classList.add('hidden')">
+          Reenviar mail de verificación
+        </button>
+        <button class="vinda-btn vinda-btn--secondary" type="button" onclick="document.getElementById('modal-unverified').classList.add('hidden')">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="auth-page">
+  <a href="#" class="auth-logo">
+    <div class="auth-logo__orbit-placeholder" title="[VindaOrbitLoaderV3 — preset VINDA LOGO, 40px]">V</div>
+    <span class="auth-logo__name">VINDA</span>
+  </a>
+
+  <!-- Estado default -->
+  <div class="auth-card" data-state="default">
+    <h1 class="auth-card__title">Bienvenido de nuevo</h1>
+    <p class="auth-card__subtitle">Ingresá a tu cuenta para continuar.</p>
+
+    <form class="auth-form" onsubmit="return false;">
+      <div class="form-group">
+        <label class="form-label" for="email-login">Email</label>
+        <input class="form-input" type="email" id="email-login" placeholder="tu@email.com" autocomplete="email">
+      </div>
+
+      <div class="form-group">
+        <div class="form-label-row">
+          <label class="form-label" for="pass-login">Contraseña</label>
+          <a class="form-link" href="recupero-password.html">Olvidé mi contraseña</a>
+        </div>
+        <div class="form-input-wrapper">
+          <input class="form-input" type="password" id="pass-login" placeholder="Tu contraseña" autocomplete="current-password" style="padding-right:44px">
+          <button class="form-input-toggle" type="button" onclick="togglePass('pass-login')" aria-label="Mostrar contraseña">
+            <i data-lucide="eye" width="16" height="16"></i>
+          </button>
+        </div>
+      </div>
+
+      <button class="vinda-btn vinda-btn--primary" type="submit">Iniciar sesión</button>
+    </form>
+
+    <p class="auth-footer">
+      ¿No tenés cuenta? <a href="register.html">Registrate gratis</a>
+    </p>
+  </div>
+
+  <!-- Estado: error de credenciales -->
+  <div class="auth-card" data-state="error-creds">
+    <h1 class="auth-card__title">Bienvenido de nuevo</h1>
+    <p class="auth-card__subtitle">Ingresá a tu cuenta para continuar.</p>
+
+    <form class="auth-form" onsubmit="return false;">
+      <div class="alert-banner alert-banner--error">
+        <i data-lucide="alert-circle" width="16" height="16" style="flex-shrink:0;margin-top:1px"></i>
+        <span>Email o contraseña incorrectos. Verificá tus datos e intentá de nuevo.</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email-err">Email</label>
+        <input class="form-input error" type="email" id="email-err" value="laura.garcia@ejemplo.com">
+      </div>
+
+      <div class="form-group">
+        <div class="form-label-row">
+          <label class="form-label" for="pass-err">Contraseña</label>
+          <a class="form-link" href="recupero-password.html">Olvidé mi contraseña</a>
+        </div>
+        <div class="form-input-wrapper">
+          <input class="form-input error" type="password" id="pass-err" value="contraseñamal" style="padding-right:44px">
+          <button class="form-input-toggle" type="button" aria-label="Mostrar contraseña">
+            <i data-lucide="eye" width="16" height="16"></i>
+          </button>
+        </div>
+      </div>
+
+      <button class="vinda-btn vinda-btn--primary" type="submit">Iniciar sesión</button>
+    </form>
+
+    <p class="auth-footer">
+      ¿No tenés cuenta? <a href="register.html">Registrate gratis</a>
+    </p>
+  </div>
+
+  <!-- Estado: loading -->
+  <div class="auth-card" data-state="loading">
+    <h1 class="auth-card__title">Bienvenido de nuevo</h1>
+    <p class="auth-card__subtitle">Ingresá a tu cuenta para continuar.</p>
+
+    <form class="auth-form" onsubmit="return false;">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" value="laura.garcia@ejemplo.com" disabled>
+      </div>
+      <div class="form-group">
+        <div class="form-label-row">
+          <label class="form-label">Contraseña</label>
+          <a class="form-link" href="#">Olvidé mi contraseña</a>
+        </div>
+        <input class="form-input" type="password" value="••••••••••" disabled>
+      </div>
+      <button class="vinda-btn vinda-btn--primary" disabled>
+        <div class="spinner"></div>
+        Ingresando...
+      </button>
+    </form>
+  </div>
+
+  <!-- Estado: email no verificado (muestra el form + abre modal automáticamente en demo) -->
+  <div class="auth-card" data-state="unverified">
+    <h1 class="auth-card__title">Bienvenido de nuevo</h1>
+    <p class="auth-card__subtitle">Ingresá a tu cuenta para continuar.</p>
+
+    <form class="auth-form" onsubmit="return false;">
+      <div class="form-group">
+        <label class="form-label" for="email-unver">Email</label>
+        <input class="form-input" type="email" id="email-unver" value="laura.garcia@ejemplo.com">
+      </div>
+      <div class="form-group">
+        <div class="form-label-row">
+          <label class="form-label" for="pass-unver">Contraseña</label>
+          <a class="form-link" href="#">Olvidé mi contraseña</a>
+        </div>
+        <div class="form-input-wrapper">
+          <input class="form-input" type="password" id="pass-unver" value="Laura@2026!" style="padding-right:44px">
+        </div>
+      </div>
+      <button class="vinda-btn vinda-btn--primary" type="button" onclick="document.getElementById('modal-unverified').classList.remove('hidden')">
+        Iniciar sesión → ver modal
+      </button>
+    </form>
+    <p style="text-align:center;font-size:var(--text-xs);color:var(--color-text-tertiary);margin-top:var(--space-3)">
+      (Demo: este estado muestra el modal "Verificá tu mail antes de continuar")
+    </p>
+  </div>
+
+</main>
+
+<script>
+  lucide.createIcons();
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    document.getElementById('icon-sun').style.display = isDark ? 'block' : 'none';
+    document.getElementById('icon-moon').style.display = isDark ? 'none' : 'block';
+    lucide.createIcons();
+  }
+
+  function showState(state) {
+    document.querySelectorAll('[data-state]').forEach(el => {
+      el.classList.toggle('active-state', el.dataset.state === state);
+    });
+    document.querySelectorAll('.state-btn').forEach((btn, i) => {
+      const states = ['default','error-creds','loading','unverified'];
+      btn.classList.toggle('active', states[i] === state);
+    });
+    // Si activamos el estado unverified, cerrar el modal (el usuario lo abre con el botón)
+    if (state !== 'unverified') {
+      document.getElementById('modal-unverified').classList.add('hidden');
+    }
+  }
+
+  function closeModalIfBackdrop(e) {
+    if (e.target === document.getElementById('modal-unverified')) {
+      e.target.classList.add('hidden');
+    }
+  }
+
+  function togglePass(id) {
+    const input = document.getElementById(id);
+    if (!input) return;
+    input.type = input.type === 'password' ? 'text' : 'password';
+  }
+
+  showState('default');
+</script>
+
+<!-- ENTREGA
+[DECISIONES ESTÉTICAS FUERA DE TOKENS VINDA]
+- Ninguna. Todo usa tokens VINDA existentes.
+
+[DATOS FICTICIOS USADOS]
+- Email demo: laura.garcia@ejemplo.com
+
+[ASUNCIONES QUE TOMÉ]
+- Estado "email no verificado" muestra modal sobre el formulario (verificado en Login.jsx: emailNotVerified state)
+- Modal "Verificá tu mail antes de continuar" tiene botón "Reenviar mail de verificación" + Cancelar
+- El mensaje de error de credenciales es genérico (no confirma qué campo está mal — seguridad)
+- No se incluye Google Sign-in en el diseño (simplificación visual — el real tiene GoogleSignInButton)
+- "Olvidé mi contraseña" vincula a recupero-password.html
+
+[COMPONENTES NUEVOS CREADOS]
+- Ninguno. Modal usa patrón vinda-modal existente (componentes-core.md §1).
+-->
+</body>
+</html>

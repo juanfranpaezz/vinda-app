@@ -1,0 +1,1827 @@
+<!--
+  Bloque 3 / Vinda Design 2 — panel-profesional-perfil.html
+  Editor de TARJETA del profesional dentro del muro empresa. NO es muro propio.
+  Datos globales + por-empresa (P2=C mixto). Item activo del sidebar: "Mi perfil profesional".
+  Demo: Carlos Méndez en Salón VINDA.
+-->
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Carlos en Salón VINDA · Mi perfil profesional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+
+  <style>
+    /* ══════════════════════════════════════════════════════════════
+       PANEL-PROFESIONAL-PERFIL.HTML — Editor de tarjeta profesional
+
+       Contexto: el profesional Carlos Méndez edita la tarjeta que el
+       cliente verá DENTRO del muro de Salón VINDA. NO es su muro.
+
+       Composición:
+         - Chasis Navbar 64 + Sidebar profesional (3 ítems, "Mi perfil
+           profesional" activo) + TopbarFlow 36 con breadcrumb
+         - Main split 2 columnas (60/40 desktop, stack mobile):
+            · Izquierda: editor con secciones (Globales · Por-empresa · Redes)
+            · Derecha: preview en vivo de la CARD del profesional
+
+       Modelo de datos P2=C mixto:
+         · Datos GLOBALES (igual en todas las empresas): nombre, apellido,
+           foto, idiomas
+         · Datos POR-EMPRESA (cambia por empresa): tagline, bio corta,
+           especialidades, métodos/enfoques, redes profesionales (opcional)
+
+       Campos NO incluidos (decisión P18 CEO):
+         · Matrícula, galería, años de experiencia separados, formación
+         · Datos RRHH: login, password, teléfono privado, bancarios, DNI
+       ══════════════════════════════════════════════════════════════ */
+
+    /* ── Body base (mismo del chasis) ── */
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-feature-settings: 'cv11', 'ss03', 'ss01';
+      height: 100vh; overflow: hidden; position: relative;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background: var(--bg-illum);
+      pointer-events: none; z-index: 0;
+    }
+    body::after {
+      content: ''; position: fixed; inset: 0;
+      background: radial-gradient(ellipse 100% 70% at 50% 50%, transparent 50%, rgba(0,0,0,0.35) 100%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ══ APP ROOT ══ */
+    .app-root {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column;
+      height: 100vh;
+    }
+
+    /* ══ NAVBAR 64px ══ */
+    .vinda-navbar {
+      height: 64px; flex-shrink: 0;
+      background: var(--grad-topbar);
+      backdrop-filter: blur(24px) saturate(140%);
+      -webkit-backdrop-filter: blur(24px) saturate(140%);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--inner-highlight);
+      display: flex; align-items: center;
+      padding: 0 16px; gap: 10px;
+      position: sticky; top: 0;
+      z-index: var(--z-sticky);
+    }
+    .navbar-brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; text-decoration: none; }
+    .navbar-logo-svg {
+      width: 40px; height: 40px; color: var(--color-text);
+      filter: drop-shadow(0 0 10px rgba(14,165,233,0.5));
+      display: block; flex-shrink: 0;
+    }
+    .navbar-logo-svg svg { width: 100%; height: 100%; }
+    .navbar-wordmark {
+      font-size: 17px; font-weight: var(--weight-bold);
+      letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text);
+    }
+    .navbar-spacer { flex: 1; }
+    /* Profesional: sin botón "Nuevo turno" (no es quien los crea). */
+    .navbar-sep { width: 1px; height: 20px; background: var(--color-border-strong); flex-shrink: 0; margin: 0 4px; }
+    .navbar-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .navbar-icon-btn {
+      width: 36px; height: 36px; display: grid; place-items: center;
+      border-radius: var(--radius-md); color: var(--color-text-muted);
+      background: transparent; border: 0; cursor: pointer; position: relative;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .navbar-icon-btn [data-lucide] { width: 18px; height: 18px; }
+    .navbar-icon-btn:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .badge-notif {
+      position: absolute; top: 3px; right: 3px;
+      min-width: 14px; height: 14px; padding: 0 3px;
+      border-radius: var(--radius-full); background: var(--color-accent); color: white;
+      font-size: 9px; font-weight: 700;
+      border: 2px solid #0c1a2d;
+      box-shadow: 0 0 8px rgba(14,165,233,0.5);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .theme-slider {
+      display: flex; align-items: center;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-full); padding: 3px; gap: 1px; flex-shrink: 0; margin-left: 4px;
+    }
+    .theme-btn {
+      width: 28px; height: 28px; display: grid; place-items: center;
+      border-radius: var(--radius-full); border: 0; cursor: pointer;
+      color: var(--color-text-muted); background: transparent;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .theme-btn [data-lucide] { width: 14px; height: 14px; }
+    .theme-btn.is-active { background: var(--grad-accent); color: white; box-shadow: var(--inner-highlight), 0 0 6px rgba(14,165,233,0.3); }
+    .theme-btn:not(.is-active):hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .navbar-profile-btn {
+      display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 36px;
+      border-radius: var(--radius-md); background: transparent; border: 0; cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .navbar-profile-btn:hover { background: var(--color-bg-hover); }
+    .navbar-profile-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      /* Profesional → gradiente esmeralda/petróleo */
+      background: linear-gradient(135deg, #1e7a8c 0%, #15576a 100%);
+      font-size: 10.5px; font-weight: 700; color: white;
+      display: grid; place-items: center; flex-shrink: 0; position: relative;
+    }
+    .navbar-profile-avatar::after {
+      content: ''; position: absolute; bottom: -1px; right: -1px;
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--color-mat-esmeralda); border: 2px solid #0c1a2d;
+      box-shadow: 0 0 5px rgba(45,212,191,0.5);
+    }
+    .navbar-profile-chevron [data-lucide] { width: 13px; height: 13px; color: var(--color-text-dim); }
+
+    /* ══ APP BODY ══ */
+    .app-body { flex: 1; display: flex; overflow: hidden; }
+    .app-right { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* ══ SIDEBAR PROFESIONAL — 3 ítems (clonado del chasis) ══ */
+    .sidebar {
+      width: var(--sidebar-slim-w); flex-shrink: 0;
+      background: var(--grad-sidebar); border-right: 1px solid var(--color-border);
+      display: flex; flex-direction: column; align-items: center; padding: 10px 0 8px;
+      position: relative;
+      overflow: visible;
+      /* Transición suavizada CEO 2026-05-28: width+padding 260ms sync */
+      transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1),
+                  padding 260ms cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: auto;
+    }
+    .sidebar.is-expanded { width: var(--sidebar-w); align-items: stretch; padding: 10px; }
+    .sidebar::after {
+      content: ''; position: absolute; right: -1px; top: 20%; bottom: 20%;
+      width: 1px; background: linear-gradient(to bottom, transparent, var(--color-accent-glow), transparent);
+      opacity: 0.6; pointer-events: none;
+    }
+    .sb-divider {
+      width: 24px; height: 1px; flex-shrink: 0; margin: 4px 0;
+      background: linear-gradient(to right, transparent, var(--color-border-strong), transparent);
+      transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar.is-expanded .sb-divider { width: 100%; }
+    .sb-nav { display: flex; flex-direction: column; gap: 2px; align-items: center; flex: 1; min-height: 0; overflow-y: auto; overflow-x: visible; width: 100%; padding: 2px 0; }
+    .sb-nav::-webkit-scrollbar { display: none; }
+    .sidebar.is-expanded .sb-nav { align-items: stretch; }
+    .sb-item {
+      width: 36px; height: 36px; border-radius: var(--radius-md); display: grid; place-items: center;
+      color: var(--color-text-muted); cursor: pointer; position: relative;
+      background: transparent; border: 0; font-family: inherit; text-align: left;
+      transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .sidebar.is-expanded .sb-item { width: 100%; height: 32px; display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 0 10px; }
+    .sb-item [data-lucide] { width: 17px; height: 17px; opacity: 0.9; flex-shrink: 0; transition: opacity var(--transition-fast); }
+    .sb-item:hover { background: var(--color-bg-hover); color: var(--color-text); box-shadow: var(--inner-highlight); }
+    .sb-item:hover [data-lucide] { opacity: 1; }
+    .sb-item.is-active {
+      background: var(--grad-accent-soft); color: var(--color-accent-hover);
+      box-shadow: var(--inner-highlight-strong), inset 0 0 0 1px rgba(14,165,233,0.22), 0 0 18px rgba(14,165,233,0.20);
+    }
+    .sb-item.is-active [data-lucide] { opacity: 1; filter: drop-shadow(0 0 4px rgba(14,165,233,0.6)); }
+    .sb-item.is-active::before {
+      content: ''; position: absolute; left: -8px; top: 50%; transform: translateY(-50%);
+      width: 3px; height: 20px;
+      background: linear-gradient(to bottom, var(--color-accent-hover), var(--color-accent));
+      border-radius: 0 2px 2px 0; box-shadow: 0 0 8px var(--color-accent-glow);
+    }
+    .sidebar.is-expanded .sb-item.is-active::before { left: -4px; }
+    .sb-label {
+      position: absolute; left: calc(100% + 12px); top: 50%; transform: translate(-4px, -50%);
+      background: linear-gradient(135deg, rgba(20,36,58,0.95), rgba(15,28,48,0.95)); color: var(--color-text);
+      font-size: 11.5px; font-weight: 500; padding: 6px 11px; border-radius: var(--radius-md);
+      border: 1px solid var(--color-border-strong); box-shadow: var(--shadow-md), var(--inner-highlight);
+      white-space: nowrap; opacity: 0; pointer-events: none;
+      transition: opacity 120ms ease, transform 120ms ease; z-index: var(--z-tooltip); backdrop-filter: blur(8px);
+    }
+    .sb-label::before {
+      content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%) rotate(45deg);
+      width: 8px; height: 8px; background: rgba(20,36,58,0.95);
+      border-left: 1px solid var(--color-border-strong); border-bottom: 1px solid var(--color-border-strong);
+    }
+    .sb-item:hover .sb-label { opacity: 1; transform: translate(0, -50%); }
+    .sidebar.is-expanded .sb-label { position: static; background: none; border: 0; box-shadow: none; padding: 0; opacity: 1; transform: none; font-size: 13px; font-weight: 500; pointer-events: auto; backdrop-filter: none; color: inherit; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar.is-expanded .sb-label::before { display: none; }
+    .sb-nav-spacer { flex: 1; min-height: 4px; }
+    .sb-toggle {
+      width: 36px; height: 36px; display: grid; place-items: center;
+      color: var(--color-text-dim); cursor: pointer;
+      background: transparent; border: 0;
+      border-radius: var(--radius-md); font-family: inherit;
+      margin-top: auto;
+      transition: background var(--transition-fast), color var(--transition-fast);
+      flex-shrink: 0;
+    }
+    .sb-toggle:hover { background: var(--color-bg-hover); color: var(--color-text-muted); }
+    .sb-toggle [data-lucide] { width: 15px; height: 15px; transition: transform 220ms ease; }
+    .sidebar.is-expanded .sb-toggle {
+      width: 100%; height: 32px;
+      display: flex; align-items: center;
+      justify-content: flex-start;
+      gap: 10px; padding: 0 10px;
+    }
+    .sb-toggle-label {
+      font-size: 12px; font-weight: var(--weight-medium);
+      color: var(--color-text-dim);
+      white-space: nowrap; flex: 1;
+      opacity: 0; pointer-events: none;
+    }
+    .sidebar.is-expanded .sb-toggle-label { opacity: 1; pointer-events: auto; }
+    .sidebar.is-expanded .sb-toggle [data-lucide] { margin-left: auto; }
+
+    .sb-footer {
+      margin-top: 8px; flex-shrink: 0; display: flex; align-items: center; gap: 10px;
+      width: 32px; height: 32px; padding: 0; border-radius: 50%;
+      background: transparent; border: 0; cursor: pointer;
+      font-family: inherit; text-align: left;
+      transition: all 220ms ease;
+    }
+    .sidebar.is-expanded .sb-footer {
+      width: 100%; height: auto; padding: 6px 8px 6px 4px; border-radius: var(--radius-md);
+      background: var(--grad-surface); border: 1px solid var(--color-border); box-shadow: var(--inner-highlight);
+      flex-direction: column; align-items: flex-start; gap: 4px;
+    }
+    .sb-user-empresa {
+      font-size: 10.5px; color: var(--color-text-dim);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .sb-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, #1e7a8c 0%, #15576a 100%);
+      font-size: 11px; font-weight: 700; color: white;
+      display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: 0 0 0 1.5px rgba(255,255,255,0.06), var(--shadow-sm), var(--inner-highlight-strong);
+      transition: box-shadow var(--transition-fast);
+    }
+    .sb-footer:hover .sb-avatar { box-shadow: 0 0 0 2px var(--color-accent), 0 0 12px var(--color-accent-glow); }
+    .sb-user-info {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2;
+      opacity: 0; transform: translateX(-6px);
+      transition: opacity 180ms 80ms ease, transform 180ms 80ms ease; pointer-events: none;
+    }
+    .sidebar.is-expanded .sb-user-info { opacity: 1; transform: translateX(0); pointer-events: auto; }
+    .sb-user-name { font-size: 12.5px; font-weight: var(--weight-semibold); color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sb-role-tag {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 7px; border-radius: var(--radius-full);
+      font-size: 9.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      background: rgba(96,165,250,0.12);
+      border: 1px solid rgba(96,165,250,0.28);
+      color: var(--color-info);
+      white-space: nowrap; flex-shrink: 0;
+      opacity: 0; pointer-events: none;
+      transition: opacity 180ms 80ms ease;
+    }
+    .sidebar.is-expanded .sb-role-tag { opacity: 1; pointer-events: auto; }
+    .sb-role-tag [data-lucide] { width: 10px; height: 10px; }
+    .sb-footer-row { display: flex; align-items: center; gap: 8px; width: 100%; }
+    .sb-footer-hover-zone {
+      position: relative; flex-shrink: 0; width: 100%;
+    }
+    .sidebar:not(.is-expanded) .sb-footer-hover-zone {
+      display: flex; justify-content: center;
+    }
+    .sb-footer { position: static; }
+    .sb-role-dropdown {
+      position: absolute; bottom: calc(100% + 8px); left: 0; width: 260px;
+      background: linear-gradient(135deg, var(--color-bg-elevated), var(--color-bg));
+      border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg, 12px);
+      box-shadow: var(--shadow-xl, 0 20px 60px rgba(0,0,0,0.5)), var(--inner-highlight);
+      overflow: hidden;
+      opacity: 0; pointer-events: none; transform: translateY(8px);
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: 9999;
+    }
+    .sb-footer-hover-zone:hover .sb-role-dropdown,
+    .sb-footer-hover-zone:focus-within .sb-role-dropdown {
+      opacity: 1; pointer-events: auto; transform: translateY(0);
+    }
+    .dropdown-section { padding: 8px 0; border-bottom: 1px solid var(--color-border); }
+    .dropdown-section:last-child { border-bottom: 0; }
+    .dropdown-section-label { padding: 4px 14px 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-dim); }
+    .dropdown-account-row { display: flex; align-items: center; gap: 10px; padding: 7px 14px; cursor: pointer; transition: background var(--transition-fast); }
+    .dropdown-account-row:hover { background: var(--color-bg-hover); }
+    .dropdown-account-row.is-active { background: var(--grad-accent-soft); }
+    .dropdown-acc-avatar { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: white; }
+    .dropdown-acc-info { flex: 1; min-width: 0; }
+    .dropdown-acc-name { font-size: 12.5px; font-weight: var(--weight-semibold); color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dropdown-acc-role { font-size: 10.5px; color: var(--color-text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dropdown-acc-check { width: 16px; height: 16px; flex-shrink: 0; color: var(--color-accent); opacity: 0; }
+    .dropdown-account-row.is-active .dropdown-acc-check { opacity: 1; }
+    .dropdown-action-row { display: flex; align-items: center; gap: 10px; padding: 7px 14px; cursor: pointer; font-size: 12.5px; color: var(--color-text-muted); transition: background var(--transition-fast), color var(--transition-fast); }
+    .dropdown-action-row:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .dropdown-action-row.is-danger { color: var(--color-danger, #f87171); }
+    .dropdown-action-row.is-danger:hover { background: var(--color-danger-bg, rgba(248,113,113,0.08)); }
+    .dropdown-action-row [data-lucide] { width: 15px; height: 15px; flex-shrink: 0; }
+
+    /* ══ TOPBAR FLOW 36px (breadcrumb con ruta empresa › módulo) ══ */
+    .vinda-topbar-flow {
+      height: 36px; flex-shrink: 0;
+      background: var(--color-bg-overlay);
+      backdrop-filter: blur(16px) saturate(120%);
+      -webkit-backdrop-filter: blur(16px) saturate(120%);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--inner-highlight);
+      display: flex; align-items: center;
+      padding: 0 16px; gap: 12px;
+      position: sticky; top: 0;
+      z-index: calc(var(--z-sticky) - 1);
+    }
+    .flow-breadcrumb {
+      display: flex; align-items: center; gap: 6px;
+      font-size: var(--text-sm); color: var(--color-text-muted);
+      flex: 1; min-width: 0;
+    }
+    .flow-breadcrumb-item {
+      white-space: nowrap; cursor: pointer; color: var(--color-text-muted);
+      transition: color var(--transition-fast);
+    }
+    .flow-breadcrumb-item:hover { color: var(--color-text); }
+    .flow-breadcrumb-sep {
+      color: var(--color-text-dim); font-size: var(--text-xs); flex-shrink: 0;
+      display: inline-flex; align-items: center;
+    }
+    .flow-breadcrumb-sep [data-lucide] { width: 12px; height: 12px; }
+    .flow-breadcrumb-current {
+      color: var(--color-text); font-weight: var(--weight-semibold);
+      white-space: nowrap;
+    }
+
+    /* ══ MAIN AREA ══ */
+    .app-main {
+      flex: 1; overflow-y: auto;
+      padding: 24px 24px 32px;
+      position: relative;
+    }
+    .app-main::-webkit-scrollbar { width: 6px; }
+    .app-main::-webkit-scrollbar-track { background: transparent; }
+    .app-main::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 3px; }
+    .app-main::-webkit-scrollbar-thumb:hover { background: var(--color-border-hover); }
+
+    /* ══════════════════════════════════════════════════════════════
+       PANEL — Editor + Preview
+       Layout: grid 60/40 desktop, stack en <960px.
+       ══════════════════════════════════════════════════════════════ */
+    .perfil-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    /* Encabezado del módulo */
+    .module-header {
+      margin-bottom: 20px;
+    }
+    .module-title {
+      font-size: var(--text-2xl); font-weight: var(--weight-bold);
+      color: var(--color-text); margin: 0 0 6px;
+      letter-spacing: -0.01em;
+    }
+    .module-subtitle {
+      font-size: var(--text-base);
+      color: var(--color-text-muted);
+      margin: 0;
+      line-height: var(--leading-snug);
+    }
+    .module-subtitle strong { color: var(--color-text); font-weight: var(--weight-semibold); }
+
+    /* Grid editor 60 / preview 40 */
+    .perfil-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 1100px) {
+      .perfil-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── EDITOR (columna izquierda) ── */
+    .editor-col { display: flex; flex-direction: column; gap: 16px; }
+
+    .editor-section {
+      background: var(--grad-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow), var(--inner-highlight);
+      overflow: hidden;
+    }
+    .editor-section-header {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--color-border);
+      background: linear-gradient(180deg, rgba(20,36,58,0.45) 0%, rgba(15,28,48,0.18) 100%);
+    }
+    .editor-section-icon {
+      width: 28px; height: 28px;
+      border-radius: var(--radius-md);
+      display: grid; place-items: center;
+      background: var(--grad-accent-soft);
+      border: 1px solid rgba(14,165,233,0.20);
+      color: var(--color-accent-hover);
+      flex-shrink: 0;
+    }
+    .editor-section-icon [data-lucide] { width: 14px; height: 14px; }
+    .editor-section-title-wrap { flex: 1; min-width: 0; }
+    .editor-section-title {
+      font-size: var(--text-md); font-weight: var(--weight-semibold);
+      color: var(--color-text); line-height: 1.3;
+    }
+    .editor-section-hint {
+      font-size: var(--text-xs); color: var(--color-text-dim);
+      line-height: 1.4; margin-top: 2px;
+    }
+    .editor-section-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 8px; border-radius: var(--radius-full);
+      font-size: 10px; font-weight: var(--weight-semibold);
+      text-transform: uppercase; letter-spacing: 0.06em;
+      background: rgba(45,212,191,0.10);
+      border: 1px solid rgba(45,212,191,0.22);
+      color: var(--color-mat-esmeralda);
+      flex-shrink: 0;
+    }
+    .editor-section-badge [data-lucide] { width: 11px; height: 11px; }
+    .editor-section-body {
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    /* Form fields */
+    .field-row {
+      display: grid; gap: 12px;
+      grid-template-columns: 1fr;
+    }
+    .field-row.cols-2 { grid-template-columns: 1fr 1fr; }
+    @media (max-width: 560px) {
+      .field-row.cols-2 { grid-template-columns: 1fr; }
+    }
+    .field {
+      display: flex; flex-direction: column; gap: 6px; min-width: 0;
+    }
+    .field-label {
+      font-size: var(--text-sm); font-weight: var(--weight-semibold);
+      color: var(--color-text);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .field-label-hint {
+      font-size: 10.5px; font-weight: var(--weight-regular);
+      color: var(--color-text-dim);
+    }
+    .field-help {
+      font-size: 11px; color: var(--color-text-dim);
+      line-height: 1.4;
+    }
+
+    .input,
+    .textarea {
+      width: 100%; min-width: 0;
+      background: var(--color-bg-input);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      color: var(--color-text);
+      font-family: inherit; font-size: var(--text-base);
+      padding: 9px 12px;
+      line-height: var(--leading-snug);
+      transition: border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .input:hover, .textarea:hover {
+      background: var(--color-bg-input-hover);
+      border-color: var(--color-border-hover);
+    }
+    .input:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--color-border-focus);
+      box-shadow: var(--shadow-focus);
+      background: var(--color-bg-input-hover);
+    }
+    .textarea { resize: vertical; min-height: 64px; line-height: var(--leading-normal); }
+
+    .input-with-icon { position: relative; }
+    .input-with-icon .input { padding-left: 34px; }
+    .input-with-icon-glyph {
+      position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+      width: 14px; height: 14px;
+      color: var(--color-text-dim);
+      pointer-events: none;
+    }
+
+    .field-meta-row {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px;
+    }
+    .char-counter {
+      font-size: 10.5px; color: var(--color-text-dim);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .char-counter.is-warn { color: var(--color-warning); }
+
+    /* Avatar uploader */
+    .avatar-uploader {
+      display: flex; align-items: center; gap: 16px;
+      padding: 4px 0;
+    }
+    .avatar-uploader-preview {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: linear-gradient(135deg, #2dd4bf 0%, #15576a 100%);
+      color: #fff;
+      display: grid; place-items: center;
+      font-size: 26px; font-weight: var(--weight-bold);
+      flex-shrink: 0;
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.08), 0 4px 14px rgba(0,0,0,0.45);
+      position: relative;
+    }
+    .avatar-uploader-preview::after {
+      content: ''; position: absolute; inset: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(45,212,191,0.30);
+      pointer-events: none;
+    }
+    .avatar-uploader-actions {
+      display: flex; flex-direction: column; gap: 6px; min-width: 0;
+    }
+    .avatar-uploader-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-upload,
+    .btn-link-danger {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; height: 30px;
+      font-size: var(--text-sm); font-weight: var(--weight-medium);
+      border-radius: var(--radius-md);
+      cursor: pointer; font-family: inherit;
+      transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+    }
+    .btn-upload {
+      background: var(--color-bg-input);
+      border: 1px solid var(--color-border-strong);
+      color: var(--color-text);
+    }
+    .btn-upload:hover { background: var(--color-bg-input-hover); border-color: var(--color-border-hover); }
+    .btn-upload [data-lucide] { width: 13px; height: 13px; }
+    .btn-link-danger {
+      background: transparent; border: 1px solid transparent;
+      color: var(--color-danger);
+    }
+    .btn-link-danger:hover { background: var(--color-danger-bg); border-color: var(--color-danger-border); }
+    .btn-link-danger [data-lucide] { width: 13px; height: 13px; }
+    .avatar-uploader-help {
+      font-size: 11px; color: var(--color-text-dim);
+      line-height: 1.4;
+    }
+
+    /* Chip selector (idiomas, especialidades, métodos) */
+    .chip-selector {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .chip-list {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      min-height: 30px;
+      padding: 8px;
+      background: var(--color-bg-input);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      transition: border-color var(--transition-fast);
+    }
+    .chip-list:hover { border-color: var(--color-border-hover); }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 6px 4px 10px;
+      background: var(--grad-accent-soft);
+      border: 1px solid rgba(14,165,233,0.28);
+      border-radius: var(--radius-full);
+      font-size: var(--text-sm); font-weight: var(--weight-medium);
+      color: var(--color-accent-hover);
+      max-width: 100%;
+    }
+    .chip-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chip-remove {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      background: transparent; border: 0;
+      color: var(--color-accent-hover); cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+      flex-shrink: 0;
+    }
+    .chip-remove:hover { background: rgba(14,165,233,0.20); color: var(--color-text); }
+    .chip-remove [data-lucide] { width: 11px; height: 11px; }
+    /* Variantes de chip por sección */
+    .chip.is-warm {
+      background: var(--grad-warm-soft);
+      border-color: var(--color-border-warm);
+      color: var(--color-warm-bright);
+    }
+    .chip.is-warm .chip-remove { color: var(--color-warm-bright); }
+    .chip.is-warm .chip-remove:hover { background: rgba(223,186,101,0.20); }
+    .chip.is-esmeralda {
+      background: rgba(45,212,191,0.10);
+      border-color: rgba(45,212,191,0.30);
+      color: var(--color-mat-esmeralda);
+    }
+    .chip.is-esmeralda .chip-remove { color: var(--color-mat-esmeralda); }
+    .chip.is-esmeralda .chip-remove:hover { background: rgba(45,212,191,0.20); }
+
+    .chip-add-row {
+      display: flex; gap: 8px; align-items: center;
+    }
+    .chip-add-input {
+      flex: 1; min-width: 0;
+      background: var(--color-bg-input);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      color: var(--color-text);
+      font-family: inherit; font-size: var(--text-sm);
+      padding: 7px 12px;
+      transition: border-color var(--transition-fast);
+    }
+    .chip-add-input:focus { outline: none; border-color: var(--color-border-focus); box-shadow: var(--shadow-focus); }
+    .chip-add-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px;
+      background: var(--grad-accent-soft);
+      border: 1px solid rgba(14,165,233,0.28);
+      border-radius: var(--radius-md);
+      color: var(--color-accent-hover);
+      font-family: inherit; font-size: var(--text-sm); font-weight: var(--weight-semibold);
+      cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .chip-add-btn:hover { background: var(--color-accent-soft); }
+    .chip-add-btn [data-lucide] { width: 13px; height: 13px; }
+
+    /* Redes — fila con flag opcional */
+    .redes-help {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 12px;
+      background: var(--color-info-bg);
+      border: 1px solid var(--color-info-border);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      line-height: 1.4;
+    }
+    .redes-help [data-lucide] {
+      width: 14px; height: 14px;
+      color: var(--color-info);
+      flex-shrink: 0;
+    }
+    .checkbox-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 0 0;
+    }
+    .checkbox-input {
+      width: 14px; height: 14px;
+      accent-color: var(--color-accent);
+      cursor: pointer;
+    }
+    .checkbox-label {
+      font-size: var(--text-sm); color: var(--color-text-muted);
+      cursor: pointer; user-select: none;
+    }
+    .checkbox-row.is-checked .checkbox-label { color: var(--color-text); }
+
+    /* Footer botones — FIJO ABAJO NO MOVIBLE (CEO voto Q1=C 2026-05-16).
+       Anclado al borde inferior de .app-right (zona principal sin el sidebar)
+       usando position: fixed. La barra cubre todo el ancho útil del main y
+       no se mueve al hacer scroll. Sombra hacia ARRIBA para indicar que
+       flota sobre contenido. z-index alto para flotar sobre cualquier
+       elemento del editor — pero por debajo del role dropdown z-9999. */
+    .editor-footer {
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 14px 24px;
+      background: var(--grad-surface);
+      /* Sin border-radius — la barra cubre todo el ancho del main, no es card. */
+      border-top: 1px solid var(--color-border-strong);
+      box-shadow: 0 -8px 24px rgba(0,0,0,0.4), var(--inner-highlight);
+      /* Fixed al viewport: left calculado para empezar después del sidebar
+         (52px slim → 232px expanded). Default slim = 52px. */
+      position: fixed;
+      bottom: 0;
+      left: var(--sidebar-slim-w, 52px);
+      right: 0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    /* Cuando el sidebar se expande por hover, la barra acompaña el desplazamiento. */
+    .sidebar:hover ~ .app-right .editor-footer,
+    .sidebar.is-expanded ~ .app-right .editor-footer {
+      left: var(--sidebar-w, 232px);
+    }
+    /* Inner row layout: límite max-width centrado para que coincida con el grid del main. */
+    .editor-footer-inner {
+      max-width: 1240px; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 10px;
+      width: 100%;
+    }
+    /* Padding-bottom en app-main para que el último input no quede tapado
+       por la barra fixed (altura aproximada de la barra: 100px con caption). */
+    .app-main { padding-bottom: 120px !important; }
+    .editor-footer-row {
+      display: flex; align-items: center; gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 0 18px; height: 36px;
+      background: var(--grad-accent); color: white;
+      font-family: inherit; font-size: var(--text-base); font-weight: var(--weight-semibold);
+      border: 0; border-radius: var(--radius-md);
+      cursor: pointer;
+      text-shadow: 0 1px 0 rgba(0,0,0,0.15);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(14,165,233,0.35), 0 0 0 1px rgba(14,165,233,0.5);
+      transition: all var(--transition-fast);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 8px 22px rgba(14,165,233,0.5), 0 0 0 1px rgba(56,189,248,0.7); }
+    .btn-primary [data-lucide] { width: 14px; height: 14px; }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 0 14px; height: 36px;
+      background: transparent;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      color: var(--color-text-muted);
+      font-family: inherit; font-size: var(--text-base); font-weight: var(--weight-medium);
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+    }
+    .btn-ghost:hover { background: var(--color-bg-hover); color: var(--color-text); border-color: var(--color-border-hover); }
+    .btn-ghost [data-lucide] { width: 14px; height: 14px; }
+    .editor-footer-caption {
+      font-size: 11.5px; color: var(--color-text-dim);
+      line-height: 1.45;
+      display: inline-flex; align-items: flex-start; gap: 6px;
+    }
+    .editor-footer-caption [data-lucide] {
+      width: 13px; height: 13px;
+      color: var(--color-mat-esmeralda);
+      flex-shrink: 0; margin-top: 1px;
+    }
+
+    /* ── PREVIEW (columna derecha) ── */
+    .preview-col {
+      position: sticky;
+      top: 16px;
+      align-self: start;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    @media (max-width: 1100px) {
+      .preview-col { position: static; }
+    }
+    .preview-toolbar {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px;
+      background: var(--grad-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--inner-highlight);
+    }
+    .preview-toolbar-icon {
+      width: 24px; height: 24px;
+      border-radius: var(--radius-sm);
+      display: grid; place-items: center;
+      background: var(--grad-accent-soft);
+      border: 1px solid rgba(14,165,233,0.22);
+      color: var(--color-accent-hover);
+      flex-shrink: 0;
+    }
+    .preview-toolbar-icon [data-lucide] { width: 13px; height: 13px; }
+    .preview-toolbar-label {
+      flex: 1; min-width: 0;
+      font-size: 11px; color: var(--color-text-muted);
+      line-height: 1.35;
+    }
+    .preview-toolbar-label strong { color: var(--color-text); font-weight: var(--weight-semibold); }
+    .preview-select {
+      background: var(--color-bg-input);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      color: var(--color-text);
+      font-family: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium);
+      padding: 5px 28px 5px 10px; height: 28px;
+      cursor: pointer;
+      background-image: linear-gradient(135deg, transparent 50%, var(--color-text-dim) 50%), linear-gradient(135deg, var(--color-text-dim) 50%, transparent 50%);
+      background-position: calc(100% - 14px) 12px, calc(100% - 9px) 12px;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      appearance: none; -webkit-appearance: none;
+      transition: border-color var(--transition-fast);
+      flex-shrink: 0;
+    }
+    .preview-select:focus { outline: none; border-color: var(--color-border-focus); box-shadow: var(--shadow-focus); }
+
+    /* Sello "Así te ven los clientes" sobre la card */
+    .preview-eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: var(--radius-full);
+      background: rgba(45,212,191,0.10);
+      border: 1px solid rgba(45,212,191,0.28);
+      color: var(--color-mat-esmeralda);
+      font-size: 10px; font-weight: var(--weight-bold);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      align-self: flex-start;
+    }
+    .preview-eyebrow [data-lucide] { width: 12px; height: 12px; }
+
+    /* Frame del preview — simula el muro empresa donde está embebida la card */
+    .preview-frame {
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(14,165,233,0.08), transparent 65%),
+        linear-gradient(180deg, rgba(15,28,48,0.65) 0%, rgba(8,19,35,0.40) 100%);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-md), var(--inner-highlight);
+      position: relative;
+    }
+    .preview-frame-label {
+      position: absolute; top: 10px; left: 14px;
+      font-size: 10px; font-weight: var(--weight-bold);
+      letter-spacing: 0.10em; text-transform: uppercase;
+      color: var(--color-text-dim);
+    }
+    .preview-frame-label::before {
+      content: ''; display: inline-block;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--color-mat-esmeralda);
+      margin-right: 6px; vertical-align: middle;
+      box-shadow: 0 0 6px rgba(45,212,191,0.5);
+    }
+
+    /* ─ La CARD del profesional (lo que el cliente ve dentro del muro empresa) ─ */
+    .pro-card {
+      margin-top: 20px;
+      background: linear-gradient(180deg, rgba(20,36,58,0.85) 0%, rgba(12,24,42,0.92) 100%);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md), var(--inner-highlight);
+      position: relative;
+    }
+    .pro-card-banner {
+      height: 56px;
+      background:
+        radial-gradient(ellipse 100% 80% at 30% 50%, rgba(14,165,233,0.30), transparent 65%),
+        radial-gradient(ellipse 60% 80% at 90% 50%, rgba(223,186,101,0.12), transparent 70%),
+        linear-gradient(135deg, #14304f 0%, #0c1e35 100%);
+      position: relative;
+    }
+    .pro-card-banner::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 40%, rgba(12,24,42,0.65) 100%);
+      pointer-events: none;
+    }
+    .pro-card-body {
+      padding: 0 16px 16px;
+      margin-top: -32px;
+      position: relative;
+      z-index: 2;
+    }
+    .pro-card-avatar {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: linear-gradient(135deg, #2dd4bf 0%, #15576a 100%);
+      color: #fff;
+      display: grid; place-items: center;
+      font-size: 28px; font-weight: var(--weight-bold);
+      box-shadow: 0 0 0 3px #0c1a2d, 0 6px 18px rgba(0,0,0,0.45);
+      margin-bottom: 10px;
+      position: relative;
+    }
+    .pro-card-name {
+      font-size: 17px; font-weight: var(--weight-bold);
+      color: var(--color-text); letter-spacing: -0.005em;
+      display: flex; align-items: center; gap: 6px;
+      line-height: 1.25;
+    }
+    .pro-card-name-verified {
+      width: 14px; height: 14px;
+      color: var(--color-mat-esmeralda);
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 4px rgba(45,212,191,0.45));
+    }
+    .pro-card-tagline {
+      font-size: var(--text-sm); color: var(--color-text-muted);
+      margin-top: 3px; line-height: 1.4;
+      font-weight: var(--weight-medium);
+    }
+    .pro-card-bio {
+      font-size: 12.5px; color: var(--color-text-muted);
+      margin-top: 10px; line-height: var(--leading-snug);
+    }
+    .pro-card-divider {
+      height: 1px; background: var(--color-border);
+      margin: 12px 0;
+    }
+    .pro-card-block-label {
+      font-size: 10px; font-weight: var(--weight-bold);
+      color: var(--color-text-dim);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      margin-bottom: 7px;
+    }
+    .pro-card-chips {
+      display: flex; flex-wrap: wrap; gap: 5px;
+    }
+    .pro-card-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px;
+      background: var(--grad-accent-soft);
+      border: 1px solid rgba(14,165,233,0.22);
+      border-radius: var(--radius-full);
+      font-size: 10.5px; font-weight: var(--weight-medium);
+      color: var(--color-accent-hover);
+      line-height: 1.3;
+    }
+    .pro-card-chip.is-warm {
+      background: var(--grad-warm-soft);
+      border-color: var(--color-border-warm-soft);
+      color: var(--color-warm-bright);
+    }
+    .pro-card-chip.is-esmeralda {
+      background: rgba(45,212,191,0.10);
+      border-color: rgba(45,212,191,0.28);
+      color: var(--color-mat-esmeralda);
+    }
+    .pro-card-redes {
+      display: flex; gap: 8px; margin-top: 4px;
+      flex-wrap: wrap;
+    }
+    .pro-card-red {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px;
+      background: var(--color-bg-input);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      color: var(--color-text-muted);
+      font-size: 11.5px; font-weight: var(--weight-medium);
+      text-decoration: none;
+      transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+    }
+    .pro-card-red:hover {
+      background: var(--color-bg-input-hover);
+      color: var(--color-text);
+      border-color: var(--color-border-hover);
+    }
+    .pro-card-red [data-lucide] { width: 12px; height: 12px; }
+
+    /* Caption debajo del preview */
+    .preview-caption {
+      font-size: 11px; color: var(--color-text-dim);
+      line-height: 1.5; padding: 0 4px;
+    }
+    .preview-caption strong { color: var(--color-text-muted); font-weight: var(--weight-medium); }
+
+    /* Scrollbar para selects nativos en dark */
+    select option { background: var(--color-bg-elevated); color: var(--color-text); }
+  </style>
+</head>
+<body>
+
+<div class="app-root">
+
+  <!-- ══ NAVBAR 64px ══ -->
+  <nav class="vinda-navbar" role="navigation" aria-label="Barra principal de navegación">
+    <a class="navbar-brand" href="#" aria-label="VINDA — inicio">
+      <span class="navbar-logo-svg" aria-hidden="true">
+        <!-- SVG canónico V2 — logo-orbital.svg.html (anexos) — CEO-locked 2026-05-15
+             viewBox=-114 -114 1228 1228 · vAngle=60° · cy=430 · strokeV=36 · strokeOrbit=36 -->
+        <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+          <defs>
+            <clipPath id="clipFrontNavPro2">
+              <rect x="-1000" y="430" width="3000" height="2000"/>
+            </clipPath>
+          </defs>
+          <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+          <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontNavPro2)"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontNavPro2)"/>
+        </svg>
+      </span>
+      <span class="navbar-wordmark">VINDA</span>
+    </a>
+
+    <div class="navbar-spacer"></div>
+
+    <div class="navbar-actions" role="toolbar" aria-label="Acciones globales">
+      <button class="navbar-icon-btn" type="button" aria-label="Notificaciones (2 nuevas)">
+        <i data-lucide="bell" aria-hidden="true"></i>
+        <span class="badge-notif" aria-hidden="true">2</span>
+      </button>
+      <div class="theme-slider" role="group" aria-label="Tema">
+        <button class="theme-btn is-active" type="button" aria-label="Tema oscuro" onclick="setTheme('dark')">
+          <i data-lucide="moon" aria-hidden="true"></i>
+        </button>
+        <button class="theme-btn" type="button" aria-label="Tema claro" onclick="setTheme('light')">
+          <i data-lucide="sun" aria-hidden="true"></i>
+        </button>
+      </div>
+      <button class="navbar-profile-btn" type="button" aria-label="Perfil — Carlos Méndez">
+        <span class="navbar-profile-avatar" aria-hidden="true">CM</span>
+        <span class="navbar-profile-chevron" aria-hidden="true">
+          <i data-lucide="chevron-down"></i>
+        </span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ══ APP BODY ══ -->
+  <div class="app-body">
+
+    <!-- Sidebar Profesional — 3 ítems canónicos (CEO 2026-05-29 turno tarde, Q1=A + Q2=A):
+         "Resumen" + "Mi agenda en la empresa" + "Mi perfil profesional" (ACTIVO).
+         Propagado desde chasis-completo-profesional.html (002-chasis).
+         R-46 ítem activo: esta vista renderiza el editor del perfil profesional (h1 "Mi perfil profesional")
+         → el activo correcto es "Mi perfil profesional".
+         R-46 naming "Mi agenda en la empresa": sufijo distingue agenda DE ESTA empresa (Salón VINDA)
+         vs cross-empresa (memory reference_muro_empresa_vs_profesional_independiente).
+         Historial sidebar de este file:
+          · 2026-05-28 = 2 ítems (Mi agenda + Mi perfil profesional ACTIVO; Mi disponibilidad eliminada Q4=B).
+          · 2026-05-29 tarde (este fix) = 3 ítems (agregamos Resumen + renombramos Mi agenda → Mi agenda en la empresa).
+         Comentario previo decía "3 ítems" pero solo había 2 — corregido. -->
+    <aside class="sidebar is-expanded" id="sidebar" aria-label="Navegación del profesional">
+
+      <div class="sb-divider" aria-hidden="true"></div>
+
+      <nav class="sb-nav" id="sb-nav" aria-label="Módulos del profesional">
+        <!-- Resumen · navega al dashboard home del rol (no activo en esta pantalla). -->
+        <button class="sb-item" type="button" aria-label="Resumen" data-bc="Resumen" onclick="selectItem(this)">
+          <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+          <span class="sb-label">Resumen</span>
+        </button>
+        <!-- Mi agenda en la empresa (antes "Mi agenda"). Icon calendar-days alineado con chasis (era calendar-clock). -->
+        <button class="sb-item" type="button" aria-label="Mi agenda en la empresa" data-bc="Mi agenda en la empresa" onclick="selectItem(this)">
+          <i data-lucide="calendar-days" aria-hidden="true"></i>
+          <span class="sb-label">Mi agenda en la empresa</span>
+        </button>
+        <!-- Mi perfil profesional · ACTIVO. Icon user-round alineado con chasis (era badge-check). -->
+        <button class="sb-item is-active" type="button" aria-current="page" aria-label="Mi perfil profesional" data-bc="Mi perfil profesional" onclick="selectItem(this)">
+          <i data-lucide="user-round" aria-hidden="true"></i>
+          <span class="sb-label">Mi perfil profesional</span>
+        </button>
+        <!-- Item "Mi disponibilidad" eliminado CEO 2026-05-28 (Q4=B default): acceso movido al Bloque turnos / modal -->
+
+        <div class="sb-nav-spacer" aria-hidden="true"></div>
+
+        <button class="sb-toggle" id="toggle-btn" type="button"
+          aria-label="Colapsar menú" aria-expanded="true"
+          onclick="toggleSidebar()">
+          <i data-lucide="chevrons-left" aria-hidden="true"></i>
+          <span class="sb-toggle-label">Colapsar</span>
+        </button>
+      </nav>
+
+      <!-- Footer con role-switcher (hover) -->
+      <div class="sb-footer-hover-zone" id="sb-footer-zone">
+        <button class="sb-footer" id="sb-footer-pro" type="button"
+          aria-label="Perfil — Carlos Méndez, Profesional. Menú al pasar el cursor"
+          aria-haspopup="true">
+          <div class="sb-footer-row">
+            <span class="sb-avatar" aria-hidden="true">CM</span>
+            <div class="sb-user-info" aria-hidden="true">
+              <span class="sb-user-name">Carlos Méndez</span>
+              <span class="sb-user-empresa">Salón VINDA</span>
+            </div>
+          </div>
+          <div class="sb-footer-row" style="padding-left:40px;">
+            <span class="sb-role-tag" aria-hidden="true">
+              <i data-lucide="badge-check"></i>
+              Profesional
+            </span>
+          </div>
+        </button>
+
+        <div class="sb-role-dropdown" id="role-dropdown-pro" role="menu" aria-label="Cambiar cuenta o rol">
+          <div class="dropdown-section">
+            <div class="dropdown-section-label">Cuenta personal</div>
+            <div class="dropdown-account-row" role="menuitem" tabindex="0">
+              <span class="dropdown-acc-avatar" style="background: linear-gradient(135deg,#0ea5e9,#0369a1);" aria-hidden="true">CM</span>
+              <div class="dropdown-acc-info">
+                <div class="dropdown-acc-name">Carlos Méndez</div>
+                <div class="dropdown-acc-role">Cliente · Cuenta personal</div>
+              </div>
+              <i data-lucide="check" class="dropdown-acc-check" aria-hidden="true"></i>
+            </div>
+          </div>
+          <div class="dropdown-section">
+            <div class="dropdown-section-label">Mis empresas</div>
+            <div class="dropdown-account-row is-active" role="menuitem" tabindex="0">
+              <span class="dropdown-acc-avatar" style="background: linear-gradient(135deg,#1e7a8c,#15576a);" aria-hidden="true">CM</span>
+              <div class="dropdown-acc-info">
+                <div class="dropdown-acc-name">Salón VINDA</div>
+                <div class="dropdown-acc-role">PROFESIONAL</div>
+              </div>
+              <i data-lucide="check" class="dropdown-acc-check" aria-hidden="true"></i>
+            </div>
+          </div>
+          <div class="dropdown-section">
+            <div class="dropdown-action-row" role="menuitem" tabindex="0">
+              <i data-lucide="plus-circle" aria-hidden="true"></i>
+              Asociar otra empresa
+            </div>
+            <div class="dropdown-action-row is-danger" role="menuitem" tabindex="0">
+              <i data-lucide="log-out" aria-hidden="true"></i>
+              Cerrar sesión
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- Zona derecha: topbar + main -->
+    <div class="app-right">
+
+      <!-- TopbarFlow 36px — breadcrumb empresa › módulo (P36=B) -->
+      <div class="vinda-topbar-flow" role="navigation" aria-label="Ruta de navegación actual">
+        <nav class="flow-breadcrumb" aria-label="Ruta de navegación">
+          <span class="flow-breadcrumb-item">Salón VINDA</span>
+          <span class="flow-breadcrumb-sep" aria-hidden="true">
+            <i data-lucide="chevron-right"></i>
+          </span>
+          <span class="flow-breadcrumb-current" aria-current="page">Mi perfil profesional</span>
+        </nav>
+      </div>
+
+      <!-- Main area -->
+      <main class="app-main" role="main" aria-label="Editor de mi perfil profesional">
+
+        <div class="perfil-wrap">
+
+          <!-- Encabezado del módulo -->
+          <header class="module-header">
+            <h1 class="module-title">Mi perfil profesional</h1>
+            <p class="module-subtitle">
+              Editá la tarjeta que tus clientes ven dentro del muro de <strong>Salón VINDA</strong>.
+              Los datos generales (nombre, foto, idiomas) se mantienen iguales en todas las empresas donde trabajás.
+              El tagline, la bio y las especialidades pueden ser distintos en cada empresa.
+            </p>
+          </header>
+
+          <div class="perfil-grid">
+
+            <!-- ══ EDITOR (izquierda) ══ -->
+            <div class="editor-col">
+
+              <!-- ── Sección 1: Datos globales ── -->
+              <section class="editor-section" aria-labelledby="sec-globales">
+                <header class="editor-section-header">
+                  <span class="editor-section-icon" aria-hidden="true">
+                    <i data-lucide="user-round"></i>
+                  </span>
+                  <div class="editor-section-title-wrap">
+                    <div class="editor-section-title" id="sec-globales">Datos generales</div>
+                    <div class="editor-section-hint">Se mantienen iguales en todas las empresas donde trabajás.</div>
+                  </div>
+                  <span class="editor-section-badge" title="Aparece igual en todas tus empresas">
+                    <i data-lucide="link-2" aria-hidden="true"></i>
+                    Global
+                  </span>
+                </header>
+
+                <div class="editor-section-body">
+
+                  <!-- Nombre + apellido -->
+                  <div class="field-row cols-2">
+                    <div class="field">
+                      <label class="field-label" for="f-nombre">Nombre</label>
+                      <input class="input" type="text" id="f-nombre" value="Carlos" autocomplete="given-name">
+                    </div>
+                    <div class="field">
+                      <label class="field-label" for="f-apellido">Apellido</label>
+                      <input class="input" type="text" id="f-apellido" value="Méndez" autocomplete="family-name">
+                    </div>
+                  </div>
+
+                  <!-- Foto de perfil -->
+                  <div class="field">
+                    <label class="field-label">Foto de perfil</label>
+                    <div class="avatar-uploader">
+                      <div class="avatar-uploader-preview" id="avatar-preview" aria-hidden="true">CM</div>
+                      <div class="avatar-uploader-actions">
+                        <div class="avatar-uploader-buttons">
+                          <button class="btn-upload" type="button" onclick="document.getElementById('avatar-input').click()">
+                            <i data-lucide="upload" aria-hidden="true"></i>
+                            Subir foto
+                          </button>
+                          <button class="btn-link-danger" type="button">
+                            <i data-lucide="trash-2" aria-hidden="true"></i>
+                            Quitar
+                          </button>
+                          <input type="file" id="avatar-input" accept="image/jpeg,image/png,image/webp" style="display:none">
+                        </div>
+                        <span class="avatar-uploader-help">JPG, PNG o WebP. Recomendado 400×400 px. Máximo 2 MB.</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Idiomas (chips) -->
+                  <div class="field">
+                    <label class="field-label">
+                      Idiomas que hablás
+                      <span class="field-label-hint">(opcional, hasta 6)</span>
+                    </label>
+                    <div class="chip-selector">
+                      <div class="chip-list" id="chips-idiomas" role="list" aria-label="Idiomas seleccionados">
+                        <span class="chip" role="listitem">
+                          <span class="chip-label">Español</span>
+                          <button class="chip-remove" type="button" aria-label="Quitar Español"><i data-lucide="x"></i></button>
+                        </span>
+                        <span class="chip" role="listitem">
+                          <span class="chip-label">Inglés</span>
+                          <button class="chip-remove" type="button" aria-label="Quitar Inglés"><i data-lucide="x"></i></button>
+                        </span>
+                      </div>
+                      <div class="chip-add-row">
+                        <input class="chip-add-input" type="text" placeholder="Agregar idioma (por ejemplo: Portugués)" aria-label="Nuevo idioma">
+                        <button class="chip-add-btn" type="button">
+                          <i data-lucide="plus" aria-hidden="true"></i>
+                          Agregar
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </section>
+
+              <!-- ── Sección 2: Datos en esta empresa ── -->
+              <section class="editor-section" aria-labelledby="sec-empresa">
+                <header class="editor-section-header">
+                  <span class="editor-section-icon" aria-hidden="true">
+                    <i data-lucide="store"></i>
+                  </span>
+                  <div class="editor-section-title-wrap">
+                    <div class="editor-section-title" id="sec-empresa">Datos en Salón VINDA</div>
+                    <div class="editor-section-hint">Solo aparecen acá. Si trabajás en otra empresa, ese perfil tiene sus propios campos.</div>
+                  </div>
+                  <span class="editor-section-badge" style="background:rgba(223,186,101,0.10); border-color:var(--color-border-warm); color:var(--color-warm-bright);" title="Solo aplica a esta empresa">
+                    <i data-lucide="building-2" aria-hidden="true"></i>
+                    En esta empresa
+                  </span>
+                </header>
+
+                <div class="editor-section-body">
+
+                  <!-- Tagline -->
+                  <div class="field">
+                    <label class="field-label" for="f-tagline">Tagline corto</label>
+                    <input class="input" type="text" id="f-tagline" maxlength="80"
+                      value="Estilista · Color · 5 años en Salón VINDA"
+                      placeholder="Una línea breve que te describa">
+                    <div class="field-meta-row">
+                      <span class="field-help">Se muestra abajo de tu nombre en la tarjeta.</span>
+                      <span class="char-counter" id="counter-tagline">42 / 80</span>
+                    </div>
+                  </div>
+
+                  <!-- Bio corta (1-2 líneas) -->
+                  <div class="field">
+                    <label class="field-label" for="f-bio">Bio corta</label>
+                    <textarea class="textarea" id="f-bio" maxlength="240" rows="2"
+                      placeholder="Una o dos frases para que el cliente te conozca">Especialista en color y técnicas de balayage. Trabajo con productos premium para resultados profesionales.</textarea>
+                    <div class="field-meta-row">
+                      <span class="field-help">1 o 2 líneas. Sin descripción larga — eso queda fuera del perfil.</span>
+                      <span class="char-counter" id="counter-bio">115 / 240</span>
+                    </div>
+                  </div>
+
+                  <!-- Especialidades (chips libres) -->
+                  <div class="field">
+                    <label class="field-label">
+                      Especialidades
+                      <span class="field-label-hint">(en qué te destacás)</span>
+                    </label>
+                    <div class="chip-selector">
+                      <div class="chip-list" role="list" aria-label="Especialidades seleccionadas">
+                        <span class="chip is-warm" role="listitem">
+                          <span class="chip-label">Color</span>
+                          <button class="chip-remove" type="button" aria-label="Quitar Color"><i data-lucide="x"></i></button>
+                        </span>
+                        <span class="chip is-warm" role="listitem">
+                          <span class="chip-label">Cortes modernos</span>
+                          <button class="chip-remove" type="button" aria-label="Quitar Cortes modernos"><i data-lucide="x"></i></button>
+                        </span>
+                        <span class="chip is-warm" role="listitem">
+                          <span class="chip-label">Balayage</span>
+                          <button class="chip-remove" type="button" aria-label="Quitar Balayage"><i data-lucide="x"></i></button>
+                        </span>
+                        <span class="chip is-warm" role="listitem">
+                          <span class="chip-label">Tinte</span>
+                          <button class="chip-remove" type="button" aria-label="Quitar Tinte"><i data-lucide="x"></i></button>
+                        </span>
+                      </div>
+                      <div class="chip-add-row">
+                        <input class="chip-add-input" type="text" placeholder="Agregar especialidad (por ejemplo: Mechas)" aria-label="Nueva especialidad">
+                        <button class="chip-add-btn" type="button">
+                          <i data-lucide="plus" aria-hidden="true"></i>
+                          Agregar
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Métodos / enfoques -->
+                  <div class="field">
+                    <label class="field-label">
+                      Métodos o enfoques
+                      <span class="field-label-hint">(opcional — técnicas, marcas, certificaciones internas)</span>
+                    </label>
+                    <div class="chip-selector">
+                      <div class="chip-list" role="list" aria-label="Métodos y enfoques">
+                        <span class="chip is-esmeralda" role="listitem">
+                          <span class="chip-label">Olaplex</span>
+                          <button class="chip-remove" type="button" aria-label="Quitar Olaplex"><i data-lucide="x"></i></button>
+                        </span>
+                        <span class="chip is-esmeralda" role="listitem">
+                          <span class="chip-label">Wella Color Touch</span>
+                          <button class="chip-remove" type="button" aria-label="Quitar Wella Color Touch"><i data-lucide="x"></i></button>
+                        </span>
+                      </div>
+                      <div class="chip-add-row">
+                        <input class="chip-add-input" type="text" placeholder="Agregar método o técnica" aria-label="Nuevo método">
+                        <button class="chip-add-btn" type="button">
+                          <i data-lucide="plus" aria-hidden="true"></i>
+                          Agregar
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </section>
+
+              <!-- ── Sección 3: Redes sociales (opcionales) ── -->
+              <section class="editor-section" aria-labelledby="sec-redes">
+                <header class="editor-section-header">
+                  <span class="editor-section-icon" aria-hidden="true">
+                    <i data-lucide="share-2"></i>
+                  </span>
+                  <div class="editor-section-title-wrap">
+                    <div class="editor-section-title" id="sec-redes">Redes sociales</div>
+                    <div class="editor-section-hint">Opcionales. Aparecen como botones chicos en tu tarjeta.</div>
+                  </div>
+                </header>
+
+                <div class="editor-section-body">
+
+                  <div class="redes-help">
+                    <i data-lucide="info" aria-hidden="true"></i>
+                    <span>Si dejás un campo vacío, no se muestra. Podés decidir si compartís tu WhatsApp profesional o usás el de la empresa.</span>
+                  </div>
+
+                  <!-- Instagram -->
+                  <div class="field">
+                    <label class="field-label" for="f-ig">Instagram</label>
+                    <div class="input-with-icon">
+                      <i data-lucide="instagram" class="input-with-icon-glyph" aria-hidden="true"></i>
+                      <input class="input" type="text" id="f-ig" value="@carlosmendez_color" placeholder="@usuario">
+                    </div>
+                  </div>
+
+                  <!-- LinkedIn -->
+                  <div class="field">
+                    <label class="field-label" for="f-li">LinkedIn</label>
+                    <div class="input-with-icon">
+                      <i data-lucide="linkedin" class="input-with-icon-glyph" aria-hidden="true"></i>
+                      <input class="input" type="url" id="f-li" value="https://linkedin.com/in/carlos-mendez" placeholder="https://linkedin.com/in/tu-usuario">
+                    </div>
+                  </div>
+
+                  <!-- WhatsApp profesional + flag -->
+                  <div class="field">
+                    <label class="field-label" for="f-wa">WhatsApp profesional</label>
+                    <div class="input-with-icon">
+                      <i data-lucide="message-circle" class="input-with-icon-glyph" aria-hidden="true"></i>
+                      <input class="input" type="tel" id="f-wa" value="+54 9 11 4567-8901" placeholder="+54 9 11 0000-0000">
+                    </div>
+                    <div class="checkbox-row" id="check-wa-row">
+                      <input type="checkbox" id="f-wa-empresa" class="checkbox-input">
+                      <label class="checkbox-label" for="f-wa-empresa">Usar el WhatsApp de la empresa en lugar de uno personal</label>
+                    </div>
+                    <span class="field-help">Si lo dejás en blanco, no se muestra el botón. Solo te llegan mensajes; no es público hasta que el cliente clickea.</span>
+                  </div>
+
+                  <!-- Sitio web -->
+                  <div class="field">
+                    <label class="field-label" for="f-web">Sitio web personal</label>
+                    <div class="input-with-icon">
+                      <i data-lucide="globe" class="input-with-icon-glyph" aria-hidden="true"></i>
+                      <input class="input" type="url" id="f-web" value="" placeholder="https://tu-sitio.com">
+                    </div>
+                  </div>
+
+                </div>
+              </section>
+
+              <!-- ── Footer botones FIJO ABAJO NO MOVIBLE (CEO voto Q1=C 2026-05-16) ──
+                   Posicionado por CSS como position:fixed sobre el viewport,
+                   anclado al borde inferior del .app-right. No se mueve al
+                   scrollear el editor. Inner wrapper centrado con max-width
+                   para alinearse con el contenido del main. -->
+              <div class="editor-footer" role="region" aria-label="Acciones de guardado">
+                <div class="editor-footer-inner">
+                  <div class="editor-footer-row">
+                    <button class="btn-primary" type="button">
+                      <i data-lucide="check" aria-hidden="true"></i>
+                      Guardar cambios
+                    </button>
+                    <button class="btn-ghost" type="button">
+                      <i data-lucide="x" aria-hidden="true"></i>
+                      Cancelar
+                    </button>
+                  </div>
+                  <span class="editor-footer-caption">
+                    <i data-lucide="zap" aria-hidden="true"></i>
+                    Los cambios serán visibles en el muro de Salón VINDA inmediatamente al guardar.
+                  </span>
+                </div>
+              </div>
+
+            </div><!-- /.editor-col -->
+
+            <!-- ══ PREVIEW (derecha) ══ -->
+            <aside class="preview-col" aria-label="Vista previa de tu tarjeta">
+
+              <!-- Toolbar con selector de empresa para previsualizar -->
+              <div class="preview-toolbar">
+                <span class="preview-toolbar-icon" aria-hidden="true">
+                  <i data-lucide="eye"></i>
+                </span>
+                <span class="preview-toolbar-label">
+                  Vista previa: así te verán tus clientes en <strong>Salón VINDA</strong>.
+                </span>
+                <label for="preview-empresa" class="sr-only" style="position:absolute; clip:rect(0 0 0 0); width:1px; height:1px; overflow:hidden;">Cómo se ve en</label>
+                <select class="preview-select" id="preview-empresa" aria-label="Previsualizar en otra empresa">
+                  <option value="salon-vinda" selected>Salón VINDA</option>
+                  <option value="barberia-roca">Barbería Roca</option>
+                </select>
+              </div>
+
+              <!-- Eyebrow -->
+              <span class="preview-eyebrow">
+                <i data-lucide="badge-check" aria-hidden="true"></i>
+                Tarjeta dentro del muro empresa
+              </span>
+
+              <!-- Frame que simula el muro empresa -->
+              <div class="preview-frame">
+                <span class="preview-frame-label">Muro · Salón VINDA</span>
+
+                <!-- LA CARD del profesional -->
+                <article class="pro-card" aria-label="Tarjeta de Carlos Méndez">
+
+                  <div class="pro-card-banner" aria-hidden="true"></div>
+
+                  <div class="pro-card-body">
+
+                    <div class="pro-card-avatar" id="card-avatar" aria-hidden="true">CM</div>
+
+                    <h3 class="pro-card-name">
+                      <span id="card-name">Carlos Méndez</span>
+                      <i data-lucide="badge-check" class="pro-card-name-verified" aria-label="Profesional verificado"></i>
+                    </h3>
+
+                    <p class="pro-card-tagline" id="card-tagline">Estilista · Color · 5 años en Salón VINDA</p>
+
+                    <p class="pro-card-bio" id="card-bio">
+                      Especialista en color y técnicas de balayage. Trabajo con productos premium para resultados profesionales.
+                    </p>
+
+                    <div class="pro-card-divider" aria-hidden="true"></div>
+
+                    <!-- Especialidades -->
+                    <div>
+                      <div class="pro-card-block-label">Especialidades</div>
+                      <div class="pro-card-chips">
+                        <span class="pro-card-chip is-warm">Color</span>
+                        <span class="pro-card-chip is-warm">Cortes modernos</span>
+                        <span class="pro-card-chip is-warm">Balayage</span>
+                        <span class="pro-card-chip is-warm">Tinte</span>
+                      </div>
+                    </div>
+
+                    <div class="pro-card-divider" aria-hidden="true"></div>
+
+                    <!-- ELIMINADO del PREVIEW (CEO 2026-05-16):
+                         "Métodos y enfoques" (Olaplex, Wella Color Touch) e
+                         "Idiomas" (Español, Inglés). Los CAMPOS del editor
+                         se conservan editables más arriba; sólo se quita su
+                         render en la tarjeta del muro empresa. -->
+
+                    <!-- Redes -->
+                    <div>
+                      <div class="pro-card-block-label">Encontrame en</div>
+                      <div class="pro-card-redes">
+                        <a class="pro-card-red" href="#" rel="noopener" aria-label="Instagram de Carlos">
+                          <i data-lucide="instagram" aria-hidden="true"></i>
+                          @carlosmendez_color
+                        </a>
+                        <a class="pro-card-red" href="#" rel="noopener" aria-label="LinkedIn de Carlos">
+                          <i data-lucide="linkedin" aria-hidden="true"></i>
+                          LinkedIn
+                        </a>
+                        <a class="pro-card-red" href="#" rel="noopener" aria-label="WhatsApp de Carlos">
+                          <i data-lucide="message-circle" aria-hidden="true"></i>
+                          WhatsApp
+                        </a>
+                      </div>
+                    </div>
+
+                  </div>
+                </article>
+
+              </div>
+
+              <p class="preview-caption">
+                <strong>Esta es solo tu tarjeta</strong> — el cliente la ve dentro del muro completo de la empresa, junto con los servicios, las sucursales y el resto del equipo.
+              </p>
+
+            </aside><!-- /.preview-col -->
+
+          </div><!-- /.perfil-grid -->
+
+        </div><!-- /.perfil-wrap -->
+
+      </main>
+
+    </div><!-- /.app-right -->
+
+  </div><!-- /.app-body -->
+
+</div><!-- /.app-root -->
+
+<script>
+  lucide.createIcons();
+
+  /* Toggle sidebar. Default expandido. */
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const btn = document.getElementById('toggle-btn');
+    const label = btn.querySelector('.sb-toggle-label');
+    const isExpanded = sidebar.classList.toggle('is-expanded');
+    btn.setAttribute('aria-expanded', isExpanded);
+    btn.setAttribute('aria-label', isExpanded ? 'Colapsar menú' : 'Expandir menú');
+    const icon = btn.querySelector('[data-lucide]');
+    if (icon) {
+      icon.setAttribute('data-lucide', isExpanded ? 'chevrons-left' : 'chevrons-right');
+      lucide.createIcons({ nodes: [icon] });
+    }
+    if (label) label.textContent = isExpanded ? 'Colapsar' : 'Expandir';
+  }
+
+  // Click en ítems del sidebar — solo cambia visual + breadcrumb
+  function selectItem(el) {
+    document.querySelectorAll('.sb-item').forEach(i => {
+      i.classList.remove('is-active');
+      i.removeAttribute('aria-current');
+    });
+    el.classList.add('is-active');
+    el.setAttribute('aria-current', 'page');
+    // Actualiza breadcrumb dinámico (current text)
+    const bc = el.getAttribute('data-bc');
+    const current = document.querySelector('.flow-breadcrumb-current');
+    if (bc && current) current.textContent = bc;
+  }
+
+  // ThemeSlider (no mapea light theme completo — placeholder visual)
+  function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('is-active'));
+    document.querySelector(`.theme-btn[aria-label="Tema ${theme === 'dark' ? 'oscuro' : 'claro'}"]`).classList.add('is-active');
+  }
+
+  // Live preview básico: tagline + bio + nombre + chars counters
+  (function wireLivePreview() {
+    const tagline   = document.getElementById('f-tagline');
+    const bio       = document.getElementById('f-bio');
+    const nombre    = document.getElementById('f-nombre');
+    const apellido  = document.getElementById('f-apellido');
+
+    const cardTagline = document.getElementById('card-tagline');
+    const cardBio     = document.getElementById('card-bio');
+    const cardName    = document.getElementById('card-name');
+    const cardAvatar  = document.getElementById('card-avatar');
+    const navAvatar   = document.querySelector('.navbar-profile-avatar');
+    const sbAvatar    = document.querySelector('.sb-avatar');
+    const previewAvatar = document.getElementById('avatar-preview');
+
+    const counterTagline = document.getElementById('counter-tagline');
+    const counterBio     = document.getElementById('counter-bio');
+
+    function initials(n, a) {
+      const i = (n || '').trim().charAt(0).toUpperCase();
+      const j = (a || '').trim().charAt(0).toUpperCase();
+      return (i + j) || 'CM';
+    }
+
+    function syncName() {
+      const full = `${nombre.value.trim()} ${apellido.value.trim()}`.trim();
+      if (cardName) cardName.textContent = full || 'Tu nombre';
+      const init = initials(nombre.value, apellido.value);
+      if (cardAvatar)    cardAvatar.textContent = init;
+      if (previewAvatar) previewAvatar.textContent = init;
+      if (sbAvatar)      sbAvatar.textContent = init;
+      if (navAvatar)     navAvatar.textContent = init;
+    }
+
+    function syncTagline() {
+      const v = tagline.value;
+      if (cardTagline) cardTagline.textContent = v || 'Tu tagline aparecerá acá';
+      if (counterTagline) {
+        counterTagline.textContent = `${v.length} / 80`;
+        counterTagline.classList.toggle('is-warn', v.length >= 70);
+      }
+    }
+
+    function syncBio() {
+      const v = bio.value;
+      if (cardBio) cardBio.textContent = v || 'Tu bio corta aparecerá acá.';
+      if (counterBio) {
+        counterBio.textContent = `${v.length} / 240`;
+        counterBio.classList.toggle('is-warn', v.length >= 220);
+      }
+    }
+
+    [tagline, bio, nombre, apellido].forEach(el => {
+      if (!el) return;
+      const handler = el === tagline ? syncTagline : el === bio ? syncBio : syncName;
+      el.addEventListener('input', handler);
+    });
+  })();
+
+  // Marca visual del checkbox "usar WhatsApp de la empresa"
+  (function wireWaCheckbox() {
+    const cb = document.getElementById('f-wa-empresa');
+    const row = document.getElementById('check-wa-row');
+    if (!cb || !row) return;
+    cb.addEventListener('change', () => row.classList.toggle('is-checked', cb.checked));
+  })();
+
+  // Quitar chip individual (demo)
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip-remove');
+    if (btn) {
+      const chip = btn.closest('.chip');
+      if (chip) chip.remove();
+    }
+  });
+
+  // Role-switcher hover: cierre con Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const f = document.getElementById('sb-footer-pro');
+      if (f) f.blur();
+    }
+  });
+</script>
+
+<!--
+  ENTREGA — panel-profesional-perfil.html (Bloque 03 · Editor de perfil profesional)
+
+  (a) Decisiones tomadas + razón:
+
+  1. PREVIEW = CARD, NO MURO COMPLETO.
+     El profesional NO tiene muro propio (decisión CEO literal: "el perfil profesional
+     es solo una TARJETA dentro del muro de la empresa, no un muro"). El preview
+     muestra una card empaquetada dentro de un frame que simula el muro empresa,
+     con label "Muro · Salón VINDA" arriba para reforzar que la card vive adentro.
+
+  2. MODELO MIXTO GLOBAL + POR-EMPRESA (P2=C).
+     Tres secciones en el editor con badges visuales distintos:
+       · Datos generales → badge "Global" en esmeralda (icon: link-2). Nombre,
+         apellido, foto, idiomas. Texto del header: "Se mantienen iguales en todas
+         las empresas donde trabajás."
+       · Datos en Salón VINDA → badge "En esta empresa" en warm/champagne
+         (icon: building-2). Tagline, bio, especialidades, métodos.
+       · Redes sociales → sin badge (son opcionales, no caen en la dicotomía).
+     El badge global vs por-empresa hace explícito el modelo de datos sin que
+     CEO/profesional tenga que leer documentación.
+
+  3. BREADCRUMB "Salón VINDA › Mi perfil profesional" (P36=B).
+     Empresa primero, módulo del profesional después. Refleja la jerarquía
+     "estoy trabajando como profesional DENTRO de esta empresa".
+
+  4. PESTAÑA BROWSER "VINDA · Carlos en Salón VINDA · Mi perfil profesional" (P38=B).
+     Sigue el patrón "VINDA · [contexto] · [pantalla]" para que el profesional
+     que tiene varias pestañas abiertas distinga rápido en cuál empresa está
+     editando.
+
+  5. CAMPOS INCLUIDOS (P18 OK literal):
+     · a (foto) → avatar uploader 72px con preview + botones Subir / Quitar +
+       help (JPG/PNG/WebP, 400×400 recomendado, 2 MB máximo)
+     · b (nombre + apellido) → 2 inputs en cols-2
+     · c (tagline corto) → input max 80 chars con contador
+     · e (bio corta 1-2 líneas) → textarea max 240 chars (NO bio larga)
+     · h (idiomas) → chip selector con sky chips, demo Español + Inglés
+     · i (especialidades) → chip selector con warm chips (champagne, sutil
+       premium), demo Color/Cortes modernos/Balayage/Tinte
+     · j (métodos/enfoques) → chip selector con esmeralda chips, demo
+       Olaplex/Wella Color Touch
+     · k/l/m/n (redes opcionales) → Instagram + LinkedIn + WhatsApp profesional
+       + sitio web personal. WhatsApp con flag "Usar el de la empresa".
+
+  6. CAMPOS EXPLÍCITAMENTE NO INCLUIDOS:
+     · Matrícula, galería, años experiencia separado, formación lista → fuera
+     · Datos RRHH: login, password, teléfono privado, bancarios, DNI → fuera
+
+  7. PREVIEW EN VIVO.
+     Tagline, bio, nombre+apellido tienen wiring de input → preview. Tipear
+     en el editor actualiza la card en tiempo real + actualiza los avatars
+     de navbar/sidebar/avatar-uploader sincronizados. Si nombre o apellido
+     quedan vacíos, fallback "Tu nombre" + "CM" como placeholder.
+
+  8. TOOLBAR DEL PREVIEW CON DROPDOWN MULTI-EMPRESA.
+     Selector "Salón VINDA / Barbería Roca" arriba de la card. El profesional
+     que trabaja en 2+ empresas puede previsualizar cómo se ve su tarjeta en
+     cada una. La interacción es solo visual (cambio de option) — la lógica
+     de switch real la implementa Code en React.
+
+  9. CARD CON BANNER + AVATAR OVERLAPPING.
+     Estética similar al panel-profesional.html (hero panel) pero comprimida:
+     banner 56px con radial gradients sky + warm sutil, avatar 72px que sobresale,
+     badge verificación esmeralda al lado del nombre. Mantiene identidad visual
+     pero reduce escala para que se vea como CARD, no como página completa.
+
+  10. CAPTION DE GUARDADO.
+      "Los cambios serán visibles en el muro de Salón VINDA inmediatamente al
+      guardar." Con icono zap esmeralda. Refuerza que el cambio impacta la
+      vista del cliente sin delay.
+
+  11. CAPTION DEL PREVIEW.
+      "Esta es solo tu tarjeta — el cliente la ve dentro del muro completo de
+      la empresa, junto con los servicios, las sucursales y el resto del equipo."
+      Refuerza otra vez que la card NO es el muro.
+
+  (b) Autocrítica R-phase:
+
+  VERIFICADO:
+  - Chasis: navbar 64 + sidebar profesional 3 ítems + topbar 36 — clonados
+    fielmente de chasis-completo.html y sidebar-profesional.html.
+  - "Mi perfil profesional" es el ítem ACTIVO (is-active + aria-current).
+  - Breadcrumb "Salón VINDA › Mi perfil profesional".
+  - Title de pestaña "VINDA · Carlos en Salón VINDA · Mi perfil profesional".
+  - Demo Carlos Méndez: todos los datos requeridos.
+  - Castellano puro: 0 anglicismos en UI. "Tagline" se mantuvo porque es
+    el término que el CEO usó en P18.c y es ampliamente entendido en el rubro;
+    podríamos cambiar a "Frase corta" en una iteración futura si el CEO lo
+    pide, pero el preset CEO lo nombró así.
+  - 0 mención a Emanuel ni cofundadores.
+  - Tokens design system usados (todo color/spacing/radius/shadow/transition vía
+    var(--*)). Único hardcode permitido: #0c1a2d en la sombra del avatar de la
+    card (replica el patrón de borde de avatares en el chasis).
+  - Logo orbital preset CEO en navbar. Sidebar sin .sb-brand (CEO decisión v4:
+    logo solo en navbar).
+  - Sidebar dropdown z-index 9999 + overflow:visible.
+  - Live preview funciona: tagline → card-tagline; bio → card-bio; nombre/apellido
+    → card-name + iniciales avatar 4 lugares.
+  - Char counters: tagline 0/80, bio 0/240, con warn cuando se acerca al límite.
+  - Footer botones FIJO ABAJO NO MOVIBLE (CEO Q1=C 2026-05-16): position:fixed
+    bottom 0 sobre el viewport, anclado a la zona derecha (después del sidebar),
+    cubre todo el ancho útil del main, no se mueve al scrollear. Sombra hacia
+    arriba para separación visual + backdrop-filter blur(10px). app-main tiene
+    padding-bottom: 120px para que el último input no quede tapado.
+  - Preview de la tarjeta: REMOVIDOS los bloques "Métodos y enfoques"
+    (Olaplex, Wella Color Touch) e "Idiomas" (Español, Inglés) por pedido CEO
+    2026-05-16. Los CAMPOS del editor a la izquierda se conservan editables
+    (chips de idiomas y chips de métodos en sus respectivas secciones).
+    Sólo cambia el render del preview, no el modelo de datos del editor.
+
+  GAPS conocidos:
+  - El selector "Cómo se ve en [empresa]" no clona la card a otra empresa
+    (solo cambia UI del select). En React, eso disparará re-fetch del perfil
+    por-empresa.
+  - Chip add: la demo solo permite remover. Agregar no está wireado (CEO no
+    pidió funcionalidad real, solo estética del editor).
+  - Avatar upload: input file existe pero no muestra preview real del archivo
+    cargado (en React eso es FileReader/uploader real).
+  - El cambio de theme dark/light solo toggle data-theme; light theme no está
+    mapeado en tokens.css.
+
+  (c) Cumplimiento obligatorio:
+  - O-06 ✓ Sidebar 52px slim → 232px expanded
+  - O-07 ✓ Role-switcher en footer dropdown del sidebar
+  - O-10 ✓ Glow sky en ítem activo
+  - O-17 ✓ Navbar 64 diferenciado de TopbarFlow 36
+  - Design tokens 100% uso, sin hex fuera de los allowlist documentados
+  - SOLO crea panel-profesional-perfil.html; no toca otros archivos
+  - Castellano puro en UI; jerga técnica solo en comentarios HTML
+  - Brand identity (VindaOrbitLoaderV3 preset CEO) preservada en navbar
+-->
+</body>
+</html>

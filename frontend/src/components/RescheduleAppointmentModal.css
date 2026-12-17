@@ -1,0 +1,87 @@
+/* RescheduleAppointmentModal — design tokens */
+.ram-current-info {
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  margin-top: 0;
+}
+
+.ram-strike-warn {
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+}
+
+.ram-strike-warn--penalty {
+  background: #fff7ed;
+  border: 1px solid #f97316;
+}
+
+.ram-strike-warn--ok {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+}
+
+.ram-field {
+  margin-bottom: 1rem;
+}
+
+.ram-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: bold;
+}
+
+.ram-modality-row {
+  display: flex;
+  gap: 1rem;
+}
+
+.ram-modality-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ram-slots-empty {
+  color: var(--color-error);
+  font-size: 0.875rem;
+}
+
+.ram-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 0.5rem;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.ram-slot-btn {
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-family: inherit;
+}
+
+.ram-slot-btn--selected {
+  border: 2px solid var(--color-accent);
+  background: var(--color-info-bg);
+}
+
+.ram-selected-hint {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.ram-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}

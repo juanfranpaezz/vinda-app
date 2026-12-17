@@ -1,0 +1,8 @@
+backend/
+frontend/
+mobile/
+e2e/
+trader2/
+.planning/
+.claude/
+.cursor/rules/

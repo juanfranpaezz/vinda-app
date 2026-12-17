@@ -1,0 +1,181 @@
+/* MonthCell - Celda individual de día en vista mensual */
+
+.month-cell {
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  padding: 4px;
+  min-height: 100px;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-surface);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.month-cell:hover {
+  background-color: var(--color-bg-elevated);
+}
+
+.month-cell:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+  z-index: 1;
+}
+
+/* Día fuera del mes actual */
+.month-cell.outside-month {
+  background-color: var(--color-bg-elevated);
+  opacity: 0.6;
+}
+
+.month-cell.outside-month:hover {
+  background-color: var(--color-surface-hover);
+}
+
+/* Día actual (hoy) */
+.month-cell.is-today {
+  background-color: var(--color-info-bg);
+}
+
+.month-cell.is-today:hover {
+  background-color: var(--color-info-bg);
+}
+
+/* Número del día */
+.month-cell-day-number {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text);
+  margin-bottom: 4px;
+  text-align: right;
+  padding: 0 4px;
+  flex-shrink: 0;
+}
+
+.month-cell.outside-month .month-cell-day-number {
+  color: var(--color-text-secondary);
+}
+
+/* Círculo azul para día actual */
+.today-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+  border-radius: 50%;
+  font-weight: 500;
+}
+
+/* Lista de eventos */
+.month-cell-events {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Evento individual (mini-card) */
+.month-event-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  background-color: var(--color-info-bg);
+  border-left: 3px solid var(--color-primary);
+  border-radius: 2px;
+  font-size: 11px;
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: all 150ms ease;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+
+.month-event-item:hover {
+  background-color: var(--color-info-border);
+  transform: translateX(2px);
+}
+
+.month-event-item:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.month-event-time {
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.month-event-client {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* "N más" */
+.month-event-more {
+  font-size: 10px;
+  color: var(--color-text-secondary);
+  padding: 2px 4px;
+  text-align: center;
+  font-weight: 500;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .month-cell {
+    min-height: 80px;
+    padding: 2px;
+  }
+
+  .month-cell-day-number {
+    font-size: 11px;
+  }
+
+  .month-event-item {
+    font-size: 10px;
+    padding: 1px 3px;
+  }
+
+  .month-event-time {
+    display: none; /* Ocultar hora en mobile */
+  }
+}
+
+@media (max-width: 480px) {
+  .month-cell {
+    min-height: 60px;
+    padding: 1px;
+  }
+
+  .month-cell-day-number {
+    font-size: 10px;
+    padding: 0 2px;
+  }
+
+  .month-event-item {
+    font-size: 9px;
+    padding: 1px 2px;
+    border-left-width: 2px;
+  }
+
+  .month-event-more {
+    font-size: 9px;
+  }
+
+  .today-circle {
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+  }
+}
+

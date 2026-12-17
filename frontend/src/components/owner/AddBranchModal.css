@@ -1,0 +1,338 @@
+/* AddBranchModal.css - Estilos para el modal de agregar sucursal */
+
+/* Resetear cualquier estilo de flexbox/grid externo */
+.add-branch-modal form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden; /* El form no debe hacer scroll, solo el body */
+}
+
+/* Modal Overlay */
+.add-branch-modal.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--color-overlay);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 1rem;
+  animation: fadeIn 200ms ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Modal Content */
+.add-branch-modal .modal-content {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 540px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  animation: slideUp 300ms ease-out;
+  overflow: hidden;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Modal Header */
+.add-branch-modal .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-6) var(--space-6) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.add-branch-modal .modal-title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+  line-height: 1.4;
+}
+
+.add-branch-modal .modal-close-btn {
+  background: none;
+  border: none;
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.add-branch-modal .modal-close-btn:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.add-branch-modal .modal-close-btn:active {
+  transform: scale(0.95);
+}
+
+.add-branch-modal .modal-close-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Modal Body */
+.add-branch-modal .modal-body {
+  padding: var(--space-6);
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1 1 auto;
+  display: block;
+  min-height: 0; /* CRÍTICO: Permite que el flex-shrink funcione correctamente */
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+/* Scrollbar personalizado para WebKit (Chrome, Safari, Edge) */
+.add-branch-modal .modal-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.add-branch-modal .modal-body::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+  border-radius: 4px;
+}
+
+.add-branch-modal .modal-body::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 4px;
+}
+
+.add-branch-modal .modal-body::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-hover);
+}
+
+.add-branch-modal .modal-error {
+  background-color: var(--color-error-bg);
+  border: 1px solid var(--color-error-border);
+  color: var(--color-error);
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-5);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+/* Form Elements */
+.add-branch-modal .form-group {
+  margin-bottom: var(--space-5);
+  display: block;
+  width: 100%;
+}
+
+.add-branch-modal .form-group:last-child {
+  margin-bottom: 0;
+}
+
+.add-branch-modal .form-label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-2);
+  line-height: 1.4;
+  width: 100%;
+}
+
+.add-branch-modal .required {
+  color: var(--color-error);
+  margin-left: 1px;
+}
+
+.add-branch-modal .form-input {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  min-height: var(--min-touch-target);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  box-sizing: border-box;
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  display: block;
+}
+
+.add-branch-modal .form-input::placeholder {
+  color: var(--color-text-tertiary);
+}
+
+.add-branch-modal .form-input:focus {
+  outline: none;
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+}
+
+.add-branch-modal .form-input:disabled {
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.add-branch-modal .form-checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  font-size: var(--text-base);
+  color: var(--color-text);
+  cursor: pointer;
+  user-select: none;
+  width: 100%;
+}
+
+.add-branch-modal .form-checkbox-label input[type="checkbox"] {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.125rem;
+  cursor: pointer;
+  accent-color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.add-branch-modal .form-checkbox-label span {
+  font-weight: var(--font-medium);
+  flex: 1;
+}
+
+.add-branch-modal .form-help {
+  display: block;
+  margin-top: 0.375rem;
+  margin-left: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+  width: 100%;
+}
+
+/* Modal Footer */
+.add-branch-modal .modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+  border-bottom-left-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
+  flex-shrink: 0;
+  min-height: fit-content;
+}
+
+/* Buttons */
+.add-branch-modal .btn {
+  padding: 0.625rem 1.5rem;
+  min-height: var(--min-touch-target);
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.add-branch-modal .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.add-branch-modal .btn-primary {
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+}
+
+.add-branch-modal .btn-primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+.add-branch-modal .btn-primary:active:not(:disabled) {
+  background: var(--color-accent-active);
+  transform: translateY(0);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.add-branch-modal .btn-secondary {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  border: 1.5px solid var(--color-border);
+}
+
+.add-branch-modal .btn-secondary:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+  border-color: var(--color-border-strong);
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .add-branch-modal .modal-content {
+    max-width: 100%;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+
+  .add-branch-modal .modal-header {
+    padding: 1.25rem 1rem 1rem;
+  }
+
+  .add-branch-modal .modal-body {
+    padding: 1.25rem 1rem;
+  }
+
+  .add-branch-modal .modal-footer {
+    padding: 0.875rem 1rem;
+    flex-direction: column-reverse;
+  }
+
+  .add-branch-modal .btn {
+    width: 100%;
+    padding: 0.75rem 1rem;
+  }
+}
+

@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA — Confirmar reserva + pago (Bloque 06)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: var(--leading-normal);
+      transition: background var(--transition-slow), color var(--transition-slow);
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: var(--radius-full); }
+
+    /* ══════════════════════════════════════════════════
+       DEMO CONTROL (scaffolding, 40px fijo)
+       R-46: No es parte del producto — es scaffolding de
+       presentación del bloque 06. Se quita en producto real.
+       ══════════════════════════════════════════════════ */
+    .demo-control {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 9999;
+      background: var(--color-primary);
+      border-bottom: 2px solid var(--color-accent);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: 8px var(--space-6);
+      flex-wrap: wrap;
+      height: 40px;
+    }
+
+    .demo-control__label {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: rgba(255,255,255,0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .demo-control__btns { display: flex; gap: var(--space-2); }
+
+    .demo-btn {
+      padding: 5px 14px;
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.75);
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .demo-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+    .demo-btn.active {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+      color: #fff;
+    }
+
+    .demo-sep {
+      width: 1px; height: 18px;
+      background: rgba(255,255,255,0.2);
+      flex-shrink: 0;
+    }
+
+    .demo-theme-btn {
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: var(--font-medium);
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: transparent;
+      color: rgba(255,255,255,0.7);
+      display: flex; align-items: center; gap: var(--space-1);
+    }
+    .demo-theme-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+    /* ══════════════════════════════════════════════════
+       LAYOUT GLOBAL — chasis modo CLIENTE (sin sidebar)
+       R-46: margin-top 40px compensa demo-control fijo.
+       Vista cliente en "Confirmar y pagar" NO tiene sidebar
+       —es un flujo de checkout lineal, no el panel completo.
+       La pantalla es centrada en 600px max, similar a checkout
+       de Stripe / MercadoPago. Este es un patrón deliberado.
+       ══════════════════════════════════════════════════ */
+    .vinda-layout {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      margin-top: 40px;
+    }
+
+    /* ── NAVBAR (56px sticky, tope 40px por demo-control) ── */
+    .vinda-navbar {
+      position: sticky;
+      top: 40px;
+      z-index: var(--z-sticky);
+      height: 56px;
+      background: var(--color-bg-elevated);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      padding: 0 var(--space-6);
+      gap: var(--space-4);
+    }
+
+    .vinda-navbar__brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-shrink: 0;
+    }
+
+    /* Logo placeholder — VindaOrbitLoaderV3 CEO-locked.
+       R-46: nunca dibujar el orbital en este design paralelo. */
+    .vinda-navbar__logo-placeholder {
+      width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--color-surface-raised);
+      border: 2px dashed var(--color-border-strong);
+      border-radius: var(--radius-md);
+      font-size: 8px;
+      color: var(--color-text-tertiary);
+      font-family: var(--font-mono);
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .vinda-navbar__wordmark {
+      font-size: var(--text-xl);
+      font-weight: var(--font-bold);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--gradient-text-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .vinda-navbar__spacer { flex: 1; }
+
+    .vinda-navbar__avatar {
+      width: 32px; height: 32px;
+      border-radius: var(--radius-full);
+      display: flex; align-items: center; justify-content: center;
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: #fff;
+      background: var(--color-accent);
+      cursor: pointer;
+      transition: opacity var(--transition-fast);
+      flex-shrink: 0;
+    }
+    .vinda-navbar__avatar:hover { opacity: 0.88; }
+
+    .vinda-navbar__back-link {
+      display: flex; align-items: center; gap: var(--space-1);
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      background: none; border: none;
+      padding: var(--space-1) var(--space-2);
+      border-radius: var(--radius-md);
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .vinda-navbar__back-link:hover { background: var(--color-surface-hover); color: var(--color-text); }
+
+    /* ── PÁGINA PRINCIPAL — checkout centrado ── */
+    /* R-46: max-width 600px para flujo de checkout lineal.
+       Patrón canónico de plataformas de pago (Stripe, PayPal, MP)
+       — ancho estrecho reduce fricción cognitiva en pantallas de pago. */
+    .checkout-page {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: var(--space-8) var(--space-4);
+      gap: var(--space-6);
+    }
+
+    .checkout-container {
+      width: 100%;
+      max-width: 580px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    /* ── STEPPER de progreso ── */
+    .checkout-stepper {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: var(--space-2);
+    }
+
+    .checkout-stepper__step {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex: 1;
+    }
+
+    .checkout-stepper__dot {
+      width: 28px; height: 28px;
+      border-radius: var(--radius-full);
+      display: flex; align-items: center; justify-content: center;
+      font-size: var(--text-xs);
+      font-weight: var(--font-bold);
+      flex-shrink: 0;
+      border: 2px solid var(--color-border-strong);
+      color: var(--color-text-tertiary);
+      background: var(--color-surface);
+      transition: all var(--transition-fast);
+    }
+    .checkout-stepper__dot--done {
+      background: var(--color-success-bg);
+      border-color: var(--color-success);
+      color: var(--color-success);
+    }
+    .checkout-stepper__dot--active {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+      color: #fff;
+    }
+
+    .checkout-stepper__label {
+      font-size: var(--text-xs);
+      font-weight: var(--font-medium);
+      color: var(--color-text-tertiary);
+      white-space: nowrap;
+    }
+    .checkout-stepper__label--active {
+      color: var(--color-text);
+      font-weight: var(--font-semibold);
+    }
+    .checkout-stepper__label--done { color: var(--color-text-secondary); }
+
+    .checkout-stepper__line {
+      flex: 1;
+      height: 2px;
+      background: var(--color-border);
+      margin: 0 var(--space-2);
+    }
+    .checkout-stepper__line--done { background: var(--color-success); }
+
+    /* ── CARD base (tarjeta de sección) ── */
+    .vinda-card {
+      background: var(--color-bg-elevated);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .card-header__icon {
+      width: 32px; height: 32px;
+      border-radius: var(--radius-md);
+      background: var(--color-primary-light);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .card-header__title {
+      font-size: var(--text-base);
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+    }
+
+    .card-header__subtitle {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      margin-top: 2px;
+    }
+
+    .card-body { padding: var(--space-5); }
+
+    /* ── RESUMEN DEL TURNO ── */
+    .appt-summary {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .appt-summary__row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-4);
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .appt-summary__row:last-child { border-bottom: none; }
+
+    .appt-summary__icon {
+      width: 32px; height: 32px;
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--color-text-tertiary);
+      flex-shrink: 0;
+    }
+
+    .appt-summary__label {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      margin-bottom: 2px;
+    }
+
+    .appt-summary__value {
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      color: var(--color-text);
+    }
+
+    .appt-summary__value--secondary {
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Badge virtualidad */
+    .badge-virtual {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: var(--font-medium);
+      background: var(--color-primary-light);
+      color: var(--color-accent);
+      border: 1px solid rgba(14, 165, 233, 0.2);
+    }
+
+    /* ── BLOQUE DE PRECIO ── */
+    .price-block {
+      background: var(--color-surface);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4) var(--space-5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .price-block__label {
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+    }
+
+    .price-block__amounts {
+      text-align: right;
+    }
+
+    .price-block__main {
+      font-size: var(--text-2xl);
+      font-weight: var(--font-bold);
+      color: var(--color-text);
+      letter-spacing: -0.02em;
+    }
+
+    .price-block__secondary {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      margin-top: 2px;
+    }
+
+    /* ── SELECTOR MÉTODO DE PAGO ── */
+    /* R-46: Las cards de método de pago muestran el logo de la
+       pasarela con sus colores de marca. Los colores de marca
+       externos NO son tokens VINDA — se documentan aquí como
+       constantes visuales propias de MP y PayPal. */
+    .payment-methods {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .payment-method-card {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-4);
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--color-border);
+      cursor: pointer;
+      transition: border-color var(--transition-fast), background var(--transition-fast);
+      background: var(--color-surface);
+      position: relative;
+    }
+    .payment-method-card:hover {
+      border-color: var(--color-border-strong);
+      background: var(--color-bg-elevated);
+    }
+    .payment-method-card.selected {
+      border-color: var(--color-accent);
+      background: var(--color-primary-light);
+    }
+    .payment-method-card.selected--mp {
+      /* R-46: #009ee2 = color de marca Mercado Pago.
+         No es token VINDA. Se usa exclusivamente para el borde
+         seleccionado de la card MP para refuerzo de identidad. */
+      border-color: #009ee2;
+      background: rgba(0, 158, 226, 0.08);
+    }
+    .payment-method-card.selected--paypal {
+      /* R-46: #003087 = color de marca PayPal.
+         No es token VINDA. Se usa exclusivamente para el borde
+         seleccionado de la card PayPal para refuerzo de identidad. */
+      border-color: #003087;
+      background: rgba(0, 48, 135, 0.12);
+    }
+
+    .payment-method-card__radio {
+      width: 20px; height: 20px;
+      border-radius: var(--radius-full);
+      border: 2px solid var(--color-border-strong);
+      background: var(--color-surface);
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color var(--transition-fast), background var(--transition-fast);
+    }
+    .payment-method-card.selected .payment-method-card__radio,
+    .payment-method-card.selected--mp .payment-method-card__radio,
+    .payment-method-card.selected--paypal .payment-method-card__radio {
+      border-color: var(--color-accent);
+      background: var(--color-accent);
+    }
+    .payment-method-card__radio::after {
+      content: '';
+      width: 8px; height: 8px;
+      border-radius: var(--radius-full);
+      background: #fff;
+      display: none;
+    }
+    .payment-method-card.selected .payment-method-card__radio::after,
+    .payment-method-card.selected--mp .payment-method-card__radio::after,
+    .payment-method-card.selected--paypal .payment-method-card__radio::after {
+      display: block;
+    }
+
+    /* Logos de pasarelas */
+    .payment-method-card__logo {
+      width: 48px; height: 32px;
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: var(--text-xs);
+      font-weight: var(--font-bold);
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+
+    /* R-46: colores de marca MP y PayPal — no son tokens VINDA */
+    .logo-mp {
+      background: #009ee2;
+      color: #fff;
+      font-size: 11px;
+    }
+
+    .logo-paypal {
+      background: #003087;
+      color: #fff;
+      font-size: 10px;
+      letter-spacing: 0.01em;
+    }
+
+    .payment-method-card__info { flex: 1; min-width: 0; }
+
+    .payment-method-card__name {
+      font-size: var(--text-sm);
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+    }
+
+    .payment-method-card__desc {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      margin-top: 2px;
+    }
+
+    .payment-method-card__badge {
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-size: 10px;
+      font-weight: var(--font-semibold);
+      flex-shrink: 0;
+    }
+
+    .badge-preselected {
+      background: rgba(14, 165, 233, 0.12);
+      color: var(--color-accent);
+      border: 1px solid rgba(14, 165, 233, 0.25);
+    }
+
+    .badge-recommended {
+      background: rgba(34, 197, 94, 0.12);
+      color: var(--color-success);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+    }
+
+    /* Hint multi-currency bajo el selector */
+    .currency-hint {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-4);
+      background: rgba(14, 165, 233, 0.06);
+      border: 1px solid rgba(14, 165, 233, 0.15);
+      border-radius: var(--radius-lg);
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      line-height: var(--leading-relaxed);
+    }
+
+    .currency-hint i { color: var(--color-accent); flex-shrink: 0; margin-top: 1px; }
+
+    /* ── ACCIONES FINALES ── */
+    .checkout-actions {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .vinda-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-5);
+      border-radius: var(--radius-lg);
+      font-size: var(--text-sm);
+      font-weight: var(--font-semibold);
+      cursor: pointer;
+      border: none;
+      transition: background var(--transition-fast), opacity var(--transition-fast),
+                  box-shadow var(--transition-fast), transform var(--transition-fast);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .vinda-btn:active { transform: scale(0.98); }
+
+    .vinda-btn--primary {
+      background: var(--color-accent);
+      color: #fff;
+      width: 100%;
+      padding: var(--space-4) var(--space-5);
+      font-size: var(--text-base);
+    }
+    .vinda-btn--primary:hover { background: var(--color-accent-hover); box-shadow: var(--shadow-md); }
+    .vinda-btn--primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* R-46: btn--mp y btn--paypal usan colores de marca de
+       pasarelas externas. No son tokens VINDA. Se aplican
+       SOLO cuando el botón de pago refleja la pasarela elegida. */
+    .vinda-btn--mp {
+      background: #009ee2;
+      color: #fff;
+      width: 100%;
+      padding: var(--space-4) var(--space-5);
+      font-size: var(--text-base);
+    }
+    .vinda-btn--mp:hover { background: #0091d0; box-shadow: var(--shadow-md); }
+
+    .vinda-btn--paypal {
+      background: #003087;
+      color: #fff;
+      width: 100%;
+      padding: var(--space-4) var(--space-5);
+      font-size: var(--text-base);
+    }
+    .vinda-btn--paypal:hover { background: #002069; box-shadow: var(--shadow-md); }
+
+    .vinda-btn--ghost {
+      background: transparent;
+      color: var(--color-text-secondary);
+      border: 1px solid var(--color-border);
+      width: 100%;
+    }
+    .vinda-btn--ghost:hover { background: var(--color-surface-hover); color: var(--color-text); }
+
+    /* ── MICRO-COPY SEGURIDAD ── */
+    .checkout-security {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+    }
+    .checkout-security i { color: var(--color-success); }
+
+    /* ── ESTADO: PANTALLA DE ÉXITO (post-pago) ── */
+    .success-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-6);
+      text-align: center;
+      padding: var(--space-8) var(--space-4);
+    }
+    .success-screen.visible { display: flex; }
+
+    .success-icon {
+      width: 80px; height: 80px;
+      border-radius: var(--radius-full);
+      background: var(--color-success-bg);
+      border: 2px solid var(--color-success);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--color-success);
+    }
+
+    .success-title {
+      font-size: var(--text-2xl);
+      font-weight: var(--font-bold);
+      color: var(--color-text);
+      letter-spacing: -0.02em;
+    }
+
+    .success-subtitle {
+      font-size: var(--text-base);
+      color: var(--color-text-secondary);
+      max-width: 400px;
+      line-height: var(--leading-relaxed);
+    }
+
+    .success-details {
+      background: var(--color-bg-elevated);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: var(--space-5);
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .success-detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-4);
+      font-size: var(--text-sm);
+    }
+    .success-detail-row__label { color: var(--color-text-secondary); }
+    .success-detail-row__value { font-weight: var(--font-semibold); color: var(--color-text); }
+    .success-detail-row__divider { height: 1px; background: var(--color-border); }
+
+    .success-actions {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      width: 100%;
+      max-width: 480px;
+    }
+
+    /* Pantalla de procesando (loading state) */
+    .processing-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-5);
+      text-align: center;
+      padding: var(--space-12) var(--space-4);
+    }
+    .processing-screen.visible { display: flex; }
+
+    /* VindaOrbitLoaderV3 — componente de identidad CEO-locked.
+       R-46: NO dibujar el orbital/logo en design paralelo.
+       Se reemplaza por placeholder textual hasta integración. */
+    .loader-placeholder {
+      width: 64px; height: 64px;
+      border-radius: var(--radius-full);
+      background: var(--color-surface-raised);
+      border: 2px dashed var(--color-border-strong);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 8px;
+      color: var(--color-text-tertiary);
+      font-family: var(--font-mono);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .processing-title {
+      font-size: var(--text-xl);
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+    }
+    .processing-subtitle {
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     DEMO CONTROL — Switcher de escenarios y tema
+     ════════════════════════════════════════════════════════════ -->
+<div class="demo-control" role="region" aria-label="Control de demostración">
+  <span class="demo-control__label">Escenario</span>
+  <div class="demo-control__btns">
+    <button class="demo-btn active" onclick="setScenario('usd')" aria-pressed="true">USD pre-sel. (Lucía)</button>
+    <button class="demo-btn" onclick="setScenario('ars')" aria-pressed="false">ARS — 1 método (Camila)</button>
+    <button class="demo-btn" onclick="setScenario('both')" aria-pressed="false">2 métodos sin pre-sel.</button>
+    <button class="demo-btn" onclick="setScenario('processing')" aria-pressed="false">Procesando</button>
+    <button class="demo-btn" onclick="setScenario('success')" aria-pressed="false">Pago exitoso</button>
+  </div>
+  <div class="demo-sep" aria-hidden="true"></div>
+  <button class="demo-theme-btn" onclick="toggleTheme()" aria-label="Cambiar tema claro/oscuro">
+    <i data-lucide="sun" width="12" height="12" aria-hidden="true"></i>
+    Tema
+  </button>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     CHASIS CLIENTE — sin sidebar (flujo de checkout lineal)
+     ════════════════════════════════════════════════════════════ -->
+<div class="vinda-layout">
+
+  <!-- NAVBAR -->
+  <header class="vinda-navbar" role="banner">
+    <div class="vinda-navbar__brand">
+      <div class="vinda-navbar__logo-placeholder" aria-label="Logo VINDA (VindaOrbitLoaderV3 — reservado)">
+        Vinda<br>Logo
+      </div>
+      <span class="vinda-navbar__wordmark" aria-label="VINDA">VINDA</span>
+    </div>
+
+    <div class="vinda-navbar__spacer"></div>
+
+    <!-- Back link — vuelve a elegir horario -->
+    <button class="vinda-navbar__back-link" aria-label="Volver a elegir horario"
+            onclick="alert('Volver a elegir horario')">
+      <i data-lucide="arrow-left" width="14" height="14" aria-hidden="true"></i>
+      Volver
+    </button>
+
+    <!-- Avatar cliente logueado -->
+    <div class="vinda-navbar__avatar" aria-label="Cuenta de Lucía Mendoza" role="button" tabindex="0">LM</div>
+  </header>
+
+  <!-- PÁGINA DE CHECKOUT -->
+  <main class="checkout-page" id="checkoutPage" role="main" aria-label="Confirmar reserva y pago">
+    <div class="checkout-container">
+
+      <!-- STEPPER de progreso -->
+      <!-- R-46: el stepper refleja el flujo de reserva de 3 pasos —
+           Elegir horario → Confirmar y pagar → Listo. "Confirmar y pagar"
+           es el paso 2 (active). "Listo" está pendiente. -->
+      <nav class="checkout-stepper" aria-label="Progreso de la reserva">
+        <div class="checkout-stepper__step">
+          <div class="checkout-stepper__dot checkout-stepper__dot--done" aria-label="Paso 1 completado">
+            <i data-lucide="check" width="12" height="12" aria-hidden="true"></i>
+          </div>
+          <span class="checkout-stepper__label checkout-stepper__label--done">Elegí horario</span>
+        </div>
+        <div class="checkout-stepper__line checkout-stepper__line--done" aria-hidden="true"></div>
+        <div class="checkout-stepper__step">
+          <div class="checkout-stepper__dot checkout-stepper__dot--active" aria-current="step" aria-label="Paso 2 actual">
+            2
+          </div>
+          <span class="checkout-stepper__label checkout-stepper__label--active">Confirmar y pagar</span>
+        </div>
+        <div class="checkout-stepper__line" aria-hidden="true"></div>
+        <div class="checkout-stepper__step">
+          <div class="checkout-stepper__dot" aria-label="Paso 3 pendiente">3</div>
+          <span class="checkout-stepper__label">Listo</span>
+        </div>
+      </nav>
+
+      <!-- CARD 1 — Resumen del turno -->
+      <div class="vinda-card" role="region" aria-label="Resumen del turno">
+        <div class="card-header">
+          <div class="card-header__icon" aria-hidden="true">
+            <i data-lucide="calendar-check" width="16" height="16"></i>
+          </div>
+          <div>
+            <div class="card-header__title">Resumen del turno</div>
+            <div class="card-header__subtitle" id="apptSubtitle">Espacio Mente Plena · Online</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="appt-summary">
+
+            <!-- Fila: Profesional -->
+            <div class="appt-summary__row">
+              <div class="appt-summary__icon" aria-hidden="true">
+                <i data-lucide="user" width="16" height="16"></i>
+              </div>
+              <div>
+                <div class="appt-summary__label">Profesional</div>
+                <div class="appt-summary__value" id="apptProfessional">Sofía Robles</div>
+                <div class="appt-summary__value--secondary" id="apptProfessionalBio">Psicóloga clínica · 12 años · ES/EN/PT</div>
+              </div>
+            </div>
+
+            <!-- Fila: Servicio -->
+            <div class="appt-summary__row">
+              <div class="appt-summary__icon" aria-hidden="true">
+                <i data-lucide="stethoscope" width="16" height="16"></i>
+              </div>
+              <div>
+                <div class="appt-summary__label">Servicio</div>
+                <div class="appt-summary__value" id="apptService">Sesión individual</div>
+                <div class="appt-summary__value--secondary" id="apptDuration">50 min</div>
+              </div>
+            </div>
+
+            <!-- Fila: Fecha y hora -->
+            <div class="appt-summary__row">
+              <div class="appt-summary__icon" aria-hidden="true">
+                <i data-lucide="clock" width="16" height="16"></i>
+              </div>
+              <div>
+                <div class="appt-summary__label">Fecha y hora</div>
+                <div class="appt-summary__value">Viernes 16/05/2026 · 15:00</div>
+                <div class="appt-summary__value--secondary">Argentina (UTC-3)</div>
+              </div>
+            </div>
+
+            <!-- Fila: Sucursal / modalidad -->
+            <div class="appt-summary__row">
+              <div class="appt-summary__icon" aria-hidden="true">
+                <i data-lucide="map-pin" width="16" height="16"></i>
+              </div>
+              <div>
+                <div class="appt-summary__label" id="locationLabel">Modalidad</div>
+                <div class="appt-summary__value">
+                  <span id="apptLocation">Online (Zoom)</span>
+                  &nbsp;<span class="badge-virtual" id="virtualBadge" aria-label="Sesión virtual">
+                    <i data-lucide="video" width="10" height="10" aria-hidden="true"></i>
+                    Virtual
+                  </span>
+                </div>
+                <div class="appt-summary__value--secondary" id="apptLocationSub">El enlace de Zoom se envía por email</div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bloque precio -->
+          <div class="price-block" style="margin-top: var(--space-4)">
+            <div>
+              <div class="price-block__label">Total a pagar</div>
+            </div>
+            <div class="price-block__amounts">
+              <div class="price-block__main" id="priceMain">$35 USD</div>
+              <div class="price-block__secondary" id="priceSecondary">≈ $35.000 ARS (referencia)</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- CARD 2 — Método de pago -->
+      <div class="vinda-card" id="paymentCard" role="region" aria-label="Método de pago">
+        <div class="card-header">
+          <div class="card-header__icon" aria-hidden="true">
+            <i data-lucide="credit-card" width="16" height="16"></i>
+          </div>
+          <div>
+            <div class="card-header__title">Método de pago</div>
+            <div class="card-header__subtitle" id="paymentSubtitle">Elegí cómo querés pagar</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="payment-methods" id="paymentMethods" role="radiogroup" aria-label="Seleccionar método de pago">
+            <!-- Métodos se inyectan por JS según el escenario -->
+          </div>
+
+          <!-- Hint multi-currency (se muestra cuando aplica) -->
+          <div class="currency-hint" id="currencyHint" style="display:none; margin-top:var(--space-4)"
+               role="note" aria-label="Información sobre moneda">
+            <i data-lucide="info" width="14" height="14" aria-hidden="true"></i>
+            <span id="currencyHintText">
+              Este servicio está valorizado en <strong>USD</strong>. PayPal está pre-seleccionado
+              para simplificar el pago en dólares. También podés pagar con Mercado Pago —
+              se cobrará la equivalencia en ARS al tipo de cambio oficial.
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACCIONES -->
+      <div class="checkout-actions" id="checkoutActions">
+        <button class="vinda-btn vinda-btn--primary" id="payBtn"
+                onclick="simulatePay()"
+                aria-label="Confirmar reserva y pagar">
+          <i data-lucide="lock" width="16" height="16" aria-hidden="true"></i>
+          <span id="payBtnLabel">Pagar y reservar</span>
+        </button>
+        <button class="vinda-btn vinda-btn--ghost"
+                onclick="alert('Cancelar reserva')"
+                aria-label="Cancelar y volver">
+          Cancelar
+        </button>
+      </div>
+
+      <!-- Micro-copy seguridad -->
+      <div class="checkout-security" aria-live="polite">
+        <i data-lucide="shield-check" width="13" height="13" aria-hidden="true"></i>
+        <span>Pago seguro · TLS 1.3 · Tu información nunca se almacena en VINDA</span>
+      </div>
+
+    </div><!-- /checkout-container -->
+  </main>
+
+  <!-- PANTALLA DE PROCESANDO (estado transitorio) -->
+  <div class="processing-screen checkout-page" id="processingScreen" role="status" aria-live="polite" aria-label="Procesando pago">
+    <div class="loader-placeholder" aria-label="Cargando (VindaOrbitLoaderV3 — reservado)">
+      Vinda<br>Orbit<br>V3
+    </div>
+    <div class="processing-title">Procesando tu pago…</div>
+    <div class="processing-subtitle">No cierres esta ventana. Puede tardar unos segundos.</div>
+  </div>
+
+  <!-- PANTALLA DE ÉXITO (post-pago) -->
+  <div class="success-screen checkout-page" id="successScreen" aria-label="Pago confirmado">
+    <div class="success-icon" aria-hidden="true">
+      <i data-lucide="check" width="36" height="36"></i>
+    </div>
+    <div>
+      <div class="success-title">¡Reserva confirmada!</div>
+      <div class="success-subtitle" style="margin-top:var(--space-2)">
+        Te enviamos los detalles a tu email. En breve recibís el enlace de Zoom.
+      </div>
+    </div>
+
+    <div class="success-details" role="region" aria-label="Detalles del pago">
+      <div class="success-detail-row">
+        <span class="success-detail-row__label">Turno</span>
+        <span class="success-detail-row__value">Viernes 16/05/2026 · 15:00</span>
+      </div>
+      <div class="success-detail-row__divider" aria-hidden="true"></div>
+      <div class="success-detail-row">
+        <span class="success-detail-row__label">Profesional</span>
+        <span class="success-detail-row__value">Sofía Robles</span>
+      </div>
+      <div class="success-detail-row__divider" aria-hidden="true"></div>
+      <div class="success-detail-row">
+        <span class="success-detail-row__label">Servicio</span>
+        <span class="success-detail-row__value">Sesión individual · 50 min</span>
+      </div>
+      <div class="success-detail-row__divider" aria-hidden="true"></div>
+      <div class="success-detail-row">
+        <span class="success-detail-row__label">Pagado</span>
+        <span class="success-detail-row__value" id="successAmount">$35 USD · PayPal</span>
+      </div>
+    </div>
+
+    <div class="success-actions">
+      <button class="vinda-btn vinda-btn--primary"
+              onclick="alert('Ir a Mis turnos')"
+              aria-label="Ver mis turnos">
+        <i data-lucide="calendar" width="16" height="16" aria-hidden="true"></i>
+        Ver mis turnos
+      </button>
+      <button class="vinda-btn vinda-btn--ghost"
+              onclick="alert('Descargar comprobante')"
+              aria-label="Descargar comprobante de pago">
+        <i data-lucide="download" width="16" height="16" aria-hidden="true"></i>
+        Descargar comprobante
+      </button>
+    </div>
+  </div>
+
+</div><!-- /vinda-layout -->
+
+<script>
+  /* ═══════════════════════════════════════════════════════════
+     DATOS DE ESCENARIOS (todos ficticios del guion-ficticio.md)
+     ═══════════════════════════════════════════════════════════ */
+
+  const SCENARIOS = {
+    /* Lucía Mendoza — cliente internacional, paga USD.
+       R-46: servicio valorizado en USD → PayPal pre-seleccionado
+       (se aplica la lógica de pre-selección por moneda del brief). */
+    usd: {
+      client: 'LM',
+      clientName: 'Lucía Mendoza',
+      professional: 'Sofía Robles',
+      professionalBio: 'Psicóloga clínica · 12 años · ES/EN/PT',
+      service: 'Sesión individual',
+      duration: '50 min',
+      location: 'Online (Zoom)',
+      locationLabel: 'Modalidad',
+      locationSub: 'El enlace de Zoom se envía por email',
+      isVirtual: true,
+      priceMain: '$35 USD',
+      priceSecondary: '≈ $35.000 ARS (referencia)',
+      paymentSubtitle: 'Elegí cómo querés pagar',
+      currency: 'USD',
+      /* Empresa tiene ambas pasarelas. USD → PayPal pre-seleccionado. */
+      methods: [
+        {
+          id: 'paypal',
+          logo: 'PP',
+          logoClass: 'logo-paypal',
+          name: 'PayPal',
+          desc: 'Pago en dólares · Sin conversión',
+          badge: { text: 'Recomendado para USD', cls: 'badge-preselected' },
+          selected: true,
+          selectedClass: 'selected--paypal',
+        },
+        {
+          id: 'mp',
+          logo: 'MP',
+          logoClass: 'logo-mp',
+          name: 'Mercado Pago',
+          desc: 'Pago en pesos · Conversión automática',
+          badge: null,
+          selected: false,
+          selectedClass: 'selected--mp',
+        },
+      ],
+      showCurrencyHint: true,
+      currencyHintText: 'Este servicio está valorizado en <strong>USD</strong>. PayPal está pre-seleccionado para simplificar el pago en dólares. También podés pagar con Mercado Pago — se cobrará la equivalencia en ARS al tipo de cambio oficial.',
+      payBtnLabel: 'Pagar con PayPal · $35 USD',
+      payBtnClass: 'vinda-btn--paypal',
+      successAmount: '$35 USD · PayPal',
+      apptSubtitle: 'Espacio Mente Plena · Online',
+    },
+
+    /* Camila Suárez — cliente ARS local, empresa solo tiene MP. */
+    ars: {
+      client: 'CS',
+      clientName: 'Camila Suárez',
+      professional: 'Camila Ruiz',
+      professionalBio: 'Psicóloga clínica · 5 años · TCC',
+      service: 'Sesión individual',
+      duration: '50 min',
+      location: 'Recoleta · Av. Santa Fe 9999, 5° Piso',
+      locationLabel: 'Sucursal',
+      locationSub: 'Presencial — recordá llegar 5 min antes',
+      isVirtual: false,
+      priceMain: '$35.000 ARS',
+      priceSecondary: null,
+      paymentSubtitle: 'Empresa solo tiene Mercado Pago habilitado',
+      currency: 'ARS',
+      /* Solo 1 método disponible — empresa no conectó PayPal.
+         R-46: cuando la empresa solo tiene 1 pasarela conectada,
+         solo aparece esa card (no se muestra la deshabilitada). */
+      methods: [
+        {
+          id: 'mp',
+          logo: 'MP',
+          logoClass: 'logo-mp',
+          name: 'Mercado Pago',
+          desc: 'Tarjeta, débito o efectivo',
+          badge: { text: 'Único disponible', cls: 'badge-recommended' },
+          selected: true,
+          selectedClass: 'selected--mp',
+        },
+      ],
+      showCurrencyHint: false,
+      currencyHintText: '',
+      payBtnLabel: 'Pagar con Mercado Pago · $35.000 ARS',
+      payBtnClass: 'vinda-btn--mp',
+      successAmount: '$35.000 ARS · Mercado Pago',
+      apptSubtitle: 'Espacio Mente Plena · Recoleta',
+    },
+
+    /* 2 métodos disponibles sin pre-selección (servicio ARS con ambas pasarelas). */
+    both: {
+      client: 'MA',
+      clientName: 'Mateo Álvarez',
+      professional: 'Tomás Bermúdez',
+      professionalBio: 'Psicólogo clínico · 3 años · Especializado en ansiedad',
+      service: 'Primera consulta',
+      duration: '60 min',
+      location: 'Belgrano · Av. Cabildo 9876, 2° A',
+      locationLabel: 'Sucursal',
+      locationSub: 'Presencial — recordá llegar 5 min antes',
+      isVirtual: false,
+      priceMain: '$25.000 ARS',
+      priceSecondary: null,
+      paymentSubtitle: 'Elegí cómo querés pagar',
+      currency: 'ARS',
+      methods: [
+        {
+          id: 'mp',
+          logo: 'MP',
+          logoClass: 'logo-mp',
+          name: 'Mercado Pago',
+          desc: 'Tarjeta, débito o efectivo',
+          badge: null,
+          selected: false,
+          selectedClass: 'selected--mp',
+        },
+        {
+          id: 'paypal',
+          logo: 'PP',
+          logoClass: 'logo-paypal',
+          name: 'PayPal',
+          desc: 'Pago con cuenta PayPal o tarjeta',
+          badge: null,
+          selected: false,
+          selectedClass: 'selected--paypal',
+        },
+      ],
+      showCurrencyHint: false,
+      currencyHintText: '',
+      payBtnLabel: 'Pagar y reservar',
+      payBtnClass: 'vinda-btn--primary',
+      successAmount: '$25.000 ARS · Mercado Pago',
+      apptSubtitle: 'Espacio Mente Plena · Belgrano',
+    },
+
+    processing: null,
+    success: null,
+  };
+
+  let currentScenario = 'usd';
+  let selectedMethod = 'paypal'; // Inicial para escenario USD
+
+  /* ═══════════════════════════════════════════════════════════
+     RENDER DE MÉTODOS DE PAGO
+     ═══════════════════════════════════════════════════════════ */
+  function renderMethods(methods) {
+    const container = document.getElementById('paymentMethods');
+    container.innerHTML = '';
+
+    methods.forEach(method => {
+      const card = document.createElement('div');
+      card.className = 'payment-method-card' + (method.selected ? (' ' + method.selectedClass) : '');
+      card.setAttribute('role', 'radio');
+      card.setAttribute('aria-checked', method.selected ? 'true' : 'false');
+      card.setAttribute('tabindex', method.selected ? '0' : '0');
+      card.setAttribute('aria-label', 'Pagar con ' + method.name);
+      card.dataset.method = method.id;
+      card.dataset.selectedClass = method.selectedClass;
+
+      card.innerHTML = `
+        <div class="payment-method-card__radio" aria-hidden="true"></div>
+        <div class="payment-method-card__logo ${method.logoClass}" aria-hidden="true">${method.logo}</div>
+        <div class="payment-method-card__info">
+          <div class="payment-method-card__name">${method.name}</div>
+          <div class="payment-method-card__desc">${method.desc}</div>
+        </div>
+        ${method.badge ? `<span class="payment-method-card__badge ${method.badge.cls}">${method.badge.text}</span>` : ''}
+      `;
+
+      card.addEventListener('click', () => selectMethod(method.id));
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectMethod(method.id); }
+      });
+
+      container.appendChild(card);
+
+      if (method.selected) selectedMethod = method.id;
+    });
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     SELECCIONAR MÉTODO
+     ═══════════════════════════════════════════════════════════ */
+  function selectMethod(methodId) {
+    const scenario = SCENARIOS[currentScenario];
+    if (!scenario) return;
+
+    selectedMethod = methodId;
+
+    // Actualizar clases visuales
+    document.querySelectorAll('.payment-method-card').forEach(card => {
+      const isSelected = card.dataset.method === methodId;
+      // Limpiar clases de selección previas
+      card.classList.remove('selected', 'selected--mp', 'selected--paypal');
+      card.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+      if (isSelected) {
+        card.classList.add(card.dataset.selectedClass);
+      }
+    });
+
+    // Actualizar botón de pago según el método seleccionado
+    const payBtn = document.getElementById('payBtn');
+    const payBtnLabel = document.getElementById('payBtnLabel');
+    payBtn.className = 'vinda-btn ' + (methodId === 'mp' ? 'vinda-btn--mp' : methodId === 'paypal' ? 'vinda-btn--paypal' : 'vinda-btn--primary');
+
+    const method = scenario.methods.find(m => m.id === methodId);
+    if (method) {
+      const priceMain = document.getElementById('priceMain').textContent;
+      payBtnLabel.textContent = `Pagar con ${method.name} · ${priceMain}`;
+    }
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     CAMBIAR ESCENARIO
+     ═══════════════════════════════════════════════════════════ */
+  function setScenario(name) {
+    currentScenario = name;
+
+    // Actualizar botones demo-control
+    document.querySelectorAll('.demo-btn').forEach((btn, idx) => {
+      const scenarios = ['usd', 'ars', 'both', 'processing', 'success'];
+      btn.classList.toggle('active', scenarios[idx] === name);
+      btn.setAttribute('aria-pressed', scenarios[idx] === name ? 'true' : 'false');
+    });
+
+    const checkoutPage = document.getElementById('checkoutPage');
+    const processingScreen = document.getElementById('processingScreen');
+    const successScreen = document.getElementById('successScreen');
+    const navbar = document.querySelector('.vinda-navbar');
+
+    // Reiniciar visibilidad
+    checkoutPage.style.display = 'none';
+    processingScreen.classList.remove('visible');
+    successScreen.classList.remove('visible');
+
+    if (name === 'processing') {
+      processingScreen.classList.add('visible');
+      return;
+    }
+
+    if (name === 'success') {
+      successScreen.classList.add('visible');
+      return;
+    }
+
+    checkoutPage.style.display = 'flex';
+    const scenario = SCENARIOS[name];
+    if (!scenario) return;
+
+    // Actualizar avatar navbar
+    document.querySelector('.vinda-navbar__avatar').textContent = scenario.client;
+    document.querySelector('.vinda-navbar__avatar').setAttribute('aria-label', 'Cuenta de ' + scenario.clientName);
+
+    // Actualizar resumen turno
+    document.getElementById('apptSubtitle').textContent = scenario.apptSubtitle;
+    document.getElementById('apptProfessional').textContent = scenario.professional;
+    document.getElementById('apptProfessionalBio').textContent = scenario.professionalBio;
+    document.getElementById('apptService').textContent = scenario.service;
+    document.getElementById('apptDuration').textContent = scenario.duration;
+    document.getElementById('locationLabel').textContent = scenario.locationLabel;
+    document.getElementById('apptLocation').textContent = scenario.location;
+    document.getElementById('apptLocationSub').textContent = scenario.locationSub;
+    document.getElementById('priceMain').textContent = scenario.priceMain;
+    const priceSecondaryEl = document.getElementById('priceSecondary');
+    if (scenario.priceSecondary) {
+      priceSecondaryEl.textContent = scenario.priceSecondary;
+      priceSecondaryEl.style.display = '';
+    } else {
+      priceSecondaryEl.style.display = 'none';
+    }
+
+    // Badge virtual
+    const virtualBadge = document.getElementById('virtualBadge');
+    virtualBadge.style.display = scenario.isVirtual ? '' : 'none';
+
+    // Actualizar subtítulo pago
+    document.getElementById('paymentSubtitle').textContent = scenario.paymentSubtitle;
+
+    // Renderizar métodos
+    renderMethods(scenario.methods);
+
+    // Hint multi-currency
+    const currencyHint = document.getElementById('currencyHint');
+    if (scenario.showCurrencyHint) {
+      currencyHint.style.display = 'flex';
+      document.getElementById('currencyHintText').innerHTML = scenario.currencyHintText;
+    } else {
+      currencyHint.style.display = 'none';
+    }
+
+    // Botón de pago
+    const payBtn = document.getElementById('payBtn');
+    payBtn.className = 'vinda-btn ' + scenario.payBtnClass;
+    document.getElementById('payBtnLabel').textContent = scenario.payBtnLabel;
+
+    // Success amount
+    document.getElementById('successAmount').textContent = scenario.successAmount;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     SIMULAR PAGO (redirect simulado según brief)
+     ═══════════════════════════════════════════════════════════ */
+  function simulatePay() {
+    if (currentScenario === 'both') {
+      const scenario = SCENARIOS['both'];
+      const anySelected = scenario.methods.some(m =>
+        document.querySelector(`[data-method="${m.id}"].selected--mp, [data-method="${m.id}"].selected--paypal`)
+      );
+      if (!selectedMethod || !document.querySelector(`[data-method="${selectedMethod}"]`)) {
+        // Ningún método seleccionado — escenario "both" sin pre-selección
+        document.getElementById('paymentCard').style.boxShadow = '0 0 0 2px var(--color-error)';
+        setTimeout(() => { document.getElementById('paymentCard').style.boxShadow = ''; }, 2000);
+        return;
+      }
+    }
+
+    // Mostrar pantalla de procesando brevemente, luego éxito
+    setScenario('processing');
+    document.querySelectorAll('.demo-btn').forEach((btn, idx) => {
+      const scenarios = ['usd', 'ars', 'both', 'processing', 'success'];
+      btn.classList.toggle('active', scenarios[idx] === 'processing');
+    });
+
+    setTimeout(() => {
+      setScenario('success');
+      document.querySelectorAll('.demo-btn').forEach((btn, idx) => {
+        const scenarios = ['usd', 'ars', 'both', 'processing', 'success'];
+        btn.classList.toggle('active', scenarios[idx] === 'success');
+      });
+    }, 2200);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     TEMA CLARO / OSCURO
+     ═══════════════════════════════════════════════════════════ */
+  function toggleTheme() {
+    const html = document.documentElement;
+    html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     INICIALIZACIÓN
+     ═══════════════════════════════════════════════════════════ */
+  document.addEventListener('DOMContentLoaded', () => {
+    lucide.createIcons();
+    setScenario('usd');
+  });
+</script>
+
+<!-- ENTREGA
+
+[PROPÓSITO DEL ARCHIVO]
+flujo-reserva-pago.html — Pantalla "Confirmar reserva + pago" del cliente (Bloque 06, archivo 6/6).
+Último archivo del Bloque 06 — Pagos. Vista del CLIENTE (no del dueño).
+
+[DECISIONES DE CHASIS TOMADAS]
+- Layout: checkout lineal centrado (max-width 580px), SIN sidebar de navegación.
+  Razón: el flujo de pago es una pantalla de checkout unidireccional — no requiere
+  navegación lateral. Patrón canónico de Stripe / MP / PayPal. La vista CLIENTE con
+  sidebar (sidebar-cliente.html del Bloque 02) aplica al panel personal, no a checkouts.
+- Navbar simplificada: logo + wordmark + botón "Volver" + avatar usuario. Sin topbar.
+  Razón: topbar con toggle PERSONAL/MI NEGOCIO no aplica en checkout (no hay modo a cambiar).
+- Demo control: 5 escenarios toggleables (USD pre-sel., ARS 1-método, 2 métodos, procesando, éxito).
+
+[ESCENARIOS DEMO IMPLEMENTADOS]
+1. USD pre-seleccionado (Lucía Mendoza) — servicio en USD → PayPal pre-sel. automático.
+   Muestra hint multi-currency explicando la lógica.
+2. ARS — 1 solo método (Camila Suárez) — empresa solo tiene MP. Solo se muestra esa card.
+   R-46: cuando la empresa no conectó PayPal, no aparece una card deshabilitada — solo MP.
+   Esto es decisión UX deliberada (reducir fricción, evitar preguntas "¿por qué no puedo usar PayPal?").
+3. 2 métodos sin pre-selección (Mateo Álvarez) — servicio ARS, ambas pasarelas disponibles.
+   El botón "Pagar y reservar" no tiene color de pasarela hasta elegir. Si clic sin elegir → shake.
+4. Procesando — loader placeholder (VindaOrbitLoaderV3 reservado) + copy "No cierres la ventana".
+5. Pago exitoso — icono check verde + detalles del turno + acciones (Ver turnos / Descargar).
+
+[UX-LOCKS APLICADOS]
+- Pre-selección por moneda: si servicio USD → PayPal pre-seleccionado. Per brief §escenario USD.
+- Si empresa solo tiene 1 pasarela: solo se muestra esa card (no la otra deshabilitada).
+
+[DECISIONES ESTÉTICAS FUERA DE TOKENS VINDA — R-46]
+- #009ee2 (Mercado Pago): borde de card seleccionada MP + fondo logo MP.
+  No es token VINDA. Color de marca externa. Solo para cards/botones MP.
+- #003087 (PayPal): borde de card seleccionada PayPal + fondo logo PP.
+  No es token VINDA. Color de marca externa. Solo para cards/botones PayPal.
+- Botón "Pagar con Mercado Pago": usa #009ee2 como fondo. Refuerza identidad pasarela en acción principal.
+- Botón "Pagar con PayPal": usa #003087 como fondo. Ídem.
+- Cuando hay 2 métodos sin pre-selección, el botón usa var(--color-accent) hasta que el usuario elige.
+
+[DATOS FICTICIOS USADOS — guion-ficticio.md]
+- Escenario USD: Lucía Mendoza (LM), Sofía Robles, Sesión individual $35 USD / $35.000 ARS.
+  Sucursal Online (Zoom). Viernes 16/05/2026 15:00.
+- Escenario ARS: Camila Suárez (CS), Camila Ruiz (CR), Sesión individual $35.000 ARS.
+  Sucursal Recoleta, Av. Santa Fe 9999 5° Piso.
+- Escenario 2-métodos: Mateo Álvarez (MA), Tomás Bermúdez (TB), Primera consulta $25.000 ARS.
+  Sucursal Belgrano, Av. Cabildo 9876 2° A.
+
+[COMPONENTES NUEVOS CREADOS]
+- .checkout-stepper — stepper horizontal de 3 pasos (Elegí horario / Confirmar / Listo).
+  Sub-elementos: .checkout-stepper__step, .checkout-stepper__dot (--done / --active), .checkout-stepper__label, .checkout-stepper__line.
+- .appt-summary — lista de filas de resumen del turno.
+  Sub-elementos: .appt-summary__row, .appt-summary__icon, .appt-summary__label, .appt-summary__value.
+- .price-block — bloque de precio total (label + monto principal + monto secundario opcional).
+- .payment-method-card — card de método de pago con radio button integrado.
+  Sub-elementos: .payment-method-card__radio, .payment-method-card__logo, .payment-method-card__info, .payment-method-card__badge.
+- .currency-hint — bloque informativo sobre moneda / pre-selección.
+- .checkout-security — micro-copy de seguridad al pie.
+- .success-screen, .processing-screen — estados post-pago.
+  Sub-elementos: .success-icon, .success-title, .success-subtitle, .success-details, .success-detail-row.
+
+[ASUNCIONES QUE TOMÉ]
+- El stepper tiene 3 pasos: "Elegí horario" → "Confirmar y pagar" → "Listo". Este archivo
+  representa el paso 2 (active). El paso 1 ya fue completado.
+- El botón "Volver" lleva al paso anterior (selector de horarios). En producción sería
+  un react-router `<Link>` o `navigate(-1)`.
+- La pantalla de procesando dura ~2.2s en el demo y luego cambia a éxito.
+  En producción depende de la respuesta de la pasarela (webhook).
+- Cuando el servicio es ARS y la empresa tiene AMBAS pasarelas, no hay pre-selección.
+  El botón de pago queda en color accent (neutro) hasta que el usuario elige.
+  Si el usuario hace clic sin elegir en el escenario "both", se muestra un shake visual.
+- El VindaOrbitLoaderV3 se usa como placeholder en la pantalla de "Procesando".
+  En producción es el loader de identidad real.
+- El avatar del cliente logueado aparece en la navbar (Lucía Mendoza = LM).
+  En producción viene del JWT del cliente autenticado.
+
+[ESTADO DEL BLOQUE 06 — completado]
+1. cobros-caja.html ✅
+2. cobro-detalle.html ✅
+3. billing-plan.html ✅
+4. conectar-mp.html ✅
+5. conectar-paypal.html ✅ (UX-LOCKs LIVE/SANDBOX)
+6. flujo-reserva-pago.html ✅ (este archivo)
+-->
+
+</body>
+</html>

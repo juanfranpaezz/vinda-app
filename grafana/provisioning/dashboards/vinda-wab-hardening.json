@@ -1,0 +1,250 @@
+{
+  "title": "VINDA — WAB Hardening (W24)",
+  "uid": "vinda-wab-hardening-v1",
+  "version": 1,
+  "schemaVersion": 38,
+  "refresh": "30s",
+  "time": { "from": "now-3h", "to": "now" },
+  "description": "Real-time monitoring for W24 WAB hardening metrics: unmapped WABA IDs (config drift) and Graph API send failures (user message delivery).",
+  "tags": ["wab", "whatsapp", "hardening"],
+  "panels": [
+
+    {
+      "id": 1,
+      "title": "Unmapped WABA ID — Total Events (since last restart)",
+      "description": "Cumulative count of incoming webhooks where the WABA phone number ID did not match any active company. Each increment = 1 message dropped (production mode). Spike = tenant WABA config drift.",
+      "type": "stat",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 5 },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "wab_unmapped_waba_id_total{job=\"vinda-backend\"}",
+          "legendFormat": "Unmapped WABA total",
+          "instant": true
+        }
+      ],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "text": {}
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 1 },
+              { "color": "red", "value": 5 }
+            ]
+          },
+          "mappings": []
+        }
+      }
+    },
+
+    {
+      "id": 2,
+      "title": "Graph API Send Failures — Total (since last restart)",
+      "description": "Cumulative count of failed HTTP calls to Meta Graph API (non-2xx OR network exception). Each increment = 1 user who did not receive a WhatsApp reply. Spike = check access token expiry or Meta API outage.",
+      "type": "stat",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 5 },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "wab_send_failure_total{job=\"vinda-backend\"}",
+          "legendFormat": "Send failure total",
+          "instant": true
+        }
+      ],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "text": {}
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 1 },
+              { "color": "red", "value": 5 }
+            ]
+          },
+          "mappings": []
+        }
+      }
+    },
+
+    {
+      "id": 3,
+      "title": "Unmapped WABA ID — Rate (events/min)",
+      "description": "Rate of unmapped WABA events per minute. Sustained non-zero rate means a tenant is sending messages but their phone_number_id is not in the DB. Actionable: grep logs for [WAB][UNMAPPED-WABA] to find the specific phone_number_id.",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 5 },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "rate(wab_unmapped_waba_id_total{job=\"vinda-backend\"}[5m]) * 60",
+          "legendFormat": "Unmapped WABA rate (per min)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 0.01 }
+            ]
+          },
+          "color": { "mode": "thresholds" }
+        }
+      },
+      "options": {
+        "tooltip": { "mode": "single" }
+      }
+    },
+
+    {
+      "id": 4,
+      "title": "Unmapped WABA ID — Rate over Time (5m window)",
+      "description": "Time-series of unmapped WABA increments using rate()[5m]. Zero = healthy (all WABA IDs mapped). Any spike warrants checking CompanyRepository.wabaPhoneNumberId for the affected company.",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 5, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "rate(wab_unmapped_waba_id_total{job=\"vinda-backend\"}[5m])",
+          "legendFormat": "rate(unmapped_waba[5m])"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "increase(wab_unmapped_waba_id_total{job=\"vinda-backend\"}[5m])",
+          "legendFormat": "increase(unmapped_waba[5m]) — events in window"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": true
+          }
+        }
+      },
+      "options": {
+        "tooltip": { "mode": "multi" },
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      }
+    },
+
+    {
+      "id": 5,
+      "title": "Graph API Send Failures — Rate over Time (5m window)",
+      "description": "Time-series of WhatsApp message delivery failures (non-2xx from Meta OR network exception). Each point = rate of failures per second. Alert threshold: increase > 5 in 5m (see prometheus/rules/alerts.yml). Common causes: expired access token (meta_error_code=190) or Meta API degradation.",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 5, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "rate(wab_send_failure_total{job=\"vinda-backend\"}[5m])",
+          "legendFormat": "rate(send_failure[5m])"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "increase(wab_send_failure_total{job=\"vinda-backend\"}[5m])",
+          "legendFormat": "increase(send_failure[5m]) — events in window"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": true
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 0.001 },
+              { "color": "red", "value": 0.01 }
+            ]
+          },
+          "color": { "mode": "thresholds" }
+        }
+      },
+      "options": {
+        "tooltip": { "mode": "multi" },
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      }
+    },
+
+    {
+      "id": 6,
+      "title": "WAB Health — Both Counters (combined view)",
+      "description": "Side-by-side rate comparison: unmapped WABA (config drift) vs send failures (delivery failures). Correlated spikes = systemic issue. Independent spike in send_failure = token/network. Independent spike in unmapped = tenant onboarding issue.",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 13, "w": 24, "h": 8 },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "rate(wab_unmapped_waba_id_total{job=\"vinda-backend\"}[5m])",
+          "legendFormat": "Unmapped WABA ID rate"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "rate(wab_send_failure_total{job=\"vinda-backend\"}[5m])",
+          "legendFormat": "Graph API send failure rate"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 6
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Unmapped WABA ID rate" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "orange", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Graph API send failure rate" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "red", "mode": "fixed" } }]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": { "mode": "multi" },
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      }
+    },
+
+    {
+      "id": 7,
+      "title": "WAB Runbook",
+      "description": "Quick reference for on-call response.",
+      "type": "text",
+      "gridPos": { "x": 0, "y": 21, "w": 24, "h": 6 },
+      "options": {
+        "mode": "markdown",
+        "content": "## WAB Hardening — On-Call Runbook\n\n### `wab_unmapped_waba_id_total` spike\n1. Check logs: `docker logs vinda-backend 2>&1 | grep '[WAB][UNMAPPED-WABA]'` — find the unknown `phone_number_id`\n2. Identify tenant: compare against `Company.wabaPhoneNumberId` in DB\n3. Fix: update tenant row with correct `waba_phone_number_id` value (SQL hint in logs)\n4. Verify: counter should stop incrementing within 15s after fix\n\n### `wab_send_failure_total` spike\n1. Check logs: `docker logs vinda-backend 2>&1 | grep '[WAB][SEND-FAIL]'`\n2. If `meta_error_code=190` → access token expired → rotate `WHATSAPP_ACCESS_TOKEN` env var + restart container\n3. If network error → check Meta API status at https://developers.facebook.com/status/dashboard/\n4. If persistent → check `WHATSAPP_API_URL` env var points to correct Graph API version\n\n### Counter metric notes\n- Both counters reset on container restart (Micrometer `Counter` is in-memory)\n- Use `increase()[5m]` for alerting, `rate()[5m]` for trending\n- Demo mode (`whatsapp.demo.mode=true`): `unmapped_waba_id_total` does NOT increment (expected fallback)"
+      }
+    }
+
+  ]
+}

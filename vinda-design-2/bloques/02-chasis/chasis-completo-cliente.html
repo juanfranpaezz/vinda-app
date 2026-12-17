@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Chasis Completo · Cliente · María López</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+
+  <style>
+    /* ══════════════════════════════════════════════════════════════
+       CHASIS-COMPLETO-CLIENTE.HTML
+       Rol: CLIENTE — María López
+       Chasis IDÉNTICO al del DUEÑO (CEO 2026-05-27): mismo navbar, topbar,
+       layout, tokens, CSS y animaciones (incl. fix transición de cierre).
+       ÚNICA diferencia pedida: items de sidebar →
+         Resumen, Mis turnos, Mi perfil, Mis pagos, Mis familiares, Notificaciones
+       y datos de identidad del usuario.
+       Estructura: Navbar 64px → AppBody (flex row):
+         Sidebar overlay 52px slim (default colapsada, hover→232px, flota sin mover el contenido)
+         + AppRight (col, margin-left 52px fijo):
+           TopbarFlow 36px (breadcrumb) + Main (dashboard)
+       ClipPath ID: clipNavbarCliente (único por página)
+       ══════════════════════════════════════════════════════════════ */
+
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-feature-settings: 'cv11', 'ss03', 'ss01';
+      height: 100vh; overflow: hidden; position: relative;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background: var(--bg-illum);
+      pointer-events: none; z-index: 0;
+    }
+    body::after {
+      content: ''; position: fixed; inset: 0;
+      background: radial-gradient(ellipse 100% 70% at 50% 50%, transparent 50%, rgba(0,0,0,0.35) 100%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .app-root {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column;
+      height: 100vh;
+    }
+
+    /* ══ NAVBAR 64px ══ */
+    .vinda-navbar {
+      height: 64px; flex-shrink: 0;
+      background: var(--grad-topbar);
+      backdrop-filter: blur(24px) saturate(140%);
+      -webkit-backdrop-filter: blur(24px) saturate(140%);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--inner-highlight);
+      display: flex; align-items: center;
+      padding: 0 16px; gap: 10px;
+      position: sticky; top: 0;
+      z-index: var(--z-sticky);
+    }
+    .navbar-brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; text-decoration: none; }
+    .navbar-logo-svg {
+      width: 40px; height: 40px; color: var(--color-text);
+      filter: drop-shadow(0 0 10px rgba(14,165,233,0.5));
+      display: block; flex-shrink: 0;
+    }
+    .navbar-logo-svg svg { width: 100%; height: 100%; }
+    .navbar-wordmark {
+      font-size: 17px; font-weight: var(--weight-bold);
+      letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text);
+    }
+    .navbar-spacer { flex: 1; }
+    .btn-nuevo-turno {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 0 16px; height: 36px;
+      background: var(--grad-accent); color: white;
+      font-family: inherit; font-size: var(--text-base); font-weight: var(--weight-semibold);
+      border: 0; border-radius: var(--radius-md); cursor: pointer; flex-shrink: 0;
+      text-shadow: 0 1px 0 rgba(0,0,0,0.15);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(14,165,233,0.35), 0 0 0 1px rgba(14,165,233,0.5);
+      transition: all var(--transition-fast); white-space: nowrap;
+    }
+    .btn-nuevo-turno [data-lucide] { width: 15px; height: 15px; }
+    .btn-nuevo-turno:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 8px 22px rgba(14,165,233,0.5), 0 0 0 1px rgba(56,189,248,0.7); }
+    .navbar-sep { width: 1px; height: 20px; background: var(--color-border-strong); flex-shrink: 0; margin: 0 4px; }
+    .navbar-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .navbar-icon-btn {
+      width: 36px; height: 36px; display: grid; place-items: center;
+      border-radius: var(--radius-md); color: var(--color-text-muted);
+      background: transparent; border: 0; cursor: pointer; position: relative;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .navbar-icon-btn [data-lucide] { width: 18px; height: 18px; }
+    .navbar-icon-btn:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .badge-notif {
+      position: absolute; top: 3px; right: 3px;
+      min-width: 14px; height: 14px; padding: 0 3px;
+      border-radius: var(--radius-full); background: var(--color-accent); color: white;
+      font-size: 9px; font-weight: 700;
+      /* #0c1a2d: borde de separación badge/ícono — único hardcode permitido (contraste fondo navbar) */
+      border: 2px solid #0c1a2d;
+      box-shadow: 0 0 8px rgba(14,165,233,0.5);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .theme-slider {
+      display: flex; align-items: center;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-full); padding: 3px; gap: 1px; flex-shrink: 0; margin-left: 4px;
+    }
+    .theme-btn {
+      width: 28px; height: 28px; display: grid; place-items: center;
+      border-radius: var(--radius-full); border: 0; cursor: pointer;
+      color: var(--color-text-muted); background: transparent;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .theme-btn [data-lucide] { width: 14px; height: 14px; }
+    .theme-btn.is-active { background: var(--grad-accent); color: white; box-shadow: var(--inner-highlight), 0 0 6px rgba(14,165,233,0.3); }
+    .theme-btn:not(.is-active):hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .navbar-profile-btn {
+      display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 36px;
+      border-radius: var(--radius-md); background: transparent; border: 0; cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .navbar-profile-btn:hover { background: var(--color-bg-hover); }
+    .navbar-profile-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      /* Color azul índigo para diferenciar del avatar del sidebar — gradiente coherente con rol dueño */
+      background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+      font-size: 10.5px; font-weight: 700; color: white;
+      display: grid; place-items: center; flex-shrink: 0; position: relative;
+    }
+    .navbar-profile-avatar::after {
+      content: ''; position: absolute; bottom: -1px; right: -1px;
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--color-warm); border: 2px solid #0c1a2d;
+      box-shadow: 0 0 5px var(--color-warm-glow);
+    }
+    .navbar-profile-chevron [data-lucide] { width: 13px; height: 13px; color: var(--color-text-dim); }
+
+    /* ══ APP BODY ══ */
+    /* position:relative = contexto de anclaje para el sidebar overlay (flota dentro del body, no del viewport) */
+    .app-body { flex: 1; display: flex; overflow: hidden; position: relative; }
+    /* margin-left fijo = reserva permanente del rail slim (52px). El sidebar flota por encima al
+       expandirse (overlay), pero este margen NUNCA cambia → el dashboard NO se mueve en hover (CEO 2026-05-27). */
+    .app-right { flex: 1; display: flex; flex-direction: column; overflow: hidden; margin-left: var(--sidebar-slim-w); }
+
+    /* ══ TOPBAR FLOW 36px — solo breadcrumb ══ */
+    .vinda-topbar-flow {
+      height: 36px; flex-shrink: 0;
+      background: var(--color-bg-overlay);
+      backdrop-filter: blur(16px) saturate(120%);
+      -webkit-backdrop-filter: blur(16px) saturate(120%);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--inner-highlight);
+      display: flex; align-items: center;
+      padding: 0 20px; gap: 12px;
+      position: sticky; top: 0;
+      z-index: calc(var(--z-sticky) - 1);
+    }
+    .flow-breadcrumb {
+      display: flex; align-items: center; gap: 6px;
+      font-size: var(--text-sm); color: var(--color-text-muted);
+      flex: 1; min-width: 0;
+    }
+    .flow-breadcrumb-item { white-space: nowrap; cursor: pointer; transition: color var(--transition-fast); }
+    .flow-breadcrumb-item:hover { color: var(--color-text); }
+    .flow-breadcrumb-sep { color: var(--color-text-dim); font-size: var(--text-xs); flex-shrink: 0; }
+    .flow-breadcrumb-current { color: var(--color-text); font-weight: var(--weight-semibold); white-space: nowrap; }
+
+    /* ══ SIDEBAR — hover-expand overlay (52px slim → 232px expanded) ══
+       Gatillo: :hover / :focus-within del <aside> (NO botón). Default = colapsada.
+       OVERLAY (CEO 2026-05-27): position:absolute anclado al .app-body. La barra flota POR ENCIMA
+       del contenido al expandirse; el .app-right reserva 52px fijos (margin-left) y NO se mueve. */
+    .sidebar {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: var(--sidebar-slim-w);
+      background: var(--grad-sidebar); border-right: 1px solid var(--color-border);
+      display: flex; flex-direction: column; align-items: center; padding: 10px 0 8px;
+      /* overflow:visible — dropdown del footer sale del aside sin quedar clipeado */
+      overflow: visible;
+      /* Transición suave (fix CEO 2026-05-27, conservada): animamos width Y padding juntos con
+         el mismo easing/duración. 260ms cubic-bezier(0.4,0,0.2,1) = standard Material ease-in-out,
+         simétrico apertura/cierre, sin jank. */
+      transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1),
+                  padding 260ms cubic-bezier(0.4, 0, 0.2, 1);
+      /* z-index overlay = la barra expandida tapa el dashboard sin moverlo (sobre el topbar-flow y el main) */
+      z-index: var(--z-overlay);
+    }
+    /* Expansión por hover/focus-within: focus-within cubre teclado (a11y) — Tab expande la barra. */
+    .sidebar:hover,
+    .sidebar:focus-within { width: var(--sidebar-w); align-items: stretch; padding: 10px; }
+    .sidebar::after {
+      content: ''; position: absolute; right: -1px; top: 20%; bottom: 20%;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--color-accent-glow), transparent);
+      opacity: 0.6; pointer-events: none;
+    }
+    .sb-divider {
+      width: 24px; height: 1px; flex-shrink: 0; margin: 4px 0;
+      background: linear-gradient(to right, transparent, var(--color-border-strong), transparent);
+      /* Mismo timing que la sidebar para que el divider acompañe sin desfasaje (fix cierre 2026-05-27) */
+      transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar:hover .sb-divider,
+    .sidebar:focus-within .sb-divider { width: 100%; }
+    .sb-nav {
+      display: flex; flex-direction: column; gap: 2px;
+      align-items: center; flex: 1; min-height: 0;
+      overflow-y: auto; overflow-x: visible; width: 100%; padding: 2px 0;
+    }
+    .sb-nav::-webkit-scrollbar { display: none; }
+    .sidebar:hover .sb-nav,
+    .sidebar:focus-within .sb-nav { align-items: stretch; }
+    .sb-item {
+      width: 36px; height: 36px; border-radius: var(--radius-md);
+      display: grid; place-items: center;
+      color: var(--color-text-muted); cursor: pointer; position: relative;
+      background: transparent; border: 0; font-family: inherit; text-align: left;
+      /* width + padding animados con el timing de la sidebar: los ítems se reacomodan en sync con
+         la barra al cerrar/abrir, no de golpe (fix tirón cierre 2026-05-27). hover/active siguen rápidos. */
+      transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast),
+                  width 260ms cubic-bezier(0.4, 0, 0.2, 1), padding 260ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar:hover .sb-item,
+    .sidebar:focus-within .sb-item { width: 100%; height: 32px; display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 0 10px; }
+    .sb-item [data-lucide] { width: 17px; height: 17px; opacity: 0.9; flex-shrink: 0; transition: opacity var(--transition-fast); }
+    .sb-item:hover { background: var(--color-bg-hover); color: var(--color-text); box-shadow: var(--inner-highlight); }
+    .sb-item:hover [data-lucide] { opacity: 1; }
+    .sb-item.is-active {
+      background: var(--grad-accent-soft); color: var(--color-accent-hover);
+      box-shadow: var(--inner-highlight-strong), inset 0 0 0 1px rgba(14,165,233,0.22), 0 0 18px rgba(14,165,233,0.20);
+    }
+    .sb-item.is-active [data-lucide] { opacity: 1; filter: drop-shadow(0 0 4px rgba(14,165,233,0.6)); }
+    /* Barra indicadora lateral sky — O-10 */
+    .sb-item.is-active::before {
+      content: ''; position: absolute; left: -8px; top: 50%; transform: translateY(-50%);
+      width: 3px; height: 20px;
+      background: linear-gradient(to bottom, var(--color-accent-hover), var(--color-accent));
+      border-radius: 0 2px 2px 0; box-shadow: 0 0 8px var(--color-accent-glow);
+    }
+    .sidebar:hover .sb-item.is-active::before,
+    .sidebar:focus-within .sb-item.is-active::before { left: -4px; }
+    .sb-label {
+      position: absolute; left: calc(100% + 12px); top: 50%; transform: translate(-4px, -50%);
+      background: linear-gradient(135deg, rgba(20,36,58,0.95), rgba(15,28,48,0.95)); color: var(--color-text);
+      font-size: 11.5px; font-weight: 500; padding: 6px 11px; border-radius: var(--radius-md);
+      border: 1px solid var(--color-border-strong); box-shadow: var(--shadow-md), var(--inner-highlight);
+      white-space: nowrap; opacity: 0; pointer-events: none;
+      transition: opacity 120ms ease, transform 120ms ease; z-index: var(--z-tooltip); backdrop-filter: blur(8px);
+    }
+    .sb-label::before {
+      content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%) rotate(45deg);
+      width: 8px; height: 8px; background: rgba(20,36,58,0.95);
+      border-left: 1px solid var(--color-border-strong); border-bottom: 1px solid var(--color-border-strong);
+    }
+    /* Tooltip flotante SOLO cuando la barra está colapsada (no en hover-expand): si la barra está
+       expandida, el label ya se ve inline, así que suprimimos el tooltip del item para no duplicar (§2.6). */
+    .sidebar:not(:hover):not(:focus-within) .sb-item:hover .sb-label { opacity: 1; transform: translate(0, -50%); }
+    .sidebar:hover .sb-label,
+    .sidebar:focus-within .sb-label {
+      position: static; background: none; border: 0; box-shadow: none; padding: 0; opacity: 1;
+      transform: none; font-size: 13px; font-weight: 500; pointer-events: auto; backdrop-filter: none;
+      color: inherit; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sidebar:hover .sb-label::before,
+    .sidebar:focus-within .sb-label::before { display: none; }
+    /* sb-nav-spacer: empuja el footer abajo. El nav ya tiene flex:1, pero el spacer mantiene la
+       separación visual entre el último item y el footer ahora que el botón "Colapsar" fue eliminado. */
+    .sb-nav-spacer { flex: 1; min-height: 4px; }
+
+    /* ── Footer usuario ── */
+    .sb-footer-hover-zone { position: relative; flex-shrink: 0; width: 100%; }
+    /* Footer colapsado (barra sin hover/focus): avatar centrado en el rail slim */
+    .sidebar:not(:hover):not(:focus-within) .sb-footer-hover-zone { display: flex; justify-content: center; }
+    .sb-footer {
+      position: static;
+      margin-top: 8px; flex-shrink: 0; display: flex; align-items: center; gap: 10px;
+      width: 32px; height: 32px; padding: 0; border-radius: 50%;
+      background: transparent; border: 0; cursor: pointer;
+      /* Mismo timing/easing que la sidebar para sincronía en el cierre (fix 2026-05-27) */
+      transition: all 260ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar:hover .sb-footer,
+    .sidebar:focus-within .sb-footer {
+      width: 100%; height: auto; padding: 6px 8px 6px 4px; border-radius: var(--radius-md);
+      background: var(--grad-surface); border: 1px solid var(--color-border); box-shadow: var(--inner-highlight);
+      flex-direction: column; align-items: flex-start; gap: 4px;
+    }
+    .sb-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+      font-size: 11px; font-weight: 700; color: white;
+      display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: 0 0 0 1.5px rgba(255,255,255,0.06), var(--shadow-sm), var(--inner-highlight-strong);
+      transition: box-shadow var(--transition-fast);
+    }
+    .sb-footer:hover .sb-avatar { box-shadow: 0 0 0 2px var(--color-accent), 0 0 12px var(--color-accent-glow); }
+    .sb-user-info {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2;
+      opacity: 0; transform: translateX(-6px);
+      /* CIERRE (estado base): fade-out inmediato y rápido — sin delay, así el texto no se queda
+         "flotando" recortado mientras la barra ya se achicó (fix tosquedad cierre 2026-05-27). */
+      transition: opacity 120ms ease, transform 120ms ease; pointer-events: none;
+    }
+    /* APERTURA: el texto entra DESPUÉS de que la barra se ensanchó (delay 80ms intencional). */
+    .sidebar:hover .sb-user-info,
+    .sidebar:focus-within .sb-user-info { opacity: 1; transform: translateX(0); pointer-events: auto; transition: opacity 180ms 80ms ease, transform 180ms 80ms ease; }
+    .sb-user-name { font-size: 12.5px; font-weight: var(--weight-semibold); color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sb-user-empresa { font-size: 10.5px; color: var(--color-text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sb-footer-row { display: flex; align-items: center; gap: 8px; width: 100%; }
+    .sb-role-tag {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 7px; border-radius: var(--radius-full);
+      font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      background: rgba(96,165,250,0.12); border: 1px solid rgba(96,165,250,0.28); color: var(--color-info);
+      white-space: nowrap; flex-shrink: 0; opacity: 0; pointer-events: none;
+      /* CIERRE: fade-out inmediato (sin delay) — coherente con .sb-user-info (fix cierre 2026-05-27) */
+      transition: opacity 120ms ease;
+    }
+    /* APERTURA: aparece DESPUÉS de ensanchar (delay 80ms intencional) */
+    .sidebar:hover .sb-role-tag,
+    .sidebar:focus-within .sb-role-tag { opacity: 1; pointer-events: auto; transition: opacity 180ms 80ms ease; }
+    .sb-role-tag [data-lucide] { width: 10px; height: 10px; }
+
+    /* ── Role-switcher dropdown ── */
+    .sb-role-dropdown {
+      position: absolute; bottom: calc(100% + 8px); left: 0; width: 260px;
+      background: linear-gradient(135deg, var(--color-bg-elevated), var(--color-bg));
+      border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg, 12px);
+      box-shadow: var(--shadow-xl, 0 20px 60px rgba(0,0,0,0.5)), var(--inner-highlight);
+      overflow: hidden; opacity: 0; pointer-events: none; transform: translateY(8px);
+      transition: opacity 180ms ease, transform 180ms ease; z-index: 9999;
+    }
+    .sb-footer-hover-zone:hover .sb-role-dropdown,
+    .sb-footer-hover-zone:focus-within .sb-role-dropdown { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .dropdown-section { padding: 8px 0; border-bottom: 1px solid var(--color-border); }
+    .dropdown-section:last-child { border-bottom: 0; }
+    .dropdown-section-label { padding: 4px 14px 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-dim); }
+    .dropdown-account-row { display: flex; align-items: center; gap: 10px; padding: 7px 14px; cursor: pointer; transition: background var(--transition-fast); }
+    .dropdown-account-row:hover { background: var(--color-bg-hover); }
+    .dropdown-account-row.is-active { background: var(--grad-accent-soft); }
+    .dropdown-acc-avatar { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: white; }
+    .dropdown-acc-info { flex: 1; min-width: 0; }
+    .dropdown-acc-name { font-size: 12.5px; font-weight: var(--weight-semibold); color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dropdown-acc-role { font-size: 10.5px; color: var(--color-text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dropdown-acc-check { width: 16px; height: 16px; flex-shrink: 0; color: var(--color-accent); opacity: 0; }
+    .dropdown-account-row.is-active .dropdown-acc-check { opacity: 1; }
+    .dropdown-action-row { display: flex; align-items: center; gap: 10px; padding: 7px 14px; cursor: pointer; font-size: 12.5px; color: var(--color-text-muted); transition: background var(--transition-fast), color var(--transition-fast); }
+    .dropdown-action-row:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .dropdown-action-row.is-danger { color: var(--color-danger, #f87171); }
+    .dropdown-action-row.is-danger:hover { background: var(--color-danger-bg, rgba(248,113,113,0.08)); }
+    .dropdown-action-row [data-lucide] { width: 15px; height: 15px; flex-shrink: 0; }
+
+    /* ══ MAIN AREA ══ */
+    .app-main {
+      flex: 1; overflow-y: auto; padding: 0; position: relative;
+    }
+    .app-main::-webkit-scrollbar { width: 6px; }
+    .app-main::-webkit-scrollbar-track { background: transparent; }
+    .app-main::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 3px; }
+    .app-main::-webkit-scrollbar-thumb:hover { background: var(--color-border-hover, var(--color-border-strong)); }
+
+    /* ══ DASHBOARD — CONTENIDO ══ */
+    .dashboard { padding: 20px 24px 32px; display: flex; flex-direction: column; gap: 20px; }
+
+    /* ── Header del dashboard ── */
+    .dash-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .dash-greeting { display: flex; flex-direction: column; gap: 4px; }
+    .dash-greeting-title {
+      font-size: var(--text-xl, 20px); font-weight: var(--weight-bold);
+      color: var(--color-text); line-height: 1.2;
+    }
+    .dash-greeting-sub { font-size: var(--text-sm); color: var(--color-text-muted); }
+    .dash-date {
+      font-size: var(--text-xs); color: var(--color-text-dim);
+      background: var(--color-bg-overlay); border: 1px solid var(--color-border);
+      padding: 4px 10px; border-radius: var(--radius-md);
+      white-space: nowrap;
+    }
+
+    /* ── KPI Cards ── */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .kpi-card {
+      background: var(--grad-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg, 12px); padding: 16px;
+      display: flex; flex-direction: column; gap: 8px;
+      box-shadow: var(--shadow-sm), var(--inner-highlight);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md), var(--inner-highlight); }
+    .kpi-header { display: flex; align-items: center; justify-content: space-between; }
+    .kpi-label { font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--color-text-dim); text-transform: uppercase; letter-spacing: 0.07em; }
+    .kpi-icon {
+      width: 28px; height: 28px; border-radius: var(--radius-md);
+      display: grid; place-items: center;
+    }
+    .kpi-icon [data-lucide] { width: 14px; height: 14px; }
+    .kpi-icon.sky { background: var(--color-accent-soft); color: var(--color-accent); }
+    .kpi-icon.warm { background: var(--color-warm-soft, rgba(223,186,101,0.12)); color: var(--color-warm); }
+    .kpi-icon.success { background: rgba(34,197,94,0.1); color: var(--color-success, #22c55e); }
+    .kpi-icon.info { background: rgba(96,165,250,0.1); color: var(--color-info, #60a5fa); }
+    .kpi-value { font-size: 26px; font-weight: 700; color: var(--color-text); line-height: 1; }
+    .kpi-delta {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: var(--text-xs); font-weight: var(--weight-semibold);
+    }
+    .kpi-delta.up { color: var(--color-success, #22c55e); }
+    .kpi-delta.down { color: var(--color-danger, #f87171); }
+    .kpi-delta [data-lucide] { width: 11px; height: 11px; }
+    .kpi-sub { font-size: var(--text-xs); color: var(--color-text-dim); }
+
+    /* ── Sección dos columnas: Próximos turnos + Lateral ── */
+    .two-col { display: grid; grid-template-columns: 1fr 280px; gap: 16px; }
+
+    /* ── Panel / card base ── */
+    .panel-card {
+      background: var(--grad-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg, 12px);
+      box-shadow: var(--shadow-sm), var(--inner-highlight);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px 10px; border-bottom: 1px solid var(--color-border);
+    }
+    .panel-title { font-size: var(--text-base, 14px); font-weight: var(--weight-semibold); color: var(--color-text); }
+    .panel-action {
+      font-size: var(--text-xs); color: var(--color-accent); cursor: pointer;
+      transition: color var(--transition-fast);
+    }
+    .panel-action:hover { color: var(--color-accent-hover); }
+    .panel-body { padding: 12px 16px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+
+    /* ── Fila de turno ── */
+    .turno-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 10px; border-radius: var(--radius-md);
+      background: var(--color-bg-overlay);
+      border: 1px solid var(--color-border);
+      transition: background var(--transition-fast);
+    }
+    .turno-row:hover { background: var(--color-bg-hover); }
+    .turno-time {
+      display: flex; flex-direction: column; align-items: center;
+      min-width: 48px; flex-shrink: 0;
+    }
+    .turno-hour { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-text); }
+    .turno-dur { font-size: var(--text-xs); color: var(--color-text-dim); }
+    .turno-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+    .turno-dot.confirmed { background: var(--color-success, #22c55e); box-shadow: 0 0 6px rgba(34,197,94,0.4); }
+    .turno-dot.pending { background: var(--color-warning, #f59e0b); box-shadow: 0 0 6px rgba(245,158,11,0.4); }
+    .turno-info { flex: 1; min-width: 0; }
+    .turno-client { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .turno-service { font-size: var(--text-xs); color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .turno-prof { font-size: var(--text-xs); color: var(--color-text-dim); }
+    .turno-chip {
+      font-size: 10px; font-weight: 700; padding: 2px 7px;
+      border-radius: var(--radius-full); flex-shrink: 0;
+    }
+    .turno-chip.confirmed { background: rgba(34,197,94,0.1); color: var(--color-success, #22c55e); border: 1px solid rgba(34,197,94,0.25); }
+    .turno-chip.pending { background: rgba(245,158,11,0.1); color: var(--color-warning, #f59e0b); border: 1px solid rgba(245,158,11,0.25); }
+
+    /* ── Fila de familiar / persona ── */
+    .member-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 6px 0;
+    }
+    .member-avatar {
+      width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+      display: grid; place-items: center;
+      font-size: 10.5px; font-weight: 700; color: white;
+    }
+    .member-info { flex: 1; min-width: 0; }
+    .member-name { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .member-role { font-size: var(--text-xs); color: var(--color-text-dim); }
+    .member-turnos {
+      font-size: var(--text-xs); color: var(--color-text-muted);
+      white-space: nowrap; text-align: right;
+    }
+    .member-status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .member-status-dot.online { background: var(--color-success, #22c55e); }
+    .member-status-dot.offline { background: var(--color-text-dim); }
+
+    /* ── Accesos rápidos ── */
+    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .quick-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding: 14px 8px;
+      background: var(--color-bg-overlay); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); cursor: pointer;
+      transition: background var(--transition-fast), transform var(--transition-fast);
+      font-family: inherit; text-align: center;
+    }
+    .quick-btn:hover { background: var(--color-bg-hover); transform: translateY(-1px); }
+    .quick-btn-icon {
+      width: 32px; height: 32px; border-radius: var(--radius-md);
+      display: grid; place-items: center;
+    }
+    .quick-btn-icon [data-lucide] { width: 16px; height: 16px; }
+    .quick-btn-label { font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--color-text-muted); line-height: 1.3; }
+    .quick-btn:hover .quick-btn-label { color: var(--color-text); }
+
+    /* ── Notificaciones recientes ── */
+    .notif-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 8px 0; border-bottom: 1px solid var(--color-border);
+    }
+    .notif-row:last-child { border-bottom: 0; }
+    .notif-icon {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      display: grid; place-items: center;
+    }
+    .notif-icon [data-lucide] { width: 13px; height: 13px; }
+    .notif-icon.nueva { background: var(--color-accent-soft); color: var(--color-accent); }
+    .notif-icon.cobro { background: rgba(34,197,94,0.1); color: var(--color-success, #22c55e); }
+    .notif-icon.cancel { background: rgba(248,113,113,0.1); color: var(--color-danger, #f87171); }
+    .notif-text { flex: 1; min-width: 0; }
+    .notif-msg { font-size: var(--text-xs); color: var(--color-text); line-height: 1.4; }
+    .notif-time { font-size: 10.5px; color: var(--color-text-dim); margin-top: 2px; }
+    .notif-badge-new {
+      width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 5px;
+      background: var(--color-accent); box-shadow: 0 0 5px var(--color-accent-glow);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-root">
+
+  <!-- ══ NAVBAR 64px ══ -->
+  <nav class="vinda-navbar" role="navigation" aria-label="Barra principal de navegación">
+    <a class="navbar-brand" href="#" aria-label="VINDA — inicio">
+      <span class="navbar-logo-svg" aria-hidden="true">
+        <!-- Logo orbital canónico V2 — CEO-locked 2026-05-15 -->
+        <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+          <defs><clipPath id="clipNavbarCliente"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+          <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+          <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" clip-path="url(#clipNavbarCliente)"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipNavbarCliente)"/>
+        </svg>
+      </span>
+      <span class="navbar-wordmark">VINDA</span>
+    </a>
+    <div class="navbar-spacer"></div>
+    <button class="btn-nuevo-turno" type="button">
+      <i data-lucide="plus" aria-hidden="true"></i>
+      Nuevo turno
+    </button>
+    <div class="navbar-sep" aria-hidden="true"></div>
+    <div class="navbar-actions" role="toolbar" aria-label="Acciones globales">
+      <button class="navbar-icon-btn" type="button" aria-label="Mensajes">
+        <i data-lucide="message-circle" aria-hidden="true"></i>
+      </button>
+      <button class="navbar-icon-btn" type="button" aria-label="Notificaciones (3 nuevas)">
+        <i data-lucide="bell" aria-hidden="true"></i>
+        <span class="badge-notif" aria-hidden="true">3</span>
+      </button>
+      <div class="theme-slider" role="group" aria-label="Tema">
+        <button class="theme-btn is-active" type="button" aria-label="Tema oscuro" onclick="setTheme('dark')">
+          <i data-lucide="moon" aria-hidden="true"></i>
+        </button>
+        <button class="theme-btn" type="button" aria-label="Tema claro" onclick="setTheme('light')">
+          <i data-lucide="sun" aria-hidden="true"></i>
+        </button>
+      </div>
+      <button class="navbar-profile-btn" type="button" aria-label="Menú de perfil — María López">
+        <span class="navbar-profile-avatar" aria-hidden="true">ML</span>
+        <span class="navbar-profile-chevron" aria-hidden="true">
+          <i data-lucide="chevron-down"></i>
+        </span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ══ CUERPO ══ -->
+  <div class="app-body">
+
+    <!-- SIDEBAR CLIENTE — 6 ítems (CEO 2026-05-27): Resumen, Mis turnos, Mi perfil, Mis pagos, Mis familiares, Notificaciones -->
+    <!-- Sin is-expanded: la barra arranca COLAPSADA (rail de iconos). Se expande SOLO con :hover / :focus-within (CEO 2026-05-27). -->
+    <aside class="sidebar" id="sidebar" aria-label="Navegación del panel — Cliente">
+
+      <div class="sb-divider" aria-hidden="true"></div>
+
+      <nav class="sb-nav" aria-label="Módulos del panel">
+        <button class="sb-item is-active" type="button" aria-current="page" aria-label="Resumen" data-bc="Resumen" onclick="selectItem(this)">
+          <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+          <span class="sb-label">Resumen</span>
+        </button>
+        <button class="sb-item" type="button" aria-label="Mis turnos" data-bc="Mis turnos" onclick="selectItem(this)">
+          <i data-lucide="calendar-days" aria-hidden="true"></i>
+          <span class="sb-label">Mis turnos</span>
+        </button>
+        <button class="sb-item" type="button" aria-label="Mi perfil" data-bc="Mi perfil" onclick="selectItem(this)">
+          <i data-lucide="user" aria-hidden="true"></i>
+          <span class="sb-label">Mi perfil</span>
+        </button>
+        <button class="sb-item" type="button" aria-label="Mis pagos" data-bc="Mis pagos" onclick="selectItem(this)">
+          <i data-lucide="credit-card" aria-hidden="true"></i>
+          <span class="sb-label">Mis pagos</span>
+        </button>
+        <button class="sb-item" type="button" aria-label="Mis familiares" data-bc="Mis familiares" onclick="selectItem(this)">
+          <i data-lucide="users" aria-hidden="true"></i>
+          <span class="sb-label">Mis familiares</span>
+        </button>
+        <button class="sb-item" type="button" aria-label="Notificaciones" data-bc="Notificaciones" onclick="selectItem(this)">
+          <i data-lucide="bell" aria-hidden="true"></i>
+          <span class="sb-label">Notificaciones</span>
+        </button>
+
+        <div class="sb-nav-spacer" aria-hidden="true"></div>
+      </nav>
+
+      <!-- Footer: María López · Cliente -->
+      <div class="sb-footer-hover-zone">
+        <button class="sb-footer" type="button" aria-label="Perfil — María López, Cliente" aria-haspopup="true">
+          <div class="sb-footer-row">
+            <span class="sb-avatar" aria-hidden="true">ML</span>
+            <div class="sb-user-info" aria-hidden="true">
+              <span class="sb-user-name">María López</span>
+              <span class="sb-user-empresa">Cuenta personal</span>
+            </div>
+          </div>
+          <div class="sb-footer-row" style="padding-left:40px;">
+            <span class="sb-role-tag" aria-hidden="true">
+              <i data-lucide="user"></i>
+              Cliente
+            </span>
+          </div>
+        </button>
+        <div class="sb-role-dropdown" role="menu" aria-label="Cambiar de cuenta">
+          <div class="dropdown-section">
+            <div class="dropdown-section-label">Tu cuenta personal</div>
+            <div class="dropdown-account-row is-active" role="menuitem" tabindex="0">
+              <span class="dropdown-acc-avatar" style="background:linear-gradient(135deg,#0ea5e9,#0369a1)">ML</span>
+              <div class="dropdown-acc-info">
+                <div class="dropdown-acc-name">María López</div>
+                <div class="dropdown-acc-role">Cliente · vista personal</div>
+              </div>
+              <i data-lucide="check" class="dropdown-acc-check" aria-hidden="true"></i>
+            </div>
+          </div>
+          <div class="dropdown-section">
+            <div class="dropdown-action-row" role="menuitem" tabindex="0">
+              <i data-lucide="briefcase" aria-hidden="true"></i>
+              Crear cuenta de empresa
+            </div>
+            <div class="dropdown-action-row is-danger" role="menuitem" tabindex="0">
+              <i data-lucide="log-out" aria-hidden="true"></i>
+              Cerrar sesión
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- Zona derecha -->
+    <div class="app-right">
+
+      <!-- TopbarFlow 36px — solo breadcrumb -->
+      <div class="vinda-topbar-flow" role="navigation" aria-label="Ruta de navegación">
+        <nav class="flow-breadcrumb" aria-label="Breadcrumb">
+          <span class="flow-breadcrumb-item">Mi cuenta</span>
+          <span class="flow-breadcrumb-sep" aria-hidden="true">/</span>
+          <span id="breadcrumb-text" class="flow-breadcrumb-current" aria-current="page">Resumen</span>
+        </nav>
+      </div>
+
+      <!-- Main — Dashboard Cliente (mismas piezas visuales que el dueño, data de cliente) -->
+      <main class="app-main" role="main" aria-label="Mi panel">
+        <div class="dashboard">
+
+          <!-- Header saludo -->
+          <div class="dash-header">
+            <div class="dash-greeting">
+              <div class="dash-greeting-title">Hola, María</div>
+              <div class="dash-greeting-sub">Tenés tu próxima sesión hoy a las 16:00</div>
+            </div>
+            <div class="dash-date">Martes 27 de mayo, 2026</div>
+          </div>
+
+          <!-- KPIs -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Próximo turno</span>
+                <span class="kpi-icon sky"><i data-lucide="calendar-check" aria-hidden="true"></i></span>
+              </div>
+              <div class="kpi-value">Hoy</div>
+              <span class="kpi-sub">16:00 · con Laura García</span>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Sesiones este mes</span>
+                <span class="kpi-icon info"><i data-lucide="check-circle" aria-hidden="true"></i></span>
+              </div>
+              <div class="kpi-value">3</div>
+              <span class="kpi-sub">1 pendiente esta semana</span>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Pagos al día</span>
+                <span class="kpi-icon success"><i data-lucide="badge-check" aria-hidden="true"></i></span>
+              </div>
+              <div class="kpi-value">Sí</div>
+              <span class="kpi-sub">Sin saldos pendientes</span>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Mis familiares</span>
+                <span class="kpi-icon warm"><i data-lucide="users" aria-hidden="true"></i></span>
+              </div>
+              <div class="kpi-value">2</div>
+              <span class="kpi-sub">A tu cargo</span>
+            </div>
+          </div>
+
+          <!-- Accesos rápidos -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <span class="panel-title">Accesos rápidos</span>
+            </div>
+            <div class="panel-body" style="padding: 14px 16px;">
+              <div class="quick-grid">
+                <button class="quick-btn" type="button">
+                  <div class="quick-btn-icon" style="background:var(--color-accent-soft);color:var(--color-accent);">
+                    <i data-lucide="calendar-plus" aria-hidden="true"></i>
+                  </div>
+                  <!-- R-46: "Nuevo turno" en TODO el rol cliente — header (no aplica) + Accesos Rápidos.
+                       CEO Q2=A 2026-05-28; fix curador 2026-05-29 (A1) — alineación con los 5 panel-cliente del 07/ y los 2 del 03/. -->
+                  <span class="quick-btn-label">Nuevo turno</span>
+                </button>
+                <button class="quick-btn" type="button">
+                  <div class="quick-btn-icon" style="background:rgba(96,165,250,0.1);color:#60a5fa;">
+                    <i data-lucide="user-cog" aria-hidden="true"></i>
+                  </div>
+                  <span class="quick-btn-label">Editar mi perfil</span>
+                </button>
+                <button class="quick-btn" type="button">
+                  <div class="quick-btn-icon" style="background:rgba(34,197,94,0.1);color:#22c55e;">
+                    <i data-lucide="receipt" aria-hidden="true"></i>
+                  </div>
+                  <span class="quick-btn-label">Ver mis pagos</span>
+                </button>
+                <button class="quick-btn" type="button">
+                  <div class="quick-btn-icon" style="background:var(--color-warm-soft,rgba(223,186,101,0.12));color:var(--color-warm);">
+                    <i data-lucide="user-plus" aria-hidden="true"></i>
+                  </div>
+                  <span class="quick-btn-label">Agregar familiar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dos columnas: Mis próximos turnos + Mis familiares -->
+          <div class="two-col">
+
+            <!-- Mis próximos turnos -->
+            <div class="panel-card">
+              <div class="panel-header">
+                <span class="panel-title">Mis próximos turnos</span>
+                <span class="panel-action" role="button" tabindex="0">Ver todos</span>
+              </div>
+              <div class="panel-body">
+                <div class="turno-row">
+                  <div class="turno-time">
+                    <span class="turno-hour">16:00</span>
+                    <span class="turno-dur">50 min</span>
+                  </div>
+                  <span class="turno-dot confirmed" aria-hidden="true"></span>
+                  <div class="turno-info">
+                    <div class="turno-client">Sesión individual · presencial</div>
+                    <div class="turno-service">Hoy, martes 27 de mayo</div>
+                    <div class="turno-prof">Con: Laura García</div>
+                  </div>
+                  <span class="turno-chip confirmed">Confirmado</span>
+                </div>
+                <div class="turno-row">
+                  <div class="turno-time">
+                    <span class="turno-hour">16:00</span>
+                    <span class="turno-dur">50 min</span>
+                  </div>
+                  <span class="turno-dot confirmed" aria-hidden="true"></span>
+                  <div class="turno-info">
+                    <div class="turno-client">Sesión individual · virtual</div>
+                    <div class="turno-service">Martes 3 de junio</div>
+                    <div class="turno-prof">Con: Laura García</div>
+                  </div>
+                  <span class="turno-chip confirmed">Confirmado</span>
+                </div>
+                <div class="turno-row">
+                  <div class="turno-time">
+                    <span class="turno-hour">10:30</span>
+                    <span class="turno-dur">50 min</span>
+                  </div>
+                  <span class="turno-dot pending" aria-hidden="true"></span>
+                  <div class="turno-info">
+                    <div class="turno-client">Sesión familiar · presencial</div>
+                    <div class="turno-service">Sábado 7 de junio · para Tomás López</div>
+                    <div class="turno-prof">Con: Marcos Romero</div>
+                  </div>
+                  <span class="turno-chip pending">Sin confirmar</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mis familiares -->
+            <div class="panel-card">
+              <div class="panel-header">
+                <span class="panel-title">Mis familiares</span>
+                <span class="panel-action" role="button" tabindex="0">Gestionar</span>
+              </div>
+              <div class="panel-body">
+                <div class="member-row">
+                  <span class="member-avatar" style="background:linear-gradient(135deg,#0ea5e9,#0369a1)">TL</span>
+                  <div class="member-info">
+                    <div class="member-name">Tomás López</div>
+                    <div class="member-role">Hijo · 12 años</div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
+                    <span class="member-status-dot online" aria-label="Con turno próximo"></span>
+                    <span class="member-turnos">1 turno</span>
+                  </div>
+                </div>
+                <div class="member-row">
+                  <span class="member-avatar" style="background:linear-gradient(135deg,#1e7a8c,#15576a)">CL</span>
+                  <div class="member-info">
+                    <div class="member-name">Carla López</div>
+                    <div class="member-role">Hija · 9 años</div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
+                    <span class="member-status-dot offline" aria-label="Sin turnos próximos"></span>
+                    <span class="member-turnos">0 turnos</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /.two-col -->
+
+          <!-- Notificaciones recientes -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <span class="panel-title">Notificaciones recientes</span>
+              <span class="panel-action" role="button" tabindex="0">Ver todas</span>
+            </div>
+            <div class="panel-body">
+              <div class="notif-row">
+                <span class="notif-icon nueva"><i data-lucide="calendar-check" aria-hidden="true"></i></span>
+                <div class="notif-text">
+                  <div class="notif-msg"><strong>Recordatorio</strong> — tu sesión con Laura García es hoy a las 16:00</div>
+                  <div class="notif-time">Hace 30 min</div>
+                </div>
+                <span class="notif-badge-new" aria-label="Sin leer"></span>
+              </div>
+              <div class="notif-row">
+                <span class="notif-icon cobro"><i data-lucide="badge-check" aria-hidden="true"></i></span>
+                <div class="notif-text">
+                  <div class="notif-msg"><strong>Pago confirmado</strong> — sesión del 20 de mayo · $8.500</div>
+                  <div class="notif-time">Hace 2h</div>
+                </div>
+                <span class="notif-badge-new" aria-label="Sin leer"></span>
+              </div>
+              <div class="notif-row">
+                <span class="notif-icon nueva"><i data-lucide="calendar-plus" aria-hidden="true"></i></span>
+                <div class="notif-text">
+                  <div class="notif-msg"><strong>Turno reservado</strong> — sesión familiar para Tomás López el sábado 7 de junio</div>
+                  <div class="notif-time">Ayer, 19:10</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /.dashboard -->
+      </main>
+
+    </div><!-- /.app-right -->
+
+  </div><!-- /.app-body -->
+
+</div><!-- /.app-root -->
+
+<script>
+  lucide.createIcons();
+
+  /* Sidebar hover-expand: la expansión es 100% CSS (.sidebar:hover / :focus-within), sin JS.
+     Ya no hay toggleSidebar() — el botón "Colapsar" fue eliminado (CEO 2026-05-27). */
+
+  function selectItem(el) {
+    document.querySelectorAll('.sb-item').forEach(i => { i.classList.remove('is-active'); i.removeAttribute('aria-current'); });
+    el.classList.add('is-active');
+    el.setAttribute('aria-current', 'page');
+    const bc = el.getAttribute('data-bc');
+    if (bc) document.getElementById('breadcrumb-text').textContent = bc;
+  }
+
+  function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('is-active'));
+    document.querySelector(`.theme-btn[aria-label="Tema ${theme === 'dark' ? 'oscuro' : 'claro'}"]`).classList.add('is-active');
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') document.querySelectorAll('.sb-footer').forEach(f => f.blur());
+  });
+</script>
+
+<!--
+  ENTREGA — chasis-completo-cliente.html
+  Rol: CLIENTE · María López (cuenta personal)
+  Chasis IDÉNTICO al DUEÑO (CEO 2026-05-27): mismo navbar, topbar, layout,
+  tokens, CSS y animaciones (incl. fix transición de cierre suave).
+  ÚNICA diferencia pedida: sidebar de 6 ítems →
+    Resumen (activo), Mis turnos, Mi perfil, Mis pagos, Mis familiares, Notificaciones.
+  Dashboard reusa las mismas piezas visuales (kpi-card, panel-card, turno-row) con
+  data de cliente. CTA navbar = "Nuevo turno". ClipPath: clipNavbarCliente.
+  Sidebar: hover-expand overlay (CEO 2026-05-27) — default colapsada (52px), se expande a 232px
+  con :hover / :focus-within flotando sobre el contenido (el dashboard NO se mueve). Sin botón "Colapsar".
+  Tokens: solo var(--*) + 1 hardcode justificado (#0c1a2d borde badge navbar — contraste fondo fijo)
+-->
+</body>
+</html>

@@ -1,0 +1,89 @@
+/* SuspendedAccountModal.css — Fase H (2026-04-19)
+   Full-screen hard block — intentionally covers everything including the navbar. */
+
+.suspended-modal__overlay {
+  position: fixed;
+  inset: 0;
+  /* Covers the entire viewport including navbar — this is intentional (D3 hard block) */
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  /* Absorb all pointer events so the underlying UI cannot be interacted with */
+  pointer-events: all;
+}
+
+.suspended-modal__box {
+  background: var(--color-surface, #1f2937);
+  border: 1px solid var(--color-border, #374151);
+  border-radius: 20px;
+  padding: 40px 32px;
+  max-width: 440px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  /* Subtle red border to signal the blocked state */
+  border-top: 3px solid #ef4444;
+}
+
+.suspended-modal__icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.suspended-modal__icon {
+  color: #ef4444;
+}
+
+.suspended-modal__title {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #f9fafb);
+  margin: 0;
+}
+
+.suspended-modal__body {
+  font-size: 1rem;
+  color: var(--color-text-secondary, #9ca3af);
+  margin: 0;
+  line-height: 1.55;
+  max-width: 360px;
+}
+
+.suspended-modal__body--secondary {
+  font-size: 0.875rem;
+}
+
+.suspended-modal__cta {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  padding: 0 32px;
+  background: var(--color-primary, #6366f1);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 150ms ease-out;
+  /* min-width: ensures the button is always legible and accessible (44px touch target rule) */
+  min-width: 180px;
+}
+
+.suspended-modal__cta:hover {
+  opacity: 0.88;
+}
+
+.suspended-modal__cta:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}

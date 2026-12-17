@@ -1,0 +1,119 @@
+groups:
+
+  - name: vinda_critical
+    rules:
+
+      # Backend is completely down (no metrics scraped for 2 min)
+      - alert: BackendDown
+        expr: up{job="vinda-backend"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "VINDA backend is DOWN"
+          description: "The backend container has been unreachable for 2 minutes. Prometheus cannot scrape metrics."
+
+      # High HTTP 5xx error rate
+      - alert: HighErrorRate
+        expr: |
+          (
+            sum(rate(http_server_requests_seconds_count{status=~"5..",job="vinda-backend"}[5m]))
+            /
+            sum(rate(http_server_requests_seconds_count{job="vinda-backend"}[5m]))
+          ) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High HTTP 5xx error rate"
+          description: "More than 5% of requests are returning 5xx errors over the last 5 minutes."
+
+  - name: vinda_warnings
+    rules:
+
+      # Slow response time p99 > 2 seconds
+      - alert: SlowResponses
+        expr: |
+          histogram_quantile(0.99,
+            sum(rate(http_server_requests_seconds_bucket{job="vinda-backend"}[5m])) by (le, uri)
+          ) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Slow API responses (p99 > 2s)"
+          description: "p99 response time is above 2 seconds for some endpoints."
+
+      # HikariCP connection pool nearly exhausted (>90% of max 20)
+      - alert: DBPoolExhausted
+        expr: hikaricp_connections_active{job="vinda-backend"} > 18
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "DB connection pool nearly full"
+          description: "HikariCP active connections > 18 (90% of max 20). Risk of connection exhaustion."
+
+      # JVM heap usage > 85% of Xmx (512MB)
+      - alert: HighJVMHeap
+        expr: |
+          (
+            jvm_memory_used_bytes{area="heap",job="vinda-backend"}
+            /
+            jvm_memory_max_bytes{area="heap",job="vinda-backend"}
+          ) > 0.85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High JVM heap usage"
+          description: "JVM heap is above 85% of Xmx (512MB) for 10 minutes. Risk of OOM."
+
+      # High GC pause time (>500ms total per minute)
+      - alert: HighGCPause
+        expr: |
+          sum(rate(jvm_gc_pause_seconds_sum{job="vinda-backend"}[1m])) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High GC pause time"
+          description: "JVM GC is pausing for more than 500ms per minute. Consider tuning or increasing heap."
+
+  # W24 WAB hardening alerts (2026-04-24)
+  # Counters: wab_unmapped_waba_id_total + wab_send_failure_total (Micrometer, WhatsAppRoutingService + WhatsAppMessageService)
+  - name: vinda_wab_hardening
+    rules:
+
+      # Unmapped WABA phone_number_id — any occurrence in 5m window is actionable
+      # Each increment = 1 dropped inbound message (production mode only; demo mode does not increment)
+      # Runbook: grep logs [WAB][UNMAPPED-WABA], find phone_number_id, update Company.wabaPhoneNumberId in DB
+      - alert: WabUnmappedWabaId
+        expr: increase(wab_unmapped_waba_id_total{job="vinda-backend"}[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Unmapped WABA phone_number_id detected"
+          description: "At least one inbound WhatsApp webhook arrived with an unrecognized WABA phone_number_id in the last 5 minutes. Tenant config drift — the message was dropped. Check logs: docker logs vinda-backend | grep '[WAB][UNMAPPED-WABA]'"
+
+      # Graph API send failures — more than 5 failures in 5m = probable token expiry or Meta outage
+      # Runbook: grep [WAB][SEND-FAIL]; if meta_error_code=190 rotate WHATSAPP_ACCESS_TOKEN
+      - alert: WabSendFailureHigh
+        expr: increase(wab_send_failure_total{job="vinda-backend"}[5m]) > 5
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High WhatsApp message send failure rate"
+          description: "More than 5 Graph API send failures in the last 5 minutes. Users are not receiving WhatsApp replies. Check logs: docker logs vinda-backend | grep '[WAB][SEND-FAIL]'. Common cause: expired access token (meta_error_code=190) — rotate WHATSAPP_ACCESS_TOKEN env var."
+
+      # First send failure — lower-severity tripwire (any failure is worth knowing about)
+      - alert: WabSendFailureAny
+        expr: increase(wab_send_failure_total{job="vinda-backend"}[5m]) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "WhatsApp message send failure detected"
+          description: "At least one Graph API send failure in the last 5 minutes. A user may not have received a WhatsApp reply. Monitor trend — if persistent, escalate to WabSendFailureHigh."

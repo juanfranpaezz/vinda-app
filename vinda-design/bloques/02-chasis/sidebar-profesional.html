@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA — Sidebar modo PROFESIONAL (Bloque 02)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: var(--leading-normal);
+      transition: background var(--transition-slow), color var(--transition-slow);
+      display: flex;
+      gap: var(--space-8);
+      padding: var(--space-8);
+      min-height: 100vh;
+    }
+
+    /* ══════════════════════════════════════════════════
+       SIDEBAR BASE — mismos tokens que sidebar-cliente.html
+       Modo PROFESIONAL: Dashboard / Mis turnos asignados / Mi perfil profesional / Disponibilidad / Configuración
+       R-46: el styling base es idéntico en todos los modos. Solo cambia el contenido.
+       ══════════════════════════════════════════════════ */
+    .vinda-sidebar {
+      width: 220px;
+      flex-shrink: 0;
+      background: var(--color-bg-elevated);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-4) 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .vinda-sidebar__section-label {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: var(--color-text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: var(--tracking-wider);
+      padding: var(--space-3) var(--space-4) var(--space-2);
+      margin-top: var(--space-2);
+    }
+
+    .vinda-sidebar__item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-4);
+      color: var(--color-text-secondary);
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background var(--transition-fast), color var(--transition-fast);
+      border-left: 3px solid transparent;
+      margin: 1px 0;
+    }
+    .vinda-sidebar__item:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-sidebar__item:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: -2px; }
+    .vinda-sidebar__item--active {
+      background: var(--color-primary-light);
+      color: var(--color-accent);
+      border-left-color: var(--color-accent);
+      font-weight: var(--font-semibold);
+    }
+    .vinda-sidebar__item i { flex-shrink: 0; }
+
+    .vinda-sidebar__divider {
+      height: 1px;
+      background: var(--color-border);
+      margin: var(--space-3) var(--space-4);
+    }
+
+    /* Usuario al pie */
+    .vinda-sidebar__user {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      margin-top: auto;
+      border-top: 1px solid var(--color-border);
+      cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .vinda-sidebar__user:hover { background: var(--color-surface-hover); }
+
+    .vinda-sidebar__user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      background: var(--color-primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-xs);
+      font-weight: var(--font-bold);
+      color: var(--color-accent);
+      flex-shrink: 0;
+    }
+    .vinda-sidebar__user-info { flex: 1; min-width: 0; }
+    .vinda-sidebar__user-name {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .vinda-sidebar__user-role {
+      font-size: 11px;
+      color: var(--color-text-tertiary);
+    }
+
+    /* Badge de turno: turno asignado pendiente de confirmar */
+    .vinda-sidebar__badge {
+      margin-left: auto;
+      min-width: 18px;
+      height: 18px;
+      background: var(--color-accent);
+      color: #fff;
+      border-radius: var(--radius-full);
+      font-size: 10px;
+      font-weight: var(--font-bold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      flex-shrink: 0;
+    }
+
+    /* Disponibilidad: badge de estado ON/OFF */
+    .vinda-availability-badge {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: var(--font-semibold);
+      padding: 2px 6px;
+      border-radius: var(--radius-full);
+      flex-shrink: 0;
+    }
+    .vinda-availability-badge--on {
+      background: var(--color-success-bg);
+      color: var(--color-success);
+      border: 1px solid var(--color-success-border);
+    }
+    .vinda-availability-badge--off {
+      background: var(--color-error-bg);
+      color: var(--color-error);
+      border: 1px solid var(--color-error-border);
+    }
+
+    /* Demo helpers */
+    .demo-col { display: flex; flex-direction: column; gap: var(--space-4); }
+    .demo-label {
+      font-size: var(--text-xs); font-weight: var(--font-semibold);
+      color: var(--color-text-tertiary); text-transform: uppercase;
+      letter-spacing: var(--tracking-wider); margin-bottom: var(--space-2);
+    }
+    .demo-note {
+      font-size: var(--text-xs); color: var(--color-text-tertiary);
+      padding-left: var(--space-2); border-left: 2px solid var(--color-border-strong);
+      max-width: 220px; margin-top: var(--space-3);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     SIDEBAR MODO PROFESIONAL — estado: "Dashboard" activo
+     Profesional: Camila Ruiz (guion §1 — Profesional, Espacio Mente Plena)
+     ════════════════════════════════════════════════════════════ -->
+<div class="demo-col">
+  <div>
+    <div class="demo-label">Modo PROFESIONAL — Dashboard activo</div>
+    <nav class="vinda-sidebar" aria-label="Menú panel profesional">
+      <div class="vinda-sidebar__section-label" aria-hidden="true">Mi Actividad</div>
+
+      <!-- Dashboard profesional (resumen de su actividad) -->
+      <a href="#" class="vinda-sidebar__item vinda-sidebar__item--active" aria-current="page">
+        <i data-lucide="layout-dashboard" width="16" height="16" aria-hidden="true"></i>
+        Dashboard
+      </a>
+
+      <!-- Mis turnos asignados (por la empresa o directo si independiente) -->
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="calendar-check" width="16" height="16" aria-hidden="true"></i>
+        Mis turnos asignados
+      </a>
+
+      <!-- Mi perfil profesional (editable — bio, foto, especialidades) -->
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="user-circle" width="16" height="16" aria-hidden="true"></i>
+        Mi perfil profesional
+      </a>
+
+      <!-- Disponibilidad (horarios en que atiende) -->
+      <a href="#" class="vinda-sidebar__item" aria-label="Disponibilidad — disponible">
+        <i data-lucide="clock" width="16" height="16" aria-hidden="true"></i>
+        Disponibilidad
+        <span class="vinda-availability-badge vinda-availability-badge--on" aria-hidden="true">ON</span>
+      </a>
+
+      <div class="vinda-sidebar__divider" role="separator"></div>
+
+      <!-- Configuración (cuenta personal del profesional) -->
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="settings" width="16" height="16" aria-hidden="true"></i>
+        Configuración
+      </a>
+
+      <!-- Usuario logueado al pie (guion §1 — Camila Ruiz, Profesional) -->
+      <div class="vinda-sidebar__user" aria-label="Cuenta de Camila Ruiz">
+        <div class="vinda-sidebar__user-avatar" aria-hidden="true">CR</div>
+        <div class="vinda-sidebar__user-info">
+          <div class="vinda-sidebar__user-name">Camila Ruiz</div>
+          <div class="vinda-sidebar__user-role">Profesional · Espacio Mente Plena</div>
+        </div>
+        <i data-lucide="chevron-right" width="14" height="14" style="color:var(--color-text-tertiary)" aria-hidden="true"></i>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     SIDEBAR MODO PROFESIONAL — Mis turnos asignados activo + badge
+     ════════════════════════════════════════════════════════════ -->
+<div class="demo-col">
+  <div>
+    <div class="demo-label">Modo PROFESIONAL — Mis turnos asignados (con 3 pendientes)</div>
+    <nav class="vinda-sidebar" aria-label="Menú panel profesional">
+      <div class="vinda-sidebar__section-label" aria-hidden="true">Mi Actividad</div>
+
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="layout-dashboard" width="16" height="16" aria-hidden="true"></i>
+        Dashboard
+      </a>
+
+      <!-- Badge: 3 turnos asignados pendientes de confirmar -->
+      <a href="#" class="vinda-sidebar__item vinda-sidebar__item--active" aria-current="page"
+         aria-label="Mis turnos asignados — 3 pendientes de confirmar">
+        <i data-lucide="calendar-check" width="16" height="16" aria-hidden="true"></i>
+        Mis turnos asignados
+        <span class="vinda-sidebar__badge" aria-hidden="true">3</span>
+      </a>
+
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="user-circle" width="16" height="16" aria-hidden="true"></i>
+        Mi perfil profesional
+      </a>
+
+      <a href="#" class="vinda-sidebar__item" aria-label="Disponibilidad — disponible">
+        <i data-lucide="clock" width="16" height="16" aria-hidden="true"></i>
+        Disponibilidad
+        <span class="vinda-availability-badge vinda-availability-badge--on" aria-hidden="true">ON</span>
+      </a>
+
+      <div class="vinda-sidebar__divider" role="separator"></div>
+
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="settings" width="16" height="16" aria-hidden="true"></i>
+        Configuración
+      </a>
+
+      <div class="vinda-sidebar__user" aria-label="Cuenta de Camila Ruiz">
+        <div class="vinda-sidebar__user-avatar" aria-hidden="true">CR</div>
+        <div class="vinda-sidebar__user-info">
+          <div class="vinda-sidebar__user-name">Camila Ruiz</div>
+          <div class="vinda-sidebar__user-role">Profesional · Espacio Mente Plena</div>
+        </div>
+        <i data-lucide="chevron-right" width="14" height="14" style="color:var(--color-text-tertiary)" aria-hidden="true"></i>
+      </div>
+    </nav>
+    <div class="demo-note">
+      Badge "3" indica turnos asignados por la empresa sin confirmar por el profesional.
+      Disponibilidad muestra badge ON — el profesional está disponible.
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     SIDEBAR MODO PROFESIONAL — Disponibilidad OFF
+     ════════════════════════════════════════════════════════════ -->
+<div class="demo-col">
+  <div>
+    <div class="demo-label">Modo PROFESIONAL — Disponibilidad OFF</div>
+    <nav class="vinda-sidebar" aria-label="Menú panel profesional">
+      <div class="vinda-sidebar__section-label" aria-hidden="true">Mi Actividad</div>
+
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="layout-dashboard" width="16" height="16" aria-hidden="true"></i>
+        Dashboard
+      </a>
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="calendar-check" width="16" height="16" aria-hidden="true"></i>
+        Mis turnos asignados
+      </a>
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="user-circle" width="16" height="16" aria-hidden="true"></i>
+        Mi perfil profesional
+      </a>
+
+      <!-- Disponibilidad OFF — no acepta nuevos turnos -->
+      <a href="#" class="vinda-sidebar__item vinda-sidebar__item--active" aria-current="page"
+         aria-label="Disponibilidad — no disponible">
+        <i data-lucide="clock" width="16" height="16" aria-hidden="true"></i>
+        Disponibilidad
+        <span class="vinda-availability-badge vinda-availability-badge--off" aria-hidden="true">OFF</span>
+      </a>
+
+      <div class="vinda-sidebar__divider" role="separator"></div>
+
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="settings" width="16" height="16" aria-hidden="true"></i>
+        Configuración
+      </a>
+
+      <!-- Profesional independiente: Diego Ruiz (guion §2) -->
+      <div class="vinda-sidebar__user" aria-label="Cuenta de Diego Ruiz">
+        <div class="vinda-sidebar__user-avatar" aria-hidden="true">DR</div>
+        <div class="vinda-sidebar__user-info">
+          <div class="vinda-sidebar__user-name">Diego Ruiz</div>
+          <div class="vinda-sidebar__user-role">Profesional independiente</div>
+        </div>
+        <i data-lucide="chevron-right" width="14" height="14" style="color:var(--color-text-tertiary)" aria-hidden="true"></i>
+      </div>
+    </nav>
+    <div class="demo-note">
+      Badge "OFF" en Disponibilidad — el profesional bloqueó su agenda.
+      En este estado, no aparece en la búsqueda pública ni acepta nuevos turnos.
+      Profesional: Diego Ruiz (profesional independiente del guion §2).
+    </div>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+</script>
+
+<!-- ENTREGA
+[DECISIONES ESTÉTICAS FUERA DE TOKENS VINDA]
+- .vinda-availability-badge: usa colores semánticos existentes (success/error tokens). Sin hex hardcodeado.
+- El badge de turno (.vinda-sidebar__badge) usa var(--color-accent) — coherente con badges del header.
+
+[DATOS FICTICIOS USADOS]
+- Profesional activo principal: Camila Ruiz (guion §1 — Profesional, Espacio Mente Plena)
+  Iniciales: CR. Sub-rol en footer: "Profesional · Espacio Mente Plena"
+- Profesional independiente: Diego Ruiz (guion §2)
+  Iniciales: DR. Sub-rol: "Profesional independiente"
+- Badge turno: "3" turnos pendientes (cantidad ilustrativa)
+
+[ASUNCIONES QUE TOMÉ]
+- El sidebar profesional tiene una sección label "Mi Actividad" en lugar de "Mi Negocio" —
+  el profesional está en su propio espacio de actividad, no gestionando una empresa.
+- La disponibilidad muestra badge ON/OFF en el ítem del sidebar para acceso rápido al estado.
+  En producción, este badge se conectaría a una API de disponibilidad del profesional.
+- El ícono "calendar-check" para "Mis turnos asignados" (turnos que la empresa o clientes le asignaron)
+  vs "calendar" en el cliente (turnos que el cliente agendó). Distinción visual intencional.
+- "Mi perfil profesional" usa "user-circle" (no "user") para diferenciarse del perfil personal del cliente.
+
+[COMPONENTES NUEVOS CREADOS]
+- .vinda-availability-badge (--on / --off) — badge de disponibilidad en el ítem de sidebar.
+  Es un modificador visual, no un componente React independiente. Reportar para tokens.css.
+- .vinda-sidebar__badge — badge numérico para ítems del sidebar (pendientes de acción).
+  Mismo patrón que los badges del header pero en contexto sidebar.
+-->
+
+</body>
+</html>

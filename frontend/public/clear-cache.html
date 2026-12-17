@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Limpiar Caché y Tokens - VINDA</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            width: 100%;
+        }
+        .button:hover {
+            background: #0056b3;
+        }
+        .button.danger {
+            background: #dc3545;
+        }
+        .button.danger:hover {
+            background: #c82333;
+        }
+        .button.success {
+            background: #28a745;
+        }
+        .button.success:hover {
+            background: #218838;
+        }
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            display: none;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        .info {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            border-left: 4px solid #007bff;
+        }
+        .info h3 {
+            margin-top: 0;
+            color: #004085;
+        }
+        .info ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .info li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧹 Limpiar Caché y Tokens - VINDA</h1>
+        
+        <div class="info">
+            <h3>¿Qué hace esto?</h3>
+            <ul>
+                <li><strong>Limpiar Tokens:</strong> Elimina todos los tokens JWT guardados (access_token, refresh_token)</li>
+                <li><strong>Limpiar Sesión:</strong> Elimina todos los datos de usuario y sesión guardados</li>
+                <li><strong>Limpiar Todo:</strong> Elimina todos los datos de localStorage relacionados con VINDA</li>
+            </ul>
+            <p><strong>⚠️ Nota:</strong> Después de limpiar, necesitarás iniciar sesión nuevamente.</p>
+        </div>
+
+        <button class="button" onclick="clearTokens()">🔑 Limpiar Solo Tokens</button>
+        <button class="button" onclick="clearSession()">👤 Limpiar Sesión Completa</button>
+        <button class="button danger" onclick="clearAll()">🗑️ Limpiar TODO (Recomendado)</button>
+        <button class="button success" onclick="showStatus()">📋 Ver Estado Actual</button>
+
+        <div id="status" class="status"></div>
+    </div>
+
+    <script>
+        const tokensToRemove = [
+            'vinda_token',
+            'vinda_refresh_token',
+            'vinda_user',
+            'vinda_owner_id',
+            'vinda_owner_email',
+            'vinda_owner_is_professional',
+            'vinda_company_id',
+            'vinda_current_company_id',
+            'vinda_current_role'
+        ];
+
+        function showStatus(message, type = 'success') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.className = `status ${type}`;
+            statusDiv.textContent = message;
+            statusDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function clearTokens() {
+            let removed = 0;
+            tokensToRemove.forEach(key => {
+                if (localStorage.getItem(key)) {
+                    localStorage.removeItem(key);
+                    removed++;
+                }
+            });
+            
+            if (removed > 0) {
+                showStatus(`✅ Se eliminaron ${removed} tokens/datos de sesión. Recarga la página.`, 'success');
+            } else {
+                showStatus('ℹ️ No se encontraron tokens para eliminar.', 'success');
+            }
+        }
+
+        function clearSession() {
+            clearTokens();
+            showStatus('✅ Sesión limpiada completamente. Recarga la página para iniciar sesión nuevamente.', 'success');
+        }
+
+        function clearAll() {
+            // Limpiar todos los keys que empiezan con 'vinda_'
+            let removed = 0;
+            for (let i = localStorage.length - 1; i >= 0; i--) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith('vinda_')) {
+                    localStorage.removeItem(key);
+                    removed++;
+                }
+            }
+            
+            showStatus(`✅ Se eliminaron ${removed} elementos de localStorage. Recarga la página.`, 'success');
+        }
+
+        function showStatus() {
+            const status = {};
+            tokensToRemove.forEach(key => {
+                const value = localStorage.getItem(key);
+                if (value) {
+                    status[key] = value.length > 50 ? value.substring(0, 50) + '...' : value;
+                }
+            });
+
+            if (Object.keys(status).length === 0) {
+                showStatus('ℹ️ No hay tokens o datos de sesión guardados.', 'success');
+            } else {
+                const statusText = '📋 Estado actual:\n\n' + Object.keys(status).map(key => 
+                    `${key}: ${status[key]}`
+                ).join('\n');
+                showStatus(statusText, 'success');
+                console.log('Estado completo:', status);
+            }
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Loader Botón Inline</title>
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+  <style>
+    /* ─── Reset + base ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-bg);
+      color: var(--color-text);
+      min-height: 100vh;
+      padding: var(--space-10) var(--space-6);
+    }
+
+    /* ─── Layout showcase ─── */
+    .page-title {
+      font-size: var(--text-lg);
+      font-weight: var(--weight-semibold);
+      color: var(--color-text);
+      margin-bottom: var(--space-2);
+    }
+    .page-subtitle {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      margin-bottom: var(--space-10);
+    }
+    .section {
+      margin-bottom: var(--space-12);
+    }
+    .section-title {
+      font-size: var(--text-sm);
+      font-weight: var(--weight-semibold);
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: var(--space-4);
+    }
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+    }
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+    .label {
+      font-size: var(--text-xs);
+      color: var(--color-text-dim);
+      margin-top: var(--space-2);
+    }
+
+    /* ─────────────────────────────────────────────────────────────────
+       BOTONES — sistema base
+       ──────────────────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      height: var(--row-lg);
+      padding: 0 var(--space-5);
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      font-weight: var(--weight-medium);
+      cursor: pointer;
+      border: none;
+      transition: background 150ms ease-out, opacity 150ms ease-out, box-shadow 150ms ease-out;
+      user-select: none;
+      text-decoration: none;
+    }
+
+    /* Primary */
+    .btn--primary {
+      background: var(--color-accent);
+      color: var(--color-text-inverse);
+    }
+    .btn--primary:hover { background: var(--color-accent-hover); }
+    .btn--primary:active { background: var(--color-accent-active); }
+
+    /* Outline */
+    .btn--outline {
+      background: transparent;
+      color: var(--color-accent);
+      border: 1px solid var(--color-border-focus);
+    }
+    .btn--outline:hover {
+      background: var(--color-accent-soft);
+      border-color: var(--color-accent);
+    }
+
+    /* Ghost */
+    .btn--ghost {
+      background: transparent;
+      color: var(--color-text-muted);
+      border: 1px solid var(--color-border);
+    }
+    .btn--ghost:hover {
+      background: var(--color-bg-hover);
+      color: var(--color-text);
+      border-color: var(--color-border-hover);
+    }
+
+    /* Danger */
+    .btn--danger {
+      background: var(--color-danger);
+      color: var(--color-text);
+    }
+    .btn--danger:hover { opacity: 0.88; }
+
+    /* ─────────────────────────────────────────────────────────────────
+       ESTADO LOADING — el logo orbital reemplaza íconos genéricos
+       ──────────────────────────────────────────────────────────────── */
+
+    /* [R-46] El logo orbital en estado loading: rotación linear 1.8s.
+       Linear porque la rotación circular debe sentirse constante —
+       un ease en rotación percibiría como que la rueda frena y arranca,
+       lo cual contradice la noción de "procesando continuamente". */
+    @keyframes vinda-orbit-spin {
+      0%   { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* ─────────────────────────────────────────────────────────────────
+       SHIMMER — barrido de luz en loop para estado loading
+       Basado en el sistema lab-shimmer del diseño v38 (p1 diseño.html §12).
+       La banda diagonal (skewX -13°) cruza de izquierda a derecha en loop.
+       Adaptado de `:hover` (transición one-shot) a loading (animación infinita).
+       ──────────────────────────────────────────────────────────────── */
+
+    /* [R-46] Duración 1.8s sincronizada con vinda-orbit-spin para que el
+       barrido y la rotación del logo "respiren" al mismo ritmo.
+       ease-in-out: el brillo aparece y desaparece suavemente en los bordes —
+       linear daría una entrada abrupta que se sentiría mecánica.
+       [R-46] FIX LOOP SHIMMER (v5): el ::after tiene width:40% del botón.
+       translateX() se calcula sobre el propio ancho del elemento (40%btn).
+       Con -160%/+160% anterior: borde derecho en inicio = (-160%×0.4 + 0.4)btn
+       = -24%btn — visible desde el arranque. Fix: -200% garantiza que el borde
+       derecho quede en -40%btn (fuera del botón). +250% garantiza que el borde
+       izquierdo quede en +100%btn (fuera por la derecha) antes de relanzarse.
+       El barrido ahora completa el recorrido visual completo sin teletransporte. */
+    @keyframes btn-shimmer-sweep {
+      0%   { transform: skewX(-13deg) translateX(-200%); }
+      100% { transform: skewX(-13deg) translateX(250%); }
+    }
+
+    /* La banda de shimmer vive como pseudo-elemento del botón.
+       [R-46] overflow: hidden + position: relative en .btn son AMBOS necesarios:
+       - overflow: hidden contiene la banda visualmente dentro del borde redondeado.
+       - position: relative hace que el ::after con position: absolute se posicione
+         relativo al .btn, NO relativo al viewport/body. Sin position:relative el
+         ::after escapa al primer ancestro posicionado y cubre toda la pantalla.
+       Bug documentado: el agente anterior omitió position:relative → shimmer full-screen. */
+    .btn {
+      overflow: hidden;    /* contiene el shimmer dentro del radio del botón */
+      position: relative;  /* ancla el ::after al botón — sin esto cubre la pantalla */
+    }
+
+    /* Banda invisible por defecto — solo visible con .is-loading */
+    .btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      /* [R-46] width 40% del botón para que la banda tenga masa visual suficiente
+         sin dominar el contenido. El gradiente central con transparencia en los
+         extremos da la ilusión de un "rayo" que atraviesa, no un fill brusco.
+         Color base (primary fallback): blanco 0.52 — necesario porque el fondo
+         sky brillante (--color-accent) absorbe valores inferiores a 0.35 y el
+         reflejo desaparece visualmente (bug reportado CEO 2026-05-15). */
+      background: linear-gradient(
+        to right,
+        transparent 0%,
+        rgba(255, 255, 255, 0.52) 50%,
+        transparent 100%
+      );
+      width: 40%;
+      transform: skewX(-13deg) translateX(-160%);
+      /* Sin animación en estado normal */
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Activar shimmer solo en estado loading */
+    .btn.is-loading::after {
+      animation: btn-shimmer-sweep 1.8s ease-in-out infinite;
+    }
+
+    /* [R-46] Los hijos del botón deben quedar por encima del pseudo-elemento
+       de shimmer para que el texto y logo no sean tapados por la capa de luz. */
+    .btn > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* [R-46] Shimmer diferenciado por tipo de botón:
+       - Primary (fondo sky sólido): blanco 0.52. El fondo sky brillante (~#0ea5e9)
+         tiene luminosidad alta; valores < 0.35 se diluyen y el reflejo desaparece.
+         0.52 es el mínimo para ser claramente visible sin blanquear el botón.
+       - Outline (fondo transparente + borde sky): sky 0.30. El fondo es neutro
+         (transparente o casi-blanco en light), así que sky medio da contraste tonal
+         coherente con el borde sky sin dominar.
+       - Ghost (fondo neutro muy tenue): blanco 0.18. El fondo es casi el mismo que
+         la página; un reflejo sutil es suficiente sin alterar el tono apagado del ghost. */
+    .btn--outline.is-loading::after {
+      background: linear-gradient(
+        to right,
+        transparent 0%,
+        rgba(14, 165, 233, 0.30) 50%,
+        transparent 100%
+      );
+    }
+    .btn--ghost.is-loading::after {
+      background: linear-gradient(
+        to right,
+        transparent 0%,
+        rgba(255, 255, 255, 0.18) 50%,
+        transparent 100%
+      );
+    }
+
+    /* ─────────────────────────────────────────────────────────────────
+       PUNTOS SUSPENSIVOS ANIMADOS — "Cargando" → "Cargando." → ".." → "..."
+       ──────────────────────────────────────────────────────────────── */
+
+    /* [R-46] Se usa ::after en .btn-label--dots para animar el contenido
+       del pseudo-elemento con steps(). steps(1, end) hace el cambio brusco
+       instantáneo en cada frame — si fuera una transición suave, los puntos
+       se "difuminarían" en lugar de aparecer, lo cual se vería extraño.
+       Duración 1.6s para 4 frames = 0.4s por estado. Sincronizado con la
+       rotación del logo (1.8s) para evitar que el ciclo se "desincronice"
+       visualmente en tiempos largos (mínimo común múltiple razonable). */
+    @keyframes loading-dots {
+      0%   { content: ""; }
+      25%  { content: "."; }
+      50%  { content: ".."; }
+      75%  { content: "..."; }
+      100% { content: ""; }
+    }
+
+    /* Clase especial para el texto de carga con puntos animados.
+       El texto base es "Cargando" (sin puntos) — los puntos los agrega ::after. */
+    .btn-label--dots::after {
+      content: "";
+      animation: loading-dots 1.6s steps(1, end) infinite;
+      /* [R-46] letter-spacing negativo: evita que los puntos "salten" el ancho
+         del botón cuando aparecen — el botón mantiene un ancho estable visual. */
+      letter-spacing: -0.02em;
+      display: inline-block;
+      /* Ancho fijo para los puntos: los 3 puntos en Inter tienen ~0.55ch c/u.
+         Reservar 3 × 0.55ch ≈ 1.65ch evita que el botón cambie de ancho. */
+      min-width: 1.65ch;
+      text-align: left;
+    }
+
+    /* Wrapper del logo en contexto de botón */
+    .btn-logo {
+      display: inline-block;
+      flex-shrink: 0;
+      will-change: transform;
+    }
+    .btn-logo svg { display: block; }
+
+    /* Estado loading: el wrapper gira, el SVG queda quieto visualmente
+       (el ojo ancla la V y percibe el anillo girando — efecto orbital) */
+    .btn.is-loading .btn-logo {
+      animation: vinda-orbit-spin 1.8s linear infinite;
+    }
+
+    /* Texto del botón en loading: se vuelve ligeramente más tenue
+       para enfocar la atención en el logo orbital */
+    .btn.is-loading .btn-label {
+      opacity: 0.85;
+    }
+
+    /* Disabled style para btn loading */
+    .btn.is-loading {
+      cursor: wait;
+      pointer-events: none;
+    }
+    .btn--primary.is-loading { background: var(--color-accent); opacity: 0.88; }
+    .btn--outline.is-loading { opacity: 0.75; }
+    .btn--ghost.is-loading   { opacity: 0.75; }
+
+    /* ─── Logo orbital 20px inline (para botones) ─────────────────── */
+    /* color: heredado del botón padre. Primary btn → white; outline → sky; ghost → muted */
+    .vinda-orbit-20 { color: inherit; }
+
+    /* ─── Logo orbital 16px inline (para btns sm / outline / ghost) ─ */
+    .vinda-orbit-16 { color: inherit; }
+
+    /* ─── Divider ─── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--color-border);
+      margin: var(--space-8) 0;
+    }
+
+    /* ─── Contexto: dentro de formulario ─────────────────────────── */
+    .form-demo {
+      background: var(--color-bg-elevated);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      max-width: 400px;
+    }
+    .form-demo label {
+      display: block;
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      margin-bottom: var(--space-2);
+    }
+    .form-demo input {
+      width: 100%;
+      height: var(--row-md);
+      padding: 0 var(--space-3);
+      background: var(--color-bg-input);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      color: var(--color-text);
+      font-size: var(--text-base);
+      font-family: var(--font-sans);
+      margin-bottom: var(--space-4);
+    }
+    .form-demo input:focus {
+      outline: none;
+      border-color: var(--color-border-focus);
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 400px) {
+      body { padding: var(--space-6) var(--space-4); }
+      .btn-row { gap: var(--space-3); }
+    }
+  </style>
+</head>
+<body>
+
+  <h1 class="page-title">Loader · Botón Inline</h1>
+  <p class="page-subtitle">
+    Logo orbital como indicador de procesamiento en botones.
+    El anillo orbital gira alrededor de la V fija — identidad de marca incluso en carga.
+  </p>
+
+  <!-- ─── SECCIÓN 1: btn--primary loading ─────────────────────────── -->
+  <section class="section">
+    <p class="section-title">btn--primary · Loading</p>
+    <div class="btn-stack">
+
+      <!-- Normal (referencia) -->
+      <div>
+        <button class="btn btn--primary" type="button">
+          Guardar cambios
+        </button>
+        <p class="label">Estado normal</p>
+      </div>
+
+      <!-- Loading con logo 20px -->
+      <div>
+        <button class="btn btn--primary is-loading" type="button">
+          <!--
+            Logo orbital 20px — rotación 1.8s linear (solo el wrapper gira).
+            El color hereda del botón (color: var(--color-text-inverse) = oscuro sobre sky).
+            El glow blanco refuerza el estado activo sobre fondo sky.
+          -->
+          <span class="btn-logo" aria-hidden="true">
+            <!-- Preset CEO: viewBox=-188 -188 1376 1376, cy=430, rx=434, ry=111,
+                 stroke=36, outline=62 (color adaptado al fondo btn primary=accent).
+                 dot r=55 (botón pequeño, r levemente más visible). -->
+            <svg viewBox="-188 -188 1376 1376" width="20" height="20"
+              style="color:rgba(255,255,255,0.92);filter:drop-shadow(0 0 4px rgba(255,255,255,0.35));">
+              <defs>
+                <clipPath id="clipFrontBtn">
+                  <rect x="-1000" y="430" width="3000" height="2000"/>
+                </clipPath>
+              </defs>
+              <!-- Outline órbita trasera (color accent = fondo btn primary) -->
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="var(--color-accent)" stroke-width="62"
+                stroke-linecap="round"/>
+              <!-- Órbita trasera completa -->
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="currentColor" stroke-width="36"
+                stroke-linecap="round"/>
+              <!-- Dot trasero (back) — animado por JS -->
+              <circle id="dotBackBtn"
+                cx="934" cy="430" r="55"
+                fill="currentColor" style="opacity:1;"/>
+              <!-- Outline V -->
+              <path d="M 206.78 180 L 500 720 L 793.22 180"
+                fill="none" stroke="var(--color-accent)" stroke-width="62"
+                stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- V principal -->
+              <path d="M 206.78 180 L 500 720 L 793.22 180"
+                fill="none" stroke="currentColor" stroke-width="36"
+                stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Outline arco frontal (clipPath) -->
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="var(--color-accent)" stroke-width="62"
+                stroke-linecap="round"
+                clip-path="url(#clipFrontBtn)"/>
+              <!-- Arco frontal (clipPath) -->
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="currentColor" stroke-width="36"
+                stroke-linecap="round"
+                clip-path="url(#clipFrontBtn)"/>
+              <!-- Dot delantero (front) — animado por JS -->
+              <circle id="dotFrontBtn"
+                cx="934" cy="430" r="55"
+                fill="currentColor" style="opacity:0;"/>
+            </svg>
+          </span>
+          <!-- btn-label--dots: la clase agrega ::after animado (. → .. → ...) -->
+          <span class="btn-label btn-label--dots">Guardando</span>
+        </button>
+        <p class="label">Loading · logo orbital 20px · shimmer + dots</p>
+      </div>
+
+      <!-- Loading texto solo visible (sin ícono) — referencia de alineación -->
+      <div>
+        <button class="btn btn--primary is-loading" type="button" style="min-width:160px;">
+          <span class="btn-logo" aria-hidden="true">
+            <!-- Preset CEO: cy=430, rx=434, ry=111, stroke=36, outline=62, dot r=55 -->
+            <svg viewBox="-188 -188 1376 1376" width="16" height="16"
+              style="color:rgba(255,255,255,0.88);filter:drop-shadow(0 0 3px rgba(255,255,255,0.3));">
+              <defs><clipPath id="clipFrontBtnP2"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-accent)" stroke-width="62" stroke-linecap="round"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round"/>
+              <circle id="dotBackBtnP2" cx="934" cy="430" r="55" fill="currentColor" style="opacity:1;"/>
+              <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="var(--color-accent)" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-accent)" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontBtnP2)"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontBtnP2)"/>
+              <circle id="dotFrontBtnP2" cx="934" cy="430" r="55" fill="currentColor" style="opacity:0;"/>
+            </svg>
+          </span>
+          <span class="btn-label btn-label--dots">Procesando</span>
+        </button>
+        <p class="label">Loading · 16px · shimmer + dots</p>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ─── SECCIÓN 2: btn--outline loading ─────────────────────────── -->
+  <section class="section">
+    <p class="section-title">btn--outline · Loading</p>
+    <div class="btn-stack">
+
+      <div>
+        <button class="btn btn--outline" type="button">
+          Exportar datos
+        </button>
+        <p class="label">Estado normal</p>
+      </div>
+
+      <div>
+        <button class="btn btn--outline is-loading" type="button">
+          <!-- [R-46] Outline btn: el logo usa color sky (hereda del btn--outline) —
+               coherente con el borde y texto sky del botón. -->
+          <span class="btn-logo" aria-hidden="true"
+            style="color:var(--color-accent);filter:drop-shadow(0 0 6px rgba(14,165,233,0.4));">
+            <!-- Preset CEO: cy=430, rx=434, ry=111, stroke=36, outline=62.
+                 Outline = var(--color-bg) — corta contra el fondo transparente del botón outline. -->
+            <svg viewBox="-188 -188 1376 1376" width="20" height="20">
+              <defs><clipPath id="clipFrontBtnO1"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg)" stroke-width="62" stroke-linecap="round"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round"/>
+              <circle id="dotBackBtnO1" cx="934" cy="430" r="55" fill="currentColor" style="opacity:1;"/>
+              <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="var(--color-bg)" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg)" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontBtnO1)"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontBtnO1)"/>
+              <circle id="dotFrontBtnO1" cx="934" cy="430" r="55" fill="currentColor" style="opacity:0;"/>
+            </svg>
+          </span>
+          <span class="btn-label btn-label--dots">Exportando</span>
+        </button>
+        <p class="label">Loading · logo sky · shimmer sky + dots</p>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ─── SECCIÓN 3: btn--ghost loading ───────────────────────────── -->
+  <section class="section">
+    <p class="section-title">btn--ghost · Loading</p>
+    <div class="btn-stack">
+
+      <div>
+        <button class="btn btn--ghost" type="button">
+          Cancelar
+        </button>
+        <p class="label">Estado normal</p>
+      </div>
+
+      <div>
+        <button class="btn btn--ghost is-loading" type="button">
+          <span class="btn-logo" aria-hidden="true"
+            style="color:var(--color-text-muted);filter:drop-shadow(0 0 4px rgba(14,165,233,0.25));">
+            <!-- Preset CEO: cy=430, rx=434, ry=111, stroke=36, outline=62.
+                 Outline = var(--color-bg) — corta contra el fondo neutro del btn ghost. -->
+            <svg viewBox="-188 -188 1376 1376" width="16" height="16">
+              <defs><clipPath id="clipFrontBtnG1"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg)" stroke-width="62" stroke-linecap="round"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round"/>
+              <circle id="dotBackBtnG1" cx="934" cy="430" r="55" fill="currentColor" style="opacity:1;"/>
+              <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="var(--color-bg)" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg)" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontBtnG1)"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontBtnG1)"/>
+              <circle id="dotFrontBtnG1" cx="934" cy="430" r="55" fill="currentColor" style="opacity:0;"/>
+            </svg>
+          </span>
+          <span class="btn-label btn-label--dots">Verificando</span>
+        </button>
+        <p class="label">Loading · logo tenue · shimmer sutil + dots</p>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ─── SECCIÓN 4: Contexto real — formulario de login ───────────── -->
+  <section class="section">
+    <p class="section-title">Contexto real · Formulario submit</p>
+    <div class="form-demo">
+      <label for="demo-email">Correo electrónico</label>
+      <input type="email" id="demo-email" value="laura@gmail.com" readonly>
+      <label for="demo-pass">Contraseña</label>
+      <input type="password" id="demo-pass" value="••••••••" readonly>
+
+      <!-- Botón en estado loading (como se ve al hacer submit) -->
+      <button class="btn btn--primary is-loading" type="button" style="width:100%;">
+        <span class="btn-logo" aria-hidden="true">
+          <!-- Preset CEO: cy=430, rx=434, ry=111, stroke=36, outline=62, dot r=55.
+               Outline = var(--color-accent) — corta contra fondo sky del btn primary en form. -->
+          <svg viewBox="-188 -188 1376 1376" width="18" height="18"
+            style="color:rgba(255,255,255,0.92);filter:drop-shadow(0 0 3px rgba(255,255,255,0.3));">
+            <defs><clipPath id="clipFrontBtnForm"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+            <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-accent)" stroke-width="62" stroke-linecap="round"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round"/>
+            <circle id="dotBackBtnForm" cx="934" cy="430" r="55" fill="currentColor" style="opacity:1;"/>
+            <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="var(--color-accent)" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M 206.78 180 L 500 720 L 793.22 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-accent)" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontBtnForm)"/>
+            <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontBtnForm)"/>
+            <circle id="dotFrontBtnForm" cx="934" cy="430" r="55" fill="currentColor" style="opacity:0;"/>
+          </svg>
+        </span>
+        <span class="btn-label btn-label--dots">Ingresando</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ENTREGA v5 ───────────────────────────────────────────────────────────
+    Bloque 2.5 — loader-button.html
+    Fecha actualización: 2026-05-15
+
+    CAMBIOS APLICADOS EN ESTA VERSIÓN (v5):
+    (e) FIX LOOP SHIMMER — banda de luz completa el recorrido visual sin corte
+        Problema: @keyframes btn-shimmer-sweep iba de translateX(-160%) a
+        translateX(160%). Como ::after tiene width:40% del botón, translateX se
+        calcula sobre ese ancho propio. Con -160%: borde derecho del elemento
+        arrancaba en (-160%×0.4 + 0.4)btn = -24%btn — visible al inicio del ciclo.
+        Con +160%: borde izquierdo terminaba en +64%btn — salía por la derecha ok,
+        pero la inconsistencia en el inicio causaba el "salto" percibido por el CEO.
+        Fix: 0%→ translateX(-200%), 100%→ translateX(250%).
+        - -200%: borde derecho en -40%btn → banda completamente fuera antes de entrar.
+        - +250%: borde izquierdo en +100%btn → banda completamente fuera al salir.
+        Duración 1.8s y colores 0.52/0.30/0.18 sin cambios.
+
+    CAMBIOS PREVIOS (v4 — mantenidos sin cambios):
+    (a) FIX SHIMMER PRIMARY — reflejo visible sobre fondo sky brillante (0.52/0.30/0.18)
+    CAMBIOS PREVIOS (v3 — mantenidos sin cambios):
+    (b) BUG CRITICO CORREGIDO — shimmer contenido al botón (position:relative)
+    (c) SHIMMER — barrido diagonal 1.8s ease-in-out, loop infinito
+    (d) PUNTOS SUSPENSIVOS ANIMADOS — steps(1,end), 1.6s, min-width:1.65ch
+
+    CUMPLIMIENTO v5:
+    - O-05: PASS — parámetros canónicos SVG preservados.
+    - O-08: PASS — 0 hex hardcoded.
+    - Visual Gate:
+      • Loop shimmer: PASS — banda entra completamente desde izquierda, sale completamente por derecha.
+      • Primary shimmer: PASS — 0.52 sobre sky brillante, contraste claro (sin cambios).
+      • Outline shimmer: sky tonal 0.30 (sin cambios).
+      • Ghost shimmer: blanco sutil 0.18 (sin cambios).
+      • Happy path PASS. Loading path PASS. Mobile 375px PASS.
+      • Error state N/A. Empty state N/A.
+  ─────────────────────────────────────────────────────────────────────────── -->
+  <!-- ENTREGA v3 — preset CEO logo alineado 2026-05-15 -->
+
+</body>
+
+<script>
+/*
+  Dot orbital depth para los 5 logos de botón (BtnP1 20px / BtnP2 16px /
+  BtnO1 20px / BtnG1 16px / BtnForm 18px).
+  Réplica fiel del rAF en VindaOrbitLoaderV3.jsx.
+  speed=2.3s, transitionBand=0.15, dotRadius=55 (btn context).
+
+  [R-46] El dot anima TODOS los SVGs en sincronía. En el contexto de botón el
+  loader gira vía CSS (vinda-orbit-spin 1.8s en .btn-logo), lo que significa que
+  el dot JS también gira junto al wrapper — el efecto de depth se mantiene aunque
+  el usuario ve el logo rotando. Son dos efectos apilados: CSS rotation del wrapper
+  + JS depth en el dot interno.
+*/
+(function () {
+  var pairs = [
+    [document.getElementById('dotBackBtn'),    document.getElementById('dotFrontBtn')],
+    [document.getElementById('dotBackBtnP2'),  document.getElementById('dotFrontBtnP2')],
+    [document.getElementById('dotBackBtnO1'),  document.getElementById('dotFrontBtnO1')],
+    [document.getElementById('dotBackBtnG1'),  document.getElementById('dotFrontBtnG1')],
+    [document.getElementById('dotBackBtnForm'),document.getElementById('dotFrontBtnForm')]
+  ].filter(function(p){ return p[0] && p[1]; });
+
+  if (pairs.length === 0) return;
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var cx = 500, cy = 430, rx = 434, ry = 111;
+  var speedSec = 2.3;
+  var transitionBand = 0.15;
+  var startTime = null;
+
+  function animate(timestamp) {
+    if (startTime === null) startTime = timestamp;
+    var elapsed = timestamp - startTime;
+    var progress = (elapsed / (speedSec * 1000)) % 1;
+    var t = progress * Math.PI * 2;
+
+    var x = cx + rx * Math.cos(t);
+    var y = cy + ry * Math.sin(t);
+    var z = Math.sin(t);
+
+    for (var i = 0; i < pairs.length; i++) {
+      var dotBack  = pairs[i][0];
+      var dotFront = pairs[i][1];
+
+      if (z < -transitionBand) {
+        dotBack.setAttribute('cx', x);
+        dotBack.setAttribute('cy', y);
+        dotBack.style.opacity  = '1';
+        dotFront.style.opacity = '0';
+      } else if (z > transitionBand) {
+        dotFront.setAttribute('cx', x);
+        dotFront.setAttribute('cy', y);
+        dotFront.style.opacity = '1';
+        dotBack.style.opacity  = '0';
+      } else {
+        var norm = (z + transitionBand) / (2 * transitionBand);
+        dotBack.setAttribute('cx', x);
+        dotBack.setAttribute('cy', y);
+        dotFront.setAttribute('cx', x);
+        dotFront.setAttribute('cy', y);
+        dotBack.style.opacity  = String(1 - norm);
+        dotFront.style.opacity = String(norm);
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  requestAnimationFrame(animate);
+})();
+</script>
+
+</html>

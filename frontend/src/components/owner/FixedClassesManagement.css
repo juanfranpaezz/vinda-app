@@ -1,0 +1,42 @@
+.fixed-classes-management { padding: 1rem; max-width: 900px; }
+.fixed-classes-header h2 { margin: 0 0 1rem 0; font-size: 1.35rem; }
+.schedule-set-selector-card label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+.schedule-set-selector-card input { padding: 0.4rem; width: 120px; }
+.schedule-set-selector-card .schedule-set-select { padding: 0.5rem; min-width: 280px; font-size: 0.95rem; }
+.schedule-set-selector-card .hint { font-size: 0.85rem; color: var(--color-text-secondary); margin: 0.5rem 0 0 0; }
+
+/* Class info header */
+.class-info-card { margin-top: 0.75rem; }
+.class-info-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.class-price { font-weight: 600; font-size: 1rem; color: var(--color-text); }
+.class-prof { font-size: 0.85rem; color: var(--color-text-secondary); }
+
+/* Enrollments */
+.enrollments-card h3, .waitlist-card h3 { margin-top: 0; margin-bottom: 0.75rem; font-size: 1rem; }
+.enrollments-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 0.75rem; }
+.enrollment-card { border: 1px solid var(--color-border); border-radius: 10px; padding: 0.85rem; background: var(--color-bg-elevated); }
+.enr-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.35rem; gap: 0.5rem; }
+.enr-header strong { font-size: 0.95rem; }
+.enr-badges { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.enr-period { font-size: 0.85rem; color: var(--color-text-secondary); margin-bottom: 0.25rem; }
+.enr-sessions { font-size: 0.85rem; color: var(--color-text); margin-bottom: 0.35rem; }
+.enr-meta { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font-size: 0.8rem; color: var(--color-text-secondary); margin-bottom: 0.35rem; }
+.enr-amount { font-weight: 600; color: var(--color-text); }
+.enr-actions { display: flex; gap: 0.5rem; }
+
+/* Waitlist */
+.waitlist-list { list-style: none; padding: 0; margin: 0; }
+.waitlist-list li { padding: 0.5rem 0; border-bottom: 1px solid var(--color-border); display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+.wl-class { font-size: 0.85rem; color: var(--color-text-secondary); }
+.wl-date { font-size: 0.8rem; color: var(--color-text-tertiary); }
+
+/* Shared badges (same as PlanesManagement) */
+.fc-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+.fixed-classes-management .badge-success { background: var(--color-success-bg); color: var(--color-success); }
+.fixed-classes-management .badge-warning { background: var(--color-warning-bg); color: var(--color-warning); }
+.fixed-classes-management .badge-danger { background: var(--color-error-bg); color: var(--color-error); }
+.fixed-classes-management .badge-info { background: var(--color-surface-hover); color: var(--color-primary); }
+.fixed-classes-management .badge-muted { background: var(--color-surface-raised); color: var(--color-text-secondary); }
+
+.fixed-classes-management .empty { color: var(--color-text-secondary); margin: 0.5rem 0; }
+.fixed-classes-management .loading { margin: 0.5rem 0; }

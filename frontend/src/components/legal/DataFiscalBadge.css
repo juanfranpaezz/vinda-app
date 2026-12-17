@@ -1,0 +1,89 @@
+/*
+ * DataFiscalBadge.css — ARCA (ex-AFIP) F960 compliance badge styles
+ *
+ * 2026-05-12: refactor text-based — AFIP/ARCA borró ARCA.png del CDN sin aviso.
+ * Reemplazo: badge text-based estilizado con CSS, sin dependencias externas.
+ * RG 1415/2003 exige link a constancia del CUIT, NO una imagen específica.
+ *
+ * Designed to sit in page footers without visual interference.
+ * Two themes: dark (Landing/Pricing dark footers) and light (owner panel pages).
+ */
+
+.data-fiscal-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Subtle opacity: compliance badge should be visible but not compete with brand elements */
+  opacity: 0.85;
+  transition: opacity 0.15s ease;
+}
+
+.data-fiscal-badge:hover {
+  opacity: 1;
+}
+
+/* Link wrapper — text-based badge replaces the legacy <img> tag */
+.data-fiscal-badge__link {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 60px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 4px 6px;
+  text-decoration: none;
+  color: inherit;
+  line-height: 1.1;
+  text-align: center;
+  font-family: var(--font-family-sans, system-ui, -apple-system, sans-serif);
+  /* Tab focus visible (a11y) */
+  outline-offset: 2px;
+}
+
+.data-fiscal-badge__link:focus-visible {
+  outline: 2px solid var(--color-primary, #0f3a5a);
+}
+
+.data-fiscal-badge__label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.data-fiscal-badge__brand {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+/* Dark theme — for dark-background footers (Landing, Pricing) */
+.data-fiscal-badge--dark .data-fiscal-badge__link {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Light theme — for light-background pages (owner panel BillingPage) */
+.data-fiscal-badge--light .data-fiscal-badge__link {
+  color: var(--color-text, #1a1a1a);
+  background-color: rgba(0, 0, 0, 0.03);
+}
+
+/* Mobile: ensure badge doesn't push layout on small screens */
+@media (max-width: 480px) {
+  .data-fiscal-badge__link {
+    width: 64px;
+    height: 48px;
+    padding: 3px 5px;
+  }
+
+  .data-fiscal-badge__label {
+    font-size: 8px;
+  }
+
+  .data-fiscal-badge__brand {
+    font-size: 13px;
+  }
+}

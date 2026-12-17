@@ -1,0 +1,180 @@
+/* ============================================================================
+   VINDA · PUBLIC HEADER · estilos compartidos para superficies sin sesión.
+   Lo importan: landing.html, empresa-muro.html, profesional-muro.html,
+   reservar.html, login.html, register.html, forgot.html, reset.html,
+   verify-email.html.
+   Dos variantes:
+     · Completo (landing) — brand + nav central + 3 CTAs.
+     · Slim (interior)    — brand + "Volver" / breadcrumb + CTAs derecha.
+   Para Claude Code: en producción el header es <PublicHeader variant="full|slim" />
+   ============================================================================ */
+
+.ph-header {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: rgba(8, 19, 35, 0.72);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  border-bottom: 1px solid rgba(232, 237, 243, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.ph-inner {
+  height: 64px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── Brand ─── */
+.ph-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #e8edf3;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.ph-brand-mark {
+  width: 30px;
+  height: 30px;
+  color: #e8edf3;
+  filter: drop-shadow(0 0 12px rgba(14,165,233,0.35));
+  flex-shrink: 0;
+}
+.ph-brand-mark svg { width: 100%; height: 100%; }
+
+/* ─── Center: nav (variant full) OR breadcrumb (variant slim) ─── */
+.ph-nav {
+  display: flex;
+  gap: 24px;
+  margin-left: 16px;
+  flex: 1;
+}
+.ph-nav a {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(232, 237, 243, 0.62);
+  text-decoration: none;
+  transition: color 120ms;
+}
+.ph-nav a:hover { color: #e8edf3; }
+
+.ph-breadcrumb {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: rgba(232, 237, 243, 0.62);
+  margin-left: 8px;
+  min-width: 0;
+}
+.ph-breadcrumb a:hover { color: #e8edf3; }
+.ph-breadcrumb-sep { color: rgba(232, 237, 243, 0.24); }
+.ph-breadcrumb-current {
+  color: #e8edf3;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ph-spacer { flex: 1; }
+
+/* ─── Actions (derecha) ─── */
+.ph-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.ph-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: all 120ms;
+}
+.ph-btn [data-lucide] { width: 15px; height: 15px; }
+
+.ph-btn--ghost {
+  background: transparent;
+  color: rgba(232, 237, 243, 0.62);
+}
+.ph-btn--ghost:hover { color: #e8edf3; background: rgba(255,255,255,0.04); }
+
+.ph-btn--outline {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(232, 237, 243, 0.18);
+  color: #e8edf3;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.ph-btn--outline:hover { background: rgba(255,255,255,0.08); border-color: rgba(232, 237, 243, 0.30); }
+
+.ph-btn--primary {
+  background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 55%, #0284c7 100%);
+  color: white;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.18),
+    0 4px 14px rgba(14, 165, 233, 0.35),
+    0 0 0 1px rgba(14, 165, 233, 0.5);
+}
+.ph-btn--primary:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.22),
+    0 8px 22px rgba(14, 165, 233, 0.5),
+    0 0 0 1px rgba(56, 189, 248, 0.7);
+}
+
+/* ─── Back link (variant slim) ─── */
+.ph-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(232, 237, 243, 0.10);
+  color: rgba(232, 237, 243, 0.62);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 120ms;
+}
+.ph-back:hover { color: #e8edf3; border-color: rgba(232, 237, 243, 0.22); }
+.ph-back [data-lucide] { width: 14px; height: 14px; }
+
+/* ─── Responsive ─── */
+@media (max-width: 900px) {
+  .ph-nav { display: none; }
+  .ph-breadcrumb { display: none; }
+}
+@media (max-width: 600px) {
+  .ph-inner { padding: 0 16px; gap: 16px; }
+  .ph-actions .ph-btn--text-md { display: none; }
+}

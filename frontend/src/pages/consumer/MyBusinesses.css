@@ -1,0 +1,191 @@
+/* MyBusinesses — consumer linked businesses list */
+
+.mb-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.mb-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-primary);
+  text-decoration: none;
+  margin-bottom: 16px;
+  font-size: 14px;
+  transition: opacity 0.2s ease;
+}
+
+.mb-back-link:hover {
+  opacity: 0.7;
+}
+
+.mb-title {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--color-text);
+}
+
+.mb-subtitle {
+  font-size: 15px;
+  color: var(--color-text-secondary);
+  margin-bottom: 24px;
+}
+
+/* Empty state */
+.mb-empty-state {
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.mb-empty-icon {
+  color: var(--color-text-tertiary);
+  margin-bottom: 16px;
+}
+
+.mb-empty-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 8px;
+}
+
+.mb-empty-text {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+/* Business grid */
+.mb-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.mb-card-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  transition: transform 0.2s ease;
+}
+
+.mb-card-link:hover {
+  transform: translateY(-2px);
+}
+
+.mb-business-card {
+  padding: 16px;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease;
+}
+
+.mb-business-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.mb-business-card--blocked {
+  opacity: 0.6;
+  border: 1px solid var(--color-danger);
+}
+
+/* Business header */
+.mb-business-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.mb-business-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.mb-business-logo-placeholder {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background-color: var(--color-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-tertiary);
+}
+
+.mb-business-info {
+  flex: 1;
+}
+
+.mb-business-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 4px;
+}
+
+.mb-business-username {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+/* Stats */
+.mb-business-stats {
+  margin-bottom: 12px;
+}
+
+.mb-stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  margin-bottom: 4px;
+}
+
+.mb-last-visit {
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+}
+
+/* Blocked notice */
+.mb-blocked-notice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background-color: var(--color-danger-bg, rgba(220, 38, 38, 0.1));
+  color: var(--color-danger);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Permissions summary badges */
+.mb-permissions-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mb-perm-badge {
+  font-size: 12px;
+  padding: 4px 8px;
+  background-color: var(--color-primary-light, rgba(59, 130, 246, 0.1));
+  color: var(--color-primary);
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .mb-title {
+    font-size: 24px;
+  }
+
+  .mb-business-header {
+    flex-direction: row;
+  }
+}

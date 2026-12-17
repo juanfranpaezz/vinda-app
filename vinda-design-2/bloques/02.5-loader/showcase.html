@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Showcase Splash · 3 Variantes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+  <style>
+    /* ─────────────────────────────────────────────────────────────────
+       SHOWCASE — 3 variantes del splash side-by-side
+       CEO elige cuál va a producción.
+
+       Parámetros CEO-locked (README.md §"Parámetros CEO-locked"):
+         strokeV=36, strokeOrbit=36, vAngle≈57°, orbitYOffset=-100,
+         orbitScale=0.96, outlineV=outlineOrbit=13 (linkOutlines ON),
+         dotRadius=41, cy efectivo=430, rx=434, ry=111, viewBox=-188 -188 1376 1376
+         backgroundColor=#0f3a5a (Var A/C) o #081323 (Var B)
+         color=#ffffff, flotación medium+normal+smooth (amplitude=15px, cycle=2.5s)
+
+       [R-46] Las 3 variantes usan exactamente el mismo SVG y la misma animación
+       de dot (speed=2.3). Solo difieren en: fondo, paleta de glow del caption,
+       y si hay fade-in al montar (Var C). Esto garantiza que el CEO compara
+       únicamente las diferencias de experiencia percibida, no de geometría.
+       ──────────────────────────────────────────────────────────────── */
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--color-bg); }
+    body {
+      font-family: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+      background: var(--color-bg);
+      color: var(--color-text);
+      min-height: 100vh;
+      padding: 40px 24px 64px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── Header ─── */
+    .page-header {
+      max-width: 1120px;
+      margin: 0 auto 40px;
+    }
+    .page-title {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: 6px;
+    }
+    .page-subtitle {
+      font-size: 14px;
+      color: var(--color-text-muted);
+      line-height: 1.55;
+      max-width: 560px;
+    }
+    .legend-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      font-size: 12px;
+      color: var(--color-text-dim);
+    }
+    .legend-chip .dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+    .dot-a { background: #0f3a5a; border: 1px solid rgba(255,255,255,0.3); }
+    .dot-b { background: #081323; border: 1px solid rgba(14,165,233,0.5); }
+    .dot-c { background: linear-gradient(135deg, #0f3a5a, #0ea5e9); }
+
+    /* ─── Grid de variantes ─── */
+    .variants-grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    /* ─── Columna variante ─── */
+    .variant {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--color-border);
+    }
+
+    /* Cabecera de la columna */
+    .variant-header {
+      padding: 16px 20px;
+      background: var(--color-bg-elevated);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .variant-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--color-text-dim);
+      margin-bottom: 4px;
+    }
+    .variant-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+    .variant-desc {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+
+    /* ─── Stage (la pantalla del teléfono) ─── */
+    .variant-stage {
+      position: relative;
+      /* Aspecto móvil 9:19.5 — simula pantalla de teléfono */
+      aspect-ratio: 9 / 19.5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* ─────────────────────────────────────────
+       VARIANTE A — Dark Navy (canónico CEO)
+       Fondo: #0f3a5a (navy primario)
+       Logo: blanco, glow blanco tenue
+       Caption: rgba(255,255,255,0.50)
+       ───────────────────────────────────────── */
+    .variant-a .variant-stage {
+      background: #0f3a5a;
+    }
+
+    /* ─────────────────────────────────────────
+       VARIANTE B — Ultra Dark + Glow Sky
+       Fondo: --color-bg (#081323, casi negro)
+       Logo: blanco, glow sky brillante
+       Caption: --color-text-dim con toque sky
+       ───────────────────────────────────────── */
+    .variant-b .variant-stage {
+      background: var(--color-bg);
+      /* Radial sky muy tenue desde arriba — "cielo nocturno" */
+      background-image: radial-gradient(
+        ellipse 80% 50% at 50% 0%,
+        rgba(14, 165, 233, 0.10),
+        transparent 60%
+      );
+    }
+
+    /* ─────────────────────────────────────────
+       VARIANTE C — Dark Navy + Fade-In
+       Misma paleta que A, pero el logo
+       aparece con fade-in + slide-up al cargar.
+       Simula la "apertura" de la app.
+       ───────────────────────────────────────── */
+    .variant-c .variant-stage {
+      background: #0f3a5a;
+    }
+
+    /* ─── Logo wrapper (flotación + glow según variante) ─── */
+    .logo-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    /* [R-46] Flotación sinusoidal real: Math.sin(t*2π)*amplitude donde amplitude=15px.
+       Replicada con 16 keyframes equiespaciados para que las transiciones CSS
+       linear entre keyframes ya aproximen la curva sinusoidal (4 keyframes darían
+       onda triangular perceptible). Ciclo 2.5s = normal speed del preset CEO. */
+    @keyframes vinda-float {
+      0%      { transform: translateY(0px); }
+      6.25%   { transform: translateY(-5.74px); }
+      12.5%   { transform: translateY(-10.61px); }
+      18.75%  { transform: translateY(-13.86px); }
+      25%     { transform: translateY(-15px); }
+      31.25%  { transform: translateY(-13.86px); }
+      37.5%   { transform: translateY(-10.61px); }
+      43.75%  { transform: translateY(-5.74px); }
+      50%     { transform: translateY(0px); }
+      56.25%  { transform: translateY(5.74px); }
+      62.5%   { transform: translateY(10.61px); }
+      68.75%  { transform: translateY(13.86px); }
+      75%     { transform: translateY(15px); }
+      81.25%  { transform: translateY(13.86px); }
+      87.5%   { transform: translateY(10.61px); }
+      93.75%  { transform: translateY(5.74px); }
+      100%    { transform: translateY(0px); }
+    }
+
+    /* [R-46] Fade-in + slide-up para Var C: el logo comienza invisible 12px
+       más abajo (translateY(12px)) y en 600ms ease-out llega a su posición
+       natural. Luego la flotación periódica se encadena via animation-delay:600ms.
+       Se usa animation-fill-mode:backwards para que el estado inicial (opacity:0)
+       se aplique ANTES de que empiece la animación (sin backwards, el logo
+       flashea 1 frame visible antes de arrancar el fade). */
+    @keyframes vinda-fade-in-up {
+      0%   { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0px); }
+    }
+
+    /* [R-46] Glow pulsante para Var B (sky glow): sincronizado 2.5s con flotación
+       para que el brillo sea máximo en el punto más alto de la trayectoria —
+       sensación de que el logo "brilla" cuando asciende, como una estrella. */
+    @keyframes vinda-glow-sky {
+      0%, 100% { filter: drop-shadow(0 0 12px rgba(14, 165, 233, 0.30)); }
+      25%       { filter: drop-shadow(0 0 24px rgba(14, 165, 233, 0.65)); }
+      50%       { filter: drop-shadow(0 0 12px rgba(14, 165, 233, 0.30)); }
+      75%       { filter: drop-shadow(0 0 20px rgba(14, 165, 233, 0.50)); }
+    }
+
+    /* Var A: glow blanco tenue — elegante, no distrae */
+    .logo-a {
+      width: 140px;
+      height: 140px;
+      color: #ffffff;
+      animation: vinda-float 2.5s linear infinite;
+      filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.18));
+    }
+
+    /* Var B: glow sky pulsante sincronizado con flotación */
+    .logo-b {
+      width: 140px;
+      height: 140px;
+      color: #ffffff;
+      animation:
+        vinda-float 2.5s linear infinite,
+        vinda-glow-sky 2.5s ease-in-out infinite;
+    }
+
+    /* Var C: fade-in primero (600ms), luego flotación encadenada.
+       [R-46] animation-fill-mode:backwards garantiza que el estado FROM de
+       vinda-fade-in-up se aplica desde t=0 sin flash visible. */
+    .logo-c {
+      width: 140px;
+      height: 140px;
+      color: #ffffff;
+      animation:
+        vinda-fade-in-up 600ms ease-out forwards,
+        vinda-float 2.5s linear 600ms infinite;
+      animation-fill-mode: backwards;
+      filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.18));
+    }
+
+    /* Caption del splash */
+    .caption-a {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.45);
+    }
+    .caption-b {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: rgba(14, 165, 233, 0.60);
+    }
+    /* Var C: el caption también hace fade-in con delay de 800ms (después del logo) */
+    .caption-c {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.45);
+      opacity: 0;
+      animation: vinda-fade-in-up 600ms ease-out 800ms forwards;
+    }
+
+    /* ─── Nota pie de columna ─── */
+    .variant-footer {
+      padding: 14px 20px;
+      background: var(--color-bg-elevated);
+      border-top: 1px solid var(--color-border);
+    }
+    .variant-meta {
+      font-size: 12px;
+      color: var(--color-text-dim);
+      line-height: 1.5;
+    }
+    .variant-meta strong {
+      color: var(--color-text-muted);
+      font-weight: 500;
+    }
+
+    /* ─── Nota técnica ─── */
+    .tech-note {
+      max-width: 1120px;
+      margin: 32px auto 0;
+      padding: 16px 20px;
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      font-size: 13px;
+      color: var(--color-text-muted);
+      line-height: 1.6;
+    }
+    .tech-note strong { color: var(--color-text); }
+    .tech-note code {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 12px;
+      background: rgba(255,255,255,0.06);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* ─── Responsive 375px ─── */
+    @media (max-width: 700px) {
+      .variants-grid {
+        grid-template-columns: 1fr;
+      }
+      body { padding: 24px 16px 48px; }
+    }
+    @media (max-width: 1000px) and (min-width: 701px) {
+      .variants-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* ─── prefers-reduced-motion ─── */
+    @media (prefers-reduced-motion: reduce) {
+      .logo-a, .logo-b, .logo-c,
+      .caption-c {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── Header ─── -->
+  <div class="page-header">
+    <p class="page-title">Splash Screen · 3 Variantes</p>
+    <p class="page-subtitle">
+      Las 3 variantes usan el mismo logo orbital (preset CEO 2026-05-15) y la misma
+      animación de profundidad. Solo difieren en fondo, glow y transición de entrada.
+      Elegí la que mejor representa a VINDA en el primer segundo.
+    </p>
+    <div class="legend-row">
+      <span class="legend-chip"><span class="dot dot-a"></span> Var A · Navy + Glow blanco (canónico)</span>
+      <span class="legend-chip"><span class="dot dot-b"></span> Var B · Ultra dark + Glow sky</span>
+      <span class="legend-chip"><span class="dot dot-c"></span> Var C · Navy + Fade-in de entrada</span>
+    </div>
+  </div>
+
+  <!-- ─── Grid de variantes ─── -->
+  <div class="variants-grid">
+
+    <!-- ══════════════════════════════════════════
+         VARIANTE A — Dark Navy (canónico CEO)
+         Estado actual: loader-splash.html
+         ══════════════════════════════════════════ -->
+    <div class="variant variant-a">
+      <div class="variant-header">
+        <p class="variant-label">Variante A</p>
+        <p class="variant-name">Navy + Glow blanco</p>
+        <p class="variant-desc">El navy primario de la marca. Logo blanco sobre azul oscuro. Primera impresión sólida y premium.</p>
+      </div>
+
+      <div class="variant-stage">
+        <div class="logo-wrapper" role="status" aria-label="Cargando VINDA">
+          <!-- SVG fiel al VindaOrbitLoaderV3 con preset CEO 2026-05-15:
+               strokeV=36, strokeOrbit=36, vAngle=57°, orbitYOffset=-100,
+               orbitScale=0.96, outlineV=outlineOrbit=13, dotRadius=41
+               cy efectivo=430, rx=434, ry=111, viewBox=-188 -188 1376 1376
+               Outline: #0f3a5a (fondo navy — "agujerea" el fondo) -->
+          <div class="logo-a" aria-hidden="true">
+            <svg viewBox="-188 -188 1376 1376" width="140" height="140" style="display:block; overflow:visible;">
+              <defs>
+                <!-- [R-46] clipPath id único por variante para evitar conflicto de IDs en misma página -->
+                <clipPath id="clipFrontA">
+                  <rect x="-1000" y="430" width="3000" height="2000"/>
+                </clipPath>
+              </defs>
+              <!-- BEHIND: outline órbita -->
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round"/>
+              <!-- BEHIND: órbita completa -->
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round"/>
+              <!-- BEHIND: dot trasero (animado por JS) -->
+              <circle id="dotBackA" cx="934" cy="430" r="41" fill="currentColor" style="opacity:1;"/>
+
+              <!-- MIDDLE: outline V -->
+              <path d="M 206.78 180 L 500 720 L 793.22 180"
+                fill="none" stroke="#0f3a5a" stroke-width="62"
+                stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- MIDDLE: V principal -->
+              <path d="M 206.78 180 L 500 720 L 793.22 180"
+                fill="none" stroke="currentColor" stroke-width="36"
+                stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- FRONT: outline arco frontal (clipPath mitad inferior) -->
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="#0f3a5a" stroke-width="62"
+                stroke-linecap="round" clip-path="url(#clipFrontA)"/>
+              <!-- FRONT: arco frontal -->
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="currentColor" stroke-width="36"
+                stroke-linecap="round" clip-path="url(#clipFrontA)"/>
+              <!-- FRONT: dot delantero (animado por JS) -->
+              <circle id="dotFrontA" cx="934" cy="430" r="41" fill="currentColor" style="opacity:0;"/>
+            </svg>
+          </div>
+          <p class="caption-a">Cargando VINDA</p>
+        </div>
+      </div>
+
+      <div class="variant-footer">
+        <p class="variant-meta">
+          <strong>Fondo:</strong> <code>#0f3a5a</code> (navy primario)<br>
+          <strong>Glow:</strong> blanco tenue <code>rgba(255,255,255,0.18)</code><br>
+          <strong>Caption:</strong> blanco 45% · <strong>Entrada:</strong> directa<br>
+          Estado actual en <code>loader-splash.html</code>
+        </p>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         VARIANTE B — Ultra Dark + Glow Sky
+         Fondo casi negro + iluminación radial sky
+         ══════════════════════════════════════════ -->
+    <div class="variant variant-b">
+      <div class="variant-header">
+        <p class="variant-label">Variante B</p>
+        <p class="variant-name">Ultra dark + Glow sky</p>
+        <p class="variant-desc">Fondo casi negro con radial sky tenue desde arriba. El glow del logo pulsa sincronizado con la flotación — sensación cósmica.</p>
+      </div>
+
+      <div class="variant-stage">
+        <div class="logo-wrapper" role="status" aria-label="Cargando VINDA">
+          <!-- SVG idéntico — único cambio: outline usa #081323 (fondo ultra dark) -->
+          <div class="logo-b" aria-hidden="true">
+            <svg viewBox="-188 -188 1376 1376" width="140" height="140" style="display:block; overflow:visible;">
+              <defs>
+                <clipPath id="clipFrontB">
+                  <rect x="-1000" y="430" width="3000" height="2000"/>
+                </clipPath>
+              </defs>
+              <!-- BEHIND: outline órbita (color fondo ultra dark) -->
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="#081323" stroke-width="62" stroke-linecap="round"/>
+              <!-- BEHIND: órbita completa -->
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round"/>
+              <!-- BEHIND: dot trasero -->
+              <circle id="dotBackB" cx="934" cy="430" r="41" fill="currentColor" style="opacity:1;"/>
+
+              <!-- MIDDLE: outline V -->
+              <path d="M 206.78 180 L 500 720 L 793.22 180"
+                fill="none" stroke="#081323" stroke-width="62"
+                stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- MIDDLE: V principal -->
+              <path d="M 206.78 180 L 500 720 L 793.22 180"
+                fill="none" stroke="currentColor" stroke-width="36"
+                stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- FRONT: outline arco frontal -->
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="#081323" stroke-width="62"
+                stroke-linecap="round" clip-path="url(#clipFrontB)"/>
+              <!-- FRONT: arco frontal -->
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="currentColor" stroke-width="36"
+                stroke-linecap="round" clip-path="url(#clipFrontB)"/>
+              <!-- FRONT: dot delantero -->
+              <circle id="dotFrontB" cx="934" cy="430" r="41" fill="currentColor" style="opacity:0;"/>
+            </svg>
+          </div>
+          <p class="caption-b">Cargando VINDA</p>
+        </div>
+      </div>
+
+      <div class="variant-footer">
+        <p class="variant-meta">
+          <strong>Fondo:</strong> <code>#081323</code> + radial sky 10%<br>
+          <strong>Glow:</strong> sky pulsante sincronizado <code>rgba(14,165,233,0.65)</code><br>
+          <strong>Caption:</strong> sky 60% · <strong>Entrada:</strong> directa<br>
+          Más dramática. Mejor en contextos premium o AMOLED.
+        </p>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         VARIANTE C — Dark Navy + Fade-In entrada
+         Misma paleta A, con animación de apertura
+         ══════════════════════════════════════════ -->
+    <div class="variant variant-c">
+      <div class="variant-header">
+        <p class="variant-label">Variante C</p>
+        <p class="variant-name">Navy + Fade-in de apertura</p>
+        <p class="variant-desc">Misma paleta que A. El logo aparece con fade-in + slide-up en 600ms, luego el caption en 800ms. Sensación de app que "abre".</p>
+      </div>
+
+      <div class="variant-stage">
+        <div class="logo-wrapper" role="status" aria-label="Cargando VINDA">
+          <!-- SVG idéntico a Var A — la diferencia está en la animación CSS del wrapper -->
+          <div class="logo-c" aria-hidden="true">
+            <svg viewBox="-188 -188 1376 1376" width="140" height="140" style="display:block; overflow:visible;">
+              <defs>
+                <clipPath id="clipFrontC">
+                  <rect x="-1000" y="430" width="3000" height="2000"/>
+                </clipPath>
+              </defs>
+              <!-- BEHIND -->
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="#0f3a5a" stroke-width="62" stroke-linecap="round"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round"/>
+              <circle id="dotBackC" cx="934" cy="430" r="41" fill="currentColor" style="opacity:1;"/>
+
+              <!-- MIDDLE V -->
+              <path d="M 206.78 180 L 500 720 L 793.22 180"
+                fill="none" stroke="#0f3a5a" stroke-width="62"
+                stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M 206.78 180 L 500 720 L 793.22 180"
+                fill="none" stroke="currentColor" stroke-width="36"
+                stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- FRONT -->
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="#0f3a5a" stroke-width="62"
+                stroke-linecap="round" clip-path="url(#clipFrontC)"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="currentColor" stroke-width="36"
+                stroke-linecap="round" clip-path="url(#clipFrontC)"/>
+              <circle id="dotFrontC" cx="934" cy="430" r="41" fill="currentColor" style="opacity:0;"/>
+            </svg>
+          </div>
+          <p class="caption-c">Cargando VINDA</p>
+        </div>
+      </div>
+
+      <div class="variant-footer">
+        <p class="variant-meta">
+          <strong>Fondo:</strong> <code>#0f3a5a</code> (mismo navy)<br>
+          <strong>Glow:</strong> blanco tenue (igual a A)<br>
+          <strong>Caption:</strong> blanco 45% · <strong>Entrada:</strong> fade-in 600ms + slide-up 12px<br>
+          Mejor experiencia de "apertura de app" primera vez.
+        </p>
+      </div>
+    </div>
+
+  </div><!-- /variants-grid -->
+
+  <!-- ─── Nota técnica ─── -->
+  <div class="tech-note">
+    <strong>Nota técnica:</strong>
+    Los 3 SVGs replican <code>VindaOrbitLoaderV3.jsx</code> con preset CEO 2026-05-15 —
+    geometría V <code>vAngle=57°</code>, órbita <code>cy=430 rx=434 ry=111</code>,
+    <code>strokeV=strokeOrbit=36</code>, <code>outline=62</code>, <code>dotRadius=41</code>.
+    El dot anima con depth real (JS rAF, réplica del <code>useEffect</code> del JSX).
+    Flotación: <code>2.5s linear infinite</code> con 16 keyframes (sinusoide real, amplitude=15px).
+    El archivo canónico de producción es <code>loader-splash.html</code> (Var A).
+    Para cambiar a B o C: actualizar fondo + glow + animación según la elección del CEO.
+  </div>
+
+  <!--
+    SHOWCASE v1 · 2026-05-17
+    3 variantes lado a lado para elección CEO.
+    Los parámetros del SVG orbital son CEO-locked (README.md).
+    Único cambio entre variantes: fondo, glow, animación de entrada.
+  -->
+
+<script>
+/*
+  Animación del dot orbital con depth real — réplica del useEffect de VindaOrbitLoaderV3.jsx.
+  Anima las 3 variantes en sincronía (mismo startTime) para que el CEO compare
+  exactamente el mismo momento orbital en las 3. Es importante para la comparación:
+  si estuvieran desfasados, el CEO vería 3 posiciones distintas del dot y no podría
+  comparar solo el estilo.
+
+  [R-46] Un solo rAF loop para todas las variantes: 3 rAF separados × 60fps =
+  180 callbacks/seg. Un loop unificado = 60 callbacks/seg. La diferencia es
+  irrelevante en términos de CPU pero el código es más limpio y menos propenso
+  a "desfase de frame" entre variantes si el browser throttlea un tab.
+
+  speed=2.3s, cy=430, rx=434, ry=111, transitionBand=0.15 (igual que loader-splash.html).
+*/
+(function () {
+  var dotPairs = [
+    [ document.getElementById('dotBackA'), document.getElementById('dotFrontA') ],
+    [ document.getElementById('dotBackB'), document.getElementById('dotFrontB') ],
+    [ document.getElementById('dotBackC'), document.getElementById('dotFrontC') ]
+  ].filter(function(p) { return p[0] && p[1]; });
+
+  if (dotPairs.length === 0) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var cx = 500, cy = 430, rx = 434, ry = 111;
+  var speedSec = 2.3;
+  var transitionBand = 0.15;
+  var startTime = null;
+
+  function animate(timestamp) {
+    if (startTime === null) startTime = timestamp;
+    var elapsed = timestamp - startTime;
+    var progress = (elapsed / (speedSec * 1000)) % 1;
+    var t = progress * Math.PI * 2;
+
+    var x = cx + rx * Math.cos(t);
+    var y = cy + ry * Math.sin(t);
+    var z = Math.sin(t);
+
+    for (var i = 0; i < dotPairs.length; i++) {
+      var back  = dotPairs[i][0];
+      var front = dotPairs[i][1];
+
+      if (z < -transitionBand) {
+        back.setAttribute('cx', x);
+        back.setAttribute('cy', y);
+        back.style.opacity  = '1';
+        front.style.opacity = '0';
+      } else if (z > transitionBand) {
+        front.setAttribute('cx', x);
+        front.setAttribute('cy', y);
+        front.style.opacity = '1';
+        back.style.opacity  = '0';
+      } else {
+        var norm = (z + transitionBand) / (2 * transitionBand);
+        back.setAttribute('cx', x);
+        back.setAttribute('cy', y);
+        front.setAttribute('cx', x);
+        front.setAttribute('cy', y);
+        back.style.opacity  = String(1 - norm);
+        front.style.opacity = String(norm);
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  requestAnimationFrame(animate);
+})();
+</script>
+
+</body>
+</html>

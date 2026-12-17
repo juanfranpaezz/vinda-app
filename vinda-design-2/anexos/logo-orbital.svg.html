@@ -1,0 +1,343 @@
+<!--
+  VINDA · Logo Orbital SVG — Snippet reutilizable v2 (Bloque 2.5)
+  ============================================================
+  SVG corregido con parámetros canónicos del componente React
+  VindaOrbitLoaderV3.jsx (preset "VINDA LOGO" CEO-locked).
+
+  PARÁMETROS CANÓNICOS (preset CEO-guardado de /vinda-loader, 2026-05-15):
+    strokeV        = 36   (V fina y elegante)
+    strokeOrbit    = 36   (anillo con mismo peso visual que la V — preset "VINDA LOGO")
+    vAngle         = 60°  → leftX=188.2, rightX=811.8, apex=(500,720)
+    orbitYOffset   = -70  → cy efectivo = 530 + (-70) = 460
+    outlineEnabled = true → outline V stroke=62 (36+26), outline orbit stroke=62 (36+26)
+    outlineVWidth     = 13
+    outlineOrbitWidth = 13
+    dotRadius      = 33 (oculto por default — dotVisible=false en este preset)
+    backgroundColor= implícito (outline usa var(--color-bg) para separar capas)
+    viewBox        = -114 -114 1228 1228
+    clipRect y     = 460  (= cy con offset aplicado)
+
+  QUÉ ESTABA MAL EN EL SVG ANTERIOR (v1 del escritorio):
+    1. strokeV=56  → la V era demasiado gruesa/pesada, dominaba y aplastaba la órbita
+    2. strokeOrbit=36 → el anillo orbital igual de grueso que la V; perdía la distinción
+       de capas (V foreground/órbita background). El resultado: logo "tosco", sin elegancia.
+    3. orbitYOffset=0 → órbita cortaba la V en el torso medio; el cruce 3D se veía torpe
+    4. vAngle≈57° → apertura ligeramente estrecha (debería ser 60°)
+    5. Sin dot orbital, sin outline → perdía la dimensionalidad 3D característica del JSX
+    → Estos 5 factores combinados = "mal en forma" (CEO feedback 2026-05-15)
+
+  VARIANTES (controlar con clase CSS en el elemento wrapper):
+    .vinda-orbit--static   → sin animación (Navbar, header, footer, favicon ref)
+    .vinda-orbit--splash   → flotación vertical suave 2.4s ease-in-out (pantalla de carga)
+    .vinda-orbit--block    → flotación + glow pulso combinados (loader de card, post-fetch)
+    .vinda-orbit--btn      → rotación orbital 1.8s linear (botón en estado cargando)
+
+  CÓMO USAR:
+    1. Incluir este snippet una vez en la página (es un <template> + <style>).
+    2. Clonar el template o copiar el SVG donde se necesite.
+    3. El color hereda de `color:` del padre via `currentColor` y `var(--logo-color)`.
+    4. Los clipPath id DEBEN ser únicos por página.
+       Convención: clipFront + [contexto único]. Ej: clipFrontLogin, clipFrontSidebar.
+       → Este snippet expone la clase; el instanciador elige el id.
+    5. Para el dot orbital animado (variante --splash y --block): el dot se anima vía
+       CSS `animation` en el elemento .vinda-orbit__dot-wrap. No requiere JS.
+       Para fidelidad máxima con el React (dot que cruza detrás/adelante de la V),
+       usar el componente JSX directamente en producción.
+
+  REGLA: NO reemplazar por spinner genérico circular. El logo orbital ES la identidad.
+  ============================================================
+-->
+
+<!-- ─────────────────────────────────────────────────────────────────────────
+     STYLESHEET — animaciones + variantes
+     ──────────────────────────────────────────────────────────────────────── -->
+<style id="vinda-orbit-styles">
+/* ── Variables de instancia ── */
+.vinda-orbit {
+  /* Control externo: anular con style="" en el wrapper si es necesario */
+  --logo-color: var(--color-text, #e8edf3);
+  --logo-glow-color: rgba(14, 165, 233, 0.45);
+  --logo-glow-radius: 12px;
+
+  display: inline-block;
+  color: var(--logo-color);
+  filter: drop-shadow(0 0 var(--logo-glow-radius) var(--logo-glow-color));
+  /* [UX-LOCK] outline=true en el JSX canónico — el outline separa visualmente la V del
+     arco orbital en temas oscuros donde ambos son del mismo color. No eliminar. */
+  will-change: transform;
+  vertical-align: middle;
+}
+
+.vinda-orbit svg { width: 100%; height: 100%; display: block; }
+
+/* ── STATIC: sin animación (Navbar, header, logotipo estático) ── */
+.vinda-orbit--static { animation: none; }
+
+/* ── SPLASH: flotación vertical contemplativa ──
+   Suave, meditativa, da sensación de "vivo" sin distraer.
+   ease-in-out (no linear): la deceleración en los extremos se siente orgánica.
+   2.4s: entre 2.2-2.6s recomendado por brief — elegí 2.4s porque a 2.2s
+   se siente ligeramente nervioso en pantalla grande; 2.6s es demasiado lento
+   en loop visible. 2.4s es el sweet spot. */
+@keyframes vinda-float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-5px); }
+}
+.vinda-orbit--splash {
+  animation: vinda-float 2.4s ease-in-out infinite;
+}
+
+/* ── BLOCK: flotación suave + glow pulsante sincronizados ──
+   Para loaders de cards (post-fetch, skeleton replacement).
+   El glow pulsa en sync con la flotación para intensificar la sensación de "vivo".
+   Separación de concerns: el --block usa la misma keyframe de float
+   más un segundo animation sobre el filter para el glow. */
+@keyframes vinda-glow-pulse {
+  0%, 100% { filter: drop-shadow(0 0 10px rgba(14, 165, 233, 0.35)); }
+  50%       { filter: drop-shadow(0 0 18px rgba(14, 165, 233, 0.60)); }
+}
+.vinda-orbit--block {
+  animation:
+    vinda-float     2.4s ease-in-out infinite,
+    vinda-glow-pulse 2.4s ease-in-out infinite;
+}
+
+/* ── BTN: rotación orbital del logo completo ──
+   El CEO dijo: "el dot champagne ORBITA alrededor del V — el V NO rota".
+   En HTML puro sin JS no podemos animar solo el dot de forma orbital real
+   (necesitaría canvas/SVG SMIL o JS). Compromiso: rotamos el logo completo
+   (que visualmente parece que el anillo orbital gira alrededor de la V estática,
+   ya que el ojo se ancla en la V y percibe el anillo como moviéndose).
+   linear (no ease): la rotación debe ser constante y continua — un ease
+   en rotación crearía aceleración/deceleración que se siente mecánica y extraña.
+   1.8s: suficientemente rápido para indicar "procesando" sin ser frenético.
+   El diseño de 2.5s del JSX default es para visualización standalone;
+   en contexto de botón 1.8s es el ritmo correcto.
+   Para dot orbital real CSS puro: ver .vinda-orbit__dot-wrap en --splash y --block. */
+@keyframes vinda-orbit-spin {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.vinda-orbit--btn {
+  animation: vinda-orbit-spin 1.8s linear infinite;
+}
+
+/* ── DOT orbital animado (decorativo, CSS puro) ──
+   Posicionado absolutamente sobre el contenedor. Para el dot real con depth
+   (detrás/adelante de la V) usar el componente React en producción.
+   Este dot CSS es approximación visual para los HTMLs de diseño. */
+.vinda-orbit__dot-wrap {
+  position: absolute;
+  inset: 0;
+  /* Transform-origin al centro del logo para que la órbita sea circular */
+  animation: vinda-orbit-spin 2.4s linear infinite;
+  pointer-events: none;
+}
+.vinda-orbit__dot {
+  position: absolute;
+  /* El dot está en la posición 3-o'clock de la elipse (inicio de la órbita).
+     La elipse tiene rx=452, ry=116 dentro del viewBox 1228x1228.
+     Posición 3-o'clock relativa al centro del viewBox (614,614):
+     dot en la órbita → ajustar con transform para offset visual. */
+  right: 8%;
+  top: 50%;
+  width: 10%;    /* proporcional al tamaño del logo */
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-warm, #dfba65);
+  transform: translateY(-50%);
+  box-shadow: 0 0 6px var(--color-warm-glow, rgba(223, 186, 101, 0.4));
+}
+</style>
+
+<!-- ─────────────────────────────────────────────────────────────────────────
+     MIXIN SVG — incluir en cada variante de uso
+     Nota: ClipPath id DEBE ser único por página. Ver convención arriba.
+     ──────────────────────────────────────────────────────────────────────── -->
+
+<!-- ─────────────────────────────────────────────────────────────────────────
+     VARIANTE 1 — Auth card (.auth-logo 56px + glow sky)
+     Usar en: login.html, register.html, forgot.html, onboarding.html
+     ──────────────────────────────────────────────────────────────────────── -->
+<span class="auth-logo vinda-orbit vinda-orbit--static" aria-label="Vinda">
+  <!--
+    SVG v2 — parámetros canónicos del JSX VindaOrbitLoaderV3
+    viewBox=-114 -114 1228 1228 (padding=114 calculado de maxStroke+outline+dot+50)
+    cy=460 (530 + orbitYOffset=-70): la órbita cruza la V en la zona de apertura (elegante)
+    strokeV=36, strokeOrbit=8: distinción clara V (gruesa) vs órbita (fina/ring)
+    outlineV=40 (36+4), outlineOrbit=12 (8+4): separa capas en tema oscuro
+    clip y=460: mismo valor que cy — el arco frontal es la mitad inferior
+  -->
+  <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+    <defs>
+      <!-- [R-46] id único por página: cambiar "Auth" por el contexto de instanciación -->
+      <clipPath id="clipFrontAuth">
+        <rect x="-1000" y="430" width="3000" height="2000"/>
+      </clipPath>
+    </defs>
+
+    <!-- CAPA 1: Outline V (fondo blanco/bg para separar del anillo trasero) -->
+    <!-- [R-46] outlineEnabled=true del JSX: stroke 40 = strokeV(36) + outlineVWidth(2)*2 -->
+    <path d="M 188.2 180 L 500 720 L 811.8 180"
+      fill="none"
+      stroke="var(--color-bg, #081323)"
+      stroke-width="62"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      opacity="0.9"/>
+
+    <!-- CAPA 2: Outline órbita trasera -->
+    <!-- [R-46] stroke 12 = strokeOrbit(8) + outlineOrbitWidth(2)*2 -->
+    <ellipse cx="500" cy="430" rx="434" ry="111"
+      fill="none"
+      stroke="var(--color-bg, #081323)"
+      stroke-width="62"
+      stroke-linecap="round"/>
+
+    <!-- CAPA 3: Órbita trasera (behind — visible completa, más tenue) -->
+    <!-- [R-46] opacity=0.5 en variante estática: sin dot el anillo trasero pierde
+         protagonismo para que la V sea el foco; el outline la separa del bg -->
+    <ellipse cx="500" cy="430" rx="434" ry="111"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="36"
+      stroke-linecap="round"
+      opacity="0.5"/>
+
+    <!-- CAPA 4: V principal (middle — encima de órbita trasera, debajo de arco frontal) -->
+    <!-- [R-46] vAngle=60°: spread=311.8 → leftX=188.2, rightX=811.8 (más abierta que v1=57°) -->
+    <path d="M 188.2 180 L 500 720 L 811.8 180"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="36"
+      stroke-linecap="round"
+      stroke-linejoin="round"/>
+
+    <!-- CAPA 5: Outline arco frontal (separa el arco de la V en cruce) -->
+    <ellipse cx="500" cy="430" rx="434" ry="111"
+      fill="none"
+      stroke="var(--color-bg, #081323)"
+      stroke-width="62"
+      stroke-linecap="round"
+      clip-path="url(#clipFrontAuth)"/>
+
+    <!-- CAPA 6: Arco frontal (front — semicírculo inferior, da efecto 3D) -->
+    <!-- [R-46] clip y=460 (= cy): solo la mitad inferior del anillo → efecto de que
+         la V "pasa por delante" del anillo en la parte superior, y el anillo
+         "pasa por delante" de la V en la parte inferior. -->
+    <ellipse cx="500" cy="430" rx="434" ry="111"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="36"
+      stroke-linecap="round"
+      clip-path="url(#clipFrontAuth)"/>
+  </svg>
+</span>
+
+<style>
+/* Estilo canónico .auth-logo — copiar en el <style> de la página de auth */
+.auth-logo {
+  width: 56px;
+  height: 56px;
+  /* color: hereda de var(--color-text) = #e8edf3 en tema dark */
+  color: var(--color-text, #e8edf3);
+  margin: 0 auto 14px;
+  display: block;
+}
+</style>
+
+<!-- ─────────────────────────────────────────────────────────────────────────
+     VARIANTE 2 — Public header (.ph-brand-mark 30px)
+     Usar en: landing.html, empresa-muro.html, profesional-muro.html
+     ──────────────────────────────────────────────────────────────────────── -->
+<a class="ph-brand" href="#">
+  <span class="ph-brand-mark vinda-orbit vinda-orbit--static">
+    <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+      <defs>
+        <clipPath id="clipFrontHeader">
+          <rect x="-1000" y="430" width="3000" height="2000"/>
+        </clipPath>
+      </defs>
+      <path d="M 188.2 180 L 500 720 L 811.8 180"
+        fill="none" stroke="var(--color-bg-elevated, #0c1a2d)" stroke-width="62"
+        stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+      <ellipse cx="500" cy="430" rx="434" ry="111"
+        fill="none" stroke="var(--color-bg-elevated, #0c1a2d)" stroke-width="62"
+        stroke-linecap="round"/>
+      <ellipse cx="500" cy="430" rx="434" ry="111"
+        fill="none" stroke="currentColor" stroke-width="36"
+        stroke-linecap="round" opacity="0.5"/>
+      <path d="M 188.2 180 L 500 720 L 811.8 180"
+        fill="none" stroke="currentColor" stroke-width="36"
+        stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="500" cy="430" rx="434" ry="111"
+        fill="none" stroke="var(--color-bg-elevated, #0c1a2d)" stroke-width="62"
+        stroke-linecap="round" clip-path="url(#clipFrontHeader)"/>
+      <ellipse cx="500" cy="430" rx="434" ry="111"
+        fill="none" stroke="currentColor" stroke-width="36"
+        stroke-linecap="round" clip-path="url(#clipFrontHeader)"/>
+    </svg>
+  </span>
+  VINDA
+</a>
+
+<!-- ─────────────────────────────────────────────────────────────────────────
+     VARIANTE 3 — Sidebar / Topbar inline (24px, estático)
+     Sin clase específica del design system. Usar inline con style.
+     ──────────────────────────────────────────────────────────────────────── -->
+<span class="vinda-orbit vinda-orbit--static"
+  style="width:24px;height:24px;display:inline-block;"
+  aria-hidden="true">
+  <svg viewBox="-114 -114 1228 1228" style="width:100%;height:100%;">
+    <defs>
+      <clipPath id="clipFrontInline">
+        <rect x="-1000" y="430" width="3000" height="2000"/>
+      </clipPath>
+    </defs>
+    <path d="M 188.2 180 L 500 720 L 811.8 180"
+      fill="none" stroke="var(--color-bg-elevated, #0c1a2d)" stroke-width="62"
+      stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+    <ellipse cx="500" cy="430" rx="434" ry="111"
+      fill="none" stroke="var(--color-bg-elevated, #0c1a2d)" stroke-width="62"
+      stroke-linecap="round"/>
+    <ellipse cx="500" cy="430" rx="434" ry="111"
+      fill="none" stroke="currentColor" stroke-width="36"
+      stroke-linecap="round" opacity="0.5"/>
+    <path d="M 188.2 180 L 500 720 L 811.8 180"
+      fill="none" stroke="currentColor" stroke-width="36"
+      stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="500" cy="430" rx="434" ry="111"
+      fill="none" stroke="var(--color-bg-elevated, #0c1a2d)" stroke-width="62"
+      stroke-linecap="round" clip-path="url(#clipFrontInline)"/>
+    <ellipse cx="500" cy="430" rx="434" ry="111"
+      fill="none" stroke="currentColor" stroke-width="36"
+      stroke-linecap="round" clip-path="url(#clipFrontInline)"/>
+  </svg>
+</span>
+
+<!--
+  ─────────────────────────────────────────────────────────────────────────
+  RECORDATORIO TÉCNICO:
+  1. Cada clipPath DEBE tener un id ÚNICO por página. Si dos logos comparten
+     el mismo id, el segundo clipPath sobreescribe al primero y el arco frontal
+     del primer logo deja de renderizarse correctamente.
+     Convención: clipFront + [contexto único].
+     Ejemplos: clipFrontLogin, clipFrontHeader, clipFrontSidebar, clipFrontDS,
+               clipFrontSplash, clipFrontBtn, clipFrontBlock, clipFrontCard.
+
+  2. El outline stroke usa var(--color-bg) o var(--color-bg-elevated) según el
+     contexto del fondo. Si el logo flota sobre un card (bg-card), cambiar el
+     outline a var(--color-bg-card) para que la separación de capas funcione.
+
+  3. Para animaciones del dot orbital con depth real (detrás/adelante de la V),
+     usar el componente React VindaOrbitLoaderV3.jsx en producción.
+     El .vinda-orbit__dot-wrap aquí es una aproximación CSS sin depth.
+
+  4. En el JSX canónico, el parámetro `backgroundColor` default es '#ffffff'.
+     En tema dark HTML, lo sobreescribimos con var(--color-bg-*) para que
+     los outlines se vean correctamente. Ver capas 1, 2, 5 del SVG arriba.
+
+  5. Para uso en fondos claros (future light theme): cambiar --color-bg a #ffffff
+     en el scope del wrapper: `.mi-header { --color-bg: #fff; }`.
+  ─────────────────────────────────────────────────────────────────────────
+-->

@@ -1,0 +1,246 @@
+---
+description: Visual Completeness Gate — checklist 8 items pre-DONE en frontend. Carga cuando IMPL toca frontend/src/, mobile/src/, o email templates.
+globs: ["frontend/src/**/*.{jsx,tsx,css}", "mobile/src/**/*.{tsx,ts}", "backend/src/main/resources/templates/email/**"]
+alwaysApply: false
+---
+
+# Visual Completeness Gate (2026-05-09)
+
+**Status:** lazy-loaded. Read when an IMPL task touches `frontend/src/`, `mobile/src/`, or backend email templates.
+
+**Created:** 2026-05-09 by @protocoler. Triggered by CEO observation 2026-05-09: "veo MUCHISIMAS implementaciones que tienen el backend hecho y el frontend hecho, terrible" — meaning IMPL agents report DONE with `mvn compile + mvn test + npm run build` PASS but the frontend output is "hecho pero no polished": copy mecánico, componentes inventados que duplican existentes, sin empty/loading/error states, sin responsive mobile.
+
+**Why this exists:** MI-2 gate 4 ("real-env behaviour") is currently the weakest gate — agents claim DONE on compile-only evidence. This rule extends gate 4 with concrete visual self-validation BEFORE the DONE claim. Complements `external-design-handoff.md` (mock translation) and `frontend.md` (UI/UX standards) — those are loaded on different triggers; this fires on any frontend IMPL.
+
+---
+
+## 1. When this rule applies
+
+**SÍ aplica** cuando la IMPL toca:
+
+- `frontend/src/components/`, `frontend/src/pages/`, `frontend/src/layouts/`
+- `mobile/src/screens/`, `mobile/src/components/`
+- Backend email templates (`backend/src/main/resources/templates/email/`) — visual concerns son los mismos
+- Cualquier output que el usuario final (CEO, owner, consumer) verá renderizado
+
+**NO aplica** cuando la IMPL toca solo:
+
+- `backend/src/main/java/...` services / repositories / controllers (sin templates)
+- Migrations / seed data
+- Build config (vite.config, tsconfig, pom.xml)
+- Tests (e2e/, *.spec.ts, *Test.java)
+- `.planning/`, `.claude/`, `.cursor/`, docs
+
+Si la duda persiste: ¿el cambio modifica píxeles que un usuario verá? SÍ → aplica. NO → no aplica.
+
+---
+
+## 2. Definición concreta de "visual complete"
+
+Un cambio frontend NO es DONE hasta que el agent valide cada uno de estos puntos. Si alguno no aplica, el agent justifica explícitamente en el report (ej: "loading state N/A — el componente no hace fetch async").
+
+### 2.1 Copy
+
+- Sin lorem ipsum, sin texto debug ("test", "asdf", "TODO"), sin placeholders olvidados
+- Si el componente es CEO/usuario-facing: criollo claro, no jerga técnica (ver `feedback_resumenes_criollo.md` aplicado al UI: "Despachando agente" → "Procesando", "401 Unauthorized" → "Sesión expirada, ingresá de nuevo")
+- Errores user-facing en español
+- Ortografía verificada (tildes en "Próximo", "Configuración", "Categoría")
+
+### 2.2 Estilos — usar design system existente
+
+**Componentes UI ya implementados (frontend/src/components/ui/):** Button, Card, Modal, Input, Select, Toast, ConfirmDialog, ErrorMessage, Skeleton (incluye `SkeletonCard`, `SkeletonAvatar`), LoadingSpinner (incluye `LoadingSpinnerBlock`), LoadingButton, OptimizedImage, FavoriteStar, WhatsAppShareButton.
+
+**Componentes UI mobile (mobile/src/components/ui/):** Button, Card, Input, LoadingSpinner, EmptyState, OfflineBanner, StepIndicator.
+
+**Antes de crear cualquier componente nuevo:**
+
+```bash
+# 1. Glob primero — ¿ya existe?
+ls frontend/src/components/ui/ | grep -i <name>
+ls mobile/src/components/ui/ | grep -i <name>
+
+# 2. Si existe duplicado (Button.jsx + button.tsx — caso real en este repo): preferir el .jsx (es el activo, el .tsx es shadcn legacy sin tokens)
+```
+
+**Design tokens (frontend/src/styles/tokens.css):**
+
+- Colores: `var(--color-primary)`, `var(--color-text)`, `var(--color-bg)`, `var(--color-error)`, `var(--color-success)`, etc. NUNCA hardcodear `#0f3a5a` o `#dc2626`.
+- Spacing: usar el grid de 4/8 px del rule `frontend.md` — `0.5rem`, `1rem`, `1.5rem`, `2rem`, `3rem`.
+- Radii: `var(--radius-sm)`, `var(--radius-md)`, `var(--radius-full)`.
+- Transitions: `var(--transition-fast)`, `var(--transition-base)`, `var(--transition-slow)`.
+- Z-index: `var(--z-modal)`, `var(--z-toast)`, `var(--z-overlay)` — evitar wars (V-044).
+- Shadows: `var(--shadow-sm/md/lg/xl)`.
+- Min touch target: `var(--min-touch-target)` = 44px (WCAG).
+
+**Mobile tokens (mobile/src/theme/):** colors.ts, spacing.ts, typography.ts. Importar desde `theme/index.ts`.
+
+### 2.3 Empty state
+
+Si el componente renderiza una lista, tabla o data fetched que **puede estar vacía** → empty state explícito:
+
+- Icono o ilustración (mantener consistencia con design system)
+- Título corto ("No hay turnos todavía")
+- 1-2 líneas explicativas ("Cuando un cliente reserve, aparecerá acá")
+- 0-1 CTA si hay acción posible ("Crear primer servicio")
+
+**NUNCA "no hay datos" pelado.** Eso es debug output, no UX.
+
+**Cuándo NO aplica empty state:** la lista NUNCA puede estar vacía por design (ej: dropdown de planes con 4 opciones hardcoded, navbar con links fijos). Justificarlo en el report.
+
+**Mobile:** existe `EmptyStateCard.tsx` y `EmptyState.tsx` en `mobile/src/components/`. Frontend NO tiene componente reutilizable — está pendiente; mientras no exista, inline el empty state respetando el design system.
+
+### 2.4 Loading state
+
+Si el componente hace fetch async → loading state visible:
+
+- Skeleton del design system (`<Skeleton />` o `<SkeletonCard />`) para áreas de contenido
+- Spinner del design system (`<LoadingSpinner />` o `<LoadingSpinnerBlock />`) para acciones puntuales
+- NUNCA blank screen mientras carga
+- NUNCA `<div>Cargando...</div>` sin estilo
+
+Mobile: `LoadingSpinner.tsx` ya existe.
+
+### 2.5 Error state
+
+Si el fetch async puede fallar → error state user-friendly:
+
+- Componente: `<ErrorMessage message={...} onRetry={...} />` (ya existe en frontend/src/components/ui/)
+- Mensaje en criollo (ej: "No pudimos cargar los turnos. Intentá de nuevo." NO "Error 500: Internal Server Error")
+- CTA retry visible
+- NUNCA throw silently / NUNCA pantalla en blanco con error solo en consola
+
+### 2.6 Responsive
+
+Mobile width 360-400px no debe romper:
+
+- Test rápido: DevTools → Toggle device toolbar → iPhone SE (375px)
+- No overflow horizontal (sin scroll lateral)
+- Texto no se corta ni amontona
+- Botones tappables (≥44px alto)
+- Mobile-first si la página es nueva
+
+Si el componente es admin-only y nunca se ve en mobile, justificarlo en el report (ej: "Admin dashboard — solo desktop, decisión PO 2026-XX").
+
+### 2.7 Accesibilidad básica
+
+- `alt` en `<img>` (vacío `alt=""` si decorativo, descriptivo si informativo)
+- `aria-label` en buttons sin texto visible (ej: icon-only buttons)
+- Contraste 4.5:1 mínimo body text (ya cubierto por tokens si se usan)
+- Focus visible en interactivos (los componentes UI existentes ya lo tienen — si creás custom, agregar)
+
+---
+
+## 3. Checklist concreto pre-DONE (8 items)
+
+Antes de reportar DONE, el agent ejecuta y reporta:
+
+```
+[ ] 1. Glob de componentes existentes ANTES de crear nuevo (frontend/src/components/ui/ + mobile/src/components/ui/)
+[ ] 2. grep de design tokens — confirmé que uso var(--color-*), var(--radius-*), var(--spacing-*) y NO hardcodeé hex/px
+[ ] 3. Copy revisado — sin lorem/debug, criollo si CEO/user-facing, ortografía OK
+[ ] 4. Empty state implementado O justificado N/A (¿la lista puede estar vacía?)
+[ ] 5. Loading state implementado O justificado N/A (¿hay fetch async?)
+[ ] 6. Error state implementado O justificado N/A (¿el fetch puede fallar?)
+[ ] 7. Responsive mobile (360-400px) verificado O justificado N/A (admin-only)
+[ ] 8. Accesibilidad básica — alt/aria-label/focus visible
+```
+
+Si algún item NO pasa: reportar **PARTIAL** (no DONE), listar el gap, pedir orchestrator decision (¿se completa, se difiere, se acepta gap con justificación PO?).
+
+---
+
+## 4. Cómo el agent debe auto-validar (gates concretos)
+
+### Pre-IMPL (antes de escribir código nuevo)
+
+```bash
+# Componentes existentes — NO inventes Button/Card/Modal/Input/Select/Toast/ConfirmDialog/Skeleton/LoadingSpinner
+ls frontend/src/components/ui/
+
+# Tokens disponibles
+grep -E "^\s+--(color|radius|spacing|transition|shadow|z|text|font)" frontend/src/styles/tokens.css | head -40
+
+# Patrón similar — ¿existe una página/componente que hace algo parecido?
+# (usá Glob/Grep para buscar imports o estructuras similares antes de empezar)
+```
+
+### Post-IMPL (antes del DONE claim)
+
+```bash
+# Build pasa (gate MI-2 #1)
+cd frontend && npm run build
+
+# Hardcoded colors — debería dar 0 matches en mi diff
+git diff --diff-filter=AM HEAD -- 'frontend/src/**/*.jsx' 'frontend/src/**/*.tsx' | grep -E '#[0-9a-fA-F]{3,8}' | grep -v -E '(theme.css|tokens.css|UX-LOCK)'
+
+# Componente custom inventado en mi diff — debería dar 0 matches o tener justificación PO
+git diff --diff-filter=A HEAD -- 'frontend/src/components/' | grep -E "^\+\+\+ b/frontend/src/components/.*\.(jsx|tsx)$"
+```
+
+### Render mental obligatorio
+
+Antes de reportar DONE, el agent simula mentalmente (o describe en el report):
+
+1. **Happy path:** usuario abre la pantalla con data. ¿Se ve como debería?
+2. **Empty path:** primer uso, sin data. ¿Hay empty state?
+3. **Loading path:** API tarda 2 segundos. ¿Qué ve el usuario?
+4. **Error path:** API devuelve 500. ¿Qué ve el usuario?
+5. **Mobile path:** width 375px. ¿Algo rompe?
+
+Si alguno de los 5 no se puede responder con confianza HIGH: reportar PARTIAL.
+
+---
+
+## 5. Anti-patterns explícitos (incidentes reales del repo)
+
+### A. Componente inventado que duplica existente
+
+**Caso real (2026-05-09, gate 9 de `external-design-handoff.md`):** mock externo proponía `OrbitSpinner` custom; ya existía `VindaOrbitLoaderV3`. Solución: reemplazar por el existente, no traducir literal.
+
+**Caso real (este repo, current state):** existen `Button.jsx` + `button.tsx`, `Card.jsx` + `card.tsx`, `Modal.jsx` + `dialog.tsx` — duplicados shadcn legacy + .jsx con tokens. NO crear más duplicados; usar el `.jsx` (activo con design tokens).
+
+### B. Hardcoded color en lugar de token
+
+**Caso real (V-008 fix WAVE B2 2026-04-25):** `ErrorMessage.jsx` tenía 4x `#dc2626` hardcoded. Migrado a `var(--color-error)` para soportar dark/light theme. Antes del rule, agents copiaban hex de mocks sin verificar tokens.
+
+### C. Empty state ausente
+
+**Patrón observado:** lista de turnos, lista de servicios, lista de empleados — todas pueden estar vacías al primer uso. Sin empty state, el usuario ve una pantalla rota.
+
+### D. Loading state = blank screen
+
+**Patrón observado:** componente hace fetch en `useEffect`, mientras tanto renderiza `null`. Usuario ve pantalla en blanco 1-3 segundos. Solución: `<SkeletonCard />` o `<LoadingSpinnerBlock />` mientras `loading === true`.
+
+### E. Error silenciado en consola
+
+**Patrón observado:** `try/catch` que `console.error` y no muestra nada al usuario. El usuario clickea "Reservar" y nada pasa. Solución: `<ErrorMessage>` o toast con CTA retry.
+
+### F. Mobile rompe a 375px
+
+**Caso típico:** flex row con 3 cards de 300px de ancho cada una → overflow horizontal en mobile. Solución: `flex-wrap`, media queries, o probar en DevTools antes de DONE.
+
+### G. Copy técnico filtrado al usuario
+
+**Caso típico:** "Error: Cannot read property 'id' of undefined" mostrado al usuario. Solución: catch + mensaje criollo "Algo salió mal. Intentá de nuevo."
+
+---
+
+## 6. Cross-references
+
+- `.claude/rules/frontend.md` — UI/UX standards generales (auto-loaded en frontend/)
+- `.claude/rules/ux-lock.md` — convención `[UX-LOCK]` para decisiones PO
+- `.claude/rules-lazy/external-design-handoff.md` — gate adicional cuando viene mock externo (lazy 2026-05-17)
+- `.claude/rules-lazy/meta-invariants-FULL.md` MI-2 gate 4 — esta regla materializa "real-env behaviour" para frontend
+- `.claude/rules/code-comments.md` — comentar decisiones non-obvious
+- `.claude/agents/code.md` §"Visual Completeness Gate" — disposition de @code en IMPL frontend
+- `.claude/rules-lazy/playwright-mcp-usage.md` — para R-phase visual evidence en páginas top-level (lazy 2026-05-17)
+- `frontend/src/styles/tokens.css` — design tokens canónicos
+- `frontend/src/components/ui/` — componentes existentes
+- `mobile/src/components/ui/` — componentes mobile
+- `mobile/src/theme/` — design tokens mobile
+
+---
+
+*Created: 2026-05-09 by @protocoler. Triggered by CEO observation morning 2026-05-09 + IMPL-EXTERNAL-DESIGN-HANDOFF gate 9 finding (OrbitSpinner duplicate). Sentinel: VISUAL_COMPLETE_GATE_2026_05_09_PROTOCOLER_SENTINEL.*
+
+*Mirror: `.claude/rules/visual-complete-impl.md`. Added Cursor frontmatter 2026-05-09 (secretary D-03 Oleada 1).*

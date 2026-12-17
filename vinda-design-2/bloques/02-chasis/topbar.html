@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Bloque 02 · TopbarFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+
+  <style>
+    /* ══════════════════════════════════════════════════════════════
+       TOPBAR.HTML — Showcase aislado del TopbarFlow 44px
+       Demuestra: toggle PERSONAL/MI NEGOCIO + breadcrumb variantes.
+       ZERO hex hardcoded. Todo via var(--).
+       ══════════════════════════════════════════════════════════════ */
+
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-feature-settings: 'cv11', 'ss03', 'ss01';
+      min-height: 100vh;
+      position: relative;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background: var(--bg-illum);
+      pointer-events: none; z-index: 0;
+    }
+    body::after {
+      content: ''; position: fixed; inset: 0;
+      background: radial-gradient(ellipse 100% 70% at 50% 50%, transparent 50%, rgba(0,0,0,0.35) 100%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .showcase {
+      position: relative; z-index: 1;
+      padding-bottom: 48px;
+    }
+    .showcase-label {
+      font-size: var(--text-xs); font-weight: var(--weight-semibold);
+      text-transform: uppercase; letter-spacing: 0.10em;
+      color: var(--color-text-dim);
+      padding: 24px 24px 8px;
+    }
+    .showcase-desc {
+      font-size: var(--text-sm); color: var(--color-text-muted);
+      padding: 0 24px 12px;
+    }
+    .variants-stack {
+      display: flex; flex-direction: column; gap: 0;
+    }
+    .variant-row {
+      display: flex; flex-direction: column; gap: 0;
+    }
+    .variant-tag {
+      font-size: var(--text-xs); font-weight: var(--weight-semibold);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--color-text-dim);
+      padding: 20px 24px 6px;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       TOPBAR FLOW — 36px (reducida — voto CEO Q1=A 2026-05-15)
+       Solo breadcrumb del flujo activo. Sin toggle PERSONAL/MI NEGOCIO.
+       El role-switcher se movió al footer del sidebar (Cambio 3).
+       SIN logo. SIN íconos de acciones globales.
+       ══════════════════════════════════════════════════════════════ */
+    .vinda-topbar-flow {
+      height: 36px; /* Reducida de 44px a 36px — solo breadcrumb, sin pill toggle */
+      background: var(--color-bg-overlay);
+      backdrop-filter: blur(16px) saturate(120%);
+      -webkit-backdrop-filter: blur(16px) saturate(120%);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--inner-highlight);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 12px;
+      position: relative; z-index: var(--z-sticky);
+    }
+
+    /* ── Breadcrumb ── */
+    /* Ruta de contexto del módulo activo dentro del modo elegido.
+       Formato: Módulo › Subpágina › Detalle (máx 3 niveles recomendado).
+       Nota: el toggle PERSONAL/MI NEGOCIO fue eliminado (Q1=A).
+       El role-switcher ahora vive en el dropdown del footer del sidebar. */
+    .flow-breadcrumb {
+      display: flex; align-items: center; gap: 6px;
+      font-size: var(--text-sm); color: var(--color-text-muted);
+      flex: 1; min-width: 0; overflow: hidden;
+    }
+    .flow-breadcrumb-item {
+      white-space: nowrap;
+      cursor: pointer;
+      /* Hover: fondo sutil + color texto — transición 120ms fast para respuesta inmediata */
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+      transition: color var(--transition-fast), background var(--transition-fast);
+    }
+    /* :hover — fondo rgba sutil, mismo patrón que sb-item hover del sidebar */
+    .flow-breadcrumb-item:hover {
+      color: var(--color-text);
+      background: var(--color-bg-hover);
+    }
+    /* :active — celeste soft: usa color-bg-active (rgba accent 10%) para no competir con el texto */
+    .flow-breadcrumb-item:active {
+      background: var(--color-bg-active);
+      color: var(--color-accent-hover);
+    }
+    .flow-breadcrumb-sep {
+      color: var(--color-text-dim);
+      font-size: var(--text-xs);
+      flex-shrink: 0;
+    }
+    .flow-breadcrumb-current {
+      /* Celeste persistente — identifica el ítem actualmente seleccionado del flujo (CEO req 2026-05-15) */
+      color: var(--color-accent-hover);
+      font-weight: var(--weight-semibold);
+      white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+<div class="showcase">
+
+  <div class="showcase-label">TOPBARFLOW — VARIANTES</div>
+  <div class="showcase-desc">36px · solo breadcrumb del flujo activo (toggle PERSONAL/MI NEGOCIO movido al footer del sidebar — voto CEO Q1=A 2026-05-15)</div>
+
+  <div class="variants-stack">
+
+    <!-- ─── VARIANTE 1: breadcrumb 1 nivel (módulo raíz) ─── -->
+    <div class="variant-row">
+      <div class="variant-tag">Breadcrumb — 1 nivel (módulo raíz)</div>
+      <div class="vinda-topbar-flow" role="navigation" aria-label="Barra de contexto de flujo">
+        <nav class="flow-breadcrumb" aria-label="Ruta de navegación">
+          <span class="flow-breadcrumb-current" aria-current="page">Resumen</span>
+        </nav>
+      </div>
+    </div>
+
+    <!-- ─── VARIANTE 2: breadcrumb 2 niveles ─── -->
+    <div class="variant-row">
+      <div class="variant-tag">Breadcrumb — 2 niveles</div>
+      <div class="vinda-topbar-flow" role="navigation" aria-label="Barra de contexto de flujo">
+        <nav class="flow-breadcrumb" aria-label="Ruta de navegación">
+          <span class="flow-breadcrumb-item" role="link" tabindex="0">Mi equipo</span>
+          <span class="flow-breadcrumb-sep" aria-hidden="true">›</span>
+          <span class="flow-breadcrumb-current" aria-current="page">Ana García</span>
+        </nav>
+      </div>
+    </div>
+
+    <!-- ─── VARIANTE 3: breadcrumb 3 niveles (máx recomendado) ─── -->
+    <div class="variant-row">
+      <div class="variant-tag">Breadcrumb — 3 niveles (máx recomendado)</div>
+      <div class="vinda-topbar-flow" role="navigation" aria-label="Barra de contexto de flujo">
+        <nav class="flow-breadcrumb" aria-label="Ruta de navegación">
+          <span class="flow-breadcrumb-item" role="link" tabindex="0">Agenda</span>
+          <span class="flow-breadcrumb-sep" aria-hidden="true">›</span>
+          <span class="flow-breadcrumb-item" role="link" tabindex="0">Corte + barba</span>
+          <span class="flow-breadcrumb-sep" aria-hidden="true">›</span>
+          <span class="flow-breadcrumb-current" aria-current="page">Detalle</span>
+        </nav>
+      </div>
+    </div>
+
+    <!-- ─── VARIANTE 4: modo personal (cliente) ─── -->
+    <div class="variant-row">
+      <div class="variant-tag">Modo personal — breadcrumb cliente</div>
+      <div class="vinda-topbar-flow" role="navigation" aria-label="Barra de contexto de flujo">
+        <nav class="flow-breadcrumb" aria-label="Ruta de navegación">
+          <span class="flow-breadcrumb-item" role="link" tabindex="0">Mis turnos</span>
+          <span class="flow-breadcrumb-sep" aria-hidden="true">›</span>
+          <span class="flow-breadcrumb-current" aria-current="page">Detalle turno</span>
+        </nav>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+  /* El toggle PERSONAL/MI NEGOCIO fue removido de la topbar (Q1=A).
+     El role-switcher ahora vive en el dropdown del footer del sidebar.
+     Ver chasis-completo.html para el comportamiento interactivo completo. */
+</script>
+
+<!--
+  ENTREGA — topbar.html (Bloque 02 · TopbarFlow)
+  <!-- ENTREGA v4 — fix logos+topbar+badges 2026-05-15 -->
+
+  (a) Cambio 2 aplicado (Q1=A 2026-05-15):
+  Cambio v4 — Hover + Active celeste en breadcrumb-item:
+  - :hover → background var(--color-bg-hover) (rgba 255 0.035) + color-text. Transición 120ms.
+  - :active → background var(--color-bg-active) (rgba accent 10%) + color accent-hover (celeste).
+  - Tokens usados: --color-bg-hover, --color-bg-active, --color-accent-hover. ZERO hex hardcoded.
+  - padding 2px 6px + border-radius sm para que el fondo hover/active sea visible pero no invasivo.
+  - Altura reducida de 44px a 36px: sin pill toggle la banda es más fina.
+  - Eliminado: toggle PERSONAL/MI NEGOCIO (role-switcher movido al footer del sidebar).
+  - Solo queda: breadcrumb del módulo activo.
+  - CSS de .flow-role-toggle y .flow-role-btn removido completamente.
+  - 4 variantes de breadcrumb (1 nivel, 2 niveles, 3 niveles, modo personal).
+
+  (b) Componentes:
+  - .vinda-topbar-flow (36px)
+  - .flow-breadcrumb / items / sep / current
+
+  (c) Gaps:
+  - Sin animación en el breadcrumb al cambiar de ruta (igual que v2).
+    En React se manejaría con framer-motion o CSS transition opacity.
+
+  (d) Cumplimiento obligatorio:
+  - O-06 ✓ (N/A aquí — aplica en sidebars)
+  - O-07 — Role Switcher movido al footer del sidebar (ver Cambio 3 en chasis-completo.html)
+  - O-10 ✓ N/A (sin pill activo en topbar ahora)
+  - O-17 ✓ (diferenciado 36px vs Navbar 64px)
+-->
+</body>
+</html>

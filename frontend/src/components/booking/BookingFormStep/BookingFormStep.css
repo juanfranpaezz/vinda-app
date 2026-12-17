@@ -1,0 +1,273 @@
+/**
+ * BookingFormStep.css — LF-8 Conditional forms client step (2026-04-28).
+ *
+ * Follows BranchBookingModal visual conventions:
+ * - Same font sizes and spacing as ServiceSelector / BookingConfirmation.
+ * - 4px/8px grid per frontend.md design standards.
+ * - Minimum 44px touch targets for all interactive elements.
+ * - 4.5:1 contrast ratio for labels and error messages (WCAG AA).
+ */
+
+/* ── Container ─────────────────────────────────────────────────────────────── */
+
+.bfs-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 4px 0;
+}
+
+.bfs-loading {
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Header ────────────────────────────────────────────────────────────────── */
+
+.bfs-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bfs-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-primary, #1a1a2e);
+  margin: 0;
+}
+
+.bfs-subtitle {
+  font-size: 0.875rem;
+  color: var(--text-secondary, #666);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* ── Form & fields ─────────────────────────────────────────────────────────── */
+
+.bfs-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.bfs-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Base field container */
+.bfs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Error state: red left border */
+.bfs-field--error {
+  border-left: 3px solid var(--color-error, #d32f2f);
+  padding-left: 10px;
+}
+
+/* ── Labels ────────────────────────────────────────────────────────────────── */
+
+.bfs-field-label {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-primary, #1a1a2e);
+  cursor: pointer;
+  line-height: 1.3;
+}
+
+.bfs-required-mark {
+  color: var(--color-error, #d32f2f);
+  font-weight: 600;
+}
+
+.bfs-field-desc {
+  font-size: 0.8125rem;
+  color: var(--text-secondary, #666);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* ── Text inputs ───────────────────────────────────────────────────────────── */
+
+.bfs-input,
+.bfs-select,
+.bfs-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 1rem; /* min 16px prevents iOS zoom on focus */
+  border: 1.5px solid var(--border-default, #d0d5dd);
+  border-radius: 8px;
+  background: var(--bg-surface, #fff);
+  color: var(--text-primary, #1a1a2e);
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+  box-sizing: border-box;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.bfs-input:focus,
+.bfs-select:focus,
+.bfs-textarea:focus {
+  outline: none;
+  border-color: var(--color-primary, #6c5ce7);
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.15);
+}
+
+.bfs-field--error .bfs-input,
+.bfs-field--error .bfs-select,
+.bfs-field--error .bfs-textarea {
+  border-color: var(--color-error, #d32f2f);
+}
+
+.bfs-textarea {
+  resize: vertical;
+  min-height: 96px;
+  line-height: 1.5;
+}
+
+/* ── Select arrow ──────────────────────────────────────────────────────────── */
+
+.bfs-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+/* ── Radio group ───────────────────────────────────────────────────────────── */
+
+.bfs-radio-group,
+.bfs-checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bfs-radio-label,
+.bfs-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border-default, #d0d5dd);
+  border-radius: 8px;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+  min-height: 44px; /* WCAG touch target minimum */
+  user-select: none;
+}
+
+.bfs-radio-label:hover,
+.bfs-checkbox-label:hover {
+  border-color: var(--color-primary, #6c5ce7);
+  background-color: rgba(108, 92, 231, 0.04);
+}
+
+.bfs-radio-label:has(.bfs-radio-input:checked),
+.bfs-checkbox-label:has(.bfs-checkbox-input:checked) {
+  border-color: var(--color-primary, #6c5ce7);
+  background-color: rgba(108, 92, 231, 0.08);
+}
+
+.bfs-radio-input,
+.bfs-checkbox-input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--color-primary, #6c5ce7);
+  cursor: pointer;
+}
+
+.bfs-radio-text,
+.bfs-checkbox-text {
+  font-size: 0.9375rem;
+  color: var(--text-primary, #1a1a2e);
+  line-height: 1.3;
+}
+
+/* ── Date input ────────────────────────────────────────────────────────────── */
+
+.bfs-input--date {
+  max-width: 220px;
+}
+
+/* ── Error messages ────────────────────────────────────────────────────────── */
+
+.bfs-field-error {
+  font-size: 0.8125rem;
+  color: var(--color-error, #d32f2f);
+  margin: 2px 0 0;
+  line-height: 1.3;
+  /* Meets 4.5:1 contrast: #d32f2f on white = 4.6:1 */
+}
+
+.bfs-submit-error {
+  font-size: 0.875rem;
+  color: var(--color-error, #d32f2f);
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  background: rgba(211, 47, 47, 0.06);
+  border-radius: 8px;
+  border: 1px solid rgba(211, 47, 47, 0.2);
+}
+
+/* ── Actions ───────────────────────────────────────────────────────────────── */
+
+.bfs-actions {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.bfs-btn-submit {
+  padding: 12px 28px;
+  min-height: 44px; /* WCAG touch target */
+  font-size: 1rem;
+  font-weight: 600;
+  background: var(--color-primary, #6c5ce7);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, opacity 150ms ease-out;
+  letter-spacing: 0.01em;
+}
+
+.bfs-btn-submit:hover:not(:disabled) {
+  background: var(--color-primary-hover, #5a4dd9);
+}
+
+.bfs-btn-submit:focus-visible {
+  outline: 3px solid var(--color-primary, #6c5ce7);
+  outline-offset: 2px;
+}
+
+.bfs-btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────────── */
+
+@media (max-width: 480px) {
+  .bfs-actions {
+    justify-content: stretch;
+  }
+
+  .bfs-btn-submit {
+    width: 100%;
+  }
+
+  .bfs-input--date {
+    max-width: 100%;
+  }
+}

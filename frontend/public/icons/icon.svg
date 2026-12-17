@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- VINDA PWA Icon — navy background, white V+orbit logo -->
+  <rect width="512" height="512" rx="96" fill="#0f3a5a"/>
+
+  <!-- Logo centered in safe zone, scaled to ~75% of 512 -->
+  <!-- Original viewBox: -134 -134 1268 1268 (1000x1000 base + 134 padding each side) -->
+  <!-- We use a nested SVG to place the logo: x=32, y=32, w=448, h=448 -->
+  <svg x="32" y="32" width="448" height="448" viewBox="-134 -134 1268 1268">
+    <defs>
+      <clipPath id="clipFrontIcon">
+        <rect x="-1000" y="530" width="3000" height="2000" />
+      </clipPath>
+    </defs>
+
+    <!-- Orbit (back — full ellipse) -->
+    <ellipse cx="500" cy="530" rx="452" ry="116"
+      fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+
+    <!-- V shape -->
+    <path d="M 206.8 180 L 500 720 L 793.2 180"
+      fill="none" stroke="#ffffff" stroke-width="56"
+      stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Orbit (front half — in front of V) -->
+    <ellipse cx="500" cy="530" rx="452" ry="116"
+      fill="none" stroke="#ffffff" stroke-width="8"
+      stroke-linecap="round" clip-path="url(#clipFrontIcon)"/>
+  </svg>
+</svg>

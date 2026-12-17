@@ -1,0 +1,136 @@
+.owl-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+.owl-page--no-company {
+  padding: 2rem;
+  text-align: center;
+  color: var(--color-text-muted, var(--color-text-secondary));
+}
+
+.owl-header {
+  margin-bottom: 1.5rem;
+}
+
+.owl-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+}
+
+.owl-subtitle {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.owl-loading,
+.owl-empty {
+  text-align: center;
+  padding: 2rem;
+  color: var(--color-text-muted, var(--color-text-secondary));
+}
+
+.owl-empty__icon {
+  display: block;
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.owl-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.owl-group {
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.owl-group__title {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  background: var(--color-surface-hover);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.owl-table-wrap {
+  overflow-x: auto;
+}
+
+.owl-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.owl-table th,
+.owl-table td {
+  padding: 0.6rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-surface-raised);
+}
+
+.owl-table th {
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-elevated);
+}
+
+.owl-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.owl-table tbody tr:hover {
+  background: var(--color-bg-elevated);
+}
+
+/* Filter bar */
+.owl-filter-bar {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+  align-items: center;
+}
+
+.owl-filter-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.owl-filter-select {
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.875rem;
+}
+
+/* Status badges */
+.owl-badge--offer {
+  background: var(--color-warning-bg, #fef3c7);
+  color: var(--color-warning-text, #92400e);
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+}
+
+.owl-badge--waiting {
+  background: var(--color-success-bg, #f0fdf4);
+  color: var(--color-success, #166534);
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+}

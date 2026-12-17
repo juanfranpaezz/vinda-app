@@ -1,0 +1,20 @@
+/* AppointmentsChart — inline-style replacements */
+
+.ac-empty {
+  color: var(--color-text-muted, var(--color-text-secondary));
+  font-size: 14px;
+}
+
+.ac-wrapper {
+  background: var(--color-surface, #fff);
+  border-radius: var(--radius-md, 12px);
+  padding: 20px;
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0,0,0,.08));
+}
+
+.ac-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 16px;
+  color: var(--color-text);
+}

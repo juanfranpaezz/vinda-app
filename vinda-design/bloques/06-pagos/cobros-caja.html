@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA — Cobros / Caja (Dueño)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: var(--leading-normal);
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: var(--radius-full); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
+
+    /* ── DEMO CONTROL ── */
+    .demo-control {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 9999;
+      background: var(--color-primary);
+      border-bottom: 2px solid var(--color-accent);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: 8px var(--space-6);
+    }
+    .demo-control__label {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: rgba(255,255,255,0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .demo-theme-btn {
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: var(--font-medium);
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: transparent;
+      color: rgba(255,255,255,0.7);
+      transition: background var(--transition-fast), color var(--transition-fast);
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+    .demo-theme-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+    /* ── LAYOUT ── */
+    .vinda-layout {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      margin-top: 40px;
+    }
+
+    /* ── NAVBAR ── */
+    /* R-46: top:40px porque el demo-control de 40px queda fijo arriba */
+    .vinda-navbar {
+      position: sticky;
+      top: 40px;
+      z-index: var(--z-sticky);
+      height: 56px;
+      background: var(--color-bg-elevated);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      padding: 0 var(--space-6);
+      gap: var(--space-4);
+    }
+    .vinda-navbar__brand { display: flex; align-items: center; gap: var(--space-3); flex-shrink: 0; }
+    .vinda-navbar__logo-placeholder {
+      width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--color-surface-raised);
+      border: 2px dashed var(--color-border-strong);
+      border-radius: var(--radius-md);
+      font-size: 8px;
+      color: var(--color-text-tertiary);
+      font-family: var(--font-mono);
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .vinda-navbar__wordmark {
+      font-size: var(--text-xl);
+      font-weight: var(--font-bold);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--gradient-text-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      flex-shrink: 0;
+    }
+    .vinda-navbar__center { flex: 1; display: flex; justify-content: center; }
+    .vinda-navbar__actions { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
+    .vinda-navbar__icon-btn {
+      position: relative;
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent; border: none;
+      border-radius: var(--radius-md);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .vinda-navbar__icon-btn:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-navbar__badge {
+      position: absolute;
+      top: 4px; right: 4px;
+      width: 16px; height: 16px;
+      background: var(--color-error);
+      border-radius: var(--radius-full);
+      font-size: 10px; font-weight: var(--font-bold);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .vinda-navbar__divider { width: 1px; height: 24px; background: var(--color-border); margin: 0 var(--space-1); }
+    .vinda-theme-toggle {
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .vinda-theme-toggle:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-navbar__avatar {
+      width: 32px; height: 32px;
+      border-radius: var(--radius-full);
+      display: flex; align-items: center; justify-content: center;
+      font-size: var(--text-xs); font-weight: var(--font-semibold);
+      color: #fff; background: var(--color-accent);
+      cursor: pointer;
+      transition: opacity var(--transition-fast);
+    }
+    .vinda-navbar__avatar:hover { opacity: 0.88; }
+
+    /* ── TOPBAR ── */
+    /* R-46: top:96px = demo 40px + navbar 56px */
+    .vinda-topbar {
+      position: sticky;
+      top: 96px;
+      z-index: calc(var(--z-sticky) - 1);
+      height: 44px;
+      background: var(--color-bg-elevated);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      padding: 0 var(--space-6);
+      gap: var(--space-4);
+    }
+    .vinda-mode-toggle {
+      display: flex;
+      background: var(--color-surface);
+      border-radius: var(--radius-full);
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .vinda-mode-toggle__btn {
+      padding: 3px 12px;
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: var(--font-medium);
+      background: transparent; border: none;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+      white-space: nowrap;
+    }
+    .vinda-mode-toggle__btn.active { background: var(--color-accent); color: #fff; }
+    .vinda-mode-toggle__btn:not(.active):hover { color: var(--color-text); }
+    .vinda-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+    }
+    .vinda-breadcrumb__sep { color: var(--color-border-strong); }
+    .vinda-breadcrumb__item--current { color: var(--color-text); font-weight: var(--font-medium); }
+
+    /* ── LAYOUT CON SIDEBAR ── */
+    .vinda-body { display: flex; flex: 1; min-height: 0; }
+
+    /* ── SIDEBAR ── */
+    .vinda-sidebar {
+      width: 220px;
+      flex-shrink: 0;
+      background: var(--color-bg-elevated);
+      border-right: 1px solid var(--color-border);
+      padding: var(--space-4) var(--space-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      /* R-46: height calc para llenar la pantalla sin el chasis */
+      height: calc(100vh - 140px);
+      position: sticky;
+      top: 140px;
+      overflow-y: auto;
+    }
+    .vinda-sidebar__section-label {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: var(--color-text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-2) var(--space-3) var(--space-1);
+      margin-top: var(--space-2);
+    }
+    .vinda-sidebar__item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: 7px var(--space-3);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      background: transparent; border: none;
+      text-align: left;
+      width: 100%;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .vinda-sidebar__item:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-sidebar__item.active {
+      background: var(--color-primary-light);
+      color: var(--color-accent);
+    }
+    .vinda-sidebar__item svg { flex-shrink: 0; }
+
+    /* ── MAIN CONTENT ── */
+    .vinda-main {
+      flex: 1;
+      padding: var(--space-8) var(--space-8);
+      overflow-y: auto;
+      min-width: 0;
+    }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: var(--space-8);
+    }
+    .page-header__title {
+      font-size: var(--text-2xl);
+      font-weight: var(--font-bold);
+      color: var(--color-text);
+    }
+    .page-header__subtitle {
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+      margin-top: var(--space-1);
+    }
+    .page-header__actions { display: flex; gap: var(--space-3); align-items: center; }
+
+    /* ── KPI STRIP ── */
+    .kpi-strip {
+      display: flex;
+      gap: var(--space-4);
+      margin-bottom: var(--space-8);
+      flex-wrap: wrap;
+    }
+    .kpi-card {
+      flex: 1;
+      min-width: 200px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+    }
+    .kpi-card--highlight {
+      background: linear-gradient(135deg, rgba(14,165,233,0.08) 0%, rgba(15,58,90,0.12) 100%);
+      border-color: rgba(14,165,233,0.25);
+    }
+    .kpi-card__label {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: var(--color-text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: var(--space-2);
+    }
+    .kpi-card__value {
+      font-size: var(--text-2xl);
+      font-weight: var(--font-bold);
+      color: var(--color-text);
+      line-height: var(--leading-tight);
+    }
+    .kpi-card__value--accent { color: var(--color-accent); }
+    .kpi-card__sub {
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      margin-top: var(--space-1);
+    }
+    .kpi-card__icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px; height: 36px;
+      background: rgba(14,165,233,0.12);
+      border-radius: var(--radius-md);
+      color: var(--color-accent);
+      margin-bottom: var(--space-3);
+    }
+
+    /* ── FILTROS ── */
+    .filters-bar {
+      display: flex;
+      gap: var(--space-3);
+      margin-bottom: var(--space-6);
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .filter-select {
+      height: 36px;
+      padding: 0 var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: var(--text-sm);
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: border-color var(--transition-fast);
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: var(--space-8);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+    }
+    .filter-select:focus { outline: none; border-color: var(--color-border-focus); }
+    .filter-input {
+      height: 36px;
+      padding: 0 var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: var(--text-sm);
+      font-family: var(--font-sans);
+      transition: border-color var(--transition-fast);
+    }
+    .filter-input:focus { outline: none; border-color: var(--color-border-focus); }
+    .filter-input::placeholder { color: var(--color-text-tertiary); }
+    .filters-bar__spacer { flex: 1; }
+    .vinda-btn--sm {
+      height: 36px;
+      padding: 0 var(--space-4);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      cursor: pointer;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-text-secondary);
+      display: flex; align-items: center; gap: var(--space-2);
+      transition: background var(--transition-fast), color var(--transition-fast);
+      white-space: nowrap;
+    }
+    .vinda-btn--sm:hover { background: var(--color-surface-hover); color: var(--color-text); }
+
+    /* ── LISTA COBROS ── */
+    .cobros-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .cobro-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4) var(--space-5);
+      display: grid;
+      grid-template-columns: 40px 1fr auto auto auto;
+      align-items: center;
+      gap: var(--space-4);
+      cursor: pointer;
+      transition: background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .cobro-card:hover {
+      background: var(--color-surface-hover);
+      border-color: var(--color-border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Avatar cliente */
+    .cobro-card__avatar {
+      width: 40px; height: 40px;
+      border-radius: var(--radius-full);
+      display: flex; align-items: center; justify-content: center;
+      font-size: var(--text-sm); font-weight: var(--font-semibold);
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .avatar--cs { background: #7c3aed; }
+    .avatar--ma { background: #0891b2; }
+    .avatar--lm { background: #059669; }
+    .avatar--jf { background: #dc6803; }
+    .avatar--vp { background: #be185d; }
+
+    .cobro-card__info {}
+    .cobro-card__cliente {
+      font-size: var(--text-sm);
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+    }
+    .cobro-card__servicio {
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      margin-top: 2px;
+    }
+    .cobro-card__meta {
+      display: flex;
+      gap: var(--space-3);
+      margin-top: var(--space-1);
+      align-items: center;
+    }
+    .cobro-card__time {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      display: flex; align-items: center; gap: 4px;
+    }
+
+    /* Método de pago */
+    .metodo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      flex-shrink: 0;
+    }
+    /* R-46: colores de marca MP y PayPal son identidades externas licenciadas — no tokens VINDA */
+    .metodo-badge--mp { background: rgba(0,158,226,0.12); color: #009ee2; border: 1px solid rgba(0,158,226,0.25); }
+    .metodo-badge--paypal { background: rgba(0,48,135,0.15); color: #4da3ff; border: 1px solid rgba(0,48,135,0.3); }
+    .metodo-badge--efectivo { background: rgba(34,197,94,0.12); color: var(--color-success); border: 1px solid rgba(34,197,94,0.25); }
+
+    /* Estado badge */
+    .estado-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      flex-shrink: 0;
+    }
+    .estado-badge--pagado { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+    .estado-badge--pendiente { background: var(--color-warning-bg); color: var(--color-warning); border: 1px solid var(--color-warning-border); }
+    .estado-badge--cancelado { background: var(--color-error-bg); color: var(--color-error); border: 1px solid var(--color-error-border); }
+
+    /* Monto */
+    .cobro-card__monto {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .cobro-card__monto-principal {
+      font-size: var(--text-base);
+      font-weight: var(--font-bold);
+      color: var(--color-text);
+    }
+    .cobro-card__monto-secundario {
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Flecha de detalle */
+    .cobro-card__chevron {
+      color: var(--color-text-tertiary);
+      transition: color var(--transition-fast);
+    }
+    .cobro-card:hover .cobro-card__chevron { color: var(--color-text-secondary); }
+
+    /* ── PAGINACIÓN ── */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      margin-top: var(--space-8);
+    }
+    .pagination__btn {
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-text-secondary);
+      font-size: var(--text-sm);
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .pagination__btn:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .pagination__btn.active {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+      color: #fff;
+      font-weight: var(--font-semibold);
+    }
+    .pagination__btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── EXPORT BTN ── */
+    .vinda-btn--primary {
+      height: 36px;
+      padding: 0 var(--space-5);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      font-weight: var(--font-semibold);
+      cursor: pointer;
+      border: none;
+      background: var(--color-accent);
+      color: #fff;
+      display: flex; align-items: center; gap: var(--space-2);
+      transition: background var(--transition-fast);
+      white-space: nowrap;
+    }
+    .vinda-btn--primary:hover { background: var(--color-accent-hover); }
+  </style>
+</head>
+<body>
+
+<!-- ── DEMO CONTROL ── -->
+<div class="demo-control">
+  <span class="demo-control__label">Bloque 06 · Cobros / Caja</span>
+  <button class="demo-theme-btn" onclick="toggleTheme()" id="theme-btn">
+    <i data-lucide="sun" style="width:12px;height:12px;"></i>
+    Modo claro
+  </button>
+</div>
+
+<!-- ── CHASIS DUEÑO ── -->
+<div class="vinda-layout">
+
+  <!-- NAVBAR -->
+  <nav class="vinda-navbar" role="navigation" aria-label="Navegación principal">
+    <div class="vinda-navbar__brand">
+      <div class="vinda-navbar__logo-placeholder" aria-label="[VindaOrbitLoaderV3 — preset VINDA LOGO, 40px]">LOGO</div>
+      <span class="vinda-navbar__wordmark">VINDA</span>
+    </div>
+    <div class="vinda-navbar__center">
+      <button class="vinda-btn--sm" style="border-color: var(--color-border-strong);">
+        <i data-lucide="plus" style="width:14px;height:14px;"></i>
+        Nuevo turno
+      </button>
+    </div>
+    <div class="vinda-navbar__actions">
+      <button class="vinda-navbar__icon-btn" aria-label="Chats">
+        <i data-lucide="message-circle" style="width:18px;height:18px;"></i>
+      </button>
+      <button class="vinda-navbar__icon-btn" aria-label="Notificaciones (2 sin leer)">
+        <i data-lucide="bell" style="width:18px;height:18px;"></i>
+        <span class="vinda-navbar__badge" aria-hidden="true">2</span>
+      </button>
+      <div class="vinda-navbar__divider" aria-hidden="true"></div>
+      <button class="vinda-theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema">
+        <i data-lucide="sun" style="width:16px;height:16px;" id="theme-icon-navbar"></i>
+      </button>
+      <div class="vinda-navbar__avatar" role="img" aria-label="Sofía Robles, Dueña">SR</div>
+    </div>
+  </nav>
+
+  <!-- TOPBAR -->
+  <div class="vinda-topbar">
+    <div class="vinda-mode-toggle" role="group" aria-label="Modo de uso">
+      <button class="vinda-mode-toggle__btn" aria-pressed="false">Personal</button>
+      <button class="vinda-mode-toggle__btn active" aria-pressed="true">Mi Negocio</button>
+    </div>
+    <nav class="vinda-breadcrumb" aria-label="Ubicación">
+      <span class="vinda-breadcrumb__item">Espacio Mente Plena</span>
+      <span class="vinda-breadcrumb__sep" aria-hidden="true">›</span>
+      <span class="vinda-breadcrumb__item vinda-breadcrumb__item--current">Cobros / Caja</span>
+    </nav>
+  </div>
+
+  <!-- BODY -->
+  <div class="vinda-body">
+
+    <!-- SIDEBAR -->
+    <aside class="vinda-sidebar" aria-label="Menú Mi Negocio">
+      <span class="vinda-sidebar__section-label">Mi negocio</span>
+      <button class="vinda-sidebar__item">
+        <i data-lucide="layout-dashboard" style="width:16px;height:16px;"></i>
+        Resumen
+      </button>
+      <button class="vinda-sidebar__item">
+        <i data-lucide="calendar" style="width:16px;height:16px;"></i>
+        Turnos
+      </button>
+      <button class="vinda-sidebar__item">
+        <i data-lucide="users" style="width:16px;height:16px;"></i>
+        Mi equipo
+      </button>
+      <button class="vinda-sidebar__item">
+        <i data-lucide="scissors" style="width:16px;height:16px;"></i>
+        Servicios
+      </button>
+      <button class="vinda-sidebar__item">
+        <i data-lucide="map-pin" style="width:16px;height:16px;"></i>
+        Sucursales
+      </button>
+      <button class="vinda-sidebar__item">
+        <i data-lucide="users-2" style="width:16px;height:16px;"></i>
+        Clientes
+      </button>
+      <span class="vinda-sidebar__section-label">Finanzas</span>
+      <button class="vinda-sidebar__item active" aria-current="page">
+        <i data-lucide="banknote" style="width:16px;height:16px;"></i>
+        Cobros / Caja
+      </button>
+      <button class="vinda-sidebar__item">
+        <i data-lucide="credit-card" style="width:16px;height:16px;"></i>
+        Billing / Plan
+      </button>
+      <span class="vinda-sidebar__section-label">Configuración</span>
+      <button class="vinda-sidebar__item">
+        <i data-lucide="settings" style="width:16px;height:16px;"></i>
+        Configuración
+      </button>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="vinda-main" id="main-content">
+
+      <!-- PAGE HEADER -->
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title">Cobros / Caja</h1>
+          <p class="page-header__subtitle">Historial de cobros de Espacio Mente Plena</p>
+        </div>
+        <div class="page-header__actions">
+          <button class="vinda-btn--sm">
+            <i data-lucide="download" style="width:14px;height:14px;"></i>
+            Exportar CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI STRIP -->
+      <div class="kpi-strip" role="region" aria-label="Resumen de caja">
+
+        <div class="kpi-card kpi-card--highlight">
+          <div class="kpi-card__icon" aria-hidden="true">
+            <i data-lucide="trending-up" style="width:18px;height:18px;"></i>
+          </div>
+          <div class="kpi-card__label">Cobrado hoy</div>
+          <div class="kpi-card__value kpi-card__value--accent">$42.000 ARS</div>
+          <div class="kpi-card__sub">+ $50 USD</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-card__icon" style="background:rgba(245,158,11,0.12); color:var(--color-warning);" aria-hidden="true">
+            <i data-lucide="clock" style="width:18px;height:18px;"></i>
+          </div>
+          <div class="kpi-card__label">Pendientes</div>
+          <div class="kpi-card__value">3 turnos</div>
+          <div class="kpi-card__sub">sin cobrar</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-card__icon" style="background:rgba(34,197,94,0.12); color:var(--color-success);" aria-hidden="true">
+            <i data-lucide="calendar-check" style="width:18px;height:18px;"></i>
+          </div>
+          <div class="kpi-card__label">Cobrado este mes</div>
+          <div class="kpi-card__value">$5.420.000 ARS</div>
+          <div class="kpi-card__sub">+ $2.150 USD</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-card__icon" style="background:rgba(14,165,233,0.12); color:var(--color-accent);" aria-hidden="true">
+            <i data-lucide="bar-chart-2" style="width:18px;height:18px;"></i>
+          </div>
+          <div class="kpi-card__label">Próximos 7 días</div>
+          <div class="kpi-card__value">38 turnos</div>
+          <div class="kpi-card__sub">agendados</div>
+        </div>
+
+      </div>
+
+      <!-- FILTROS -->
+      <div class="filters-bar" role="search" aria-label="Filtros de cobros">
+        <select class="filter-select" aria-label="Filtrar por sucursal">
+          <option value="">Todas las sucursales</option>
+          <option>Online</option>
+          <option>Recoleta</option>
+          <option>Belgrano</option>
+        </select>
+        <select class="filter-select" aria-label="Filtrar por profesional">
+          <option value="">Todos los profesionales</option>
+          <option>Sofía Robles</option>
+          <option>Camila Ruiz</option>
+          <option>Tomás Bermúdez</option>
+        </select>
+        <input type="date" class="filter-input" aria-label="Fecha desde" value="2026-05-01">
+        <input type="date" class="filter-input" aria-label="Fecha hasta" value="2026-05-15">
+        <select class="filter-select" aria-label="Filtrar por método de pago">
+          <option value="">Todos los métodos</option>
+          <option>Mercado Pago</option>
+          <option>PayPal</option>
+          <option>Efectivo</option>
+        </select>
+        <select class="filter-select" aria-label="Filtrar por estado">
+          <option value="">Todos los estados</option>
+          <option>Pagado</option>
+          <option>Pendiente</option>
+          <option>Cancelado</option>
+        </select>
+      </div>
+
+      <!-- LISTA DE COBROS -->
+      <div class="cobros-list" role="list" aria-label="Lista de cobros">
+
+        <!-- Cobro 1 — Lucía Mendoza, USD -->
+        <div class="cobro-card" role="listitem" tabindex="0" onclick="window.location.href='cobro-detalle.html'" aria-label="Ver detalle de cobro de Lucía Mendoza">
+          <div class="cobro-card__avatar avatar--lm" aria-hidden="true">LM</div>
+          <div class="cobro-card__info">
+            <div class="cobro-card__cliente">Lucía Mendoza</div>
+            <div class="cobro-card__servicio">Sesión individual · Sofía Robles · Sala Online</div>
+            <div class="cobro-card__meta">
+              <span class="cobro-card__time">
+                <i data-lucide="clock" style="width:11px;height:11px;" aria-hidden="true"></i>
+                Hoy 10:00
+              </span>
+              <span class="metodo-badge metodo-badge--paypal" aria-label="Método: PayPal">
+                <i data-lucide="credit-card" style="width:11px;height:11px;" aria-hidden="true"></i>
+                PayPal
+              </span>
+            </div>
+          </div>
+          <div class="cobro-card__monto">
+            <div class="cobro-card__monto-principal">$35 USD</div>
+            <div class="cobro-card__monto-secundario">$35.000 ARS</div>
+          </div>
+          <span class="estado-badge estado-badge--pagado">
+            <i data-lucide="check-circle" style="width:11px;height:11px;" aria-hidden="true"></i>
+            Pagado
+          </span>
+          <span class="cobro-card__chevron" aria-hidden="true">
+            <i data-lucide="chevron-right" style="width:16px;height:16px;"></i>
+          </span>
+        </div>
+
+        <!-- Cobro 2 — Mateo Álvarez, MP -->
+        <div class="cobro-card" role="listitem" tabindex="0" onclick="window.location.href='cobro-detalle.html'" aria-label="Ver detalle de cobro de Mateo Álvarez">
+          <div class="cobro-card__avatar avatar--ma" aria-hidden="true">MA</div>
+          <div class="cobro-card__info">
+            <div class="cobro-card__cliente">Mateo Álvarez</div>
+            <div class="cobro-card__servicio">Primera consulta · Sofía Robles · Recoleta</div>
+            <div class="cobro-card__meta">
+              <span class="cobro-card__time">
+                <i data-lucide="clock" style="width:11px;height:11px;" aria-hidden="true"></i>
+                Hoy 09:00
+              </span>
+              <span class="metodo-badge metodo-badge--mp" aria-label="Método: Mercado Pago">
+                <i data-lucide="credit-card" style="width:11px;height:11px;" aria-hidden="true"></i>
+                Mercado Pago
+              </span>
+            </div>
+          </div>
+          <div class="cobro-card__monto">
+            <div class="cobro-card__monto-principal">$25.000 ARS</div>
+          </div>
+          <span class="estado-badge estado-badge--pagado">
+            <i data-lucide="check-circle" style="width:11px;height:11px;" aria-hidden="true"></i>
+            Pagado
+          </span>
+          <span class="cobro-card__chevron" aria-hidden="true">
+            <i data-lucide="chevron-right" style="width:16px;height:16px;"></i>
+          </span>
+        </div>
+
+        <!-- Cobro 3 — Camila Suárez, pendiente -->
+        <div class="cobro-card" role="listitem" tabindex="0" aria-label="Ver detalle de cobro de Camila Suárez">
+          <div class="cobro-card__avatar avatar--cs" aria-hidden="true">CS</div>
+          <div class="cobro-card__info">
+            <div class="cobro-card__cliente">Camila Suárez</div>
+            <div class="cobro-card__servicio">Sesión individual · Camila Ruiz · Recoleta</div>
+            <div class="cobro-card__meta">
+              <span class="cobro-card__time">
+                <i data-lucide="clock" style="width:11px;height:11px;" aria-hidden="true"></i>
+                Hoy 11:00
+              </span>
+              <span class="metodo-badge metodo-badge--mp" aria-label="Método: Mercado Pago">
+                <i data-lucide="credit-card" style="width:11px;height:11px;" aria-hidden="true"></i>
+                Mercado Pago
+              </span>
+            </div>
+          </div>
+          <div class="cobro-card__monto">
+            <div class="cobro-card__monto-principal">$35.000 ARS</div>
+          </div>
+          <span class="estado-badge estado-badge--pendiente">
+            <i data-lucide="clock" style="width:11px;height:11px;" aria-hidden="true"></i>
+            Pendiente
+          </span>
+          <span class="cobro-card__chevron" aria-hidden="true">
+            <i data-lucide="chevron-right" style="width:16px;height:16px;"></i>
+          </span>
+        </div>
+
+        <!-- Cobro 4 — Joaquín Ferrari, cancelado -->
+        <div class="cobro-card" role="listitem" tabindex="0" aria-label="Ver detalle de cobro de Joaquín Ferrari">
+          <div class="cobro-card__avatar avatar--jf" aria-hidden="true">JF</div>
+          <div class="cobro-card__info">
+            <div class="cobro-card__cliente">Joaquín Ferrari</div>
+            <div class="cobro-card__servicio">Sesión de pareja · Tomás Bermúdez · Belgrano</div>
+            <div class="cobro-card__meta">
+              <span class="cobro-card__time">
+                <i data-lucide="clock" style="width:11px;height:11px;" aria-hidden="true"></i>
+                Ayer 16:00
+              </span>
+              <span class="metodo-badge metodo-badge--mp" aria-label="Método: Mercado Pago">
+                <i data-lucide="credit-card" style="width:11px;height:11px;" aria-hidden="true"></i>
+                Mercado Pago
+              </span>
+            </div>
+          </div>
+          <div class="cobro-card__monto">
+            <div class="cobro-card__monto-principal">$55.000 ARS</div>
+          </div>
+          <span class="estado-badge estado-badge--cancelado">
+            <i data-lucide="x-circle" style="width:11px;height:11px;" aria-hidden="true"></i>
+            Cancelado
+          </span>
+          <span class="cobro-card__chevron" aria-hidden="true">
+            <i data-lucide="chevron-right" style="width:16px;height:16px;"></i>
+          </span>
+        </div>
+
+        <!-- Cobro 5 — Camila Suárez, efectivo -->
+        <div class="cobro-card" role="listitem" tabindex="0" aria-label="Ver detalle de cobro de Camila Suárez - sesión anterior">
+          <div class="cobro-card__avatar avatar--cs" aria-hidden="true">CS</div>
+          <div class="cobro-card__info">
+            <div class="cobro-card__cliente">Camila Suárez</div>
+            <div class="cobro-card__servicio">Sesión individual · Sofía Robles · Recoleta</div>
+            <div class="cobro-card__meta">
+              <span class="cobro-card__time">
+                <i data-lucide="clock" style="width:11px;height:11px;" aria-hidden="true"></i>
+                14/05 14:30
+              </span>
+              <span class="metodo-badge metodo-badge--efectivo" aria-label="Método: Efectivo">
+                <i data-lucide="banknote" style="width:11px;height:11px;" aria-hidden="true"></i>
+                Efectivo
+              </span>
+            </div>
+          </div>
+          <div class="cobro-card__monto">
+            <div class="cobro-card__monto-principal">$35.000 ARS</div>
+          </div>
+          <span class="estado-badge estado-badge--pagado">
+            <i data-lucide="check-circle" style="width:11px;height:11px;" aria-hidden="true"></i>
+            Pagado
+          </span>
+          <span class="cobro-card__chevron" aria-hidden="true">
+            <i data-lucide="chevron-right" style="width:16px;height:16px;"></i>
+          </span>
+        </div>
+
+      </div>
+
+      <!-- PAGINACIÓN -->
+      <nav class="pagination" aria-label="Paginación">
+        <button class="pagination__btn" disabled aria-label="Página anterior">
+          <i data-lucide="chevron-left" style="width:14px;height:14px;" aria-hidden="true"></i>
+        </button>
+        <button class="pagination__btn active" aria-label="Página 1, actual" aria-current="page">1</button>
+        <button class="pagination__btn" aria-label="Página 2">2</button>
+        <button class="pagination__btn" aria-label="Página 3">3</button>
+        <span style="color:var(--color-text-tertiary); font-size:var(--text-sm);">…</span>
+        <button class="pagination__btn" aria-label="Página 12">12</button>
+        <button class="pagination__btn" aria-label="Página siguiente">
+          <i data-lucide="chevron-right" style="width:14px;height:14px;" aria-hidden="true"></i>
+        </button>
+      </nav>
+
+    </main>
+  </div><!-- /vinda-body -->
+</div><!-- /vinda-layout -->
+
+<script>
+  // Init Lucide icons
+  lucide.createIcons();
+
+  // Theme toggle
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    document.getElementById('theme-btn').innerHTML = isDark
+      ? '<svg data-lucide="moon" style="width:12px;height:12px;"></svg> Modo oscuro'
+      : '<svg data-lucide="sun" style="width:12px;height:12px;"></svg> Modo claro';
+    lucide.createIcons();
+  }
+</script>
+
+<!-- ENTREGA
+[DECISIONES ESTÉTICAS FUERA DE TOKENS VINDA]
+- Grid 5 columnas en cobro-card: avatar / info / monto / estado / chevron — no estaba en tokens
+- Colores de marca Mercado Pago (#009ee2) y PayPal (#003087 tintado a #4da3ff para dark) — identidades externas licenciadas, NO tokens VINDA. Marcado con R-46 comment.
+- Efectivo usa color-success de los tokens (verde) — sí es token, no hex
+
+[DATOS FICTICIOS USADOS]
+- Empresa: Espacio Mente Plena
+- Profesionales: Sofía Robles, Camila Ruiz, Tomás Bermúdez
+- Clientes: Lucía Mendoza (LM), Mateo Álvarez (MA), Camila Suárez (CS), Joaquín Ferrari (JF)
+- KPI "Cobrado hoy: $42.000 ARS + $50 USD" — del guión ficticio §10
+- KPI "Pendientes: 3 turnos" — del guión ficticio §10
+- KPI mes: $5.420.000 ARS + $2.150 USD — del guión ficticio §1 (métricas)
+- 5 cobros ficticios con variedad de métodos (MP, PayPal, Efectivo) y estados (pagado, pendiente, cancelado)
+
+[ASUNCIONES QUE TOMÉ]
+- Click en cobro-card navega a cobro-detalle.html (detalle en archivo separado)
+- Paginación visible aunque con datos ficticios (12 páginas ilustrativas)
+- Exportar CSV es botón pasivo (sin acción en el mock)
+- Filtros son selects nativos estilizados — sin JS de filtrado real (datos son estáticos)
+- Sidebar sidebar muestra "Cobros / Caja" activo y "Billing / Plan" como ítem separado
+
+[COMPONENTES NUEVOS CREADOS]
+- .kpi-card — card KPI con icono + label + valor grande + sub
+- .kpi-card--highlight — variante con gradient teal-navy para el KPI principal
+- .cobro-card — card cobro con grid 5 columnas
+- .metodo-badge--mp / --paypal / --efectivo — badges método de pago (colores de marca externos)
+- .estado-badge--pagado / --pendiente / --cancelado — badges estado (usan tokens semánticos)
+- .filter-select / .filter-input — controles de filtro sin JS real
+- .pagination — strip de paginación
+-->
+</body>
+</html>

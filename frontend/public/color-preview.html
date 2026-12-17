@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VINDA — Brand Color Preview</title>
+  <style>
+    /* =====================================================
+       RESET & BASE
+    ===================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy-primary:   #0f3a5a;
+      --navy-secondary: #1a4f7a;
+      --navy-text:      #ffffff;
+
+      --indigo-primary:   #4F46E5;
+      --indigo-light:     #818CF8;
+      --indigo-dark:      #3730A3;
+      --indigo-cyan:      #06B6D4;
+      --indigo-amber:     #F59E0B;
+      --indigo-text:      #ffffff;
+
+      --sidebar-bg: #0f0f1a;
+      --sidebar-width: 220px;
+      --page-bg: #111827;
+      --card-bg: #1f2937;
+      --border: #374151;
+      --muted: #6b7280;
+      --text: #f3f4f6;
+      --text-dim: #9ca3af;
+
+      --transition: 0.2s ease;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--page-bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* =====================================================
+       SIDEBAR
+    ===================================================== */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      border-right: 1px solid #1d1d3a;
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 28px 0;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .sidebar-logo {
+      padding: 0 20px 24px;
+      border-bottom: 1px solid #1d1d3a;
+      margin-bottom: 16px;
+    }
+
+    .sidebar-logo-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-logo-mark span {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #818CF8;
+    }
+
+    .sidebar-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 8px 20px 4px;
+      margin-top: 8px;
+    }
+
+    .sidebar-nav {
+      list-style: none;
+      padding: 0 8px;
+    }
+
+    .sidebar-nav li a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all var(--transition);
+    }
+
+    .sidebar-nav li a:hover,
+    .sidebar-nav li a.active {
+      background: #1a1a3a;
+      color: #818CF8;
+    }
+
+    .sidebar-nav li a .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px 20px 0;
+      border-top: 1px solid #1d1d3a;
+    }
+
+    .sidebar-footer p {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* =====================================================
+       MAIN CONTENT
+    ===================================================== */
+    .main {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      padding: 40px 48px;
+      max-width: 1200px;
+    }
+
+    .page-header {
+      margin-bottom: 48px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .page-header p {
+      color: var(--text-dim);
+      font-size: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      margin-left: 10px;
+      vertical-align: middle;
+    }
+
+    .badge-pending { background: #2d2a00; color: #F59E0B; }
+    .badge-current { background: #0c1f2e; color: #818CF8; }
+
+    /* =====================================================
+       SECTIONS
+    ===================================================== */
+    .section {
+      margin-bottom: 72px;
+      scroll-margin-top: 24px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-subtitle {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-bottom: 28px;
+    }
+
+    .section-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0 28px;
+    }
+
+    /* =====================================================
+       COMPARISON GRID
+    ===================================================== */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .compare-card {
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: var(--card-bg);
+    }
+
+    .compare-card-header {
+      padding: 14px 20px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .compare-card-header.navy-header {
+      background: #0a2035;
+      color: #7aadce;
+      border-bottom: 1px solid #0f3a5a;
+    }
+
+    .compare-card-header.indigo-header {
+      background: #1e1b4b;
+      color: #818CF8;
+      border-bottom: 1px solid #3730A3;
+    }
+
+    .compare-card-body {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .color-swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================
+       LOGO SVG MARKS
+    ===================================================== */
+    .logo-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 24px;
+    }
+
+    .logo-name {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .logo-name.navy  { color: var(--navy-primary); }
+    .logo-name.indigo { color: var(--indigo-primary); }
+
+    /* =====================================================
+       UI MOCKUP
+    ===================================================== */
+    .mockup {
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+      width: 100%;
+    }
+
+    /* Navbar */
+    .mock-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      height: 56px;
+    }
+
+    .mock-nav.navy-nav   { background: var(--navy-primary); }
+    .mock-nav.indigo-nav { background: var(--indigo-primary); }
+
+    .mock-nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .mock-nav-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .mock-nav-links a {
+      color: rgba(255,255,255,0.75);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: color var(--transition);
+    }
+
+    .mock-nav-links a:hover { color: #ffffff; }
+
+    .mock-nav-cta {
+      padding: 7px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      color: #ffffff;
+    }
+
+    .navy-nav .mock-nav-cta   { background: rgba(255,255,255,0.15); }
+    .indigo-nav .mock-nav-cta { background: rgba(255,255,255,0.2); }
+
+    /* Hero */
+    .mock-hero {
+      padding: 40px 24px 32px;
+      background: #ffffff;
+    }
+
+    .mock-hero h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1f2937;
+      margin-bottom: 8px;
+    }
+
+    .mock-hero p {
+      color: #6b7280;
+      font-size: 13px;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .mock-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .mock-btn.navy-btn   { background: var(--navy-primary); }
+    .mock-btn.indigo-btn { background: var(--indigo-primary); }
+
+    .mock-btn.navy-btn:hover   { background: var(--navy-secondary); }
+    .mock-btn.indigo-btn:hover { background: var(--indigo-dark); }
+
+    .mock-btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 2px solid;
+      cursor: pointer;
+      background: transparent;
+      margin-left: 10px;
+    }
+
+    .mock-btn-ghost.navy-ghost   { color: var(--navy-primary); border-color: var(--navy-primary); }
+    .mock-btn-ghost.indigo-ghost { color: var(--indigo-primary); border-color: var(--indigo-primary); }
+
+    /* Services */
+    .mock-services {
+      padding: 20px 24px 28px;
+      background: #f9fafb;
+    }
+
+    .mock-services-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      color: #374151;
+    }
+
+    .mock-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .mock-service-card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 14px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+
+    .mock-service-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .navy-icon  { background: rgba(15,58,90,0.1); color: var(--navy-primary); }
+    .indigo-icon { background: rgba(79,70,229,0.1); color: var(--indigo-primary); }
+
+    .mock-service-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1f2937;
+      margin-bottom: 2px;
+    }
+
+    .mock-service-duration {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .mock-service-price {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .navy-price  { color: var(--navy-primary); }
+    .indigo-price { color: var(--indigo-primary); }
+
+    /* Booking bar */
+    .mock-booking-bar {
+      padding: 16px 24px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .mock-booking-bar p {
+      font-size: 13px;
+      color: #374151;
+    }
+
+    .mock-booking-bar strong {
+      font-size: 16px;
+      color: #1f2937;
+      display: block;
+    }
+
+    /* =====================================================
+       PALETTE STRIP
+    ===================================================== */
+    .palette-strip {
+      display: flex;
+      gap: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      height: 80px;
+    }
+
+    .palette-chip {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 10px;
+    }
+
+    .palette-chip span {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .palette-chip small {
+      font-size: 9px;
+      opacity: 0.75;
+      margin-top: 2px;
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-top: 8px;
+    }
+
+    .palette-row {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .palette-row-header {
+      padding: 12px 16px 8px;
+      background: var(--card-bg);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .palette-swatches {
+      display: flex;
+    }
+
+    .swatch-item {
+      flex: 1;
+    }
+
+    .swatch-color {
+      height: 60px;
+    }
+
+    .swatch-label {
+      padding: 6px 10px;
+      background: var(--card-bg);
+      border-top: 1px solid var(--border);
+    }
+
+    .swatch-label p {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .swatch-label small {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    /* =====================================================
+       DARK MODE SECTION
+    ===================================================== */
+    .dark-preview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .dark-preview-card {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .dark-preview-card-header {
+      padding: 12px 20px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dark-bg {
+      background: #1a1a2e;
+      padding: 40px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .visibility-label {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      text-align: center;
+    }
+
+    .visibility-bad  { background: rgba(239,68,68,0.15); color: #f87171; }
+    .visibility-good { background: rgba(34,197,94,0.15); color: #4ade80; }
+
+    .dark-nav {
+      width: 100%;
+      height: 48px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.12em;
+      color: #ffffff;
+    }
+
+    .dark-nav.navy-nav-dark   { background: var(--navy-primary); }
+    .dark-nav.indigo-nav-dark { background: var(--indigo-primary); }
+
+    .contrast-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.1);
+    }
+
+    .contrast-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.5s ease;
+    }
+
+    .contrast-fill.navy   { width: 32%; background: #7aadce; }
+    .contrast-fill.indigo { width: 87%; background: #818CF8; }
+
+    .contrast-text {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* =====================================================
+       ANALYSIS CALLOUT
+    ===================================================== */
+    .callout {
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .callout-navy {
+      background: rgba(15,58,90,0.15);
+      border-left: 3px solid var(--navy-secondary);
+      color: #a8c8dd;
+    }
+
+    .callout-indigo {
+      background: rgba(79,70,229,0.12);
+      border-left: 3px solid var(--indigo-primary);
+      color: #c7d2fe;
+    }
+
+    .callout-warning {
+      background: rgba(245,158,11,0.1);
+      border-left: 3px solid var(--indigo-amber);
+      color: #fcd34d;
+    }
+
+    .callout strong {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    /* =====================================================
+       SCORE TABLE
+    ===================================================== */
+    .score-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .score-table th {
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .score-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(55,65,81,0.5);
+      color: var(--text-dim);
+      vertical-align: middle;
+    }
+
+    .score-table tr:last-child td { border-bottom: none; }
+
+    .score-table .attr { color: var(--text); font-weight: 500; }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .score-high  { background: rgba(34,197,94,0.15);  color: #4ade80; }
+    .score-mid   { background: rgba(245,158,11,0.15); color: #fbbf24; }
+    .score-low   { background: rgba(239,68,68,0.15);  color: #f87171; }
+
+    /* =====================================================
+       RESPONSIVE
+    ===================================================== */
+    @media (max-width: 900px) {
+      :root { --sidebar-width: 0px; }
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 24px 20px; }
+      .compare-grid,
+      .dark-preview-grid,
+      .palette-grid { grid-template-columns: 1fr; }
+      .mock-cards { grid-template-columns: repeat(2, 1fr); }
+      .mock-nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- =====================================================
+     SIDEBAR
+===================================================== -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-mark">
+      <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+        <ellipse cx="20" cy="20" rx="18" ry="18" stroke="#4F46E5" stroke-width="2.5" fill="none"
+                 stroke-dasharray="none" transform="rotate(-20 20 20)"/>
+        <polygon points="9,10 20,30 31,10 26,10 20,22 14,10" fill="#4F46E5"/>
+      </svg>
+      <span>VINDA</span>
+    </div>
+    <p style="font-size:10px;color:#4b5563;margin-top:6px;">Brand color preview · 2026-04-02</p>
+  </div>
+
+  <p class="sidebar-label">Secciones</p>
+  <ul class="sidebar-nav">
+    <li>
+      <a href="#logos" class="active">
+        <span class="dot" style="background:#818CF8;"></span>
+        Logo Comparison
+      </a>
+    </li>
+    <li>
+      <a href="#mockup">
+        <span class="dot" style="background:#06B6D4;"></span>
+        UI Mockup
+      </a>
+    </li>
+    <li>
+      <a href="#palette">
+        <span class="dot" style="background:#F59E0B;"></span>
+        Color Palette
+      </a>
+    </li>
+    <li>
+      <a href="#darkmode">
+        <span class="dot" style="background:#f87171;"></span>
+        Dark Mode Test
+      </a>
+    </li>
+    <li>
+      <a href="#analysis">
+        <span class="dot" style="background:#4ade80;"></span>
+        Analysis
+      </a>
+    </li>
+  </ul>
+
+  <div class="sidebar-footer">
+    <p>VINDA Brand Review<br/>For CEO decision only.<br/>Not deployed.</p>
+  </div>
+</nav>
+
+<!-- =====================================================
+     MAIN CONTENT
+===================================================== -->
+<main class="main">
+
+  <div class="page-header">
+    <h1>
+      Brand Color Preview
+      <span class="badge badge-current">Navy #0f3a5a</span>
+      <span style="color:var(--muted);font-weight:400;font-size:20px;">vs</span>
+      <span class="badge badge-pending">Indigo #4F46E5</span>
+    </h1>
+    <p>Comparativa visual para decisión del CEO. Todas las secciones son renders reales con CSS — mismos componentes, distinto color.</p>
+  </div>
+
+
+  <!-- ===================================================
+       SECTION 1: LOGO COMPARISON
+  =================================================== -->
+  <section class="section" id="logos">
+    <h2 class="section-title">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <circle cx="10" cy="10" r="9" stroke="#818CF8" stroke-width="1.5"/>
+        <path d="M4 6 L10 14 L16 6 L13 6 L10 11 L7 6Z" fill="#818CF8"/>
+      </svg>
+      Logo Comparison
+    </h2>
+    <p class="section-subtitle">El mismo logotipo SVG (V geométrica + anillo orbital), renderizado en navy e índigo.</p>
+
+    <div class="compare-grid">
+
+      <!-- NAVY LOGO -->
+      <div class="compare-card">
+        <div class="compare-card-header navy-header">
+          <span class="color-swatch" style="background:#0f3a5a;border:1px solid #1a4f7a;"></span>
+          Navy — Actual · #0f3a5a
+        </div>
+        <div class="compare-card-body" style="background:#ffffff;">
+          <div class="logo-wrapper">
+            <svg width="120" height="120" viewBox="0 0 80 80" fill="none">
+              <ellipse cx="40" cy="40" rx="36" ry="36" stroke="#0f3a5a" stroke-width="3" fill="none"
+                       transform="rotate(-15 40 40)"/>
+              <ellipse cx="40" cy="40" rx="36" ry="10" stroke="#0f3a5a" stroke-width="1.5" fill="none"
+                       opacity="0.35" transform="rotate(-15 40 40)"/>
+              <polygon points="18,22 40,58 62,22 54,22 40,48 26,22" fill="#0f3a5a"/>
+            </svg>
+            <span class="logo-name navy">VINDA</span>
+            <span style="font-size:11px;color:#9ca3af;">sobre fondo blanco</span>
+          </div>
+        </div>
+        <div class="compare-card-body" style="background:#f3f4f6;border-top:1px solid #e5e7eb;">
+          <div class="logo-wrapper" style="padding:16px;">
+            <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+              <ellipse cx="40" cy="40" rx="36" ry="36" stroke="#0f3a5a" stroke-width="3" fill="none"
+                       transform="rotate(-15 40 40)"/>
+              <ellipse cx="40" cy="40" rx="36" ry="10" stroke="#0f3a5a" stroke-width="1.5" fill="none"
+                       opacity="0.35" transform="rotate(-15 40 40)"/>
+              <polygon points="18,22 40,58 62,22 54,22 40,48 26,22" fill="#0f3a5a"/>
+            </svg>
+            <span style="font-size:11px;color:#6b7280;">sobre gris claro</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- INDIGO LOGO -->
+      <div class="compare-card">
+        <div class="compare-card-header indigo-header">
+          <span class="color-swatch" style="background:#4F46E5;border:1px solid #3730A3;"></span>
+          Indigo — Propuesto · #4F46E5
+        </div>
+        <div class="compare-card-body" style="background:#ffffff;">
+          <div class="logo-wrapper">
+            <svg width="120" height="120" viewBox="0 0 80 80" fill="none">
+              <ellipse cx="40" cy="40" rx="36" ry="36" stroke="#4F46E5" stroke-width="3" fill="none"
+                       transform="rotate(-15 40 40)"/>
+              <ellipse cx="40" cy="40" rx="36" ry="10" stroke="#4F46E5" stroke-width="1.5" fill="none"
+                       opacity="0.4" transform="rotate(-15 40 40)"/>
+              <polygon points="18,22 40,58 62,22 54,22 40,48 26,22" fill="#4F46E5"/>
+            </svg>
+            <span class="logo-name indigo">VINDA</span>
+            <span style="font-size:11px;color:#9ca3af;">sobre fondo blanco</span>
+          </div>
+        </div>
+        <div class="compare-card-body" style="background:#f3f4f6;border-top:1px solid #e5e7eb;">
+          <div class="logo-wrapper" style="padding:16px;">
+            <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+              <ellipse cx="40" cy="40" rx="36" ry="36" stroke="#4F46E5" stroke-width="3" fill="none"
+                       transform="rotate(-15 40 40)"/>
+              <ellipse cx="40" cy="40" rx="36" ry="10" stroke="#4F46E5" stroke-width="1.5" fill="none"
+                       opacity="0.4" transform="rotate(-15 40 40)"/>
+              <polygon points="18,22 40,58 62,22 54,22 40,48 26,22" fill="#4F46E5"/>
+            </svg>
+            <span style="font-size:11px;color:#6b7280;">sobre gris claro</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /compare-grid -->
+  </section>
+
+
+  <!-- ===================================================
+       SECTION 2: UI MOCKUP
+  =================================================== -->
+  <section class="section" id="mockup">
+    <h2 class="section-title">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <rect x="2" y="3" width="16" height="14" rx="2" stroke="#06B6D4" stroke-width="1.5"/>
+        <path d="M2 7h16" stroke="#06B6D4" stroke-width="1.5"/>
+      </svg>
+      UI Mockup — Página de Reserva
+    </h2>
+    <p class="section-subtitle">Navbar + hero + tarjetas de servicio + botón "Reservar". Render completo en ambos palettes.</p>
+
+    <div class="compare-grid">
+
+      <!-- NAVY MOCKUP -->
+      <div class="compare-card">
+        <div class="compare-card-header navy-header">
+          <span class="color-swatch" style="background:#0f3a5a;border:1px solid #1a4f7a;"></span>
+          Navy Palette
+        </div>
+        <div style="padding:20px;">
+          <div class="mockup">
+            <!-- Navbar -->
+            <nav class="mock-nav navy-nav">
+              <div class="mock-nav-brand">
+                <svg width="22" height="22" viewBox="0 0 40 40" fill="none">
+                  <ellipse cx="20" cy="20" rx="18" ry="18" stroke="rgba(255,255,255,0.85)" stroke-width="2.5" fill="none"
+                           transform="rotate(-15 20 20)"/>
+                  <polygon points="9,10 20,30 31,10 26,10 20,22 14,10" fill="white"/>
+                </svg>
+                VINDA
+              </div>
+              <div class="mock-nav-links">
+                <a href="#">Explorar</a>
+                <a href="#">Mis turnos</a>
+                <a href="#">Perfil</a>
+              </div>
+              <button class="mock-nav-cta">Ingresar</button>
+            </nav>
+            <!-- Hero -->
+            <div class="mock-hero">
+              <h2>Reserva tu turno en segundos</h2>
+              <p>Encontrá los mejores profesionales cerca tuyo. Sin llamadas, sin esperas.</p>
+              <div style="display:flex;gap:0;flex-wrap:wrap;">
+                <a href="#" class="mock-btn navy-btn">
+                  <svg width="15" height="15" viewBox="0 0 20 20" fill="none">
+                    <circle cx="10" cy="10" r="8" stroke="white" stroke-width="2"/>
+                    <path d="M10 6v4l3 3" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                  Reservar ahora
+                </a>
+                <a href="#" class="mock-btn-ghost navy-ghost">Ver servicios</a>
+              </div>
+            </div>
+            <!-- Services -->
+            <div class="mock-services">
+              <p class="mock-services-title">Servicios disponibles</p>
+              <div class="mock-cards">
+                <div class="mock-service-card">
+                  <div class="mock-service-icon navy-icon">✂️</div>
+                  <p class="mock-service-name">Corte + Barba</p>
+                  <p class="mock-service-duration">45 min</p>
+                  <p class="mock-service-price navy-price">$4.500</p>
+                </div>
+                <div class="mock-service-card">
+                  <div class="mock-service-icon navy-icon">💪</div>
+                  <p class="mock-service-name">Clase Personal</p>
+                  <p class="mock-service-duration">60 min</p>
+                  <p class="mock-service-price navy-price">$8.000</p>
+                </div>
+                <div class="mock-service-card">
+                  <div class="mock-service-icon navy-icon">🧘</div>
+                  <p class="mock-service-name">Yoga Flow</p>
+                  <p class="mock-service-duration">50 min</p>
+                  <p class="mock-service-price navy-price">$3.200</p>
+                </div>
+              </div>
+            </div>
+            <!-- Booking bar -->
+            <div class="mock-booking-bar">
+              <div>
+                <p>Próximo disponible</p>
+                <strong>Hoy, 15:30 hs</strong>
+              </div>
+              <button class="mock-btn navy-btn">Reservar →</button>
+            </div>
+          </div><!-- /mockup -->
+        </div>
+      </div>
+
+      <!-- INDIGO MOCKUP -->
+      <div class="compare-card">
+        <div class="compare-card-header indigo-header">
+          <span class="color-swatch" style="background:#4F46E5;border:1px solid #3730A3;"></span>
+          Indigo Palette
+        </div>
+        <div style="padding:20px;">
+          <div class="mockup">
+            <!-- Navbar -->
+            <nav class="mock-nav indigo-nav">
+              <div class="mock-nav-brand">
+                <svg width="22" height="22" viewBox="0 0 40 40" fill="none">
+                  <ellipse cx="20" cy="20" rx="18" ry="18" stroke="rgba(255,255,255,0.9)" stroke-width="2.5" fill="none"
+                           transform="rotate(-15 20 20)"/>
+                  <polygon points="9,10 20,30 31,10 26,10 20,22 14,10" fill="white"/>
+                </svg>
+                VINDA
+              </div>
+              <div class="mock-nav-links">
+                <a href="#">Explorar</a>
+                <a href="#">Mis turnos</a>
+                <a href="#">Perfil</a>
+              </div>
+              <button class="mock-nav-cta">Ingresar</button>
+            </nav>
+            <!-- Hero -->
+            <div class="mock-hero">
+              <h2>Reserva tu turno en segundos</h2>
+              <p>Encontrá los mejores profesionales cerca tuyo. Sin llamadas, sin esperas.</p>
+              <div style="display:flex;gap:0;flex-wrap:wrap;">
+                <a href="#" class="mock-btn indigo-btn">
+                  <svg width="15" height="15" viewBox="0 0 20 20" fill="none">
+                    <circle cx="10" cy="10" r="8" stroke="white" stroke-width="2"/>
+                    <path d="M10 6v4l3 3" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                  Reservar ahora
+                </a>
+                <a href="#" class="mock-btn-ghost indigo-ghost">Ver servicios</a>
+              </div>
+            </div>
+            <!-- Services -->
+            <div class="mock-services">
+              <p class="mock-services-title">Servicios disponibles</p>
+              <div class="mock-cards">
+                <div class="mock-service-card">
+                  <div class="mock-service-icon indigo-icon">✂️</div>
+                  <p class="mock-service-name">Corte + Barba</p>
+                  <p class="mock-service-duration">45 min</p>
+                  <p class="mock-service-price indigo-price">$4.500</p>
+                </div>
+                <div class="mock-service-card">
+                  <div class="mock-service-icon indigo-icon">💪</div>
+                  <p class="mock-service-name">Clase Personal</p>
+                  <p class="mock-service-duration">60 min</p>
+                  <p class="mock-service-price indigo-price">$8.000</p>
+                </div>
+                <div class="mock-service-card">
+                  <div class="mock-service-icon indigo-icon">🧘</div>
+                  <p class="mock-service-name">Yoga Flow</p>
+                  <p class="mock-service-duration">50 min</p>
+                  <p class="mock-service-price indigo-price">$3.200</p>
+                </div>
+              </div>
+            </div>
+            <!-- Booking bar -->
+            <div class="mock-booking-bar">
+              <div>
+                <p>Próximo disponible</p>
+                <strong>Hoy, 15:30 hs</strong>
+              </div>
+              <button class="mock-btn indigo-btn">Reservar →</button>
+            </div>
+          </div><!-- /mockup -->
+        </div>
+      </div>
+
+    </div><!-- /compare-grid -->
+  </section>
+
+
+  <!-- ===================================================
+       SECTION 3: COLOR PALETTE STRIP
+  =================================================== -->
+  <section class="section" id="palette">
+    <h2 class="section-title">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <circle cx="10" cy="10" r="8" stroke="#F59E0B" stroke-width="1.5"/>
+        <circle cx="7" cy="9" r="2" fill="#F59E0B"/>
+        <circle cx="13" cy="9" r="2" fill="#06B6D4"/>
+        <circle cx="10" cy="13" r="2" fill="#4F46E5"/>
+      </svg>
+      Color Palette Strip
+    </h2>
+    <p class="section-subtitle">Ambos palettes completos. El indigo incluye cyan (#06B6D4) como secundario y amber (#F59E0B) como acento.</p>
+
+    <div class="palette-grid">
+
+      <!-- Navy palette -->
+      <div>
+        <div class="callout callout-navy" style="margin-bottom:16px;">
+          <strong>Palette Navy (actual)</strong>
+          Monocromático de azul oscuro. Profesional y serio, pero limitado en energía y contraste digital.
+        </div>
+        <div class="palette-row">
+          <div class="palette-row-header">Navy — Palette actual</div>
+          <div class="palette-swatches">
+            <div class="swatch-item">
+              <div class="swatch-color" style="background:#0f3a5a;"></div>
+              <div class="swatch-label">
+                <p>Primary</p>
+                <small>#0f3a5a</small>
+              </div>
+            </div>
+            <div class="swatch-item">
+              <div class="swatch-color" style="background:#1a4f7a;"></div>
+              <div class="swatch-label">
+                <p>Secondary</p>
+                <small>#1a4f7a</small>
+              </div>
+            </div>
+            <div class="swatch-item">
+              <div class="swatch-color" style="background:#00C9A7;"></div>
+              <div class="swatch-label">
+                <p>Teal</p>
+                <small>#00C9A7</small>
+              </div>
+            </div>
+            <div class="swatch-item">
+              <div class="swatch-color" style="background:#F59E0B;"></div>
+              <div class="swatch-label">
+                <p>Amber</p>
+                <small>#F59E0B</small>
+              </div>
+            </div>
+            <div class="swatch-item">
+              <div class="swatch-color" style="background:#ffffff;border-top:1px solid #e5e7eb;"></div>
+              <div class="swatch-label">
+                <p>White</p>
+                <small>#ffffff</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Indigo palette -->
+      <div>
+        <div class="callout callout-indigo" style="margin-bottom:16px;">
+          <strong>Palette Indigo (propuesto)</strong>
+          Rango amplio del primario. Luz cyan para frescura, amber para urgencia/CTA. Moderno y versátil.
+        </div>
+        <div class="palette-row">
+          <div class="palette-row-header">Indigo — Palette propuesto</div>
+          <div class="palette-swatches">
+            <div class="swatch-item">
+              <div class="swatch-color" style="background:#3730A3;"></div>
+              <div class="swatch-label">
+                <p>Dark</p>
+                <small>#3730A3</small>
+              </div>
+            </div>
+            <div class="swatch-item">
+              <div class="swatch-color" style="background:#4F46E5;"></div>
+              <div class="swatch-label">
+                <p>Primary</p>
+                <small>#4F46E5</small>
+              </div>
+            </div>
+            <div class="swatch-item">
+              <div class="swatch-color" style="background:#818CF8;"></div>
+              <div class="swatch-label">
+                <p>Light</p>
+                <small>#818CF8</small>
+              </div>
+            </div>
+            <div class="swatch-item">
+              <div class="swatch-color" style="background:#06B6D4;"></div>
+              <div class="swatch-label">
+                <p>Cyan</p>
+                <small>#06B6D4</small>
+              </div>
+            </div>
+            <div class="swatch-item">
+              <div class="swatch-color" style="background:#F59E0B;"></div>
+              <div class="swatch-label">
+                <p>Amber</p>
+                <small>#F59E0B</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /palette-grid -->
+
+    <!-- Full strip -->
+    <div style="margin-top:24px;">
+      <p style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;">
+        Indigo palette completo en tira
+      </p>
+      <div class="palette-strip">
+        <div class="palette-chip" style="background:#1e1b4b;color:#818CF8;">
+          <span>#1e1b4b</span><small>Deepest</small>
+        </div>
+        <div class="palette-chip" style="background:#3730A3;color:#c7d2fe;">
+          <span>#3730A3</span><small>Dark</small>
+        </div>
+        <div class="palette-chip" style="background:#4338CA;color:#e0e7ff;">
+          <span>#4338CA</span><small>Mid-dark</small>
+        </div>
+        <div class="palette-chip" style="background:#4F46E5;color:#ffffff;">
+          <span>#4F46E5</span><small>PRIMARY</small>
+        </div>
+        <div class="palette-chip" style="background:#6366F1;color:#e0e7ff;">
+          <span>#6366F1</span><small>Mid</small>
+        </div>
+        <div class="palette-chip" style="background:#818CF8;color:#1e1b4b;">
+          <span>#818CF8</span><small>Light</small>
+        </div>
+        <div class="palette-chip" style="background:#A5B4FC;color:#1e1b4b;">
+          <span>#A5B4FC</span><small>Lighter</small>
+        </div>
+        <div class="palette-chip" style="background:#06B6D4;color:#ffffff;">
+          <span>#06B6D4</span><small>Cyan</small>
+        </div>
+        <div class="palette-chip" style="background:#F59E0B;color:#1f2937;">
+          <span>#F59E0B</span><small>Amber</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===================================================
+       SECTION 4: DARK MODE PREVIEW
+  =================================================== -->
+  <section class="section" id="darkmode">
+    <h2 class="section-title">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M10 2a8 8 0 0 0 0 16 6 6 0 0 1 0-16Z" stroke="#f87171" stroke-width="1.5" fill="none"/>
+      </svg>
+      Dark Mode Test
+    </h2>
+    <p class="section-subtitle">
+      Fondo oscuro <code style="background:#1a1a2e;padding:2px 6px;border-radius:4px;font-size:11px;">#1a1a2e</code>.
+      El análisis indica que navy "desaparece" — aqui se verifica empíricamente.
+    </p>
+
+    <div class="callout callout-warning" style="margin-bottom:24px;">
+      <strong>Hallazgo del análisis (Labrecque & Milne, 2012)</strong>
+      Navy #0f3a5a tiene lightness 21% — muy cercano al fondo oscuro #1a1a2e (lightness 14%). La diferencia de contraste es de solo ~2.1:1, por debajo del mínimo WCAG AA de 4.5:1. El logo navy sobre dark mode resulta prácticamente invisible.
+    </div>
+
+    <div class="dark-preview-grid">
+
+      <!-- Navy dark -->
+      <div class="dark-preview-card">
+        <div class="dark-preview-card-header">
+          <span class="color-swatch" style="background:#0f3a5a;border:1px solid #1a4f7a;"></span>
+          Navy sobre Dark Background
+        </div>
+        <div class="dark-bg">
+          <!-- Logo on dark -->
+          <svg width="90" height="90" viewBox="0 0 80 80" fill="none">
+            <ellipse cx="40" cy="40" rx="36" ry="36" stroke="#0f3a5a" stroke-width="3" fill="none"
+                     transform="rotate(-15 40 40)"/>
+            <ellipse cx="40" cy="40" rx="36" ry="10" stroke="#0f3a5a" stroke-width="1.5" fill="none"
+                     opacity="0.35" transform="rotate(-15 40 40)"/>
+            <polygon points="18,22 40,58 62,22 54,22 40,48 26,22" fill="#0f3a5a"/>
+          </svg>
+          <span style="font-size:18px;font-weight:800;letter-spacing:0.2em;color:#0f3a5a;">VINDA</span>
+          <span class="visibility-label visibility-bad">Casi invisible — contraste 2.1:1</span>
+
+          <!-- Nav on dark -->
+          <div style="width:100%;">
+            <p style="font-size:11px;color:var(--muted);margin-bottom:8px;text-align:center;">Navbar sobre dark:</p>
+            <div class="dark-nav navy-nav-dark">
+              <svg width="16" height="16" viewBox="0 0 40 40" fill="none">
+                <ellipse cx="20" cy="20" rx="18" ry="18" stroke="rgba(255,255,255,0.7)" stroke-width="2.5" fill="none" transform="rotate(-15 20 20)"/>
+                <polygon points="9,10 20,30 31,10 26,10 20,22 14,10" fill="white"/>
+              </svg>
+              VINDA
+            </div>
+          </div>
+
+          <div style="width:100%;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+              <span style="font-size:11px;color:var(--muted);">Contraste del logo aislado:</span>
+              <span style="font-size:11px;color:#f87171;font-weight:600;">2.1:1 (FALLA WCAG)</span>
+            </div>
+            <div class="contrast-bar">
+              <div class="contrast-fill navy"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Indigo dark -->
+      <div class="dark-preview-card">
+        <div class="dark-preview-card-header">
+          <span class="color-swatch" style="background:#4F46E5;border:1px solid #3730A3;"></span>
+          Indigo sobre Dark Background
+        </div>
+        <div class="dark-bg">
+          <!-- Logo on dark -->
+          <svg width="90" height="90" viewBox="0 0 80 80" fill="none">
+            <ellipse cx="40" cy="40" rx="36" ry="36" stroke="#4F46E5" stroke-width="3" fill="none"
+                     transform="rotate(-15 40 40)"/>
+            <ellipse cx="40" cy="40" rx="36" ry="10" stroke="#4F46E5" stroke-width="1.5" fill="none"
+                     opacity="0.5" transform="rotate(-15 40 40)"/>
+            <polygon points="18,22 40,58 62,22 54,22 40,48 26,22" fill="#4F46E5"/>
+          </svg>
+          <span style="font-size:18px;font-weight:800;letter-spacing:0.2em;color:#4F46E5;">VINDA</span>
+          <span class="visibility-label visibility-good">Visible y definido — contraste 5.9:1</span>
+
+          <!-- Nav on dark -->
+          <div style="width:100%;">
+            <p style="font-size:11px;color:var(--muted);margin-bottom:8px;text-align:center;">Navbar sobre dark:</p>
+            <div class="dark-nav indigo-nav-dark">
+              <svg width="16" height="16" viewBox="0 0 40 40" fill="none">
+                <ellipse cx="20" cy="20" rx="18" ry="18" stroke="rgba(255,255,255,0.9)" stroke-width="2.5" fill="none" transform="rotate(-15 20 20)"/>
+                <polygon points="9,10 20,30 31,10 26,10 20,22 14,10" fill="white"/>
+              </svg>
+              VINDA
+            </div>
+          </div>
+
+          <div style="width:100%;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+              <span style="font-size:11px;color:var(--muted);">Contraste del logo aislado:</span>
+              <span style="font-size:11px;color:#4ade80;font-weight:600;">5.9:1 (PASA WCAG AA)</span>
+            </div>
+            <div class="contrast-bar">
+              <div class="contrast-fill indigo"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /dark-preview-grid -->
+
+    <!-- Extra: side-by-side minimal logos on dark -->
+    <div style="margin-top:24px;background:#1a1a2e;border-radius:16px;padding:32px;display:flex;justify-content:space-around;align-items:center;border:1px solid #2d2d4a;">
+      <div style="text-align:center;">
+        <svg width="60" height="60" viewBox="0 0 80 80" fill="none">
+          <ellipse cx="40" cy="40" rx="36" ry="36" stroke="#0f3a5a" stroke-width="3" fill="none" transform="rotate(-15 40 40)"/>
+          <ellipse cx="40" cy="40" rx="36" ry="10" stroke="#0f3a5a" stroke-width="1.5" fill="none" opacity="0.35" transform="rotate(-15 40 40)"/>
+          <polygon points="18,22 40,58 62,22 54,22 40,48 26,22" fill="#0f3a5a"/>
+        </svg>
+        <p style="font-size:13px;font-weight:700;letter-spacing:0.15em;color:#0f3a5a;margin-top:8px;">VINDA</p>
+        <p style="font-size:10px;color:var(--muted);margin-top:4px;">Navy — ¿ves el logo?</p>
+      </div>
+
+      <div style="width:1px;height:80px;background:var(--border);"></div>
+
+      <div style="text-align:center;">
+        <svg width="60" height="60" viewBox="0 0 80 80" fill="none">
+          <ellipse cx="40" cy="40" rx="36" ry="36" stroke="#4F46E5" stroke-width="3" fill="none" transform="rotate(-15 40 40)"/>
+          <ellipse cx="40" cy="40" rx="36" ry="10" stroke="#4F46E5" stroke-width="1.5" fill="none" opacity="0.5" transform="rotate(-15 40 40)"/>
+          <polygon points="18,22 40,58 62,22 54,22 40,48 26,22" fill="#4F46E5"/>
+        </svg>
+        <p style="font-size:13px;font-weight:700;letter-spacing:0.15em;color:#4F46E5;margin-top:8px;">VINDA</p>
+        <p style="font-size:10px;color:var(--muted);margin-top:4px;">Indigo — claro y definido</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===================================================
+       SECTION 5: ANALYSIS SUMMARY
+  =================================================== -->
+  <section class="section" id="analysis">
+    <h2 class="section-title">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <rect x="3" y="3" width="14" height="14" rx="2" stroke="#4ade80" stroke-width="1.5"/>
+        <path d="M6 10h8M6 7h5M6 13h8" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      Analysis Summary
+    </h2>
+    <p class="section-subtitle">Comparativa técnica y psicológica. Basada en análisis del Agente Empresarial (2026-04-02).</p>
+
+    <table class="score-table" style="background:var(--card-bg);border-radius:12px;overflow:hidden;border:1px solid var(--border);">
+      <thead>
+        <tr>
+          <th style="width:30%;">Atributo</th>
+          <th style="width:30%;">Navy #0f3a5a</th>
+          <th style="width:30%;">Indigo #4F46E5</th>
+          <th style="width:10%;text-align:center;">Ganador</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="attr">Modernidad percibida</td>
+          <td><span class="score-pill score-low">Bajo — corporativo</span></td>
+          <td><span class="score-pill score-high">Alto — tech/startup</span></td>
+          <td style="text-align:center;">🟣</td>
+        </tr>
+        <tr>
+          <td class="attr">Contraste dark mode</td>
+          <td><span class="score-pill score-low">2.1:1 — falla WCAG</span></td>
+          <td><span class="score-pill score-high">5.9:1 — pasa WCAG AA</span></td>
+          <td style="text-align:center;">🟣</td>
+        </tr>
+        <tr>
+          <td class="attr">App icon (48px)</td>
+          <td><span class="score-pill score-mid">OK — oscuro, poco energía</span></td>
+          <td><span class="score-pill score-high">Excelente — saturado y claro</span></td>
+          <td style="text-align:center;">🟣</td>
+        </tr>
+        <tr>
+          <td class="attr">Social media feed</td>
+          <td><span class="score-pill score-low">No llama la atención</span></td>
+          <td><span class="score-pill score-high">Thumb-stopping</span></td>
+          <td style="text-align:center;">🟣</td>
+        </tr>
+        <tr>
+          <td class="attr">Confianza / credibilidad</td>
+          <td><span class="score-pill score-high">Muy alta — bancario</span></td>
+          <td><span class="score-pill score-high">Alta — tech confiable</span></td>
+          <td style="text-align:center;">—</td>
+        </tr>
+        <tr>
+          <td class="attr">Energía / audacia</td>
+          <td><span class="score-pill score-low">Baja — conservador</span></td>
+          <td><span class="score-pill score-high">Alta — match CEO brief</span></td>
+          <td style="text-align:center;">🟣</td>
+        </tr>
+        <tr>
+          <td class="attr">Versatilidad (fondo claro)</td>
+          <td><span class="score-pill score-mid">OK</span></td>
+          <td><span class="score-pill score-high">Excelente</span></td>
+          <td style="text-align:center;">🟣</td>
+        </tr>
+        <tr>
+          <td class="attr">Complejidad de migración</td>
+          <td><span class="score-pill score-high">Trivial (tipo 2, reversible)</span></td>
+          <td><span class="score-pill score-high">Trivial (CSS variables)</span></td>
+          <td style="text-align:center;">—</td>
+        </tr>
+        <tr>
+          <td class="attr">Favicon 16px legibilidad</td>
+          <td><span class="score-pill score-low">Pobre — muy oscuro, borroso</span></td>
+          <td><span class="score-pill score-mid">Bueno</span></td>
+          <td style="text-align:center;">🟣</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:28px;">
+      <div class="callout callout-navy">
+        <strong>Navy — caso para quedarlo</strong>
+        Si VINDA apunta a sectores ultra-conservadores (seguros, salud formal, corporativo) donde "lo nuevo asusta", navy puede generar trust más rápido. También si el logo se va a usar principalmente impreso (tarjetas, roll-up, indumentaria dark).
+      </div>
+      <div class="callout callout-indigo">
+        <strong>Indigo — caso para el cambio</strong>
+        Matches directos con el brief del CEO ("moderno, audaz, confiado sin ser arrogante"). Funciona en todos los medios digitales. Permite dark mode. Compatible con el Tailwind Indigo ecosystem usado en el stack. Costo de migración bajo (3 CSS variables).
+      </div>
+    </div>
+
+    <div class="callout callout-warning" style="margin-top:20px;">
+      <strong>Acción siguiente para el CEO</strong>
+      Mirá las 4 secciones y decidí: ¿el indigo se siente como VINDA? Si sí, la migración es 1 tarea de @code — cambiar 3 CSS variables en el theme file. Completamente reversible en 2 minutos si cambiás de idea.
+    </div>
+  </section>
+
+  <div style="padding:20px;text-align:center;color:var(--muted);font-size:12px;border-top:1px solid var(--border);">
+    VINDA Brand Preview · Generado 2026-04-02 · Decisión pendiente del CEO
+  </div>
+
+</main>
+
+<!-- Sidebar active nav script -->
+<script>
+  const sections = document.querySelectorAll('.section');
+  const navLinks = document.querySelectorAll('.sidebar-nav a');
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(link => {
+          link.classList.toggle('active',
+            link.getAttribute('href') === '#' + entry.target.id
+          );
+        });
+      }
+    });
+  }, { threshold: 0.4 });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>

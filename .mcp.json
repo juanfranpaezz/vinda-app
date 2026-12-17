@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest",
+        "--isolated",
+        "--headless",
+        "--caps=core",
+        "--allowed-origins=http://localhost:*;http://127.0.0.1:*",
+        "--blocked-origins=https://api.mercadopago.com;https://www.mercadopago.com.ar;https://graph.facebook.com;https://api.anthropic.com"
+      ],
+      "env": {}
+    }
+  }
+}

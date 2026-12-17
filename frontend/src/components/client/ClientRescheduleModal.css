@@ -1,0 +1,14 @@
+/* ClientRescheduleModal — inline-style replacements */
+
+.crm-icon-gap {
+  margin-right: 6px;
+}
+
+.crm-info-box--warn {
+  background-color: #fef9c3;
+  border-color: #fde047;
+}
+
+.crm-hint--error {
+  color: var(--color-error, #ef4444);
+}

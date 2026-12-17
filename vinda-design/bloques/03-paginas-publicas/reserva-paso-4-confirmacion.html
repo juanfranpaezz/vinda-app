@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Turno confirmado · VINDA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--color-bg);
+      color: var(--color-text);
+      min-height: 100vh;
+    }
+
+    /* ─── Topbar ────────────────────────────────── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-overlay);
+      height: 60px;
+      background: rgba(13, 13, 13, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      padding: 0 1.5rem;
+      gap: 1rem;
+    }
+    .topbar__brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+    .topbar__orbit-placeholder {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--gradient-text-brand);
+      opacity: 0.7;
+    }
+    .topbar__wordmark {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--gradient-text-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .topbar__spacer { flex: 1; }
+    .topbar__my-appointments {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+      text-decoration: none;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border);
+      transition: all var(--transition-fast);
+    }
+    .topbar__my-appointments:hover { border-color: var(--color-accent); color: var(--color-accent); }
+
+    /* ─── Stepper (completado) ──────────────────── */
+    .stepper-wrap {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      padding: 0.75rem 1.5rem;
+    }
+    .stepper {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+    }
+    .stepper__step {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex: 1;
+    }
+    .stepper__dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: var(--color-success, #22c55e);
+      border: 2px solid var(--color-success, #22c55e);
+      color: #fff;
+    }
+    .stepper__label { font-size: 0.78rem; font-weight: 500; color: var(--color-text-muted); }
+    .stepper__step--active .stepper__label { color: var(--color-text); font-weight: 700; }
+    .stepper__line { flex: 1; height: 2px; background: var(--color-success, #22c55e); margin: 0 0.5rem; border-radius: 2px; }
+
+    /* ─── Layout ───────────────────────────────── */
+    .confirm-layout {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 4rem;
+    }
+
+    /* ─── Hero confirmación ────────────────────── */
+    .confirm-hero {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .confirm-hero__check {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34, 197, 94, 0.2), rgba(34, 197, 94, 0.05));
+      border: 2px solid rgba(34, 197, 94, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.25rem;
+      color: var(--color-success, #22c55e);
+      animation: pulse-green 2s ease-in-out infinite;
+    }
+    @keyframes pulse-green {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.3); }
+      50% { box-shadow: 0 0 0 12px rgba(34, 197, 94, 0); }
+    }
+    .confirm-hero__title {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: var(--color-text);
+      margin-bottom: 0.5rem;
+      line-height: 1.2;
+    }
+    .confirm-hero__sub {
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+      margin-bottom: 0.75rem;
+    }
+    .confirm-hero__email-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+      color: var(--color-text-muted);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: 0.3rem 0.85rem;
+    }
+    .confirm-hero__email-note svg { color: var(--color-accent); }
+
+    /* ─── Card sala virtual (destacada) ────────── */
+    .virtual-card {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(15, 58, 90, 0.2));
+      border: 1px solid rgba(14, 165, 233, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.5rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+    .virtual-card__badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--color-accent);
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(14, 165, 233, 0.25);
+      border-radius: var(--radius-full);
+      padding: 0.25rem 0.7rem;
+      margin-bottom: 0.85rem;
+    }
+    .virtual-card__title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--color-text);
+      margin-bottom: 0.4rem;
+    }
+    .virtual-card__sub {
+      font-size: 0.83rem;
+      color: var(--color-text-muted);
+      margin-bottom: 1.25rem;
+    }
+    .btn-join {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.75rem;
+      border-radius: var(--radius-full);
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #fff;
+      background: var(--gradient-cta-glow, var(--color-accent));
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all var(--transition-base);
+      box-shadow: var(--shadow-lg);
+    }
+    .btn-join:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: var(--shadow-xl); }
+    .virtual-card__link-note {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      margin-top: 0.6rem;
+      opacity: 0.7;
+    }
+
+    /* ─── Detalles del turno ───────────────────── */
+    .details-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+    .details-card__header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.85rem 1.25rem;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+    .details-card__header svg { color: var(--color-accent); }
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 1.1rem 1.25rem;
+      gap: 1rem 1.5rem;
+    }
+    .detail-item { }
+    .detail-item__label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.2rem;
+    }
+    .detail-item__value {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+    .detail-item__value--accent { color: var(--color-accent); }
+    .detail-item--full { grid-column: 1 / -1; }
+
+    /* ─── Acciones secundarias ──────────────────── */
+    .actions-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-bottom: 1.5rem;
+    }
+    .action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 1.1rem;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all var(--transition-fast);
+    }
+    .action-row:hover {
+      border-color: var(--color-accent);
+      background: rgba(14, 165, 233, 0.04);
+    }
+    .action-row__left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .action-row__icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .action-row__icon--calendar {
+      background: rgba(14, 165, 233, 0.12);
+      color: var(--color-accent);
+    }
+    .action-row__icon--whatsapp {
+      /* WhatsApp green UX-LOCK: #25D366 — tomado de componentes-core.md §1 */
+      background: rgba(37, 211, 102, 0.12);
+      color: #25D366;
+    }
+    .action-row__label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+    .action-row__sub {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+    }
+    .action-row__arrow {
+      color: var(--color-text-muted);
+    }
+
+    /* ─── Divider ──────────────────────────────── */
+    .divider {
+      height: 1px;
+      background: var(--color-border);
+      margin: 1.5rem 0;
+    }
+
+    /* ─── CTA mis turnos ───────────────────────── */
+    .my-appointments-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      text-decoration: none;
+      transition: all var(--transition-base);
+      cursor: pointer;
+    }
+    .my-appointments-cta:hover {
+      border-color: var(--color-accent);
+      background: rgba(14, 165, 233, 0.04);
+    }
+    .my-appointments-cta__left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .my-appointments-cta__icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background: rgba(14, 165, 233, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-accent);
+    }
+    .my-appointments-cta__title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 0.1rem;
+    }
+    .my-appointments-cta__sub {
+      font-size: 0.78rem;
+      color: var(--color-text-muted);
+    }
+
+    /* ─── Volver a buscar ──────────────────────── */
+    .back-search {
+      text-align: center;
+      margin-top: 1.5rem;
+    }
+    .back-search a {
+      font-size: 0.84rem;
+      color: var(--color-text-muted);
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+    .back-search a:hover { color: var(--color-accent); }
+
+    /* ─── Confeti animación sutil ───────────────── */
+    .confetti-strip {
+      display: flex;
+      justify-content: center;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+      font-size: 1.3rem;
+      animation: confetti-drop 0.8s ease-out both;
+    }
+    @keyframes confetti-drop {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <a href="../../" class="topbar__brand">
+      <div class="topbar__orbit-placeholder" title="[VindaOrbitLoaderV3 — preset VINDA LOGO, 32px]"></div>
+      <span class="topbar__wordmark">VINDA</span>
+    </a>
+    <div class="topbar__spacer"></div>
+    <a href="#mis-turnos" class="topbar__my-appointments">
+      <i data-lucide="calendar" style="width:14px;height:14px;"></i>
+      Mis turnos
+    </a>
+  </header>
+
+  <!-- Stepper — todos completos -->
+  <div class="stepper-wrap">
+    <div class="stepper">
+      <div class="stepper__step">
+        <div class="stepper__dot"><i data-lucide="check" style="width:14px;height:14px;"></i></div>
+        <span class="stepper__label">Servicio</span>
+      </div>
+      <div class="stepper__line"></div>
+      <div class="stepper__step">
+        <div class="stepper__dot"><i data-lucide="check" style="width:14px;height:14px;"></i></div>
+        <span class="stepper__label">Horario</span>
+      </div>
+      <div class="stepper__line"></div>
+      <div class="stepper__step">
+        <div class="stepper__dot"><i data-lucide="check" style="width:14px;height:14px;"></i></div>
+        <span class="stepper__label">Confirmar</span>
+      </div>
+      <div class="stepper__line"></div>
+      <div class="stepper__step stepper__step--active">
+        <div class="stepper__dot"><i data-lucide="check" style="width:14px;height:14px;"></i></div>
+        <span class="stepper__label">Listo</span>
+      </div>
+    </div>
+  </div>
+
+  <main class="confirm-layout">
+
+    <!-- Confeti sutil -->
+    <div class="confetti-strip" aria-hidden="true">✓ ✓ ✓</div>
+
+    <!-- Hero confirmación -->
+    <div class="confirm-hero">
+      <div class="confirm-hero__check" aria-hidden="true">
+        <i data-lucide="check" style="width:36px;height:36px;stroke-width:3;"></i>
+      </div>
+      <h1 class="confirm-hero__title">Turno confirmado</h1>
+      <p class="confirm-hero__sub">Tu reserva quedó registrada con éxito</p>
+      <div class="confirm-hero__email-note">
+        <i data-lucide="mail" style="width:14px;height:14px;"></i>
+        Te enviamos la confirmación a tu email
+      </div>
+    </div>
+
+    <!-- Botón unirse sesión virtual (PROMINENTE — flujos-criticos §7) -->
+    <div class="virtual-card">
+      <div class="virtual-card__badge">
+        <i data-lucide="video" style="width:13px;height:13px;"></i>
+        Sesión virtual · Zoom
+      </div>
+      <div class="virtual-card__title">Tu sesión es online</div>
+      <div class="virtual-card__sub">El link de Zoom estará disponible 10 minutos antes del turno</div>
+      <a href="#zoom-link" class="btn-join" aria-label="Unirse a la sesión virtual por Zoom">
+        <i data-lucide="video" style="width:18px;height:18px;"></i>
+        Unirse a la sesión virtual
+      </a>
+      <div class="virtual-card__link-note">También recibirás el link en tu email de confirmación</div>
+    </div>
+
+    <!-- Detalles del turno -->
+    <div class="details-card">
+      <div class="details-card__header">
+        <i data-lucide="calendar-check" style="width:17px;height:17px;"></i>
+        Detalles de tu turno
+      </div>
+      <div class="details-grid">
+
+        <div class="detail-item">
+          <div class="detail-item__label">Profesional</div>
+          <div class="detail-item__value">Sofía Robles</div>
+        </div>
+
+        <div class="detail-item">
+          <div class="detail-item__label">Centro</div>
+          <div class="detail-item__value">Espacio Mente Plena</div>
+        </div>
+
+        <div class="detail-item">
+          <div class="detail-item__label">Servicio</div>
+          <div class="detail-item__value">Sesión individual</div>
+        </div>
+
+        <div class="detail-item">
+          <div class="detail-item__label">Duración</div>
+          <div class="detail-item__value">50 min</div>
+        </div>
+
+        <div class="detail-item detail-item--full">
+          <div class="detail-item__label">Fecha y hora</div>
+          <div class="detail-item__value detail-item__value--accent">Miércoles 20 de Mayo, 2026 · 14:00 hs</div>
+        </div>
+
+        <div class="detail-item">
+          <div class="detail-item__label">Modalidad</div>
+          <div class="detail-item__value">Online (Zoom)</div>
+        </div>
+
+        <div class="detail-item">
+          <div class="detail-item__label">Pagaste</div>
+          <div class="detail-item__value">$35 USD · PayPal</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Acciones secundarias -->
+    <div class="actions-section">
+
+      <!-- Agregar al calendario -->
+      <a href="#add-calendar" class="action-row" aria-label="Agregar turno al calendario">
+        <div class="action-row__left">
+          <div class="action-row__icon action-row__icon--calendar">
+            <i data-lucide="calendar-plus" style="width:18px;height:18px;"></i>
+          </div>
+          <div>
+            <div class="action-row__label">Agregar al calendario</div>
+            <div class="action-row__sub">Google Calendar · iCal · Outlook</div>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="action-row__arrow" style="width:18px;height:18px;"></i>
+      </a>
+
+      <!-- Compartir por WhatsApp — #25D366 UX-LOCK -->
+      <a href="https://wa.me/?text=Reservé%20una%20sesión%20individual%20con%20Sofía%20Robles%20el%20Miércoles%2020%2F05%20a%20las%2014%3A00%20hs%20🗓️" target="_blank" rel="noopener" class="action-row" aria-label="Compartir turno por WhatsApp">
+        <div class="action-row__left">
+          <div class="action-row__icon action-row__icon--whatsapp">
+            <!-- WhatsApp icon via SVG path — Lucide no tiene este ícono nativo -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/>
+              <path d="M9 10c.57.57 1.44.85 2.24.85 1.5 0 2.76-1 2.76-2.5 0-1.5-1.26-2.5-2.76-2.5C9.74 5.85 8.5 6.85 8.5 8.35"/>
+            </svg>
+          </div>
+          <div>
+            <div class="action-row__label">Compartir por WhatsApp</div>
+            <div class="action-row__sub">Contale a alguien de tu turno</div>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="action-row__arrow" style="width:18px;height:18px;"></i>
+      </a>
+
+    </div>
+
+    <!-- Ver mis turnos -->
+    <a href="#mis-turnos" class="my-appointments-cta" id="mis-turnos" aria-label="Ver todos mis turnos">
+      <div class="my-appointments-cta__left">
+        <div class="my-appointments-cta__icon">
+          <i data-lucide="calendar" style="width:20px;height:20px;"></i>
+        </div>
+        <div>
+          <div class="my-appointments-cta__title">Ver mis turnos</div>
+          <div class="my-appointments-cta__sub">Este turno y los que reserves en el futuro</div>
+        </div>
+      </div>
+      <i data-lucide="arrow-right" style="width:18px;height:18px;color:var(--color-accent);"></i>
+    </a>
+
+    <!-- Volver a buscar -->
+    <div class="back-search">
+      <a href="busqueda-publica.html">
+        <i data-lucide="search" style="width:13px;height:13px;vertical-align:middle;margin-right:4px;"></i>
+        Buscar otro profesional
+      </a>
+    </div>
+
+  </main>
+
+  <script>
+    lucide.createIcons();
+  </script>
+
+  <!-- ─── ENTREGA ────────────────────────────────────────────────────
+    Archivo: reserva-paso-4-confirmacion.html
+    Bloque: 03-paginas-publicas
+    Fecha: 2026-05-15
+    Datos ficticios: Sofía Robles / Espacio Mente Plena / Sesión individual / Miércoles 20 mayo — guion-ficticio.md §1
+    UX-LOCK: Botón "Unirse a la sesión virtual" PROMINENTE cuando sala virtual — flujos-criticos §7
+    UX-LOCK: WhatsApp share color #25D366 — componentes-core §1 (SVG path manual: lucide no tiene icono nativo)
+    UX-LOCK: "Agregar al calendario" como acción secundaria — flujos-criticos §5.1
+    Stepper: todos los pasos marcados con check verde
+    Animación: pulse-green en checkmark + confetti-drop sutil (CSS only, no librería)
+    PayPal pre-seleccionado → footer muestra "35 USD · PayPal" (coherente con paso 3)
+    Email de confirmación: nota inline (no modal), per flujos-criticos §5.1
+    Link "Ver mis turnos" en topbar + card inferior (dos puntos de acceso)
+  ─────────────────────────────────────────────────────────────────── -->
+
+</body>
+</html>

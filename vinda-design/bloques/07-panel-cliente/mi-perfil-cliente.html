@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA — Mi perfil (cliente)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); font-size: var(--text-sm); color: var(--color-text); background: var(--color-bg); line-height: var(--leading-normal); transition: background var(--transition-slow), color var(--transition-slow); overflow-x: hidden; }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: var(--radius-full); }
+
+    /* NAVBAR */
+    .vinda-navbar { position: sticky; top: 0; z-index: var(--z-sticky); height: 56px; background: var(--color-bg-elevated); border-bottom: 1px solid var(--color-border); display: flex; align-items: center; padding: 0 var(--space-6); gap: var(--space-4); }
+    .vinda-navbar__brand { display: flex; align-items: center; gap: var(--space-3); flex-shrink: 0; }
+    .vinda-navbar__logo-placeholder { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: var(--color-surface-raised); border: 2px dashed var(--color-border-strong); border-radius: var(--radius-md); font-size: 7px; color: var(--color-text-tertiary); font-family: var(--font-mono); text-align: center; line-height: 1.2; flex-shrink: 0; }
+    .vinda-navbar__wordmark { font-size: var(--text-xl); font-weight: var(--font-bold); letter-spacing: 0.06em; text-transform: uppercase; background: var(--gradient-text-brand); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .vinda-navbar__center { flex: 1; display: flex; justify-content: center; }
+    .vinda-navbar__actions { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
+    .vinda-navbar__icon-btn { position: relative; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; border-radius: var(--radius-md); color: var(--color-text-secondary); cursor: pointer; transition: background var(--transition-fast), color var(--transition-fast); }
+    .vinda-navbar__icon-btn:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-navbar__badge { position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; background: var(--color-error); border-radius: var(--radius-full); font-size: 10px; font-weight: var(--font-bold); color: #fff; display: flex; align-items: center; justify-content: center; }
+    .vinda-navbar__divider { width: 1px; height: 24px; background: var(--color-border); margin: 0 var(--space-1); }
+    .vinda-theme-toggle { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text-secondary); cursor: pointer; transition: background var(--transition-fast), color var(--transition-fast); }
+    .vinda-theme-toggle:hover { background: var(--color-surface-hover); }
+    .vinda-navbar__avatar { width: 32px; height: 32px; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; font-size: var(--text-xs); font-weight: var(--font-semibold); color: #fff; background: var(--color-accent); cursor: pointer; }
+    .vinda-btn-nuevo-turno { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%); color: #fff; border: none; border-radius: var(--radius-full); font-size: var(--text-sm); font-weight: var(--font-semibold); cursor: pointer; transition: opacity var(--transition-fast); white-space: nowrap; }
+    .vinda-btn-nuevo-turno:hover { opacity: 0.9; }
+
+    /* TOPBAR */
+    .vinda-topbar { position: sticky; top: 56px; z-index: calc(var(--z-sticky) - 1); height: 44px; background: var(--color-bg-elevated); border-bottom: 1px solid var(--color-border); display: flex; align-items: center; padding: 0 var(--space-6); gap: var(--space-4); }
+    .vinda-mode-toggle { display: flex; background: var(--color-surface); border-radius: var(--radius-full); padding: 3px; gap: 2px; flex-shrink: 0; }
+    .vinda-mode-toggle__btn { padding: 3px 12px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: var(--font-medium); background: transparent; border: none; color: var(--color-text-secondary); cursor: pointer; transition: background var(--transition-fast), color var(--transition-fast); white-space: nowrap; }
+    .vinda-mode-toggle__btn.active { background: var(--color-accent); color: #fff; }
+    .vinda-breadcrumb { display: flex; align-items: center; gap: var(--space-1); font-size: var(--text-xs); color: var(--color-text-tertiary); }
+    .vinda-breadcrumb__item { cursor: pointer; text-decoration: none; color: inherit; transition: color var(--transition-fast); }
+    .vinda-breadcrumb__item:hover { color: var(--color-text); }
+    .vinda-breadcrumb__item--current { color: var(--color-text); font-weight: var(--font-medium); }
+
+    /* BODY / SIDEBAR */
+    .vinda-body { display: flex; flex: 1; min-height: calc(100vh - 100px); }
+    .vinda-sidebar { width: 220px; flex-shrink: 0; background: var(--color-bg-elevated); border-right: 1px solid var(--color-border); position: sticky; top: 100px; height: calc(100vh - 100px); overflow-y: auto; display: flex; flex-direction: column; padding: var(--space-4) 0; }
+    .vinda-sidebar__section-label { font-size: var(--text-xs); font-weight: var(--font-semibold); color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: var(--tracking-wider); padding: var(--space-3) var(--space-4) var(--space-2); margin-top: var(--space-2); }
+    .vinda-sidebar__item { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); color: var(--color-text-secondary); font-size: var(--text-sm); font-weight: var(--font-medium); cursor: pointer; text-decoration: none; transition: background var(--transition-fast), color var(--transition-fast); border-left: 3px solid transparent; margin: 1px 0; }
+    .vinda-sidebar__item:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-sidebar__item--active { background: var(--color-primary-light); color: var(--color-accent); border-left-color: var(--color-accent); font-weight: var(--font-semibold); }
+    .vinda-sidebar__item i { flex-shrink: 0; }
+    .vinda-sidebar__divider { height: 1px; background: var(--color-border); margin: var(--space-3) var(--space-4); }
+    .vinda-sidebar__user { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); margin-top: auto; border-top: 1px solid var(--color-border); cursor: pointer; transition: background var(--transition-fast); }
+    .vinda-sidebar__user:hover { background: var(--color-surface-hover); }
+    .vinda-sidebar__user-avatar { width: 32px; height: 32px; border-radius: var(--radius-full); background: var(--color-primary-light); display: flex; align-items: center; justify-content: center; font-size: var(--text-xs); font-weight: var(--font-bold); color: var(--color-accent); flex-shrink: 0; }
+    .vinda-sidebar__user-info { flex: 1; min-width: 0; }
+    .vinda-sidebar__user-name { font-size: var(--text-xs); font-weight: var(--font-semibold); color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vinda-sidebar__user-role { font-size: 11px; color: var(--color-text-tertiary); }
+
+    /* MAIN */
+    .vinda-main { flex: 1; padding: var(--space-8); overflow-y: auto; max-width: 860px; }
+    .page-header { margin-bottom: var(--space-8); }
+    .page-header__title { font-size: var(--text-3xl); font-weight: var(--font-bold); color: var(--color-text); letter-spacing: var(--tracking-tight); }
+    .page-header__subtitle { font-size: var(--text-sm); color: var(--color-text-secondary); margin-top: var(--space-1); }
+
+    /* SECTION separadora */
+    .profile-section { margin-bottom: var(--space-6); }
+    .section-divider { font-size: var(--text-xs); font-weight: var(--font-semibold); color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: var(--tracking-wider); padding: var(--space-2) 0 var(--space-3); border-bottom: 1px solid var(--color-border); margin-bottom: var(--space-5); display: flex; align-items: center; gap: var(--space-2); }
+
+    /* AVATAR EDITOR */
+    .avatar-section { display: flex; align-items: center; gap: var(--space-5); padding: var(--space-5); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); margin-bottom: var(--space-6); }
+    .avatar-large { width: 80px; height: 80px; border-radius: var(--radius-full); background: linear-gradient(135deg, var(--color-accent), var(--color-primary)); display: flex; align-items: center; justify-content: center; font-size: var(--text-2xl); font-weight: var(--font-bold); color: #fff; flex-shrink: 0; }
+    .avatar-info__name { font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--color-text); }
+    .avatar-info__email { font-size: var(--text-sm); color: var(--color-text-secondary); margin-top: 2px; }
+    .btn-change-avatar { margin-top: var(--space-3); display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: transparent; color: var(--color-text-secondary); font-size: var(--text-xs); font-weight: var(--font-medium); cursor: pointer; transition: background var(--transition-fast), color var(--transition-fast); }
+    .btn-change-avatar:hover { background: var(--color-surface-raised); color: var(--color-text); }
+
+    /* FORM GRID */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+    .form-grid--full { grid-column: 1 / -1; }
+
+    .vinda-field { display: flex; flex-direction: column; gap: var(--space-1); }
+    .vinda-field__label { font-size: var(--text-xs); font-weight: var(--font-semibold); color: var(--color-text-secondary); }
+    .vinda-input {
+      padding: var(--space-3) var(--space-4); background: var(--color-bg); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); font-size: var(--text-sm); color: var(--color-text);
+      font-family: var(--font-sans); transition: border-color var(--transition-fast);
+    }
+    .vinda-input:focus { outline: none; border-color: var(--color-border-focus); box-shadow: 0 0 0 2px rgba(14,165,233,0.15); }
+    .vinda-input:disabled { opacity: 0.6; cursor: not-allowed; background: var(--color-surface-raised); }
+    .vinda-input::placeholder { color: var(--color-text-disabled); }
+
+    /* TOGGLE de notificación */
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-row__info { flex: 1; }
+    .toggle-row__label { font-size: var(--text-sm); font-weight: var(--font-medium); color: var(--color-text); }
+    .toggle-row__desc { font-size: var(--text-xs); color: var(--color-text-tertiary); margin-top: 2px; }
+    /* Toggle switch visual */
+    .toggle-switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; inset: 0; background: var(--color-border-strong); border-radius: var(--radius-full);
+      cursor: pointer; transition: background var(--transition-base);
+    }
+    .toggle-slider::before {
+      content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
+      background: #fff; border-radius: var(--radius-full); transition: transform var(--transition-base);
+    }
+    .toggle-switch input:checked + .toggle-slider { background: var(--color-accent); }
+    .toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+    .toggle-switch input:focus-visible + .toggle-slider { outline: 2px solid var(--color-border-focus); }
+
+    /* SECCIÓN FAMILIARES — teaser v2 */
+    .teaser-section {
+      background: var(--color-surface-raised); border: 1px dashed var(--color-border-strong);
+      border-radius: var(--radius-lg); padding: var(--space-6); text-align: center;
+      opacity: 0.65;
+    }
+    .teaser-section__icon { color: var(--color-text-tertiary); margin-bottom: var(--space-3); display: flex; justify-content: center; }
+    .teaser-section__title { font-size: var(--text-base); font-weight: var(--font-semibold); color: var(--color-text-secondary); margin-bottom: var(--space-2); }
+    .teaser-section__desc { font-size: var(--text-xs); color: var(--color-text-tertiary); line-height: var(--leading-relaxed); }
+    .teaser-badge { display: inline-block; padding: 2px 10px; border-radius: var(--radius-full); background: var(--color-surface); border: 1px solid var(--color-border); font-size: var(--text-xs); color: var(--color-text-tertiary); font-weight: var(--font-semibold); margin-bottom: var(--space-3); }
+
+    /* BOTONES SAVE */
+    .form-footer { display: flex; justify-content: flex-end; gap: var(--space-3); padding-top: var(--space-4); margin-top: var(--space-2); border-top: 1px solid var(--color-border); }
+    .btn-save { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-6); background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%); color: #fff; border: none; border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: var(--font-semibold); cursor: pointer; transition: opacity var(--transition-fast); }
+    .btn-save:hover { opacity: 0.9; }
+    .btn-cancel { padding: var(--space-2) var(--space-5); background: transparent; border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text-secondary); font-size: var(--text-sm); font-weight: var(--font-medium); cursor: pointer; transition: background var(--transition-fast); }
+    .btn-cancel:hover { background: var(--color-surface-raised); }
+
+    .card-section { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-5); margin-bottom: var(--space-5); }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header class="vinda-navbar" role="banner">
+  <div class="vinda-navbar__brand">
+    <div class="vinda-navbar__logo-placeholder" aria-hidden="true">Orbit<br>V3</div>
+    <span class="vinda-navbar__wordmark">VINDA</span>
+  </div>
+  <div class="vinda-navbar__center">
+    <button class="vinda-btn-nuevo-turno"><i data-lucide="plus" width="16" height="16" aria-hidden="true"></i> Nuevo turno</button>
+  </div>
+  <div class="vinda-navbar__actions">
+    <button class="vinda-navbar__icon-btn" aria-label="Chats"><i data-lucide="message-circle" width="18" height="18" aria-hidden="true"></i></button>
+    <button class="vinda-navbar__icon-btn" aria-label="Notificaciones"><i data-lucide="bell" width="18" height="18" aria-hidden="true"></i><span class="vinda-navbar__badge" aria-hidden="true">2</span></button>
+    <div class="vinda-navbar__divider" aria-hidden="true"></div>
+    <button class="vinda-theme-toggle" id="themeToggle" aria-label="Cambiar tema"><i data-lucide="sun" width="16" height="16" aria-hidden="true"></i></button>
+    <div class="vinda-navbar__avatar" role="button" tabindex="0" aria-label="Cuenta de Camila Suárez">CS</div>
+  </div>
+</header>
+
+<!-- TOPBAR -->
+<div class="vinda-topbar" role="navigation" aria-label="Barra de modos">
+  <div class="vinda-mode-toggle" role="group" aria-label="Modo de uso">
+    <button class="vinda-mode-toggle__btn active" aria-pressed="true">Personal</button>
+    <button class="vinda-mode-toggle__btn" aria-pressed="false">Mi negocio</button>
+  </div>
+  <div class="vinda-breadcrumb">
+    <a href="dashboard-cliente.html" class="vinda-breadcrumb__item">Inicio</a>
+    <span aria-hidden="true"><i data-lucide="chevron-right" width="12" height="12"></i></span>
+    <span class="vinda-breadcrumb__item--current">Mi perfil</span>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="vinda-body">
+
+  <!-- SIDEBAR — "Mi perfil" activo -->
+  <nav class="vinda-sidebar" aria-label="Menú panel cliente">
+    <div class="vinda-sidebar__section-label" aria-hidden="true">Personal</div>
+    <a href="dashboard-cliente.html" class="vinda-sidebar__item"><i data-lucide="home" width="16" height="16" aria-hidden="true"></i> Inicio</a>
+    <a href="mis-turnos.html" class="vinda-sidebar__item"><i data-lucide="calendar" width="16" height="16" aria-hidden="true"></i> Mis turnos</a>
+    <a href="mi-perfil-cliente.html" class="vinda-sidebar__item vinda-sidebar__item--active" aria-current="page"><i data-lucide="user" width="16" height="16" aria-hidden="true"></i> Mi perfil</a>
+    <a href="mis-pagos-cliente.html" class="vinda-sidebar__item"><i data-lucide="credit-card" width="16" height="16" aria-hidden="true"></i> Mis pagos</a>
+    <a href="calificar-turno.html" class="vinda-sidebar__item"><i data-lucide="star" width="16" height="16" aria-hidden="true"></i> Calificar
+      <span style="margin-left:auto; min-width:18px; height:18px; background:var(--color-accent); color:#fff; border-radius:var(--radius-full); font-size:10px; font-weight:var(--font-bold); display:flex; align-items:center; justify-content:center; padding:0 4px;" aria-hidden="true">1</span>
+    </a>
+    <div class="vinda-sidebar__divider" role="separator"></div>
+    <a href="#" class="vinda-sidebar__item"><i data-lucide="settings" width="16" height="16" aria-hidden="true"></i> Configuración</a>
+    <div class="vinda-sidebar__user" role="button" tabindex="0" aria-label="Cuenta de Camila Suárez">
+      <div class="vinda-sidebar__user-avatar" aria-hidden="true">CS</div>
+      <div class="vinda-sidebar__user-info"><div class="vinda-sidebar__user-name">Camila Suárez</div><div class="vinda-sidebar__user-role">Cliente</div></div>
+      <i data-lucide="chevron-right" width="14" height="14" style="color:var(--color-text-tertiary)" aria-hidden="true"></i>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="vinda-main" id="main-content">
+    <div class="page-header">
+      <h1 class="page-header__title">Mi perfil</h1>
+      <p class="page-header__subtitle">Administrá tus datos personales, seguridad y preferencias.</p>
+    </div>
+
+    <!-- ── AVATAR ── -->
+    <div class="avatar-section">
+      <div class="avatar-large" aria-hidden="true">CS</div>
+      <div class="avatar-info">
+        <div class="avatar-info__name">Camila Suárez</div>
+        <div class="avatar-info__email">camila.suarez@example.com</div>
+        <button class="btn-change-avatar" aria-label="Cambiar foto de perfil">
+          <i data-lucide="camera" width="14" height="14" aria-hidden="true"></i>
+          Cambiar foto
+        </button>
+      </div>
+    </div>
+
+    <!-- ── DATOS PERSONALES ── -->
+    <div class="card-section" role="region" aria-label="Datos personales">
+      <div class="section-divider">
+        <i data-lucide="user" width="14" height="14" aria-hidden="true"></i>
+        Datos personales
+      </div>
+      <div class="form-grid">
+        <div class="vinda-field">
+          <label class="vinda-field__label" for="nombre">Nombre</label>
+          <input class="vinda-input" id="nombre" type="text" value="Camila" autocomplete="given-name">
+        </div>
+        <div class="vinda-field">
+          <label class="vinda-field__label" for="apellido">Apellido</label>
+          <input class="vinda-input" id="apellido" type="text" value="Suárez" autocomplete="family-name">
+        </div>
+        <div class="vinda-field">
+          <label class="vinda-field__label" for="email">Email</label>
+          <input class="vinda-input" id="email" type="email" value="camila.suarez@example.com" autocomplete="email">
+        </div>
+        <div class="vinda-field">
+          <label class="vinda-field__label" for="tel">Teléfono</label>
+          <input class="vinda-input" id="tel" type="tel" value="+54 11 5555-0101" autocomplete="tel">
+        </div>
+        <div class="vinda-field">
+          <label class="vinda-field__label" for="nacimiento">Fecha de nacimiento</label>
+          <input class="vinda-input" id="nacimiento" type="date" value="1992-07-14">
+        </div>
+        <div class="vinda-field">
+          <label class="vinda-field__label" for="direccion">Dirección</label>
+          <input class="vinda-input" id="direccion" type="text" value="Av. Córdoba 1234, CABA" autocomplete="street-address">
+        </div>
+      </div>
+      <div class="form-footer">
+        <button class="btn-cancel" type="button">Cancelar</button>
+        <button class="btn-save" type="button"><i data-lucide="check" width="16" height="16" aria-hidden="true"></i> Guardar cambios</button>
+      </div>
+    </div>
+
+    <!-- ── SEGURIDAD ── -->
+    <div class="card-section" role="region" aria-label="Seguridad">
+      <div class="section-divider">
+        <i data-lucide="shield" width="14" height="14" aria-hidden="true"></i>
+        Seguridad
+      </div>
+      <div class="form-grid">
+        <div class="vinda-field">
+          <label class="vinda-field__label" for="pwd-actual">Contraseña actual</label>
+          <input class="vinda-input" id="pwd-actual" type="password" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <div class="vinda-field" style="grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:var(--space-4);">
+          <div class="vinda-field">
+            <label class="vinda-field__label" for="pwd-nuevo">Nueva contraseña</label>
+            <input class="vinda-input" id="pwd-nuevo" type="password" placeholder="••••••••" autocomplete="new-password">
+          </div>
+          <div class="vinda-field">
+            <label class="vinda-field__label" for="pwd-confirm">Confirmar nueva contraseña</label>
+            <input class="vinda-input" id="pwd-confirm" type="password" placeholder="••••••••" autocomplete="new-password">
+          </div>
+        </div>
+      </div>
+
+      <!-- 2FA -->
+      <div style="margin-top:var(--space-5); padding-top:var(--space-5); border-top:1px solid var(--color-border);">
+        <div class="toggle-row">
+          <div class="toggle-row__info">
+            <div class="toggle-row__label">Autenticación en dos pasos (2FA)</div>
+            <div class="toggle-row__desc">Protegé tu cuenta con un código adicional al iniciar sesión.</div>
+          </div>
+          <label class="toggle-switch" aria-label="Activar autenticación en dos pasos">
+            <input type="checkbox">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <button class="btn-cancel" type="button">Cancelar</button>
+        <button class="btn-save" type="button"><i data-lucide="check" width="16" height="16" aria-hidden="true"></i> Guardar contraseña</button>
+      </div>
+    </div>
+
+    <!-- ── PREFERENCIAS ── -->
+    <div class="card-section" role="region" aria-label="Preferencias">
+      <div class="section-divider">
+        <i data-lucide="sliders-horizontal" width="14" height="14" aria-hidden="true"></i>
+        Preferencias
+      </div>
+
+      <!-- Idioma — solo español per UX-LOCK CEO (PLAN_MAESTRO §4 "solo español") -->
+      <div class="vinda-field" style="max-width:280px; margin-bottom:var(--space-5);">
+        <label class="vinda-field__label" for="idioma">Idioma</label>
+        <input class="vinda-input" id="idioma" type="text" value="Español" disabled
+               aria-describedby="idioma-note">
+        <span id="idioma-note" style="font-size:var(--text-xs); color:var(--color-text-tertiary); margin-top:4px;">
+          Solo disponible en español en esta versión.
+        </span>
+      </div>
+
+      <!-- Notificaciones -->
+      <div>
+        <div class="toggle-row">
+          <div class="toggle-row__info">
+            <div class="toggle-row__label">Notificaciones por email</div>
+            <div class="toggle-row__desc">Confirmaciones, recordatorios y novedades.</div>
+          </div>
+          <label class="toggle-switch" aria-label="Activar notificaciones por email">
+            <input type="checkbox" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-row__info">
+            <div class="toggle-row__label">Notificaciones push (web)</div>
+            <div class="toggle-row__desc">Alertas en el navegador cuando estés conectado.</div>
+          </div>
+          <label class="toggle-switch" aria-label="Activar notificaciones push">
+            <input type="checkbox" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-row__info">
+            <div class="toggle-row__label">
+              Notificaciones por WhatsApp
+              <!-- R-46: color verde WhatsApp #25D366 — identidad de marca WA, bloqueado (componentes-core §1) -->
+              <span style="display:inline-flex; align-items:center; gap:3px; margin-left:6px; padding:1px 6px; background:rgba(37,211,102,0.1); border-radius:var(--radius-full); font-size:10px; font-weight:var(--font-semibold); color:#25D366;">WA</span>
+            </div>
+            <div class="toggle-row__desc">Recordatorios via WhatsApp si la empresa lo tiene habilitado.</div>
+          </div>
+          <label class="toggle-switch" aria-label="Activar notificaciones por WhatsApp">
+            <input type="checkbox">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <button class="btn-save" type="button"><i data-lucide="check" width="16" height="16" aria-hidden="true"></i> Guardar preferencias</button>
+      </div>
+    </div>
+
+    <!-- ── FAMILIARES — teaser v2 (UX-LOCK: no incluir funcional en V1.0) ── -->
+    <!-- R-46: "Familiares" es v2 per PLAN_MAESTRO §4 — solo teaser disabled -->
+    <div class="teaser-section" aria-label="Familiares — próximamente" role="region">
+      <div class="teaser-badge">Próximamente</div>
+      <div class="teaser-section__icon" aria-hidden="true">
+        <i data-lucide="users" width="32" height="32"></i>
+      </div>
+      <div class="teaser-section__title">Gestión de familiares</div>
+      <div class="teaser-section__desc">
+        Próximamente podrás agregar perfiles de familiares para agendar turnos en su nombre
+        sin tener que crear cuentas separadas.
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  lucide.createIcons();
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const html = document.documentElement;
+    html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    lucide.createIcons();
+  });
+</script>
+
+<!-- ENTREGA
+[DECISIONES ESTÉTICAS FUERA DE TOKENS VINDA]
+- badge WhatsApp: background rgba(37,211,102,0.1) con color #25D366 — obligatorio per componentes-core §1
+  "color bloqueado: #25D366 — color oficial de marca WhatsApp licenciado".
+- teaser-section usa opacity:0.65 para comunicar visualmente que está deshabilitado sin deshabilitar el DOM.
+- Toggle switch: CSS puro (no JS) para el estado on/off — misma solución que el chasis Bloque 02.
+
+[DATOS FICTICIOS USADOS]
+- Cliente: Camila Suárez, camila.suarez@example.com, tel +54 11 5555-0101, nacimiento 1992-07-14, dirección "Av. Córdoba 1234, CABA"
+
+[ASUNCIONES QUE TOMÉ]
+- Idioma bloqueado a "Español" (input disabled) con nota explicativa — per UX-LOCK PLAN_MAESTRO §4
+- Sección "Familiares" es teaser with badge "Próximamente" — per brief "solo teaser disabled, no funcional V1.0"
+- 2FA aparece como toggle on/off — en producción abriría un flujo de configuración TOTP/SMS
+- La foto de perfil es el avatar con iniciales (no foto real — no hay foto de Camila Suárez en el guion)
+
+[COMPONENTES NUEVOS CREADOS]
+- .toggle-row — fila label + toggle switch para preferencias de notificaciones
+- .toggle-switch + .toggle-slider — switch visual CSS puro (on/off)
+- .avatar-section — bloque de edición de foto + nombre + email
+- .teaser-section — sección deshabilitada "próximamente" para Familiares v2
+- .card-section — card contenedor para cada sección del perfil
+-->
+
+</body>
+</html>

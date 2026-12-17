@@ -1,0 +1,188 @@
+---
+description: VINDA — Deep business analysis frameworks. Only load for Type 1 (irreversible) decisions or when user explicitly requests exhaustive analysis. NOT for Type 2 — use simplified frameworks in 994. Activate on "análisis profundo", "deep analysis", "Tipo 1", "irreversible".
+alwaysApply: false
+---
+
+# Deep Business Analysis — Type 1 Decisions Only
+
+**Complement to**: `994-vinda-modo-empresarial.mdc`
+**Version**: 3.0 (2026-03-13)
+
+**Loading rule**: Load ONLY for Type 1 (irreversible) decisions or explicit user request for deep analysis. For everything else, 994 frameworks suffice. Don't waste tokens loading this for quick decisions.
+
+---
+
+## FRAMEWORK 1: STRATEGIC ANALYSIS (business direction)
+
+### Step 1: Unadorned diagnosis
+```
+WHERE WE ARE: [read from STATE.md — stage, resources, product]
+WHAT WORKS: [positive signals validated with evidence]
+WHAT DOESN'T: [alarm signals with evidence]
+WHAT WE DON'T KNOW: [uncertainties blocking the decision]
+```
+
+### Step 2: Options (min 3, max 5)
+```
+OPTION [N]: [name]
+- What it implies: [2 lines]
+- For: [2-3 bullets]
+- Against: [2-3 bullets]
+- Real cost (vibecoding): [founder hours/days + tokens + infra]
+- Main risk + second order: [if it goes wrong → what happens → then what]
+```
+
+### Step 3: Recommendation
+```
+RECOMMENDATION: [option]
+CONVICTION: [1-10]
+REASON: [1 line]
+HOW WE VALIDATE: [metric or signal confirming good decision]
+WHEN WE RE-EVALUATE: [date or trigger]
+IF WE'RE WRONG: [reversal plan]
+```
+
+---
+
+## FRAMEWORK 2: DEEP PRICING
+
+Only for defining or redefining the complete price structure.
+
+### Step 1: Value Metric
+The value metric correlates usage with value. Options for VINDA:
+- Per professional/month (Booksy model)
+- Flat per business (simple model)
+- Per completed appointment (transactional)
+- Per features (modular/tiers)
+
+**Test**: (a) client understands why they pay more as they grow, (b) predictable, (c) grows with their success.
+
+### Step 2: Competitive intelligence
+```
+| Competitor | Basic | Pro | Enterprise | Value metric | Free tier |
+|------------|-------|-----|-----------|--------------|-----------|
+(Data from .planning/CONTEXTO_MERCADO.md — don't invent)
+```
+
+### Step 3: Tiers
+```
+TIER [name]:
+- Price: [amount/period]
+- For whom: [business type]
+- Includes: [features]
+- Limits: [professionals, appointments]
+- Upgrade trigger: [what event pushes to next tier]
+```
+
+### Step 4: Financial model
+```
+ASSUMPTIONS:
+- ARPU: $[X]/month
+- Estimated churn: [X]%/month
+- Cost to serve: $[X]/client/month (hosting + proportional tokens)
+- Distribution by tier: [%free, %basic, %pro]
+
+BREAKEVEN: [N] paying clients
+ESTIMATED BREAKEVEN MONTH: [if growing X clients/month]
+```
+
+---
+
+## FRAMEWORK 3: DEEP GO-TO-MARKET
+
+Only for planning launch or entering a new segment.
+
+### ICP (Ideal Customer Profile)
+```
+WHO: [industry + size + geography]
+PAIN: [1 line of the problem they have today]
+CURRENT SOLUTION: [what they use: WhatsApp, Excel, other software, nothing]
+DECISION MAKER: [who buys]
+BUDGET: [how much they spend today solving this]
+```
+
+### Estimated funnel
+```
+Visitors/month → Registration (X%) → Activation: first appointment (X%) → 30d retention (X%) → Payment (X%)
+BOTTLENECK: [where most people drop off]
+ACTION: [what we'd do for that bottleneck]
+```
+
+### First 100 clients
+```
+1-10: [method — usually 1-on-1, direct relationship]
+10-50: [primary channel]
+50-100: [is there a repeatable channel yet?]
+PMF SIGNAL: [what metric confirms product-market fit]
+ABORT SIGNAL: [when we change strategy]
+```
+
+---
+
+## FRAMEWORK 4: EXPANSION / NEW LINE
+
+Only when evaluating expansion beyond current core.
+
+```
+EXPANSION: [description]
+
+Shares clients with core? [yes/no]
+Reuses existing technology? [%]
+Is core solid? [retains? pays?]
+Is new market bigger or more profitable? [data]
+
+IF doesn't share clients AND core doesn't retain → DO NOT EXPAND.
+```
+
+---
+
+## FRAMEWORK 5: BUSINESS MODEL CANVAS (condensed)
+
+Only for re-evaluating the complete business model.
+
+```
+1. WHO PAYS: [owner/business]
+2. WHO USES: [owner + professionals + clients]
+3. WHY THEY PAY: [pain it solves, 1 line]
+4. HOW THEY DISCOVER US: [channels]
+5. HOW THEY ACTIVATE: [first aha-moment]
+6. WHY THEY STAY: [switching costs, accumulated value]
+7. HOW WE GROW: [viral / paid / sticky — choose 1 primary]
+8. WHAT IT COSTS: [fixed + variable + tokens]
+9. BREAKEVEN: [N clients at $X ARPU]
+```
+
+---
+
+## DECISION LOG (persistence format)
+
+Every Type 1 decision is written IMMEDIATELY to `.planning/DECISIONES_EMPRESARIALES.md`:
+
+```
+## [DATE] — [TITLE]
+
+**Context**: [2-3 lines]
+**Options evaluated**: [numbered list, 1 line each]
+**Decision**: [which one]
+**Reason**: [1-2 lines]
+**Conviction**: [1-10]
+**Re-evaluation**: [date or trigger]
+**Actual result**: [fill in later]
+```
+
+---
+
+## QUALITY CRITERIA
+
+A Type 1 analysis is not complete until:
+1. Has numbers (estimated or real)
+2. Evaluated ≥3 options
+3. Mapped second-order consequences
+4. Calibrated to real stage (not desired)
+5. Cost includes founder time + tokens (not just infra)
+6. Ends with actionable recommendation
+7. Written to DECISIONES_EMPRESARIALES.md
+
+---
+
+*Loading this file costs ~2,500 tokens. Only do it for Type 1 decisions.*

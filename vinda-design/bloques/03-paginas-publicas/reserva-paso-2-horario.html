@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reservar — Elegí un horario · VINDA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--color-bg);
+      color: var(--color-text);
+      min-height: 100vh;
+    }
+
+    /* ─── Topbar ────────────────────────────────── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-overlay);
+      height: 60px;
+      background: rgba(13, 13, 13, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      padding: 0 1.5rem;
+      gap: 1rem;
+    }
+    .topbar__brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+    .topbar__orbit-placeholder {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--gradient-text-brand);
+      opacity: 0.7;
+    }
+    .topbar__wordmark {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--gradient-text-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .topbar__spacer { flex: 1; }
+    .topbar__back {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+      text-decoration: none;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border);
+      transition: all var(--transition-fast);
+    }
+    .topbar__back:hover { border-color: var(--color-accent); color: var(--color-accent); }
+
+    /* ─── Stepper ──────────────────────────────── */
+    .stepper-wrap {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      padding: 0.75rem 1.5rem;
+    }
+    .stepper {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+    }
+    .stepper__step {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex: 1;
+    }
+    .stepper__dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: var(--color-border);
+      color: var(--color-text-muted);
+      border: 2px solid var(--color-border);
+      transition: all var(--transition-fast);
+    }
+    .stepper__step--active .stepper__dot {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+      color: #fff;
+    }
+    .stepper__step--done .stepper__dot {
+      background: var(--color-success, #22c55e);
+      border-color: var(--color-success, #22c55e);
+      color: #fff;
+    }
+    .stepper__label {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--color-text-muted);
+    }
+    .stepper__step--active .stepper__label { color: var(--color-text); }
+    .stepper__line {
+      flex: 1;
+      height: 2px;
+      background: var(--color-border);
+      margin: 0 0.5rem;
+      border-radius: 2px;
+    }
+    .stepper__step--done .stepper__line { background: var(--color-success, #22c55e); }
+
+    /* ─── Layout ───────────────────────────────── */
+    .booking-layout {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 8rem;
+    }
+
+    /* ─── Resumen elegido ──────────────────────── */
+    .selection-summary {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.9rem 1.1rem;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 1.75rem;
+    }
+    .selection-summary__avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .selection-summary__body { flex: 1; min-width: 0; }
+    .selection-summary__service {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+    .selection-summary__meta {
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .selection-summary__meta span { display: flex; align-items: center; gap: 0.3rem; }
+    .selection-summary__meta svg { width: 12px; height: 12px; }
+    .selection-summary__price {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--color-text);
+      flex-shrink: 0;
+    }
+    .selection-summary__price-sub {
+      font-size: 0.72rem;
+      color: var(--color-text-muted);
+      text-align: right;
+    }
+    .selection-change {
+      font-size: 0.78rem;
+      color: var(--color-accent);
+      text-decoration: none;
+      flex-shrink: 0;
+      padding: 0.25rem 0.5rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(14, 165, 233, 0.3);
+      background: rgba(14, 165, 233, 0.07);
+      transition: all var(--transition-fast);
+    }
+    .selection-change:hover { background: rgba(14, 165, 233, 0.15); }
+
+    /* ─── Sección titulo ───────────────────────── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    /* ─── Filtro sucursal ──────────────────────── */
+    .branch-filter {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .branch-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.3rem 0.85rem;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-muted);
+      background: transparent;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .branch-chip:hover { border-color: var(--color-accent); color: var(--color-accent); }
+    .branch-chip--active {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+      background: rgba(14, 165, 233, 0.1);
+    }
+    .branch-chip__dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* ─── Calendario ───────────────────────────── */
+    .calendar-wrap {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 1.75rem;
+    }
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 1.1rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .cal-month {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+    .cal-nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--color-border);
+      background: transparent;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition-fast);
+    }
+    .cal-nav-btn:hover { border-color: var(--color-accent); color: var(--color-accent); }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      padding: 0.75rem;
+      gap: 0.25rem;
+    }
+    .cal-day-name {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      padding: 0.35rem 0;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.83rem;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      cursor: default;
+      transition: all var(--transition-fast);
+      color: var(--color-text-muted);
+      position: relative;
+    }
+    .cal-day--other-month { opacity: 0.25; }
+    .cal-day--available {
+      color: var(--color-text);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .cal-day--available::after {
+      content: '';
+      position: absolute;
+      bottom: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--color-accent);
+    }
+    .cal-day--available:hover {
+      background: rgba(14, 165, 233, 0.1);
+      color: var(--color-accent);
+    }
+    .cal-day--selected {
+      background: var(--color-accent) !important;
+      color: #fff !important;
+      font-weight: 700;
+    }
+    .cal-day--selected::after { background: rgba(255,255,255,0.7); }
+    .cal-day--today {
+      border: 1px solid rgba(14, 165, 233, 0.4);
+    }
+    .cal-day--unavailable { opacity: 0.3; }
+
+    /* ─── Slots por grupo ──────────────────────── */
+    .slots-section {
+      margin-bottom: 1.5rem;
+    }
+    .slots-group {
+      margin-bottom: 1.5rem;
+    }
+    .slots-group__header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      padding: 0 0.25rem;
+    }
+    .slots-group__name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+    .slots-group__badge {
+      font-size: 0.72rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-full);
+      background: rgba(14, 165, 233, 0.1);
+      color: var(--color-accent);
+      border: 1px solid rgba(14, 165, 233, 0.2);
+    }
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 0.5rem;
+    }
+    .slot-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0.65rem 0.5rem;
+      background: var(--color-surface);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .slot-card:hover {
+      border-color: var(--color-accent);
+      background: rgba(14, 165, 233, 0.06);
+      transform: translateY(-1px);
+    }
+    .slot-card--selected {
+      border-color: var(--color-accent);
+      background: rgba(14, 165, 233, 0.1);
+    }
+    .slot-card--unavailable {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .slot-card--unavailable:hover {
+      border-color: var(--color-border);
+      background: var(--color-surface);
+      transform: none;
+    }
+    .slot-time {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+    .slot-card--selected .slot-time { color: var(--color-accent); }
+    .slot-duration {
+      font-size: 0.72rem;
+      color: var(--color-text-muted);
+      margin-top: 0.15rem;
+    }
+
+    /* ─── Empty slots ──────────────────────────── */
+    .slots-empty {
+      padding: 2rem 1.5rem;
+      text-align: center;
+      background: var(--color-surface);
+      border: 1px dashed var(--color-border);
+      border-radius: var(--radius-lg);
+      color: var(--color-text-muted);
+      font-size: 0.85rem;
+    }
+    .slots-empty svg {
+      display: block;
+      margin: 0 auto 0.75rem;
+      opacity: 0.4;
+    }
+
+    /* ─── Nota datos ejemplo ───────────────────── */
+    .demo-caption {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      opacity: 0.7;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      font-style: italic;
+    }
+
+    /* ─── Footer sticky ────────────────────────── */
+    .booking-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(13, 13, 13, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--color-border);
+      padding: 1rem 1.5rem;
+      z-index: var(--z-modal);
+    }
+    .booking-footer__inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .booking-footer__summary { flex: 1; min-width: 0; }
+    .booking-footer__selection {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--color-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .booking-footer__hint {
+      font-size: 0.82rem;
+      color: var(--color-text-muted);
+      font-style: italic;
+    }
+    .booking-footer__sub {
+      font-size: 0.78rem;
+      color: var(--color-text-muted);
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.5rem;
+      border-radius: var(--radius-full);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--gradient-cta-glow, var(--color-accent));
+      border: none;
+      cursor: pointer;
+      transition: all var(--transition-base);
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+    .btn-primary[aria-disabled="true"] {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <a href="../../" class="topbar__brand">
+      <div class="topbar__orbit-placeholder" title="[VindaOrbitLoaderV3 — preset VINDA LOGO, 32px]"></div>
+      <span class="topbar__wordmark">VINDA</span>
+    </a>
+    <div class="topbar__spacer"></div>
+    <a href="reserva-paso-1-detalle.html" class="topbar__back">
+      <i data-lucide="arrow-left" style="width:14px;height:14px;"></i>
+      Volver
+    </a>
+  </header>
+
+  <!-- Stepper -->
+  <div class="stepper-wrap">
+    <div class="stepper">
+      <div class="stepper__step stepper__step--done">
+        <div class="stepper__dot"><i data-lucide="check" style="width:14px;height:14px;"></i></div>
+        <span class="stepper__label">Servicio</span>
+      </div>
+      <div class="stepper__line stepper__step--done"></div>
+      <div class="stepper__step stepper__step--active">
+        <div class="stepper__dot">2</div>
+        <span class="stepper__label">Horario</span>
+      </div>
+      <div class="stepper__line"></div>
+      <div class="stepper__step">
+        <div class="stepper__dot">3</div>
+        <span class="stepper__label">Confirmar</span>
+      </div>
+      <div class="stepper__line"></div>
+      <div class="stepper__step">
+        <div class="stepper__dot">4</div>
+        <span class="stepper__label">Listo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenido -->
+  <main class="booking-layout">
+
+    <!-- Resumen selección previa -->
+    <div class="selection-summary">
+      <div class="selection-summary__avatar">SR</div>
+      <div class="selection-summary__body">
+        <div class="selection-summary__service">Sesión individual · 50 min</div>
+        <div class="selection-summary__meta">
+          <span>
+            <i data-lucide="user"></i>
+            Sofía Robles
+          </span>
+          <span>·</span>
+          <span>Espacio Mente Plena</span>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div class="selection-summary__price">$35.000</div>
+        <div class="selection-summary__price-sub">ARS / $35 USD</div>
+      </div>
+      <a href="reserva-paso-1-detalle.html" class="selection-change">Cambiar</a>
+    </div>
+
+    <!-- Sección calendario + filtro sucursal -->
+    <div class="section-header">
+      <div class="section-title">Elegí un día</div>
+      <div class="branch-filter" id="branch-filter">
+        <button class="branch-chip branch-chip--active" onclick="filterBranch('todos', this)">
+          <span class="branch-chip__dot"></span>Todas
+        </button>
+        <button class="branch-chip" onclick="filterBranch('online', this)">
+          <i data-lucide="video" style="width:12px;height:12px;"></i>Online
+        </button>
+        <button class="branch-chip" onclick="filterBranch('recoleta', this)">
+          <i data-lucide="map-pin" style="width:12px;height:12px;"></i>Recoleta
+        </button>
+        <button class="branch-chip" onclick="filterBranch('belgrano', this)">
+          <i data-lucide="map-pin" style="width:12px;height:12px;"></i>Belgrano
+        </button>
+      </div>
+    </div>
+
+    <!-- Nota datos de ejemplo -->
+    <div class="demo-caption">Los horarios mostrados son datos de ejemplo</div>
+
+    <!-- Calendario -->
+    <div class="calendar-wrap">
+      <div class="cal-header">
+        <button class="cal-nav-btn" aria-label="Mes anterior">
+          <i data-lucide="chevron-left" style="width:16px;height:16px;"></i>
+        </button>
+        <span class="cal-month">Mayo 2026</span>
+        <button class="cal-nav-btn" aria-label="Mes siguiente">
+          <i data-lucide="chevron-right" style="width:16px;height:16px;"></i>
+        </button>
+      </div>
+      <div class="cal-grid" id="cal-grid">
+        <!-- Nombres de días -->
+        <div class="cal-day-name">Lun</div>
+        <div class="cal-day-name">Mar</div>
+        <div class="cal-day-name">Mié</div>
+        <div class="cal-day-name">Jue</div>
+        <div class="cal-day-name">Vie</div>
+        <div class="cal-day-name">Sáb</div>
+        <div class="cal-day-name">Dom</div>
+        <!-- Mayo 2026: empieza viernes 1 → 4 empty antes del 1 -->
+        <div class="cal-day cal-day--other-month"></div>
+        <div class="cal-day cal-day--other-month"></div>
+        <div class="cal-day cal-day--other-month"></div>
+        <div class="cal-day cal-day--other-month"></div>
+        <div class="cal-day cal-day--unavailable">1</div>
+        <div class="cal-day cal-day--unavailable">2</div>
+        <div class="cal-day cal-day--unavailable">3</div>
+
+        <div class="cal-day cal-day--unavailable">4</div>
+        <div class="cal-day cal-day--available" onclick="selectDay(5, this)">5</div>
+        <div class="cal-day cal-day--available" onclick="selectDay(6, this)">6</div>
+        <div class="cal-day cal-day--available" onclick="selectDay(7, this)">7</div>
+        <div class="cal-day cal-day--available" onclick="selectDay(8, this)">8</div>
+        <div class="cal-day cal-day--unavailable">9</div>
+        <div class="cal-day cal-day--unavailable">10</div>
+
+        <div class="cal-day cal-day--unavailable">11</div>
+        <div class="cal-day cal-day--available" onclick="selectDay(12, this)">12</div>
+        <div class="cal-day cal-day--available" onclick="selectDay(13, this)">13</div>
+        <div class="cal-day cal-day--available" onclick="selectDay(14, this)">14</div>
+        <div class="cal-day cal-day--available cal-day--today" onclick="selectDay(15, this)">15</div>
+        <div class="cal-day cal-day--unavailable">16</div>
+        <div class="cal-day cal-day--unavailable">17</div>
+
+        <div class="cal-day cal-day--unavailable">18</div>
+        <div class="cal-day cal-day--available" onclick="selectDay(19, this)">19</div>
+        <div class="cal-day cal-day--available" onclick="selectDay(20, this)">20</div>
+        <div class="cal-day cal-day--available" onclick="selectDay(21, this)">21</div>
+        <div class="cal-day cal-day--available" onclick="selectDay(22, this)">22</div>
+        <div class="cal-day cal-day--unavailable">23</div>
+        <div class="cal-day cal-day--unavailable">24</div>
+
+        <div class="cal-day cal-day--unavailable">25</div>
+        <div class="cal-day cal-day--available" onclick="selectDay(26, this)">26</div>
+        <div class="cal-day cal-day--available" onclick="selectDay(27, this)">27</div>
+        <div class="cal-day cal-day--available" onclick="selectDay(28, this)">28</div>
+        <div class="cal-day cal-day--available" onclick="selectDay(29, this)">29</div>
+        <div class="cal-day cal-day--unavailable">30</div>
+        <div class="cal-day cal-day--unavailable">31</div>
+      </div>
+    </div>
+
+    <!-- Slots disponibles -->
+    <div class="slots-section" id="slots-section">
+
+      <!-- Estado inicial: elegir día primero -->
+      <div id="slots-day-prompt" style="display:flex;" class="slots-empty">
+        <i data-lucide="calendar" style="width:32px;height:32px;"></i>
+        Seleccioná un día en el calendario para ver los horarios disponibles
+      </div>
+
+      <!-- Slots del día elegido (se muestra al seleccionar) -->
+      <div id="slots-day-content" style="display:none;">
+
+        <div id="slots-selected-date" style="font-size:0.9rem;font-weight:700;color:var(--color-text);margin-bottom:1.25rem;"></div>
+
+        <!-- Grupo Online -->
+        <div class="slots-group" id="group-online">
+          <div class="slots-group__header">
+            <i data-lucide="video" style="width:15px;height:15px;color:var(--color-accent);"></i>
+            <span class="slots-group__name">Online</span>
+            <span class="slots-group__badge">Zoom</span>
+          </div>
+          <div class="slots-grid">
+            <div class="slot-card" onclick="selectSlot('online-09', 'Online', '09:00', this)">
+              <span class="slot-time">09:00</span>
+              <span class="slot-duration">50 min</span>
+            </div>
+            <div class="slot-card" onclick="selectSlot('online-10', 'Online', '10:00', this)">
+              <span class="slot-time">10:00</span>
+              <span class="slot-duration">50 min</span>
+            </div>
+            <div class="slot-card slot-card--unavailable">
+              <span class="slot-time">11:00</span>
+              <span class="slot-duration">Ocupado</span>
+            </div>
+            <div class="slot-card" onclick="selectSlot('online-14', 'Online', '14:00', this)">
+              <span class="slot-time">14:00</span>
+              <span class="slot-duration">50 min</span>
+            </div>
+            <div class="slot-card" onclick="selectSlot('online-15', 'Online', '15:00', this)">
+              <span class="slot-time">15:00</span>
+              <span class="slot-duration">50 min</span>
+            </div>
+            <div class="slot-card" onclick="selectSlot('online-17', 'Online', '17:00', this)">
+              <span class="slot-time">17:00</span>
+              <span class="slot-duration">50 min</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grupo Recoleta -->
+        <div class="slots-group" id="group-recoleta">
+          <div class="slots-group__header">
+            <i data-lucide="map-pin" style="width:15px;height:15px;color:var(--color-accent);"></i>
+            <span class="slots-group__name">Recoleta</span>
+            <span class="slots-group__badge">Av. Santa Fe 9999</span>
+          </div>
+          <div class="slots-grid">
+            <div class="slot-card slot-card--unavailable">
+              <span class="slot-time">09:00</span>
+              <span class="slot-duration">Ocupado</span>
+            </div>
+            <div class="slot-card" onclick="selectSlot('rec-10', 'Recoleta', '10:30', this)">
+              <span class="slot-time">10:30</span>
+              <span class="slot-duration">50 min</span>
+            </div>
+            <div class="slot-card" onclick="selectSlot('rec-12', 'Recoleta', '12:00', this)">
+              <span class="slot-time">12:00</span>
+              <span class="slot-duration">50 min</span>
+            </div>
+            <div class="slot-card" onclick="selectSlot('rec-16', 'Recoleta', '16:00', this)">
+              <span class="slot-time">16:00</span>
+              <span class="slot-duration">50 min</span>
+            </div>
+            <div class="slot-card" onclick="selectSlot('rec-18', 'Recoleta', '18:00', this)">
+              <span class="slot-time">18:00</span>
+              <span class="slot-duration">50 min</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grupo Belgrano -->
+        <div class="slots-group" id="group-belgrano">
+          <div class="slots-group__header">
+            <i data-lucide="map-pin" style="width:15px;height:15px;color:var(--color-accent);"></i>
+            <span class="slots-group__name">Belgrano</span>
+            <span class="slots-group__badge">Av. Cabildo 9876 · 2 días/sem</span>
+          </div>
+          <div class="slots-grid">
+            <div class="slot-card" onclick="selectSlot('bel-11', 'Belgrano', '11:00', this)">
+              <span class="slot-time">11:00</span>
+              <span class="slot-duration">50 min</span>
+            </div>
+            <div class="slot-card" onclick="selectSlot('bel-13', 'Belgrano', '13:00', this)">
+              <span class="slot-time">13:00</span>
+              <span class="slot-duration">50 min</span>
+            </div>
+            <div class="slot-card slot-card--unavailable">
+              <span class="slot-time">15:30</span>
+              <span class="slot-duration">Ocupado</span>
+            </div>
+            <div class="slot-card" onclick="selectSlot('bel-17', 'Belgrano', '17:30', this)">
+              <span class="slot-time">17:30</span>
+              <span class="slot-duration">50 min</span>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /slots-day-content -->
+
+    </div><!-- /slots-section -->
+
+    <div style="height: 80px;"></div>
+  </main>
+
+  <!-- Footer sticky -->
+  <div class="booking-footer">
+    <div class="booking-footer__inner">
+      <div class="booking-footer__summary">
+        <div id="footer-selection" class="booking-footer__hint">Elegí un horario</div>
+        <div id="footer-sub" class="booking-footer__sub" style="display:none;"></div>
+      </div>
+      <a href="reserva-paso-3-confirmar.html" id="btn-continuar" class="btn-primary" aria-disabled="true">
+        Confirmar reserva
+        <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    let selectedDay = null;
+    let selectedSlotId = null;
+    let selectedBranch = 'todos';
+    let selectedDayEl = null;
+    let selectedSlotEl = null;
+
+    const DIAS_SEMANA = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+    const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+    function selectDay(day, el) {
+      if (selectedDayEl) selectedDayEl.classList.remove('cal-day--selected');
+      selectedDay = day;
+      selectedDayEl = el;
+      el.classList.add('cal-day--selected');
+
+      // Mostrar slots
+      document.getElementById('slots-day-prompt').style.display = 'none';
+      document.getElementById('slots-day-content').style.display = 'block';
+
+      const fecha = new Date(2026, 4, day); // Mayo = 4
+      const label = DIAS_SEMANA[fecha.getDay()] + ' ' + day + ' de ' + MESES[4];
+      document.getElementById('slots-selected-date').textContent = 'Horarios disponibles · ' + label;
+
+      // Resetear slot seleccionado
+      if (selectedSlotEl) { selectedSlotEl.classList.remove('slot-card--selected'); selectedSlotEl = null; }
+      selectedSlotId = null;
+      document.getElementById('footer-selection').textContent = 'Elegí un horario';
+      document.getElementById('footer-selection').style.fontStyle = 'italic';
+      document.getElementById('footer-selection').style.fontWeight = '400';
+      document.getElementById('footer-selection').style.color = 'var(--color-text-muted)';
+      document.getElementById('footer-sub').style.display = 'none';
+      document.getElementById('btn-continuar').setAttribute('aria-disabled','true');
+    }
+
+    function selectSlot(id, sucursal, hora, el) {
+      if (el.classList.contains('slot-card--unavailable')) return;
+      if (selectedSlotEl) selectedSlotEl.classList.remove('slot-card--selected');
+      selectedSlotId = id;
+      selectedSlotEl = el;
+      el.classList.add('slot-card--selected');
+
+      const fecha = selectedDay ? DIAS_SEMANA[new Date(2026, 4, selectedDay).getDay()] + ' ' + selectedDay + '/05' : '';
+      const footerSel = document.getElementById('footer-selection');
+      footerSel.textContent = hora + ' · ' + sucursal + ' · ' + fecha;
+      footerSel.style.fontStyle = 'normal';
+      footerSel.style.fontWeight = '600';
+      footerSel.style.color = 'var(--color-text)';
+      document.getElementById('footer-sub').textContent = 'Sesión individual · 50 min · Sofía Robles';
+      document.getElementById('footer-sub').style.display = 'block';
+      document.getElementById('btn-continuar').removeAttribute('aria-disabled');
+    }
+
+    function filterBranch(branch, btn) {
+      selectedBranch = branch;
+      document.querySelectorAll('.branch-chip').forEach(c => c.classList.remove('branch-chip--active'));
+      btn.classList.add('branch-chip--active');
+
+      const groups = {
+        'todos': ['group-online','group-recoleta','group-belgrano'],
+        'online': ['group-online'],
+        'recoleta': ['group-recoleta'],
+        'belgrano': ['group-belgrano']
+      };
+      ['group-online','group-recoleta','group-belgrano'].forEach(g => {
+        document.getElementById(g).style.display = 'none';
+      });
+      (groups[branch] || []).forEach(g => {
+        document.getElementById(g).style.display = 'block';
+      });
+    }
+  </script>
+
+  <!-- ─── ENTREGA ────────────────────────────────────────────────────
+    Archivo: reserva-paso-2-horario.html
+    Bloque: 03-paginas-publicas
+    Fecha: 2026-05-15
+    Datos ficticios: Sofía Robles / Espacio Mente Plena / 3 sucursales — guion-ficticio.md §1
+    Calendario: Mayo 2026, días disponibles Lun-Vie, fines de semana no disponibles
+    Slots: agrupados por sucursal (Online/Recoleta/Belgrano) — flujos-criticos §5.1 + §6.1
+    Filtro sucursal: branch-chips (NO A02Select — contexto de horarios, per componentes-core §3)
+    Nota datos de ejemplo: caption presente bajo selector sucursal
+    Footer fijo: CTA habilitado solo al seleccionar slot
+    UX-LOCK: resumen de selección previa siempre visible (breadcrumb)
+  ─────────────────────────────────────────────────────────────────── -->
+
+</body>
+</html>

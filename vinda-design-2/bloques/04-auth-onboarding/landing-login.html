@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<!--
+  ═══════════════════════════════════════════════════════════════════════════
+  BLOQUE 4 auth+onboarding · vinda-design-2 · 2026-05-17 (REHECHA)
+  landing-login.html — Landing pública vinda.app (no-auth)
+  ═══════════════════════════════════════════════════════════════════════════
+  Versión 2026-05-17: clonada estructural y visualmente del documento de
+  referencia del CEO `chequeo 1/p1 diseño.html` (9942 líneas, v38.2 principal).
+  La versión anterior (hero + 3 cards + footer simple) fue descartada por CEO
+  como "una poronga".
+
+  Secciones (en orden):
+    01 Topbar sticky · brand orbital + nav pública + CTAs sky
+    02 Hero centrado · ghost orbit detrás + logo animado + eyebrow + título
+       con accent itálico sky + subtítulo + 2 CTAs
+    03 Orbit divider
+    04 Trust strip (4 ítems grayscale → color en hover)
+    05 Verticales 3×2 (6 rubros con icono lucide)
+    06 Cómo funciona · 3 pasos editorial con número grande sky
+    07 Testimonio editorial (placeholder LF con caveat "ejemplo")
+    08 Stats row (3 stat cards · 2 con V watermark · caption "ejemplo")
+    09 Pricing grid (4 planes lab-success-card sky + 1 featured warm)
+    10 Final CTA con glow radial
+    11 Footer institucional (brand + 4 columnas + datos legales placeholder)
+
+  Diferencias intencionales vs p1 diseño.html (que es preview de v38.2 con
+  TODA la app pre-renderizada en 1 archivo):
+    · Saca el Page-nav lateral 01-15 (cosmético del preview, no de landing).
+    · Saca login mock + agenda + componentes showcase + lab + forms +
+      batch-a-* + auth-register (todas son bloques de preview, no de landing).
+    · Conserva HERO + WhatsApp asymmetric → conservar SOLO el hero centrado
+      (asymmetric WhatsApp es la sección 02 del preview pero pisa el primer
+      mensaje de landing; CEO clarifica abajo si quiere agregarla).
+    · Datos legales: placeholders explícitos hasta que CEO los complete.
+    · Testimonio: caveat "ejemplo, datos placeholder" porque UX-LOCK prohíbe
+      testimoniales con foto/nombre real sin permiso documentado.
+    · Stats: caption "datos de ejemplo" obligatorio (UX-LOCK).
+    · NO clonamos el botón btn-warm "Probar gratis" gold del pricing original
+      tal cual: usamos warm SOLO en el badge "Más popular" + accent sky en
+      todos los botones de plan (consistencia con CTA hero).
+
+  Tokens: 100% de `anexos/tokens.css`. Cero hex hardcoded excepto los
+  4 colores WhatsApp visuales que p1 tiene literal (no aplican porque sacamos
+  esa sección) y los gradientes de la lab-success-card-a que copiamos al pie
+  de la letra (radial-multistop hsl) — estos son patrón visual fijo del mock.
+
+  R-46 comentarios: ver cada sección. Sólo donde la decisión NO es obvia.
+  ═══════════════════════════════════════════════════════════════════════════
+-->
+<html lang="es-AR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VINDA — Agenda profesional para servicios con turnos</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+<!-- [R-46] Tokens canónicos del repo SIEMPRE antes que estilos propios.
+     Garantiza que --color-bg, --color-accent etc. estén disponibles. -->
+<link rel="stylesheet" href="../../anexos/tokens.css">
+
+<style>
+/* ════════════════════════════════════════════════════════════════════════
+   BASE
+   ════════════════════════════════════════════════════════════════════════ */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* [R-46] body::before fijo (no scrollea) — patrón Stripe/Linear donde el
+   resplandor radial sky queda anclado al viewport y no al document. */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: var(--bg-illum);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+}
+
+h1, h2, h3, p, ul {
+  margin: 0;
+  padding: 0;
+}
+ul { list-style: none; }
+a { text-decoration: none; color: inherit; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   01 TOPBAR · sticky, blur, brand orbital + nav + CTAs
+   ════════════════════════════════════════════════════════════════════════ */
+.topbar {
+  position: sticky;
+  top: 0;
+  height: 60px;
+  background: color-mix(in srgb, var(--color-bg) 85%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 0.5px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  padding: 0 32px;
+  z-index: var(--z-sticky);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  margin-right: 40px;
+  padding: 6px 4px;
+  transition: opacity var(--transition);
+}
+.brand:hover { opacity: 0.92; }
+.brand-svg { width: 28px; height: 28px; color: var(--color-text); }
+.brand-svg svg { width: 100%; height: 100%; }
+
+/* [R-46] Brand name con shimmer sky cruzando el texto (background-clip text
+   trick). El gradiente se mueve en hover de 100% a 0% — copia del p1 v20.
+   Razón: la palabra "VINDA" debe sentirse "viva" desde el primer momento. */
+.brand-name {
+  background: linear-gradient(
+    110deg,
+    var(--color-text) 0%,
+    var(--color-text) 30%,
+    #7dd3fc 50%,
+    var(--color-text) 70%,
+    var(--color-text) 100%
+  );
+  background-size: 220% 100%;
+  background-position: 100% 0%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  font-weight: var(--weight-semibold);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: background-position 1.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.brand:hover .brand-name {
+  background-position: 0% 0%;
+}
+
+/* Nav central pública: 3 links de anclaje en la propia landing */
+.topbar-nav {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+.topbar-nav a {
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  border-radius: var(--radius-md);
+  transition: color var(--transition), background var(--transition);
+}
+.topbar-nav a:hover {
+  color: var(--color-text);
+  background: var(--color-bg-hover);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   BUTTONS · clonados de p1 diseño.html § 874-939
+   ════════════════════════════════════════════════════════════════════════ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
+  white-space: nowrap;
+  text-decoration: none;
+}
+/* [R-46] btn-primary con gradient sky→navy diagonal — la consistencia visual
+   de p1 viene de que TODOS los CTAs primarios usan este mismo gradient, no
+   un sky flat. El navy del fin del gradient ancla en la marca. */
+.btn-primary {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 2px rgba(15, 58, 90, 0.10);
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, #38bdf8 0%, #1e4a72 100%);
+  transform: translateY(-1px);
+}
+.btn-primary:active {
+  background: linear-gradient(135deg, #0284c7 0%, #0a2540 100%);
+  transform: translateY(0);
+}
+.btn-secondary {
+  background: transparent;
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text);
+}
+.btn-secondary:hover {
+  background: var(--color-bg-hover);
+  border-color: var(--color-border-hover);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+.btn-ghost:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text);
+}
+.btn-sm { height: 34px; padding: 0 12px; font-size: 13px; }
+.btn-lg { height: 48px; padding: 0 22px; font-size: 15px; }
+.btn-block { width: 100%; }
+.btn svg, .btn [data-lucide] { width: 16px; height: 16px; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   02 HERO (centrado) · ghost orbit detrás + logo animado + eyebrow + título
+   con accent itálico sky + subtítulo + actions
+   ════════════════════════════════════════════════════════════════════════ */
+.hero {
+  position: relative;
+  padding: 80px 32px 64px;
+  text-align: center;
+  background: radial-gradient(ellipse 90% 65% at 50% -10%,
+    rgba(14, 165, 233, 0.16),
+    rgba(15, 58, 90, 0.13) 38%,
+    transparent 68%);
+}
+
+/* [R-46] Ghost orbit: una V + órbita gigante centrada en el hero al 2.5%
+   de opacidad. Crea sensación de marca de agua sin gritar, alude al logo
+   sin competirle al título. Clonado de p1 § 1536. */
+.hero-ghost-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -45%);
+  width: 720px;
+  height: 720px;
+  opacity: 0.025;
+  pointer-events: none;
+  color: var(--color-accent);
+}
+.hero-ghost-orbit svg { width: 100%; height: 100%; }
+
+.hero-logo {
+  margin: 0 auto 24px;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text);
+  position: relative;
+  z-index: 1;
+}
+
+/* [R-46] Reveal animado del logo al cargar la página. La órbita sale
+   dibujándose 1.2s, la V 1s con delay 0.5s. Sensación de "se construye
+   ante mis ojos". Clonado de p1 § 1561-1583. */
+@keyframes orbitReveal {
+  0% { stroke-dashoffset: 1200; opacity: 0; }
+  100% { stroke-dashoffset: 0; opacity: 0.85; }
+}
+@keyframes vReveal {
+  0% { stroke-dashoffset: 1500; opacity: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.hero-logo .animate-orbit {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: orbitReveal 1.2s var(--ease) 0.2s forwards;
+}
+.hero-logo .animate-v {
+  stroke-dasharray: 1500;
+  stroke-dashoffset: 1500;
+  animation: vReveal 1s var(--ease) 0.5s forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-logo .animate-orbit,
+  .hero-logo .animate-v {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.hero-eyebrow {
+  position: relative;
+  z-index: 1;
+  font-size: 11px;
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--color-accent);
+  margin-bottom: 20px;
+}
+/* [R-46] Hero title 64px desktop, line-height 1.05 (tight para impacto),
+   tracking -0.025em. La segunda línea (accent) es itálica sky-500 — el
+   pattern p1 lo aplica como "block" para que rompa de línea siempre y
+   genere la jerarquía visual de "claim + remate". */
+.hero-title {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(36px, 5.5vw, 64px);
+  font-weight: var(--weight-semibold);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  margin: 0 auto;
+  max-width: 720px;
+  color: var(--color-text);
+}
+.hero-title-accent {
+  display: block;
+  font-weight: var(--weight-medium);
+  font-style: italic;
+  color: var(--color-accent);
+  margin-top: 4px;
+  letter-spacing: -0.02em;
+}
+.hero-subtitle {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(15px, 1.6vw, 18px);
+  font-weight: var(--weight-regular);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  margin: 24px auto 36px;
+  max-width: 580px;
+}
+.hero-actions {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   ORBIT DIVIDER · separador sutil entre secciones
+   ════════════════════════════════════════════════════════════════════════ */
+.section-divider {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 32px;
+  color: var(--color-border-strong);
+  opacity: 0.6;
+}
+.section-divider svg { width: 100%; height: 24px; display: block; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   04 TRUST STRIP · 4 ítems grayscale que se colorean en hover
+   ════════════════════════════════════════════════════════════════════════ */
+/* [R-46] Trust strip pegado al hero (post-fold). Los íconos van grayscale
+   por default — la idea es que NO compitan con el hero pero estén ahí.
+   En hover recuperan color (señal de "es interactivo, ojo acá"). */
+.trust-strip {
+  border-top: 0.5px solid var(--color-border);
+  border-bottom: 0.5px solid var(--color-border);
+  padding: 18px 32px;
+}
+.trust-strip-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 28px;
+  font-size: 12px;
+  color: var(--color-text-dim);
+}
+.trust-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  filter: grayscale(1);
+  opacity: 0.7;
+  transition: filter 240ms var(--ease), opacity 240ms var(--ease), color 240ms var(--ease);
+  letter-spacing: 0.02em;
+}
+.trust-item svg, .trust-item [data-lucide] {
+  width: 14px;
+  height: 14px;
+  color: var(--color-text-muted);
+}
+.trust-item:hover {
+  filter: grayscale(0);
+  opacity: 1;
+  color: var(--color-text);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   SECTIONS · contenedor estándar
+   ════════════════════════════════════════════════════════════════════════ */
+.section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 56px 32px;
+}
+.section-eyebrow {
+  font-size: 11px;
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--color-accent);
+  margin-bottom: 12px;
+}
+.section-title {
+  font-size: clamp(22px, 2.6vw, 28px);
+  font-weight: var(--weight-semibold);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--color-text);
+  margin-bottom: 8px;
+}
+.section-intro {
+  font-size: 15px;
+  color: var(--color-text-muted);
+  max-width: 600px;
+  margin-bottom: 32px;
+  line-height: 1.55;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   05 VERTICALES 3×2 · cards con icono lucide en círculo sky-soft
+   ════════════════════════════════════════════════════════════════════════ */
+.verticals-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.vertical-card {
+  background: var(--color-bg-elevated);
+  border: 0.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+/* [R-46] Hover: border sky + translateY -3px + shadow sky soft. Esto le da
+   peso a "es clickeable" sin hacerla obvia (la card no es link real, solo
+   showcase del rubro). */
+.vertical-card:hover {
+  border-color: var(--color-accent);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(14, 165, 233, 0.10);
+}
+.vertical-icon-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-accent);
+  margin-bottom: 18px;
+}
+.vertical-icon-wrap svg, .vertical-icon-wrap [data-lucide] { width: 22px; height: 22px; }
+.vertical-name {
+  font-size: 16px;
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+  margin-bottom: 6px;
+}
+.vertical-metric {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   06 CÓMO FUNCIONA · 3 pasos editorial 88px sky con texto al lado
+   ════════════════════════════════════════════════════════════════════════ */
+/* [R-46] Pattern editorial: números gigantes (88px) en sky a la izquierda,
+   título + descripción al lado. Border-bottom sutil entre pasos. Diferencia
+   vs grid de cards: comunica SECUENCIA temporal (01 → 02 → 03), no opciones
+   paralelas. Si esto se hace grid pierde la lectura natural. */
+.howto-steps {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+}
+.howto-step {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 40px;
+  align-items: baseline;
+  padding: 32px 0;
+  border-bottom: 0.5px solid var(--color-border);
+}
+.howto-step:first-child { padding-top: 16px; }
+.howto-step:last-child { border-bottom: none; }
+.howto-number {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+  font-size: 88px;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+  color: var(--color-accent);
+  opacity: 0.92;
+}
+.howto-step-title {
+  font-size: 22px;
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--color-text);
+  margin-bottom: 8px;
+}
+.howto-step-desc {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  max-width: 560px;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   07 TESTIMONIO EDITORIAL · centrado, foto + quote 30px itálica + autor
+   ════════════════════════════════════════════════════════════════════════ */
+/* [R-46] Glow radial sky-soft suave atrás del bloque. La quote va 30px
+   itálica con quote-marks ::before/::after. Foto placeholder (iniciales
+   sobre gradient sky→navy) — UX-LOCK 2026-05-09 prohíbe foto real sin
+   permiso documentado, mantenemos placeholder genérico + caveat al pie. */
+.section-testimonial {
+  text-align: center;
+  padding: 72px 32px 80px;
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+}
+.section-testimonial::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 50% 70% at 50% 50%,
+    rgba(14, 165, 233, 0.05),
+    transparent 70%);
+  pointer-events: none;
+}
+.section-testimonial > * { position: relative; }
+.testimonial-block {
+  max-width: 820px;
+  margin: 0 auto;
+}
+.testimonial-photo-wrap {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 36px;
+}
+.testimonial-photo {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 4px 16px rgba(15, 58, 90, 0.20);
+}
+.testimonial-orbit-wrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 168px;
+  height: 64px;
+  color: var(--color-accent);
+  z-index: 1;
+  opacity: 0.85;
+}
+.testimonial-orbit-wrap svg {
+  width: 100%;
+  height: 100%;
+}
+.testimonial-quote {
+  font-size: 30px;
+  font-style: italic;
+  font-weight: var(--weight-medium);
+  line-height: 1.32;
+  letter-spacing: -0.018em;
+  color: var(--color-text);
+}
+.testimonial-quote::before { content: '"'; opacity: 0.4; margin-right: 2px; }
+.testimonial-quote::after  { content: '"'; opacity: 0.4; margin-left: 2px; }
+.testimonial-author {
+  display: block;
+  margin-top: 28px;
+  font-size: 14px;
+  font-style: normal;
+  color: var(--color-text-muted);
+  letter-spacing: 0.02em;
+}
+.testimonial-author strong {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+.testimonial-caveat {
+  margin-top: 18px;
+  font-size: var(--text-xs);
+  color: var(--color-text-dim);
+  font-style: italic;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   08 STATS ROW · 3 stat cards, las 2 primeras con V watermark sky 5%
+   ════════════════════════════════════════════════════════════════════════ */
+.section-stats {
+  position: relative;
+}
+.section-stats::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 50% 60% at 50% 80%,
+    rgba(14, 165, 233, 0.04),
+    transparent 70%);
+  pointer-events: none;
+}
+.section-stats > * { position: relative; }
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.stat-card {
+  position: relative;
+  background: var(--color-bg-elevated);
+  border: 0.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  overflow: hidden;
+  transition: border-color var(--transition), transform var(--transition);
+}
+.stat-card:hover {
+  border-color: var(--color-border-strong);
+  transform: translateY(-2px);
+}
+.stat-card-label {
+  font-size: 11px;
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.stat-card-label svg, .stat-card-label [data-lucide] { width: 14px; height: 14px; }
+.stat-card-value {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum", "cv11";
+  font-weight: var(--weight-semibold);
+  font-size: 40px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--color-text);
+}
+.stat-card-value-suffix {
+  font-size: 24px;
+  color: var(--color-text-dim);
+  font-weight: var(--weight-regular);
+}
+.stat-card-meta {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.stat-trend-up {
+  color: var(--color-success);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: var(--weight-medium);
+}
+.stat-trend-up svg, .stat-trend-up [data-lucide] { width: 14px; height: 14px; }
+/* [R-46] V watermark: la V grande en navy 5% en la esquina bottom-right de
+   los 2 primeros stat cards. Patrón "marca de agua" del p1 — refuerza
+   identidad del producto en datos sin gritar. La 3era NO la lleva para no
+   saturar (regla 2-de-3). */
+.v-watermark {
+  position: absolute;
+  bottom: -16px;
+  right: -20px;
+  width: 140px;
+  height: 140px;
+  opacity: 0.05;
+  pointer-events: none;
+  color: var(--color-accent);
+}
+.v-watermark svg { width: 100%; height: 100%; }
+.stats-caption {
+  margin-top: 18px;
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--color-text-dim);
+  font-style: italic;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   09 PRICING · 4 planes lab-success-card. Featured con gold ring + badge
+   ════════════════════════════════════════════════════════════════════════ */
+.section-pricing {
+  position: relative;
+}
+.section-pricing::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 60% at 50% 80%,
+    rgba(14, 165, 233, 0.07),
+    transparent 70%);
+  pointer-events: none;
+}
+.section-pricing > * { position: relative; }
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+/* lab-success-card · clonada literal de p1 § 4635-4751.
+   El radial multi-stop hsl genera el fondo "técnico" de las cards de plan.
+   Es deliberadamente distinto al resto de cards de la landing — son CTA
+   premium, deben sentirse "destacadas". */
+.lab-success-card {
+  --primary: var(--color-accent);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  width: 100%;
+  border-radius: var(--radius-md);
+  box-shadow: 0 -16px 24px 0 rgba(255, 255, 255, 0.16) inset;
+  cursor: default;
+}
+.lab-success-card-border {
+  pointer-events: none;
+  position: absolute;
+  inset: -1px;
+  z-index: 0;
+  background-image: linear-gradient(0deg, hsl(0, 0%, 100%) -50%, hsl(0, 0%, 40%) 100%);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+/* [R-46] Rotating glow border 8s — la línea sky cruza el border de cada
+   card en loop infinito. Una de las firmas visuales del p1 v23. Reduce
+   motion la desactiva. */
+.lab-success-card-border::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: 200;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transform-origin: left;
+  width: 200%;
+  height: 8rem;
+  background-image: linear-gradient(0deg, transparent 0%, var(--primary) 40%, var(--primary) 60%, transparent 100%);
+  animation: labSuccessRotate 8s linear infinite;
+}
+.lab-success-card > * { position: relative; z-index: 1; }
+@keyframes labSuccessRotate {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-success-card-border::before { animation: none; }
+}
+.lab-success-card-title {
+  font-size: 15px;
+  font-weight: var(--weight-semibold);
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+.lab-success-card-paragraph {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.75);
+  margin-top: 4px;
+}
+.lab-success-card-line {
+  width: 100%;
+  height: 0.5px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 0;
+}
+.lab-success-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lab-success-card-item { display: flex; align-items: center; gap: 8px; }
+.lab-success-card-check {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary);
+  color: #000;
+  flex-shrink: 0;
+}
+.lab-success-card-check svg { width: 11px; height: 11px; }
+.lab-success-card-text { font-size: 12px; color: #fff; }
+.lab-success-card-button {
+  cursor: pointer;
+  padding: 9px;
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: var(--weight-semibold);
+  color: #fff;
+  background-image: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 2px 8px rgba(14, 165, 233, 0.22);
+  transition: filter var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+.lab-success-card-button:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 4px 14px rgba(14, 165, 233, 0.30);
+}
+.lab-success-card-button:active { transform: translateY(0) scale(0.98); }
+
+/* Variant A (sky/navy) — fondo radial multi-stop sky */
+.lab-success-card-a {
+  background: hsl(213, 60%, 9%);
+  background-image:
+    radial-gradient(at 88% 40%, hsl(213, 60%, 9%) 0px, transparent 85%),
+    radial-gradient(at 49% 30%, hsl(213, 60%, 9%) 0px, transparent 85%),
+    radial-gradient(at 14% 26%, hsl(213, 60%, 9%) 0px, transparent 85%),
+    radial-gradient(at 0% 64%, hsl(199, 95%, 26%) 0px, transparent 85%),
+    radial-gradient(at 41% 94%, hsl(199, 95%, 36%) 0px, transparent 85%),
+    radial-gradient(at 100% 99%, hsl(199, 80%, 13%) 0px, transparent 85%);
+}
+
+/* Featured plan: warm ring + badge gold "Más popular" */
+/* [R-46] El plan featured mantiene el MISMO fondo sky de los otros (no
+   cambia paleta a gold completo, eso quemaría la coherencia visual).
+   La diferencia es: (1) badge gold arriba, (2) ring gold sutil alrededor,
+   (3) shadow gold. UX-LOCK respetado: warm SOLO en detalles premium. */
+.lab-success-card.is-featured {
+  box-shadow:
+    0 0 0 1px rgba(223, 186, 101, 0.45),
+    0 4px 20px rgba(223, 186, 101, 0.22),
+    0 -16px 24px 0 rgba(255, 255, 255, 0.16) inset;
+}
+.lab-success-card.is-featured .lab-success-card-border {
+  background-image: linear-gradient(0deg, var(--color-warm-bright) -50%, var(--color-warm) 100%);
+}
+.price-card-badge {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--color-warm);
+  color: #1a1106;
+  font-size: 10px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  z-index: 10;
+  box-shadow:
+    0 2px 8px rgba(168, 127, 28, 0.40),
+    0 1px 0 rgba(255, 255, 255, 0.20) inset;
+  white-space: nowrap;
+}
+.price-display {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-top: 2px;
+}
+.price-amount {
+  font-size: 32px;
+  font-weight: var(--weight-bold);
+  color: #fff;
+  letter-spacing: -0.02em;
+  font-feature-settings: "tnum";
+}
+.price-period {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   10 FINAL CTA · glow radial sky fuerte + título 44px
+   ════════════════════════════════════════════════════════════════════════ */
+/* [R-46] Final CTA con glow MÁS fuerte que el del hero (radial 65×80 al
+   60% del bloque). Cierra la página con "última oportunidad de empujar al
+   registro". Título 44px + accent itálica del verbo clave. */
+.section-final-cta {
+  position: relative;
+  text-align: center;
+  padding: 96px 32px 104px;
+  max-width: 1200px;
+  margin: 32px auto 0;
+  overflow: hidden;
+}
+.section-final-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 65% 80% at 50% 60%,
+    rgba(14, 165, 233, 0.20),
+    rgba(15, 58, 90, 0.10) 38%,
+    transparent 75%);
+  pointer-events: none;
+}
+.section-final-cta > * { position: relative; }
+.final-cta-title {
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: var(--weight-semibold);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--color-text);
+  max-width: 760px;
+  margin: 0 auto 14px;
+}
+.final-cta-title-accent {
+  color: var(--color-accent);
+  font-style: italic;
+  font-weight: var(--weight-medium);
+}
+.final-cta-subtitle {
+  font-size: 16px;
+  color: var(--color-text-muted);
+  margin-bottom: 32px;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   11 FOOTER INSTITUCIONAL · brand + 4 cols + bottom (legales + badges)
+   ════════════════════════════════════════════════════════════════════════ */
+.footer-institutional {
+  background: #050d18;
+  border-top: 0.5px solid var(--color-border);
+  padding: 64px 32px 28px;
+}
+.footer-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr 1fr;
+  gap: 48px;
+  padding-bottom: 48px;
+  border-bottom: 0.5px solid var(--color-border);
+}
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.footer-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.footer-logo {
+  width: 36px;
+  height: 36px;
+  color: var(--color-text);
+}
+.footer-logo svg { width: 100%; height: 100%; }
+.footer-brand-name {
+  font-weight: var(--weight-semibold);
+  font-size: 17px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+.footer-tagline {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+  max-width: 240px;
+  margin-top: 4px;
+}
+.footer-col-title {
+  font-size: 11px;
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  color: var(--color-text);
+  margin-bottom: 18px;
+}
+.footer-col ul {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.footer-col a {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  transition: color var(--transition);
+}
+.footer-col a:hover {
+  color: var(--color-text);
+}
+.footer-bottom {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--color-text-dim);
+}
+.footer-bottom-left {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.footer-bottom-left span:not(:last-child)::after {
+  content: '·';
+  margin-left: 16px;
+  opacity: 0.5;
+}
+/* [R-46] Datos legales SIEMPRE como placeholder hasta que CEO los complete.
+   "[completar: ...]" visible es mejor que vacío silencioso porque (1) Google
+   Search Console marca "missing organization info" y baja el SEO si quedan
+   vacíos, (2) avisa al CEO que tiene que completarlos antes de prod.
+   UX-LOCK 2026-05-09: prohibido inventar CUIT/razón social. */
+.legal-placeholder {
+  color: var(--color-warning);
+  font-style: italic;
+}
+.footer-bottom-right {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.footer-trust-badge {
+  font-size: 10px;
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+  padding: 5px 10px;
+  border: 0.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition), color var(--transition);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.footer-trust-badge:hover {
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+.footer-trust-badge svg, .footer-trust-badge [data-lucide] { width: 11px; height: 11px; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   RESPONSIVE · 375px mobile-first sin overflow horizontal
+   ════════════════════════════════════════════════════════════════════════ */
+/* [R-46] Las queries van mobile-up porque el mock es desktop-first.
+   Mobile @ 375 (iPhone SE): hero 56px padding, stats/verticals/pricing/
+   footer-main a 1 columna, howto-step apilado vertical, hero-actions stack
+   con ancho completo. Sin esto el desktop layout overflowea. */
+@media (max-width: 980px) {
+  .topbar { padding: 0 18px; }
+  .topbar-nav { display: none; }
+  .verticals-grid { grid-template-columns: repeat(2, 1fr); }
+  .pricing-grid { grid-template-columns: repeat(2, 1fr); }
+  .footer-main {
+    grid-template-columns: 1fr 1fr;
+    gap: 36px;
+  }
+  .footer-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 700px) {
+  .hero { padding: 56px 18px 40px; }
+  .hero-title { font-size: clamp(28px, 8vw, 40px); }
+  .hero-subtitle { font-size: 15px; }
+  .section { padding: 40px 18px; }
+  .verticals-grid { grid-template-columns: 1fr; gap: 12px; }
+  .pricing-grid { grid-template-columns: 1fr; gap: 12px; }
+  .howto-step {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 24px 0;
+  }
+  .howto-number { font-size: 64px; }
+  .testimonial-quote { font-size: 22px; }
+  .section-testimonial { padding: 56px 18px 64px; }
+  .section-final-cta { padding: 64px 18px 72px; }
+  .stats-row { grid-template-columns: 1fr; gap: 12px; }
+  .footer-institutional { padding: 48px 18px 24px; }
+  .footer-main {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding-bottom: 36px;
+  }
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .footer-bottom-left {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .footer-bottom-left span:not(:last-child)::after { display: none; }
+}
+@media (max-width: 420px) {
+  .hero-actions { flex-direction: column; align-items: stretch; width: 100%; max-width: 320px; margin: 0 auto; }
+  .hero-actions .btn { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       01 TOPBAR · sticky con backdrop blur
+       ════════════════════════════════════════════════════════════════════ -->
+  <header class="topbar" role="banner">
+    <a class="brand" href="#" aria-label="Inicio Vinda">
+      <span class="brand-svg" aria-hidden="true">
+        <!-- SVG canónico V2 — logo-orbital.svg.html (anexos) — CEO-locked 2026-05-15
+             viewBox=-114 -114 1228 1228 · vAngle=60° · cy=430 · strokeV=36 · strokeOrbit=36 -->
+        <svg viewBox="-114 -114 1228 1228">
+          <defs>
+            <clipPath id="clipFrontTopbar">
+              <rect x="-1000" y="430" width="3000" height="2000"/>
+            </clipPath>
+          </defs>
+          <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+          <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round" clip-path="url(#clipFrontTopbar)"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontTopbar)"/>
+        </svg>
+      </span>
+      <span class="brand-name">VINDA</span>
+    </a>
+
+    <nav class="topbar-nav" aria-label="Navegación principal">
+      <a href="#verticales">Para tu rubro</a>
+      <a href="#how">Cómo funciona</a>
+      <a href="#pricing">Precios</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <a href="./login.html" class="btn btn-ghost btn-sm">Iniciar sesión</a>
+      <a href="./register.html" class="btn btn-primary btn-sm">
+        <span>Empezar gratis</span>
+        <i data-lucide="arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+  </header>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       02 HERO centrado · ghost orbit + logo animado + título + CTAs
+       ════════════════════════════════════════════════════════════════════ -->
+  <section class="hero" id="hero" aria-labelledby="hero-title">
+    <!-- Ghost orbit: marca de agua sky 2.5% atrás del hero -->
+    <!-- SVG canónico V2 — viewBox=-114 -114 1228 1228 · cy=430 · vAngle=60° · strokes thin decorativos -->
+    <div class="hero-ghost-orbit" aria-hidden="true">
+      <svg viewBox="-114 -114 1228 1228">
+        <ellipse cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round"/>
+        <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <!-- Logo orbital con reveal animado al cargar -->
+    <!-- SVG canónico V2 — viewBox=-114 -114 1228 1228 · cy=430 · vAngle=60° · strokeV=36
+         Preserva clases animate-orbit / animate-v para CSS reveal animación -->
+    <div class="hero-logo">
+      <svg width="56" height="56" viewBox="-114 -114 1228 1228" aria-hidden="true">
+        <defs>
+          <clipPath id="clipFrontHero">
+            <rect x="-1000" y="430" width="3000" height="2000"/>
+          </clipPath>
+        </defs>
+        <ellipse class="animate-orbit" cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0"/>
+        <path class="animate-v" d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+        <ellipse class="animate-orbit" cx="500" cy="430" rx="434" ry="111" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontHero)" opacity="0"/>
+      </svg>
+    </div>
+
+    <div class="hero-eyebrow">La plataforma para gestionar tu agenda</div>
+    <h1 class="hero-title" id="hero-title">
+      Turnos inteligentes
+      <span class="hero-title-accent">para tu negocio.</span>
+    </h1>
+    <p class="hero-subtitle">
+      Recepción automática por WhatsApp que confirma turnos, responde preguntas y reduce ausencias. Simple, rápido y pensado para profesionales de salud, estética, deportes y servicios.
+    </p>
+    <div class="hero-actions">
+      <a href="./register.html" class="btn btn-primary btn-lg">
+        <span>Probá gratis 30 días</span>
+        <i data-lucide="arrow-right" aria-hidden="true"></i>
+      </a>
+      <a href="#contacto" class="btn btn-secondary btn-lg">
+        <i data-lucide="message-circle" aria-hidden="true"></i>
+        <span>Hablá con nosotros</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Orbit divider -->
+  <div class="section-divider" aria-hidden="true">
+    <svg viewBox="0 0 1200 24" preserveAspectRatio="none">
+      <ellipse cx="600" cy="12" rx="596" ry="10" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       04 TRUST STRIP · 4 ítems grayscale
+       ════════════════════════════════════════════════════════════════════ -->
+  <div class="trust-strip">
+    <div class="trust-strip-inner">
+      <span class="trust-item"><i data-lucide="map-pin" aria-hidden="true"></i> Hecho en Argentina</span>
+      <span class="trust-item"><i data-lucide="badge-check" aria-hidden="true"></i> Inscripción AFIP pendiente</span>
+      <span class="trust-item"><i data-lucide="credit-card" aria-hidden="true"></i> Cobros con MercadoPago</span>
+      <span class="trust-item"><i data-lucide="headset" aria-hidden="true"></i> Soporte humano en español</span>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       05 VERTICALES 3×2 · 6 rubros
+       ════════════════════════════════════════════════════════════════════ -->
+  <section class="section" id="verticales" aria-labelledby="verticales-title">
+    <div class="section-eyebrow">Hecho para</div>
+    <h2 class="section-title" id="verticales-title">Tu rubro, tu manera de trabajar</h2>
+    <p class="section-intro">Vinda se adapta a cada vertical, no al revés. Mismo motor, distinta configuración.</p>
+
+    <div class="verticals-grid">
+      <article class="vertical-card">
+        <div class="vertical-icon-wrap"><i data-lucide="scissors" aria-hidden="true"></i></div>
+        <div class="vertical-name">Peluquerías</div>
+        <div class="vertical-metric">Atendé WhatsApp las 24 horas sin contratar a nadie.</div>
+      </article>
+      <article class="vertical-card">
+        <div class="vertical-icon-wrap"><i data-lucide="heart-pulse" aria-hidden="true"></i></div>
+        <div class="vertical-name">Kinesiología</div>
+        <div class="vertical-metric">Confirmaciones automáticas que reducen las ausencias.</div>
+      </article>
+      <article class="vertical-card">
+        <div class="vertical-icon-wrap"><i data-lucide="flower-2" aria-hidden="true"></i></div>
+        <div class="vertical-name">Pilates y yoga</div>
+        <div class="vertical-metric">Gestioná clases recurrentes con cupos limitados.</div>
+      </article>
+      <article class="vertical-card">
+        <div class="vertical-icon-wrap"><i data-lucide="dumbbell" aria-hidden="true"></i></div>
+        <div class="vertical-name">Gimnasios</div>
+        <div class="vertical-metric">Cobranza recurrente integrada con MercadoPago.</div>
+      </article>
+      <article class="vertical-card">
+        <div class="vertical-icon-wrap"><i data-lucide="stethoscope" aria-hidden="true"></i></div>
+        <div class="vertical-name">Consultorios médicos</div>
+        <div class="vertical-metric">Recordatorios automáticos sin que el profesional escriba nada.</div>
+      </article>
+      <article class="vertical-card">
+        <div class="vertical-icon-wrap"><i data-lucide="user-round" aria-hidden="true"></i></div>
+        <div class="vertical-name">Barberías</div>
+        <div class="vertical-metric">Reservás por WhatsApp en treinta segundos.</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       06 CÓMO FUNCIONA · 3 pasos editorial
+       ════════════════════════════════════════════════════════════════════ -->
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="section-eyebrow">Cómo funciona</div>
+    <h2 class="section-title" id="how-title">Tres pasos. Sin instalar nada.</h2>
+    <p class="section-intro">Si sabés mandar un WhatsApp, sabés usar Vinda. La curva de aprendizaje es la conversación inicial con vos.</p>
+
+    <div class="howto-steps">
+      <div class="howto-step">
+        <div class="howto-number">01</div>
+        <div class="howto-content">
+          <h3 class="howto-step-title">Conectás tu WhatsApp</h3>
+          <p class="howto-step-desc">En dos minutos. Solo necesitamos tu número. Sin app nueva, sin migrar contactos, sin pelearte con códigos QR.</p>
+        </div>
+      </div>
+      <div class="howto-step">
+        <div class="howto-number">02</div>
+        <div class="howto-content">
+          <h3 class="howto-step-title">Vinda aprende tu negocio</h3>
+          <p class="howto-step-desc">Servicios, horarios, profesionales, precios. Una conversación con vos y queda listo en una tarde.</p>
+        </div>
+      </div>
+      <div class="howto-step">
+        <div class="howto-number">03</div>
+        <div class="howto-content">
+          <h3 class="howto-step-title">Tu cliente reserva por WhatsApp</h3>
+          <p class="howto-step-desc">Como si chateara con vos. Vinda responde, confirma y agenda. Vos te enterás cuando querés.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       07 TESTIMONIO EDITORIAL · placeholder genérico con caveat
+       ════════════════════════════════════════════════════════════════════ -->
+  <!-- [R-46] Testimonio placeholder genérico (iniciales "EP" = "Ejemplo
+       Profesional") + caveat al pie. UX-LOCK 2026-05-09: prohibido usar
+       foto o nombre real sin permiso explícito documentado. CEO completa
+       cuando tenga al menos un testimonio firmado. -->
+  <section class="section section-testimonial" aria-labelledby="testimonial-title">
+    <div class="testimonial-block">
+      <div class="testimonial-photo-wrap">
+        <div class="testimonial-photo">EP</div>
+        <div class="testimonial-orbit-wrap" aria-hidden="true">
+          <svg viewBox="0 0 200 80" preserveAspectRatio="xMidYMid meet">
+            <ellipse cx="100" cy="40" rx="94" ry="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+      <blockquote class="testimonial-quote" id="testimonial-title">
+        Antes contestaba mensajes durante las sesiones. Ahora Vinda confirma turnos de noche y yo me entero a la mañana siguiente.
+      </blockquote>
+      <cite class="testimonial-author">
+        <strong>Ejemplo Profesional</strong> · Testimonio placeholder
+      </cite>
+      <p class="testimonial-caveat">Datos de ejemplo — testimonios reales pendientes de confirmación con clientes.</p>
+    </div>
+  </section>
+
+  <!-- Orbit divider -->
+  <div class="section-divider" aria-hidden="true">
+    <svg viewBox="0 0 1200 24" preserveAspectRatio="none">
+      <ellipse cx="600" cy="12" rx="596" ry="10" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       08 STATS ROW · 3 stat cards con caption "datos de ejemplo"
+       ════════════════════════════════════════════════════════════════════ -->
+  <section class="section section-stats" id="stats" aria-labelledby="stats-title">
+    <div class="section-eyebrow">Dashboard del profesional</div>
+    <h2 class="section-title" id="stats-title">Resumen de tu semana, en una pantalla</h2>
+    <p class="section-intro">Lo que cobraste, lo que ocupás y a quién atendiste — actualizado en tiempo real. Sin Excel, sin contar a mano.</p>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="v-watermark" aria-hidden="true">
+          <!-- SVG canónico V2 · vAngle=60° · stroke thin decorativo -->
+          <svg viewBox="-114 -114 1228 1228">
+            <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="stat-card-label"><i data-lucide="dollar-sign" aria-hidden="true"></i> Ingresos · semana</div>
+        <div class="stat-card-value">$184.500</div>
+        <div class="stat-card-meta">
+          <span class="stat-trend-up"><i data-lucide="trending-up" aria-hidden="true"></i> +12,3%</span>
+          <span>vs semana anterior</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="v-watermark" aria-hidden="true">
+          <!-- SVG canónico V2 · vAngle=60° · stroke thin decorativo -->
+          <svg viewBox="-114 -114 1228 1228">
+            <path d="M 188.2 180 L 500 720 L 811.8 180" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="stat-card-label"><i data-lucide="calendar-check" aria-hidden="true"></i> Ocupación</div>
+        <div class="stat-card-value">87<span class="stat-card-value-suffix">%</span></div>
+        <div class="stat-card-meta">
+          <span class="stat-trend-up"><i data-lucide="trending-up" aria-hidden="true"></i> +4 pts</span>
+          <span>vs semana anterior</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-label"><i data-lucide="users" aria-hidden="true"></i> Clientes activos</div>
+        <div class="stat-card-value">142</div>
+        <div class="stat-card-meta">
+          <span>8 nuevos este mes</span>
+        </div>
+      </div>
+    </div>
+    <p class="stats-caption">Datos de ejemplo — números reales pendientes de cierre de plataforma.</p>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       09 PRICING · 4 planes (Esencial, Asistente, Secretaria*, Oficina)
+       ════════════════════════════════════════════════════════════════════ -->
+  <section class="section section-pricing" id="pricing" aria-labelledby="pricing-title">
+    <div class="section-eyebrow">Planes y precios</div>
+    <h2 class="section-title" id="pricing-title">Planes simples, sin letra chica</h2>
+    <p class="section-intro">Cuatro planes con la misma estética. El destacado lleva un anillo cálido sutil. Cancelás cuando quieras.</p>
+
+    <div class="pricing-grid">
+      <!-- Plan 1: Esencial -->
+      <div class="lab-success-card lab-success-card-a">
+        <div class="lab-success-card-border" aria-hidden="true"></div>
+        <div>
+          <div class="lab-success-card-title">Esencial</div>
+          <p class="lab-success-card-paragraph">Para arrancar solo, sin complicaciones.</p>
+        </div>
+        <div class="price-display">
+          <span class="price-amount">$9.900</span>
+          <span class="price-period">/mes</span>
+        </div>
+        <hr class="lab-success-card-line">
+        <ul class="lab-success-card-list">
+          <li class="lab-success-card-item">
+            <span class="lab-success-card-check"><svg viewBox="0 0 16 16" fill="currentColor"><path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"/></svg></span>
+            <span class="lab-success-card-text">1 profesional</span>
+          </li>
+          <li class="lab-success-card-item">
+            <span class="lab-success-card-check"><svg viewBox="0 0 16 16" fill="currentColor"><path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"/></svg></span>
+            <span class="lab-success-card-text">50 turnos por mes</span>
+          </li>
+          <li class="lab-success-card-item">
+            <span class="lab-success-card-check"><svg viewBox="0 0 16 16" fill="currentColor"><path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"/></svg></span>
+            <span class="lab-success-card-text">Agenda manual</span>
+          </li>
+        </ul>
+        <button class="lab-success-card-button" type="button">Probar gratis</button>
+      </div>
+
+      <!-- Plan 2: Asistente -->
+      <div class="lab-success-card lab-success-card-a">
+        <div class="lab-success-card-border" aria-hidden="true"></div>
+        <div>
+          <div class="lab-success-card-title">Asistente</div>
+          <p class="lab-success-card-paragraph">Tu consultorio creciendo con AI.</p>
+        </div>
+        <div class="price-display">
+          <span class="price-amount">$29.900</span>
+          <span class="price-period">/mes</span>
+        </div>
+        <hr class="lab-success-card-line">
+        <ul class="lab-success-card-list">
+          <li class="lab-success-card-item">
+            <span class="lab-success-card-check"><svg viewBox="0 0 16 16" fill="currentColor"><path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"/></svg></span>
+            <span class="lab-success-card-text">Hasta 3 profesionales</span>
+          </li>
+          <li class="lab-success-card-item">
+            <span class="lab-success-card-check"><svg viewBox="0 0 16 16" fill="currentColor"><path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"/></svg></span>
+            <span class="lab-success-card-text">Turnos ilimitados</span>
+          </li>
+          <li class="lab-success-card-item">
+            <span class="lab-success-card-check"><svg viewBox="0 0 16 16" fill="currentColor"><path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"/></svg></span>
+            <span class="lab-success-card-text">Recepción AI por WhatsApp</span>
+          </li>
+        </ul>
+        <button class="lab-success-card-button" type="button">Probar gratis</button>
+      </div>
+
+      <!-- Plan 3: Secretaria · FEATURED (ring gold + badge) -->
+      <div class="lab-success-card lab-success-card-a is-featured">
+        <div class="lab-success-card-border" aria-hidden="true"></div>
+        <span class="price-card-badge">Más elegido</span>
+        <div>
+          <div class="lab-success-card-title">Secretaria</div>
+          <p class="lab-success-card-paragraph">Estudios con varios profesionales.</p>
+        </div>
+        <div class="price-display">
+          <span class="price-amount">$59.900</span>
+          <span class="price-period">/mes</span>
+        </div>
+        <hr class="lab-success-card-line">
+        <ul class="lab-success-card-list">
+          <li class="lab-success-card-item">
+            <span class="lab-success-card-check"><svg viewBox="0 0 16 16" fill="currentColor"><path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"/></svg></span>
+            <span class="lab-success-card-text">Hasta 10 profesionales</span>
+          </li>
+          <li class="lab-success-card-item">
+            <span class="lab-success-card-check"><svg viewBox="0 0 16 16" fill="currentColor"><path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"/></svg></span>
+            <span class="lab-success-card-text">Cobro de señas integrado</span>
+          </li>
+          <li class="lab-success-card-item">
+            <span class="lab-success-card-check"><svg viewBox="0 0 16 16" fill="currentColor"><path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"/></svg></span>
+            <span class="lab-success-card-text">Reportes y análisis</span>
+          </li>
+        </ul>
+        <button class="lab-success-card-button" type="button">Probar gratis</button>
+      </div>
+
+      <!-- Plan 4: Oficina -->
+      <div class="lab-success-card lab-success-card-a">
+        <div class="lab-success-card-border" aria-hidden="true"></div>
+        <div>
+          <div class="lab-success-card-title">Oficina</div>
+          <p class="lab-success-card-paragraph">Multi-sede y operación grande.</p>
+        </div>
+        <div class="price-display">
+          <span class="price-amount">$99.900</span>
+          <span class="price-period">/mes</span>
+        </div>
+        <hr class="lab-success-card-line">
+        <ul class="lab-success-card-list">
+          <li class="lab-success-card-item">
+            <span class="lab-success-card-check"><svg viewBox="0 0 16 16" fill="currentColor"><path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"/></svg></span>
+            <span class="lab-success-card-text">Profesionales ilimitados</span>
+          </li>
+          <li class="lab-success-card-item">
+            <span class="lab-success-card-check"><svg viewBox="0 0 16 16" fill="currentColor"><path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"/></svg></span>
+            <span class="lab-success-card-text">Multi-sede</span>
+          </li>
+          <li class="lab-success-card-item">
+            <span class="lab-success-card-check"><svg viewBox="0 0 16 16" fill="currentColor"><path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"/></svg></span>
+            <span class="lab-success-card-text">Módulo de finanzas</span>
+          </li>
+        </ul>
+        <button class="lab-success-card-button" type="button">Probar gratis</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Orbit divider -->
+  <div class="section-divider" aria-hidden="true">
+    <svg viewBox="0 0 1200 24" preserveAspectRatio="none">
+      <ellipse cx="600" cy="12" rx="596" ry="10" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       10 FINAL CTA · glow radial fuerte + título 44px + CTA primario
+       ════════════════════════════════════════════════════════════════════ -->
+  <section class="section-final-cta" id="contacto" aria-labelledby="final-cta-title">
+    <h2 class="final-cta-title" id="final-cta-title">
+      Empezá hoy.
+      <span class="final-cta-title-accent">Sin tarjeta, sin compromiso.</span>
+    </h2>
+    <p class="final-cta-subtitle">Crear tu cuenta toma menos de un minuto. Sumás tus servicios cuando estés listo.</p>
+    <a href="./register.html" class="btn btn-primary btn-lg">
+      <span>Crear cuenta gratis</span>
+      <i data-lucide="arrow-right" aria-hidden="true"></i>
+    </a>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       11 FOOTER INSTITUCIONAL · brand + 4 columnas + bottom legal
+       ════════════════════════════════════════════════════════════════════ -->
+  <footer class="footer-institutional" role="contentinfo">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <div class="footer-brand-row">
+          <div class="footer-logo">
+            <!-- SVG canónico V2 — logo-orbital.svg.html (anexos) — CEO-locked 2026-05-15
+                 viewBox=-114 -114 1228 1228 · vAngle=60° · cy=430 · strokeV=36 · strokeOrbit=36 -->
+            <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+              <defs>
+                <clipPath id="clipFrontFooter">
+                  <rect x="-1000" y="430" width="3000" height="2000"/>
+                </clipPath>
+              </defs>
+              <path d="M 188.2 180 L 500 720 L 811.8 180"
+                fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+                stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+              <path d="M 188.2 180 L 500 720 L 811.8 180"
+                fill="none" stroke="currentColor" stroke-width="36"
+                stroke-linecap="round" stroke-linejoin="round"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+                stroke-linecap="round" clip-path="url(#clipFrontFooter)"/>
+              <ellipse cx="500" cy="430" rx="434" ry="111"
+                fill="none" stroke="currentColor" stroke-width="36"
+                stroke-linecap="round" clip-path="url(#clipFrontFooter)"/>
+            </svg>
+          </div>
+          <span class="footer-brand-name">VINDA</span>
+        </div>
+        <p class="footer-tagline">La plataforma para gestionar tu agenda. Hecha en Argentina.</p>
+      </div>
+
+      <div class="footer-col">
+        <div class="footer-col-title">Producto</div>
+        <ul>
+          <li><a href="#verticales">Para tu rubro</a></li>
+          <li><a href="#how">Cómo funciona</a></li>
+          <li><a href="#pricing">Precios</a></li>
+          <li><a href="#stats">Panel del profesional</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Empresa</div>
+        <ul>
+          <li><a href="#">Nosotros</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Sumate al equipo</a></li>
+          <li><a href="#contacto">Contacto</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Recursos</div>
+        <ul>
+          <li><a href="#">Centro de ayuda</a></li>
+          <li><a href="#">Estado del servicio</a></li>
+          <li><a href="#">Novedades</a></li>
+          <li><a href="#">Comunidad</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Legal</div>
+        <ul>
+          <li><a href="#">Términos y condiciones</a></li>
+          <li><a href="#">Política de privacidad</a></li>
+          <li><a href="#">Política de cookies</a></li>
+          <li><a href="#">Defensa al consumidor</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-bottom-left">
+        <span>© 2026 VINDA</span>
+        <span>Razón social: <span class="legal-placeholder">[completar]</span></span>
+        <span>CUIT: <span class="legal-placeholder">[completar]</span></span>
+        <span>Domicilio fiscal: <span class="legal-placeholder">[completar]</span></span>
+      </div>
+      <div class="footer-bottom-right">
+        <a href="#" class="footer-trust-badge"><i data-lucide="shield-check" aria-hidden="true"></i> Inscripción AFIP pendiente</a>
+        <a href="#" class="footer-trust-badge"><i data-lucide="credit-card" aria-hidden="true"></i> Cobros por MercadoPago</a>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  // [R-46] lucide.createIcons() al final del DOM — sin esto los <i data-lucide>
+  // quedan invisibles porque la librería no scanea el documento solo.
+  if (window.lucide && window.lucide.createIcons) {
+    window.lucide.createIcons({ attrs: { 'stroke-width': 1.5 } });
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA — Sidebar modo CLIENTE (Bloque 02)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: var(--leading-normal);
+      transition: background var(--transition-slow), color var(--transition-slow);
+      display: flex;
+      gap: var(--space-8);
+      padding: var(--space-8);
+      min-height: 100vh;
+    }
+
+    /* ══════════════════════════════════════════════════
+       SIDEBAR BASE (.vinda-sidebar)
+       Fuente: PLAN_MAESTRO_DESIGN §4 "Sidebar especializada por modo"
+       Modo CLIENTE: Inicio / Mis turnos / Mi perfil / Mis pagos / Calificar / Configuración
+       R-46: misma estructura de estilos para todos los modos — solo cambia contenido.
+             top: 100px = header (56px) + topbar (44px). Sticky cuando está en layout completo.
+       ══════════════════════════════════════════════════ */
+    .vinda-sidebar {
+      width: 220px;
+      flex-shrink: 0;
+      background: var(--color-bg-elevated);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-4) 0;
+      /* En layout completo: position:sticky; top:100px; height:calc(100vh - 100px); overflow-y:auto; */
+      box-shadow: var(--shadow-sm);
+    }
+
+    .vinda-sidebar__section-label {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: var(--color-text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: var(--tracking-wider);
+      padding: var(--space-3) var(--space-4) var(--space-2);
+      margin-top: var(--space-2);
+    }
+
+    .vinda-sidebar__item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-4);
+      color: var(--color-text-secondary);
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background var(--transition-fast), color var(--transition-fast);
+      border-left: 3px solid transparent;
+      margin: 1px 0;
+    }
+    .vinda-sidebar__item:hover {
+      background: var(--color-surface-hover);
+      color: var(--color-text);
+    }
+    .vinda-sidebar__item:focus-visible {
+      outline: 2px solid var(--color-border-focus);
+      outline-offset: -2px;
+    }
+    .vinda-sidebar__item--active {
+      background: var(--color-primary-light);
+      color: var(--color-accent);
+      border-left-color: var(--color-accent);
+      font-weight: var(--font-semibold);
+    }
+    .vinda-sidebar__item i { flex-shrink: 0; }
+
+    .vinda-sidebar__divider {
+      height: 1px;
+      background: var(--color-border);
+      margin: var(--space-3) var(--space-4);
+    }
+
+    /* Avatar del usuario en la parte inferior del sidebar */
+    .vinda-sidebar__user {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      margin-top: auto;
+      border-top: 1px solid var(--color-border);
+      cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .vinda-sidebar__user:hover { background: var(--color-surface-hover); }
+
+    .vinda-sidebar__user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      background: var(--color-primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-xs);
+      font-weight: var(--font-bold);
+      color: var(--color-accent);
+      flex-shrink: 0;
+    }
+    .vinda-sidebar__user-info { flex: 1; min-width: 0; }
+    .vinda-sidebar__user-name {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: var(--color-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .vinda-sidebar__user-role {
+      font-size: 11px;
+      color: var(--color-text-tertiary);
+    }
+
+    /* Demo layout helpers */
+    .demo-col { display: flex; flex-direction: column; gap: var(--space-4); }
+    .demo-label {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: var(--color-text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: var(--tracking-wider);
+      margin-bottom: var(--space-2);
+    }
+    .demo-note {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      padding-left: var(--space-2);
+      border-left: 2px solid var(--color-border-strong);
+      max-width: 220px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     SIDEBAR MODO CLIENTE — estado: "Inicio" activo
+     ════════════════════════════════════════════════════════════ -->
+<div class="demo-col">
+  <div>
+    <div class="demo-label">Modo CLIENTE — Inicio activo</div>
+    <nav class="vinda-sidebar" aria-label="Menú panel cliente">
+      <div class="vinda-sidebar__section-label" aria-hidden="true">Personal</div>
+
+      <!-- Inicio -->
+      <a href="#" class="vinda-sidebar__item vinda-sidebar__item--active" aria-current="page">
+        <i data-lucide="home" width="16" height="16" aria-hidden="true"></i>
+        Inicio
+      </a>
+
+      <!-- Mis turnos -->
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="calendar" width="16" height="16" aria-hidden="true"></i>
+        Mis turnos
+      </a>
+
+      <!-- Mi perfil -->
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="user" width="16" height="16" aria-hidden="true"></i>
+        Mi perfil
+      </a>
+
+      <!-- Mis pagos -->
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="credit-card" width="16" height="16" aria-hidden="true"></i>
+        Mis pagos
+      </a>
+
+      <!-- Calificar (turnos pasados sin calificar — flujos-criticos §12) -->
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="star" width="16" height="16" aria-hidden="true"></i>
+        Calificar
+      </a>
+
+      <div class="vinda-sidebar__divider" role="separator"></div>
+
+      <!-- Configuración -->
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="settings" width="16" height="16" aria-hidden="true"></i>
+        Configuración
+      </a>
+
+      <!-- Usuario logueado al pie (guion §3 — Camila Suárez, cliente recurrente) -->
+      <div class="vinda-sidebar__user" aria-label="Cuenta de Camila Suárez">
+        <div class="vinda-sidebar__user-avatar" aria-hidden="true">CS</div>
+        <div class="vinda-sidebar__user-info">
+          <div class="vinda-sidebar__user-name">Camila Suárez</div>
+          <div class="vinda-sidebar__user-role">Cliente</div>
+        </div>
+        <i data-lucide="chevron-right" width="14" height="14" style="color:var(--color-text-tertiary)" aria-hidden="true"></i>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     SIDEBAR MODO CLIENTE — estado: "Mis turnos" activo
+     ════════════════════════════════════════════════════════════ -->
+<div class="demo-col">
+  <div>
+    <div class="demo-label">Modo CLIENTE — Mis turnos activo</div>
+    <nav class="vinda-sidebar" aria-label="Menú panel cliente">
+      <div class="vinda-sidebar__section-label" aria-hidden="true">Personal</div>
+
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="home" width="16" height="16" aria-hidden="true"></i>
+        Inicio
+      </a>
+      <a href="#" class="vinda-sidebar__item vinda-sidebar__item--active" aria-current="page">
+        <i data-lucide="calendar" width="16" height="16" aria-hidden="true"></i>
+        Mis turnos
+      </a>
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="user" width="16" height="16" aria-hidden="true"></i>
+        Mi perfil
+      </a>
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="credit-card" width="16" height="16" aria-hidden="true"></i>
+        Mis pagos
+      </a>
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="star" width="16" height="16" aria-hidden="true"></i>
+        Calificar
+      </a>
+
+      <div class="vinda-sidebar__divider" role="separator"></div>
+
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="settings" width="16" height="16" aria-hidden="true"></i>
+        Configuración
+      </a>
+
+      <div class="vinda-sidebar__user" aria-label="Cuenta de Camila Suárez">
+        <div class="vinda-sidebar__user-avatar" aria-hidden="true">CS</div>
+        <div class="vinda-sidebar__user-info">
+          <div class="vinda-sidebar__user-name">Camila Suárez</div>
+          <div class="vinda-sidebar__user-role">Cliente</div>
+        </div>
+        <i data-lucide="chevron-right" width="14" height="14" style="color:var(--color-text-tertiary)" aria-hidden="true"></i>
+      </div>
+    </nav>
+    <div class="demo-note" style="margin-top:var(--space-3)">
+      El ítem activo tiene borde izquierdo accent + fondo primary-light + color accent.
+      Mismo token en todos los modos — solo cambia el ítem seleccionado.
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     SIDEBAR MODO CLIENTE — estado: "Calificar" con badge pendiente
+     ════════════════════════════════════════════════════════════ -->
+<div class="demo-col">
+  <div>
+    <div class="demo-label">Modo CLIENTE — Calificar con badge (turno pendiente de calificar)</div>
+    <nav class="vinda-sidebar" aria-label="Menú panel cliente">
+      <div class="vinda-sidebar__section-label" aria-hidden="true">Personal</div>
+
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="home" width="16" height="16" aria-hidden="true"></i>
+        Inicio
+      </a>
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="calendar" width="16" height="16" aria-hidden="true"></i>
+        Mis turnos
+      </a>
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="user" width="16" height="16" aria-hidden="true"></i>
+        Mi perfil
+      </a>
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="credit-card" width="16" height="16" aria-hidden="true"></i>
+        Mis pagos
+      </a>
+
+      <!-- Calificar con badge "1" — turno pasado sin calificar (flujos-criticos §12) -->
+      <a href="#" class="vinda-sidebar__item vinda-sidebar__item--active" aria-current="page"
+         aria-label="Calificar — 1 turno pendiente de calificación">
+        <i data-lucide="star" width="16" height="16" aria-hidden="true"></i>
+        Calificar
+        <span style="margin-left:auto; min-width:18px; height:18px; background:var(--color-accent);
+                     color:#fff; border-radius:var(--radius-full); font-size:10px;
+                     font-weight:var(--font-bold); display:flex; align-items:center;
+                     justify-content:center; padding:0 4px;"
+              aria-hidden="true">1</span>
+      </a>
+
+      <div class="vinda-sidebar__divider" role="separator"></div>
+
+      <a href="#" class="vinda-sidebar__item">
+        <i data-lucide="settings" width="16" height="16" aria-hidden="true"></i>
+        Configuración
+      </a>
+
+      <div class="vinda-sidebar__user" aria-label="Cuenta de Camila Suárez">
+        <div class="vinda-sidebar__user-avatar" aria-hidden="true">CS</div>
+        <div class="vinda-sidebar__user-info">
+          <div class="vinda-sidebar__user-name">Camila Suárez</div>
+          <div class="vinda-sidebar__user-role">Cliente</div>
+        </div>
+        <i data-lucide="chevron-right" width="14" height="14" style="color:var(--color-text-tertiary)" aria-hidden="true"></i>
+      </div>
+    </nav>
+    <div class="demo-note" style="margin-top:var(--space-3)">
+      Badge numérico en "Calificar" indica turno(s) pasado(s) pendientes de calificación.
+      Color: accent (var(--color-accent)). Desaparece cuando el usuario califica.
+    </div>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+</script>
+
+<!-- ENTREGA
+[DECISIONES ESTÉTICAS FUERA DE TOKENS VINDA]
+- Badge en "Calificar": usa var(--color-accent) como fondo — coherente con los badges de notificación
+  del header. Ningún hex hardcodeado adicional.
+- El área de usuario al pie del sidebar usa var(--color-primary-light) para el avatar — misma convención
+  que .vinda-appt-row__avatar del hello-world.html. Coherencia interna.
+
+[DATOS FICTICIOS USADOS]
+- Cliente logueada: Camila Suárez (guion §3 — cliente recurrente Espacio Mente Plena)
+- Iniciales avatar: CS (guion §3)
+- Rol mostrado: "Cliente" (modo consumer sin UserRoleAssignment empresarial)
+
+[ASUNCIONES QUE TOMÉ]
+- El sidebar modo CLIENTE no tiene items de negocio (sin Cobros, sin Mi equipo, sin Mis servicios).
+  Los ítems son: Inicio / Mis turnos / Mi perfil / Mis pagos / Calificar / Configuración (per brief).
+- El ítem "Calificar" puede tener un badge numérico cuando hay turnos pasados sin calificar.
+  Esto es una extensión visual del brief — el brief no lo especifica pero es lógico per flujos-criticos §12.
+- El usuario logueado aparece al pie del sidebar para contextualizar quién está navegando.
+  Este patrón es decorativo en el DESIGN — en producción el perfil del usuario viene del JWT.
+- La sección label es "Personal" — coherente con el toggle "PERSONAL" de la topbar.
+
+[COMPONENTES NUEVOS CREADOS]
+- .vinda-sidebar__user — bloque al pie del sidebar con avatar + nombre + rol del usuario logueado.
+  Sub-elementos: .vinda-sidebar__user-avatar, .vinda-sidebar__user-info, .vinda-sidebar__user-name,
+  .vinda-sidebar__user-role. Nuevo sub-componente — reportar para integración.
+-->
+
+</body>
+</html>

@@ -1,0 +1,2972 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<title>v09 muro empresa · Laura García Psicología</title>
+<meta name="color-scheme" content="dark light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.378.0/dist/umd/lucide.min.js"></script>
+<style>
+/* ============== TOKENS ============== */
+[data-theme="dark"] {
+  --color-primary: #0f3a5a; --color-primary-hover: #1a4f7a; --color-primary-active: #0a2d47;
+  --color-accent: #0ea5e9;  --color-accent-hover: #38bdf8;  --color-accent-active: #0284c7;
+  --sky-200: #bae6fd; --sky-300: #7dd3fc; --sky-400: #38bdf8; --sky-500: #0ea5e9; --sky-600: #0284c7;
+  --navy-700: #1a4f7a; --navy-800: #0f3a5a; --navy-950: #0a2d47;
+  --color-bg: #081323;  --color-bg-elevated: #0d1a2c; --color-surface: #122035; --color-surface-hover: #182840;
+  --color-bg-footer: #050d18;
+  --color-text: #e7ecf4; --color-text-secondary: #8f9eb8; --color-text-tertiary: #5f6e87;
+  --color-border: #1c293c; --color-border-strong: #2b3d57;
+  --color-success-fg: #4ade80; --color-warning-fg: #fbbf24; --color-error-fg: #f87171;
+  --color-success: #22c55e; --color-warning: #f59e0b; --color-error: #ef4444;
+  --gold-dark: #7a5810; --gold-mid: #a87f1c; --gold-light: #dfba65; --gold-deep: #5a4108;
+  --gold-glow-rgb: 168, 127, 28;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.4), 0 2px 4px rgba(0,0,0,0.3);
+  --shadow-lg: 0 10px 32px rgba(0,0,0,0.5), 0 4px 8px rgba(0,0,0,0.35);
+}
+[data-theme="light"] {
+  --color-primary: #0f3a5a; --color-primary-hover: #1a4f7a; --color-primary-active: #0a2d47;
+  --color-accent: #0284c7;  --color-accent-hover: #0ea5e9;  --color-accent-active: #075a8c;
+  --sky-200: #bae6fd; --sky-300: #7dd3fc; --sky-400: #38bdf8; --sky-500: #0ea5e9; --sky-600: #0284c7;
+  --navy-700: #1a4f7a; --navy-800: #0f3a5a; --navy-950: #0a2d47;
+  --color-bg: #e9eff7; --color-bg-elevated: #ffffff; --color-surface: #ffffff; --color-surface-hover: #dde6f1;
+  --color-bg-footer: #d8e0ec;
+  --color-text: #0a1828; --color-text-secondary: #3d5070; --color-text-tertiary: #6981a0;
+  --color-border: #c8d3e2; --color-border-strong: #98aac0;
+  --color-success-fg: #15803d; --color-warning-fg: #b45309; --color-error-fg: #b91c1c;
+  --color-success: #16a34a; --color-warning: #d97706; --color-error: #dc2626;
+  --gold-dark: #7a5810; --gold-mid: #a87f1c; --gold-light: #dfba65; --gold-deep: #5a4108;
+  --gold-glow-rgb: 168, 127, 28;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.05);
+  --shadow-lg: 0 10px 32px rgba(0,0,0,0.10), 0 4px 8px rgba(0,0,0,0.06);
+}
+:root {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius-sm: 6px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 20px; --radius-full: 9999px;
+  --easing: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 150ms var(--easing);
+  --transition-base: 200ms var(--easing);
+  --transition-slow: 300ms var(--easing);
+}
+
+/* ============== BASE ============== */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background 0.3s var(--easing), color 0.3s var(--easing);
+  /* Clip global: el hero usa margin: 0 -1000px para extenderse full-bleed más allá del max-width
+     del muro (1100px). Sin overflow-x: hidden a nivel body, el negative margin empuja el
+     bounding box del documento y rompe responsive a 375px (overflow horizontal ~267%). */
+  overflow-x: hidden;
+}
+img, svg { display: block; max-width: 100%; }
+button { font-family: inherit; }
+a { color: inherit; text-decoration: none; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-text-tertiary); }
+
+/* ============== TOPBAR · idéntico al v34 ============== */
+.topbar {
+  position: sticky;
+  top: 0;
+  height: 60px;
+  background: color-mix(in srgb, var(--color-bg) 85%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 0.5px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  padding: 0 32px;
+  z-index: 100;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-right: 32px;
+  cursor: pointer;
+  position: relative;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  transition: opacity 180ms var(--easing), transform 120ms var(--easing);
+}
+.brand:hover { opacity: 0.95; }
+.brand:active { transform: scale(0.96); opacity: 0.85; }
+.brand svg { width: 28px; height: 28px; color: var(--color-accent); }
+
+[data-theme="dark"]  .brand-name { --brand-shimmer: #7dd3fc; }
+[data-theme="light"] .brand-name { --brand-shimmer: #0284c7; }
+.brand-name {
+  background: linear-gradient(110deg,
+    var(--color-text) 0%, var(--color-text) 30%,
+    var(--brand-shimmer, #7dd3fc) 50%,
+    var(--color-text) 70%, var(--color-text) 100%);
+  background-size: 220% 100%;
+  background-position: 100% 0%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  transition: background-position 1.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.brand:hover .brand-name { background-position: 0% 0%; }
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+.topbar-actions .btn:active { transform: scale(0.95); }
+
+/* Nav-tabs (extiende lab-tabs-b) */
+.nav-tabs {
+  --height: 38px;
+  --radius: 10px;
+  --border: 4px;
+  margin: 0 16px 0 0;
+  flex-shrink: 1;
+  min-width: 0;
+  align-self: center;
+}
+.nav-tabs .lab-tab-label {
+  padding: 0 18px;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  transition: transform 120ms var(--easing), color 240ms var(--easing), opacity 120ms var(--easing);
+}
+.nav-tabs .lab-tab-label:active { transform: scale(0.93); opacity: 0.78; }
+
+@media (max-width: 980px) { .nav-tabs .lab-tab-label { padding: 0 12px; font-size: 12px; } }
+@media (max-width: 820px) { .nav-tabs .lab-tab-label { padding: 0 8px; font-size: 11.5px; letter-spacing: 0.01em; } }
+@media (max-width: 700px) { .nav-tabs { display: none; } }
+
+/* ============== LAB-TABS sistema (compacto, solo lo que usa nav-tabs) ============== */
+.lab-tabs {
+  --radius: 8px;
+  --border: 4px;
+  --height: 44px;
+  --speed: 0.28s;
+  --ease-tabs: cubic-bezier(0.16, 1, 0.3, 1);
+  height: var(--height);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border-radius: var(--radius);
+  position: relative;
+  border: var(--border) solid;
+}
+.lab-tabs > .lab-tab-input {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+.lab-tabs:has(:checked:nth-of-type(1)) { --active: 0; }
+.lab-tabs:has(:checked:nth-of-type(2)) { --active: 1; }
+.lab-tabs:has(:checked:nth-of-type(3)) { --active: 2; }
+.lab-tabs:has(:checked:nth-of-type(4)) { --active: 3; }
+.lab-tabs:has(:checked:nth-of-type(5)) { --active: 4; }
+.lab-tabs:has(label:nth-of-type(1):hover) { --active: 0; }
+.lab-tabs:has(label:nth-of-type(2):hover) { --active: 1; }
+.lab-tabs:has(label:nth-of-type(3):hover) { --active: 2; }
+.lab-tabs:has(label:nth-of-type(4):hover) { --active: 3; }
+.lab-tabs:has(label:nth-of-type(5):hover) { --active: 4; }
+.lab-tabs:has(.lab-tab-input:nth-of-type(2)) { --count: 2; }
+.lab-tabs:has(.lab-tab-input:nth-of-type(3)) { --count: 3; }
+.lab-tabs:has(.lab-tab-input:nth-of-type(4)) { --count: 4; }
+.lab-tabs:has(.lab-tab-input:nth-of-type(5)) { --count: 5; }
+.lab-tabs .lab-tab-label {
+  cursor: pointer;
+  text-align: center;
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--radius) - var(--border));
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  z-index: 1;
+  transition: color 240ms var(--ease-tabs);
+}
+.lab-tabs::after {
+  pointer-events: none;
+  content: "";
+  position: absolute;
+  width: calc(100% / var(--count));
+  height: 100%;
+  border-radius: calc(var(--radius) - var(--border));
+  translate: calc(var(--active, 0) * 100%) 0;
+  transition: translate var(--speed) var(--ease-tabs);
+}
+
+/* Variant B — sky→navy gradient pill (la del topbar v34) */
+.lab-tabs-b { border-width: 1px; border-style: solid; }
+[data-theme="dark"]  .lab-tabs-b { background: rgba(255, 255, 255, 0.045); border-color: rgba(255, 255, 255, 0.07); }
+[data-theme="light"] .lab-tabs-b { background: rgba(15, 58, 90, 0.04); border-color: rgba(15, 58, 90, 0.10); }
+.lab-tabs-b .lab-tab-label { color: var(--color-text-secondary); font-weight: 500; }
+.lab-tabs-b .lab-tab-input:checked + .lab-tab-label { color: #fff; }
+.lab-tabs-b:not(:has(.lab-tab-input:checked)) .lab-tab-label:hover { color: #fff; }
+.lab-tabs-b:has(.lab-tab-input:checked) .lab-tab-label:hover { color: #fff; }
+.lab-tabs-b::after {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  box-shadow: 0 2px 8px rgba(14, 165, 233, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* ============== LAB-TOGGLE A (theme slider canónico v34) ============== */
+.lab-toggle {
+  --tw: 3.6em;
+  --th: 2em;
+  --td: 1.5em;
+  --to: calc((var(--th) - var(--td)) / 2);
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+.lab-toggle input { display: none; }
+.lab-toggle-track {
+  display: inline-block;
+  width: var(--tw);
+  height: var(--th);
+  border-radius: 999px;
+  position: relative;
+  transition: background 300ms var(--easing), box-shadow 300ms var(--easing);
+}
+.lab-toggle-track::after {
+  content: "";
+  display: inline-block;
+  width: var(--td);
+  height: var(--td);
+  border-radius: 50%;
+  position: absolute;
+  top: var(--to);
+  transform: translateX(var(--to));
+  transition: transform 300ms var(--easing), background 300ms var(--easing), box-shadow 300ms var(--easing), width 200ms var(--easing);
+}
+.lab-toggle-a .lab-toggle-track { background: var(--color-border-strong); }
+[data-theme="dark"] .lab-toggle-a .lab-toggle-track::after {
+  background-color: var(--color-bg-elevated);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23dfba65' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'/></svg>");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 60% 60%;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.10), 0 2px 6px rgba(0, 0, 0, 0.40);
+}
+[data-theme="light"] .lab-toggle-a .lab-toggle-track::after {
+  background-color: #fff;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a87f1c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='4'/><path d='M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41'/></svg>");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 60% 60%;
+  box-shadow: 0 2px 6px rgba(15, 58, 90, 0.30);
+}
+.lab-toggle-a input:checked + .lab-toggle-track {
+  background: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+}
+.lab-toggle-a input:checked + .lab-toggle-track::after {
+  transform: translateX(calc(var(--tw) - var(--td) - var(--to)));
+}
+.lab-toggle-a input:active + .lab-toggle-track::after { width: calc(var(--td) * 1.4); }
+.lab-toggle-a input:checked:active + .lab-toggle-track::after {
+  transform: translateX(calc(var(--tw) - (var(--td) * 1.4) - var(--to)));
+}
+
+.topbar-theme-slider {
+  --tw: 3.4em;
+  --th: 1.8em;
+  --td: 1.35em;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  margin-right: 4px;
+}
+
+/* ============== BTN (versión completa del v34) ============== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background 200ms var(--easing), border-color 200ms var(--easing), color 200ms var(--easing), transform 200ms var(--easing);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px rgba(15, 58, 90, 0.10);
+}
+.btn-primary:hover { background: linear-gradient(135deg, #38bdf8 0%, #1e4a72 100%); }
+.btn-primary:active { background: linear-gradient(135deg, #0284c7 0%, #0a2540 100%); }
+.btn-sm { height: 34px; padding: 0 12px; font-size: 13px; }
+.btn svg { width: 16px; height: 16px; }
+
+/* ============== MURO SHELL ============== */
+.muro {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 0 60px;
+}
+
+/* ============== HERO ============== */
+.muro-hero {
+  position: relative;
+  height: 240px;
+  margin: 0 -1000px;
+  overflow: hidden;
+}
+.muro-hero-svg { width: 100%; height: 100%; }
+.muro-hero::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 50%, color-mix(in srgb, var(--color-bg) 70%, transparent) 100%);
+  pointer-events: none;
+}
+
+/* ============== HEADER ============== */
+.muro-header {
+  display: flex; align-items: flex-end;
+  gap: 24px;
+  padding: 0 28px;
+  margin-top: -68px;
+  position: relative;
+  z-index: 2;
+}
+.muro-avatar {
+  width: 132px; height: 132px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-size: 56px; font-weight: 700; letter-spacing: -0.03em;
+  border: 4px solid var(--color-bg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 12px 32px rgba(15, 58, 90, 0.40);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.muro-avatar svg { width: 100%; height: 100%; }
+
+.muro-header-text { flex: 1; min-width: 0; padding-bottom: 8px; }
+.muro-name {
+  font-size: 32px; font-weight: 700; letter-spacing: -0.02em;
+  color: var(--color-text);
+  margin: 0 0 6px;
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.muro-verified {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: #fff;
+  flex-shrink: 0;
+}
+.muro-verified svg { width: 14px; height: 14px; stroke-width: 3; }
+
+.muro-tagline {
+  font-size: 14px; color: var(--color-text-secondary);
+  margin: 0;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.muro-tagline-dot { color: var(--color-text-tertiary); }
+.muro-tagline-rating { color: var(--gold-light); font-weight: 500; }
+[data-theme="light"] .muro-tagline-rating { color: var(--gold-dark); }
+
+.muro-header-actions { display: inline-flex; gap: 8px; padding-bottom: 4px; }
+.muro-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 14px;
+  border-radius: var(--radius-md);
+  border: 0.5px solid var(--color-border-strong);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  font-size: 13px; font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.muro-btn:hover {
+  border-color: var(--color-text);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.muro-btn svg { width: 14px; height: 14px; }
+.muro-btn-primary {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  color: #fff; border: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(15, 58, 90, 0.10);
+}
+.muro-btn-primary:hover {
+  background: linear-gradient(135deg, #38bdf8 0%, #1e4a72 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 6px 14px rgba(14, 165, 233, 0.30);
+}
+.muro-btn-icon {
+  width: 38px; padding: 0;
+  justify-content: center;
+}
+
+/* ============== STAT PILLS ============== */
+.muro-stats {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 22px 28px 0;
+}
+.muro-stat {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  border: 0.5px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.muro-stat:hover {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-accent) 6%, var(--color-bg-elevated));
+  transform: translateY(-1px);
+}
+.muro-stat-num {
+  color: var(--color-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.muro-stat svg { width: 13px; height: 13px; opacity: 0.7; }
+
+/* ============== TABS ============== */
+.muro-tabs-wrap {
+  margin-top: 28px;
+  padding: 0 28px;
+  border-bottom: 0.5px solid var(--color-border);
+  position: sticky; top: 60px; z-index: 50;
+  background: color-mix(in srgb, var(--color-bg) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.muro-tabs {
+  display: flex; gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  position: relative;
+}
+.muro-tabs::-webkit-scrollbar { display: none; }
+.muro-tab {
+  position: relative;
+  padding: 14px 16px;
+  font-size: 14px; font-weight: 500;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--transition-fast);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -0.5px;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.muro-tab:hover { color: var(--color-text); }
+.muro-tab[aria-selected="true"] {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}
+.muro-tab-count {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
+}
+.muro-tab[aria-selected="true"] .muro-tab-count {
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  color: var(--color-accent);
+}
+
+/* ============== CONTENT GRID ============== */
+.muro-content {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 32px;
+  padding: 28px;
+}
+.muro-main { min-width: 0; }
+.muro-side {
+  display: flex; flex-direction: column; gap: 20px;
+}
+
+.muro-panel { display: none; }
+.muro-panel.is-active { display: block; }
+
+/* ============== FEED · TAB NOVEDADES ============== */
+.muro-composer {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 0.5px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  margin-bottom: 16px;
+  transition: border-color var(--transition-fast);
+}
+.muro-composer:hover { border-color: var(--color-border-strong); }
+.muro-composer-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #38bdf8 0%, #0f3a5a 100%);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600;
+  flex-shrink: 0;
+}
+.muro-composer-input {
+  flex: 1;
+  background: transparent; border: none; outline: none;
+  color: var(--color-text);
+  font-family: inherit; font-size: 13px;
+}
+.muro-composer-input::placeholder { color: var(--color-text-tertiary); }
+.muro-composer-actions {
+  display: inline-flex; align-items: center; gap: 4px;
+  color: var(--color-text-tertiary);
+}
+.muro-composer-action {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.muro-composer-action:hover {
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+}
+.muro-composer-action svg { width: 16px; height: 16px; }
+
+/* Feed list */
+.muro-feed { display: flex; flex-direction: column; gap: 14px; }
+
+.muro-post {
+  border: 0.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  overflow: hidden;
+  transition: border-color var(--transition-base);
+}
+.muro-post:hover { border-color: var(--color-border-strong); }
+
+.muro-post-head {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 16px 0;
+}
+.muro-post-avatar {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  font-size: 13px; font-weight: 600;
+  flex-shrink: 0;
+}
+.muro-post-avatar-empresa { background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%); }
+.muro-post-avatar-prof    { background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-dark) 100%); color: #1a0f00; }
+.muro-post-avatar-cliente { background: linear-gradient(135deg, #4ade80 0%, #15803d 100%); }
+
+.muro-post-meta { flex: 1; min-width: 0; padding-top: 1px; }
+.muro-post-name {
+  font-size: 13px; font-weight: 600; color: var(--color-text);
+  display: inline-flex; align-items: center; gap: 6px;
+  letter-spacing: -0.005em;
+}
+.muro-post-role {
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.10em; text-transform: uppercase;
+  padding: 2px 6px; border-radius: 999px;
+  margin-left: 4px;
+}
+.muro-post-role-empresa { background: rgba(14, 165, 233, 0.14); color: var(--color-accent); }
+.muro-post-role-prof    { background: rgba(168, 127, 28, 0.18); color: var(--gold-light); }
+[data-theme="light"] .muro-post-role-prof { color: var(--gold-dark); }
+.muro-post-role-cliente { background: rgba(74, 222, 128, 0.14); color: var(--color-success-fg); }
+
+.muro-post-time {
+  font-size: 12px; color: var(--color-text-tertiary);
+  margin-top: 2px;
+  display: flex; align-items: center; gap: 4px;
+}
+.muro-post-menu {
+  background: transparent; border: none;
+  width: 28px; height: 28px;
+  border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.muro-post-menu:hover { background: color-mix(in srgb, var(--color-text) 5%, transparent); color: var(--color-text); }
+.muro-post-menu svg { width: 14px; height: 14px; }
+
+.muro-post-body {
+  padding: 12px 16px 14px;
+  color: var(--color-text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.muro-post-body p { margin: 0; }
+.muro-post-body p + p { margin-top: 8px; }
+
+/* Variantes de body */
+.muro-post-rating {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 14px;
+  color: var(--gold-light);
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+[data-theme="light"] .muro-post-rating { color: var(--gold-dark); }
+
+.muro-post-promo {
+  margin: 12px 0 0;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, rgba(168, 127, 28, 0.18) 0%, rgba(15, 58, 90, 0.18) 100%);
+  border: 0.5px solid color-mix(in srgb, var(--gold-mid) 40%, transparent);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.muro-post-promo-text {
+  font-size: 13px; color: var(--color-text);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.muro-post-promo-strong {
+  font-size: 18px; font-weight: 700;
+  color: var(--gold-light); letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="light"] .muro-post-promo-strong { color: var(--gold-dark); }
+.muro-post-promo-cta {
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--gold-light); color: #0d0d0d;
+  font-size: 12px; font-weight: 600;
+  border: none; cursor: pointer;
+  transition: all var(--transition-fast);
+}
+[data-theme="light"] .muro-post-promo-cta { background: var(--gold-mid); color: #fff; }
+.muro-post-promo-cta:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(var(--gold-glow-rgb), 0.30); }
+
+.muro-post-image {
+  margin: 12px -16px -2px;
+  height: 200px;
+  overflow: hidden;
+  border-top: 0.5px solid var(--color-border);
+}
+.muro-post-image svg { width: 100%; height: 100%; display: block; }
+
+.muro-post-foot {
+  display: flex; align-items: center;
+  padding: 6px 8px;
+  border-top: 0.5px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-text) 2%, transparent);
+}
+.muro-post-action {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 12px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: 12px; font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.muro-post-action:hover { color: var(--color-text); background: color-mix(in srgb, var(--color-text) 5%, transparent); }
+.muro-post-action svg { width: 15px; height: 15px; }
+.muro-post-action.is-active { color: var(--color-error-fg); }
+.muro-post-action.is-active svg { fill: currentColor; }
+
+/* ============== ESQUELETOS DE OTRAS TABS ============== */
+.muro-empty {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 14px; padding: 64px 24px; text-align: center;
+  border: 0.5px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-text) 2%, transparent);
+}
+.muro-empty-icon {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-text) 4%, transparent);
+  color: var(--color-text-tertiary);
+  display: flex; align-items: center; justify-content: center;
+}
+.muro-empty-icon svg { width: 24px; height: 24px; }
+.muro-empty-title {
+  font-size: 15px; font-weight: 600; color: var(--color-text);
+  margin: 0;
+}
+.muro-empty-text {
+  font-size: 13px; color: var(--color-text-secondary);
+  margin: 0; max-width: 340px;
+}
+
+/* ============== SIDEBAR ============== */
+.muro-card {
+  border: 0.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  padding: 18px 18px 16px;
+}
+.muro-card-title {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.10em; text-transform: uppercase;
+  color: var(--color-text-tertiary);
+  margin: 0 0 14px;
+}
+.muro-card-title svg { width: 13px; height: 13px; }
+
+/* Calificaciones */
+.muro-rating-overall {
+  display: flex; align-items: flex-start; gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 0.5px solid var(--color-border);
+}
+.muro-rating-score {
+  font-size: 44px; font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.muro-rating-meta { padding-top: 6px; flex: 1; }
+.muro-rating-stars {
+  display: inline-flex; align-items: center; gap: 2px;
+  color: var(--gold-light);
+  font-size: 14px;
+  letter-spacing: 0;
+}
+[data-theme="light"] .muro-rating-stars { color: var(--gold-dark); }
+.muro-rating-count {
+  font-size: 12px; color: var(--color-text-secondary);
+  margin-top: 4px;
+}
+
+.muro-rating-breakdown {
+  display: flex; flex-direction: column; gap: 6px;
+  padding-top: 14px;
+}
+.muro-rating-row {
+  display: grid;
+  grid-template-columns: 28px 1fr 36px;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+.muro-rating-row-star {
+  display: inline-flex; align-items: center; gap: 2px;
+  color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+.muro-rating-row-star svg { width: 9px; height: 9px; fill: currentColor; }
+.muro-rating-row-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
+  position: relative;
+  overflow: hidden;
+}
+.muro-rating-row-bar-fill {
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, var(--gold-mid) 0%, var(--gold-light) 100%);
+  border-radius: 999px;
+  transform-origin: left;
+}
+.muro-rating-row-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-tertiary);
+}
+
+.muro-rating-link {
+  display: block; text-align: center;
+  margin-top: 14px; padding-top: 12px;
+  border-top: 0.5px solid var(--color-border);
+  font-size: 12px; font-weight: 500;
+  color: var(--color-accent);
+  transition: color var(--transition-fast);
+}
+.muro-rating-link:hover { color: var(--color-accent-hover); }
+
+/* Card horarios */
+.muro-hours { display: flex; flex-direction: column; gap: 6px; }
+.muro-hours-row {
+  display: flex; justify-content: space-between;
+  font-size: 12px;
+  padding: 4px 0;
+}
+.muro-hours-day { color: var(--color-text-secondary); }
+.muro-hours-time {
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+.muro-hours-row.is-today {
+  color: var(--color-accent);
+}
+.muro-hours-row.is-today .muro-hours-day,
+.muro-hours-row.is-today .muro-hours-time {
+  color: var(--color-accent); font-weight: 600;
+}
+.muro-hours-row.is-closed .muro-hours-time {
+  color: var(--color-text-tertiary);
+}
+
+/* ============== FOOTER ============== */
+.footer-mini {
+  text-align: center;
+  padding: 28px 28px 36px;
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  border-top: 0.5px solid var(--color-border);
+  margin-top: 40px;
+}
+.footer-mini a { color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border-strong); }
+.footer-mini a:hover { color: var(--color-text); }
+
+/* ============== RESPONSIVE ============== */
+@media (max-width: 900px) {
+  .muro-content { grid-template-columns: 1fr; }
+  .muro-side { order: -1; }
+}
+@media (max-width: 640px) {
+  .muro-hero { height: 180px; }
+  .muro-header { flex-direction: column; align-items: flex-start; gap: 14px; padding: 0 18px; }
+  .muro-avatar { width: 96px; height: 96px; font-size: 40px; }
+  .muro-name { font-size: 24px; }
+  .muro-stats, .muro-tabs-wrap, .muro-content { padding-left: 18px; padding-right: 18px; }
+  .muro-header-actions { flex-wrap: wrap; }
+}
+/* Mobile estrecho (375px iPhone SE / Pixel 5): el topbar tenía padding 0 32px + brand
+   con margin-right 32px, lo cual con el botón "Reservar turno" (gradient pill con texto
+   más icono) saturaba el ancho. Reducimos paddings y compactamos el botón. */
+@media (max-width: 480px) {
+  .topbar { padding: 0 14px; }
+  .brand { margin-right: 0; padding: 6px 4px; }
+  .brand-name { font-size: 13px; letter-spacing: 0.04em; }
+  .topbar-actions { gap: 6px; }
+  .topbar-actions .btn-sm { padding: 0 10px; font-size: 12px; height: 32px; }
+  .muro-tagline { font-size: 12px; gap: 4px; }
+  .muro-header-text { padding-bottom: 0; }
+  .muro-stats, .muro-tabs-wrap, .muro-content, .muro-header { padding-left: 14px; padding-right: 14px; }
+  .footer-mini { padding: 24px 14px 28px; }
+  .footer-institutional { padding: 44px 18px 24px; }
+  .muro-sticky-cta { padding: 12px 14px; }
+}
+/* ============== TAB EQUIPO ============== */
+.muro-team {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+.muro-team-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: var(--color-bg-elevated);
+  border: 0.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+.muro-team-card:hover {
+  border-color: var(--color-border-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.muro-team-avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 600;
+  flex-shrink: 0;
+  color: #fff;
+}
+.muro-team-avatar-gold {
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-dark) 100%);
+  color: #1a0f00;
+}
+.muro-team-avatar-sky {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+}
+.muro-team-info { flex: 1; min-width: 0; }
+.muro-team-name {
+  font-size: 14px; font-weight: 600; color: var(--color-text);
+  margin: 0; letter-spacing: -0.005em;
+}
+.muro-team-spec {
+  font-size: 12px; color: var(--color-text-secondary);
+  margin: 2px 0 0;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.muro-team-new {
+  display: inline-block;
+  font-size: 9px; font-weight: 600;
+  letter-spacing: 0.10em; text-transform: uppercase;
+  padding: 1px 5px; border-radius: 999px;
+  background: rgba(74, 222, 128, 0.14);
+  color: var(--color-success-fg);
+  margin-left: 4px;
+}
+.muro-team-next {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  margin: 4px 0 0;
+}
+.muro-team-next strong {
+  color: var(--color-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.muro-team-cta {
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  color: #fff;
+  border: none;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.muro-team-cta:hover {
+  background: linear-gradient(135deg, #38bdf8 0%, #1e4a72 100%);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 4px 10px rgba(14, 165, 233, 0.25);
+}
+
+.muro-team-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 16px;
+  padding: 12px 14px;
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  border: 0.5px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+.muro-team-foot-btn {
+  background: transparent;
+  border: none;
+  color: var(--color-accent);
+  font-size: 12px; font-weight: 500;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+.muro-team-foot-btn:hover {
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+}
+
+/* ============== TAB UBICACIONES ============== */
+.muro-locations-intro {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  margin: 0 0 14px;
+  font-style: italic;
+}
+.muro-locations { display: flex; flex-direction: column; gap: 10px; }
+.muro-location {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px;
+  background: var(--color-bg-elevated);
+  border: 0.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+.muro-location:not(.muro-location-closed):hover {
+  border-color: var(--color-border-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.muro-location-closed { opacity: 0.62; }
+.muro-location-icon {
+  width: 36px; height: 36px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-accent);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.muro-location-icon svg { width: 16px; height: 16px; }
+.muro-location-body { flex: 1; min-width: 0; }
+.muro-location-name {
+  font-size: 14px; font-weight: 600; color: var(--color-text);
+  margin: 0; letter-spacing: -0.005em;
+}
+.muro-location-addr {
+  font-size: 12px; color: var(--color-text-secondary);
+  margin: 2px 0 0;
+}
+.muro-location-meta {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+}
+.muro-location-meta-sep { color: var(--color-border-strong); }
+.muro-location-status {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.10em; text-transform: uppercase;
+}
+.muro-location-status-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 30%, transparent);
+}
+.muro-location-status-open { color: var(--color-success-fg); }
+.muro-location-status-closed { color: var(--color-text-tertiary); }
+.muro-location-cta {
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  color: #fff;
+  border: none;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.muro-location-cta:hover:not([disabled]) {
+  background: linear-gradient(135deg, #38bdf8 0%, #1e4a72 100%);
+  transform: translateY(-1px);
+}
+.muro-location-cta[disabled] {
+  background: var(--color-surface-hover);
+  color: var(--color-text-tertiary);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ============== STICKY CTA (desktop bottom + mobile sheet) ============== */
+.muro-sticky-cta {
+  position: sticky;
+  bottom: 16px;
+  z-index: 40;
+  margin: 24px 28px 0;
+  padding: 14px 18px;
+  background: color-mix(in srgb, var(--color-bg-elevated) 96%, transparent);
+  border: 0.5px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-lg);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.muro-sticky-cta-text {
+  display: flex; flex-direction: column; gap: 2px;
+  min-width: 0;
+}
+.muro-sticky-cta-title {
+  font-size: 13px; font-weight: 600; color: var(--color-text);
+  letter-spacing: -0.005em;
+}
+.muro-sticky-cta-sub {
+  font-size: 11px; color: var(--color-text-secondary);
+}
+.muro-sticky-cta-btn {
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  color: #fff;
+  border: none;
+  font-size: 13px; font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(15, 58, 90, 0.10);
+}
+.muro-sticky-cta-btn:hover {
+  background: linear-gradient(135deg, #38bdf8 0%, #1e4a72 100%);
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 12px rgba(14, 165, 233, 0.30);
+}
+.muro-sticky-cta-btn svg { width: 14px; height: 14px; }
+
+@media (max-width: 640px) {
+  .muro-sticky-cta {
+    margin: 0;
+    bottom: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: none;
+    padding: 12px 16px;
+  }
+  .muro-team-card { flex-wrap: wrap; }
+  .muro-location { flex-wrap: wrap; }
+  .muro-location-cta { width: 100%; }
+}
+
+/* ============== FOOTER INSTITUCIONAL · idéntico al v37 ============== */
+.footer-institutional {
+  background: var(--color-bg-footer);
+  border-top: 0.5px solid var(--color-border);
+  padding: 64px 32px 28px;
+  margin-top: 32px;
+}
+.footer-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr 1fr;
+  gap: 48px;
+  padding-bottom: 48px;
+  border-bottom: 0.5px solid var(--color-border);
+}
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.footer-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.footer-logo {
+  width: 36px;
+  height: 36px;
+  color: var(--color-text);
+  flex-shrink: 0;
+}
+.footer-logo svg { width: 100%; height: 100%; }
+.footer-brand-name {
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+.footer-tagline {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+  max-width: 240px;
+  margin-top: 4px;
+}
+.footer-col-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  color: var(--color-text);
+  margin-bottom: 18px;
+}
+.footer-col ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.footer-col a {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color 200ms var(--easing);
+}
+.footer-col a:hover { color: var(--color-text); }
+.footer-bottom {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+}
+.footer-bottom-left {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.footer-bottom-left span:not(:last-child)::after {
+  content: '·';
+  margin-left: 16px;
+  opacity: 0.5;
+}
+.footer-bottom-right {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.footer-trust-badge {
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  padding: 5px 10px;
+  border: 0.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  transition: border-color 200ms var(--easing), color 200ms var(--easing);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.footer-trust-badge:hover {
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+.footer-trust-badge svg { width: 11px; height: 11px; }
+@media (max-width: 900px) {
+  .footer-main { grid-template-columns: 1fr 1fr; gap: 36px; }
+  .footer-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .footer-main { grid-template-columns: 1fr; gap: 28px; }
+}
+
+/* ============== HEADER PILLS · WhatsApp + Contactar ============== */
+.muro-pill-whatsapp {
+  background: #25D366;
+  color: #fff;
+  border-color: #25D366;
+}
+.muro-pill-whatsapp:hover {
+  background: #1ebe5a;
+  border-color: #1ebe5a;
+  color: #fff;
+}
+.muro-pill-whatsapp svg { color: #fff; }
+
+/* ============== POST IMAGE ============== */
+.muro-post-image {
+  width: calc(100% + 28px);
+  margin: 0 -14px 12px;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #0f3a5a 0%, #0ea5e9 100%);
+  position: relative;
+  overflow: hidden;
+}
+.muro-post-image svg {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+}
+
+/* ============== SOCIAL ICONS (header) ============== */
+.muro-social {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.muro-social-link {
+  width: 32px; height: 32px;
+  border-radius: var(--radius-sm);
+  border: 0.5px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-text) 3%, transparent);
+  color: var(--color-text-secondary);
+  display: inline-flex; align-items: center; justify-content: center;
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+.muro-social-link:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+  transform: translateY(-1px);
+}
+.muro-social-link svg { width: 14px; height: 14px; }
+
+/* ============== TAB PLANES highlight gold ============== */
+.muro-tab-highlight {
+  position: relative;
+}
+.muro-tab-highlight::before {
+  content: '';
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--gold-light);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold-light) 30%, transparent);
+}
+
+/* ============== PLANS CARDS (tab) ============== */
+.muro-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+.muro-plan {
+  display: flex; flex-direction: column;
+  padding: 18px 18px 16px;
+  background: var(--color-bg-elevated);
+  border: 0.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+.muro-plan:hover {
+  border-color: var(--color-border-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.muro-plan-featured {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold-light) 6%, var(--color-bg-elevated)) 0%, var(--color-bg-elevated) 100%);
+  border-color: color-mix(in srgb, var(--gold-light) 30%, var(--color-border));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold-light) 20%, transparent);
+}
+.muro-plan-badge {
+  align-self: flex-start;
+  font-size: 9px; font-weight: 700;
+  letter-spacing: 0.10em; text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+  color: #1a0f00;
+  margin-bottom: 10px;
+}
+.muro-plan-name {
+  font-size: 16px; font-weight: 600;
+  color: var(--color-text);
+  margin: 0; letter-spacing: -0.01em;
+}
+.muro-plan-credits {
+  font-family: var(--font-display);
+  font-size: 32px; font-weight: 600;
+  color: var(--color-text);
+  letter-spacing: -0.02em;
+  margin: 6px 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+.muro-plan-credits-unit {
+  font-size: 13px; color: var(--color-text-secondary);
+  font-weight: 400;
+}
+.muro-plan-validity {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.muro-plan-services {
+  font-size: 12px; color: var(--color-text-secondary);
+  line-height: 1.55;
+  margin: 0 0 14px;
+  flex: 1;
+}
+.muro-plan-price {
+  font-size: 18px; font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 12px;
+}
+.muro-plan-cta {
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  color: #fff;
+  border: none;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  width: 100%;
+  transition: all var(--transition-fast);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.muro-plan-cta:hover {
+  background: linear-gradient(135deg, #38bdf8 0%, #1e4a72 100%);
+  transform: translateY(-1px);
+}
+.muro-plan-featured .muro-plan-cta {
+  background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+  color: #1a0f00;
+}
+
+/* ============== SERVICES TAB ============== */
+.muro-services-list {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.muro-service-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px;
+  background: var(--color-bg-elevated);
+  border: 0.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+.muro-service-item:hover {
+  border-color: var(--color-border-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.muro-service-icon {
+  width: 40px; height: 40px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-accent);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.muro-service-icon svg { width: 16px; height: 16px; }
+.muro-service-body { flex: 1; min-width: 0; }
+.muro-service-name {
+  font-size: 14px; font-weight: 600; color: var(--color-text);
+  margin: 0; letter-spacing: -0.005em;
+}
+.muro-service-desc {
+  font-size: 12px; color: var(--color-text-secondary);
+  margin: 2px 0 4px;
+  line-height: 1.45;
+}
+.muro-service-meta {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  letter-spacing: 0.02em;
+}
+.muro-service-price {
+  font-size: 14px; font-weight: 700;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  flex-shrink: 0;
+}
+.muro-service-actions {
+  display: inline-flex; flex-direction: column; gap: 4px;
+  flex-shrink: 0;
+}
+.muro-service-cta {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  color: #fff;
+  border: none;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.muro-service-cta:hover {
+  background: linear-gradient(135deg, #38bdf8 0%, #1e4a72 100%);
+}
+
+/* ============== FAQ TAB ============== */
+.muro-faqs {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.muro-faq {
+  background: var(--color-bg-elevated);
+  border: 0.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.muro-faq-q {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px; font-weight: 600;
+  color: var(--color-text);
+  letter-spacing: -0.005em;
+  transition: background var(--transition-fast);
+}
+.muro-faq-q::-webkit-details-marker { display: none; }
+.muro-faq-q::before {
+  content: '+';
+  width: 18px; height: 18px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  color: var(--color-accent);
+  font-size: 14px; font-weight: 600;
+  flex-shrink: 0;
+  transition: transform var(--transition-base);
+}
+.muro-faq[open] .muro-faq-q::before {
+  content: '−';
+  transform: rotate(0deg);
+  background: var(--color-accent);
+  color: #fff;
+}
+.muro-faq:hover { border-color: var(--color-border-strong); }
+.muro-faq-a {
+  padding: 0 16px 14px 44px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+/* ============== SIDEBAR · Top Reviews ============== */
+.muro-sidebar-reviews {
+  background: var(--color-bg-elevated);
+  border: 0.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+.muro-sidebar-title {
+  font-size: 12px; font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+.muro-sidebar-title svg { width: 14px; height: 14px; color: var(--gold-light); }
+.muro-review-item {
+  padding: 10px 0;
+  border-bottom: 0.5px solid var(--color-border);
+}
+.muro-review-item:last-child { border-bottom: none; padding-bottom: 0; }
+.muro-review-stars {
+  display: inline-flex; align-items: center; gap: 4px;
+  color: var(--gold-light);
+  font-size: 11px;
+  letter-spacing: 0.10em;
+}
+.muro-review-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 9px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 1px 6px; border-radius: 999px;
+  background: rgba(74, 222, 128, 0.14);
+  color: var(--color-success-fg);
+  margin-left: 6px;
+}
+.muro-review-text {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  line-height: 1.55;
+  margin: 4px 0 6px;
+}
+.muro-review-author {
+  font-size: 10px;
+  color: var(--color-text-tertiary);
+  letter-spacing: 0.02em;
+}
+
+/* ============== SIDEBAR · Clases fijas ============== */
+.muro-sidebar-fixed {
+  background: var(--color-bg-elevated);
+  border: 0.5px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  text-align: center;
+}
+.muro-sidebar-fixed-icon {
+  width: 36px; height: 36px;
+  margin: 0 auto 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-accent);
+  display: flex; align-items: center; justify-content: center;
+}
+.muro-sidebar-fixed-icon svg { width: 18px; height: 18px; }
+.muro-sidebar-fixed-title {
+  font-size: 13px; font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 4px;
+  letter-spacing: -0.005em;
+}
+.muro-sidebar-fixed-text {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  line-height: 1.55;
+  margin: 0 0 10px;
+}
+.muro-sidebar-fixed-link {
+  font-size: 12px; font-weight: 500;
+  color: var(--color-accent);
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  transition: background var(--transition-fast);
+}
+.muro-sidebar-fixed-link:hover {
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+}
+
+/* ============== EMPTY STATE pattern reusable ============== */
+.muro-empty-real {
+  text-align: center;
+  padding: 40px 20px;
+}
+.muro-empty-real-icon {
+  width: 56px; height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-text) 5%, transparent);
+  color: var(--color-text-tertiary);
+  display: flex; align-items: center; justify-content: center;
+}
+.muro-empty-real-icon svg { width: 24px; height: 24px; }
+.muro-empty-real-title {
+  font-size: 14px; font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 4px;
+}
+.muro-empty-real-text {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin: 0;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+/* ============== FOOTER MINI · Volver a Empresas ============== */
+.muro-back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: 24px 28px 0;
+  padding: 8px 14px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+.muro-back-link:hover {
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-text) 5%, transparent);
+}
+.muro-back-link svg { width: 14px; height: 14px; }
+
+/* ============== ICONOS SOCIALES · v38 lab-social-link · brand colors ============== */
+
+.lab-social {
+  list-style: none;
+  display: inline-flex;
+  gap: 8px;
+  padding: 0;
+  margin: 8px 0 0;
+}
+.lab-social-item {
+  position: relative;
+  display: inline-flex;
+}
+.lab-social-link {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #6b7280;
+  background: #fff;
+  transition: color 0.3s var(--easing, cubic-bezier(0.4, 0, 0.2, 1)), box-shadow 0.3s var(--easing, cubic-bezier(0.4, 0, 0.2, 1)), transform 0.3s var(--easing, cubic-bezier(0.4, 0, 0.2, 1));
+  text-decoration: none;
+}
+[data-theme="dark"] .lab-social-link {
+  color: #9ca3af;
+  background: #1a2332;
+}
+.lab-social-link:hover {
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  transform: translateY(-1px);
+}
+.lab-social-link svg {
+  position: relative;
+  z-index: 1;
+  width: 17px;
+  height: 17px;
+  shape-rendering: geometricPrecision;
+}
+.lab-social-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  transition: height 0.3s var(--easing, cubic-bezier(0.4, 0, 0.2, 1));
+  background: var(--hover-color, var(--color-primary));
+}
+.lab-social-link:hover .lab-social-fill { height: 100%; }
+
+/* Brand color presets */
+.lab-social-link[data-net="whatsapp"]   { --hover-color: #25D366; }
+.lab-social-link[data-net="instagram"]  { --hover-color: #e1306c; }
+.lab-social-link[data-net="facebook"]   { --hover-color: #1877F2; }
+.lab-social-link[data-net="linkedin"]   { --hover-color: #0a66c2; }
+.lab-social-link[data-net="youtube"]    { --hover-color: #ff0000; }
+.lab-social-link[data-net="x"]          { --hover-color: #000000; }
+.lab-social-link[data-net="tiktok"]     { --hover-color: #000000; }
+.lab-social-link[data-net="telegram"]   { --hover-color: #26A5E4; }
+.lab-social-link[data-net="pinterest"]  { --hover-color: #E60023; }
+.lab-social-link[data-net="threads"]    { --hover-color: #000000; }
+.lab-social-link[data-net="spotify"]    { --hover-color: #1DB954; }
+.lab-social-link[data-net="snapchat"]   { --hover-color: #FFFC00; }
+.lab-social-link[data-net="snapchat"]:hover { color: #000; }
+
+/* Instagram special — gradient hover */
+.lab-social-link[data-net="instagram"] .lab-social-fill {
+  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+}
+
+/* Muro btn primary (Reservar) — gradient sky→navy con shine */
+.muro-btn-primary {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(15, 58, 90, 0.10);
+  font-weight: 600;
+}
+.muro-btn-primary:hover {
+  background: linear-gradient(135deg, #38bdf8 0%, #1e4a72 100%);
+  color: #fff;
+  border-color: transparent;
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 12px rgba(14, 165, 233, 0.30);
+}
+
+/* Muro btn warm (Planes) — black + gold premium */
+.muro-btn-warm {
+  background: var(--color-text);
+  color: var(--gold-light);
+  border: 0.5px solid color-mix(in srgb, var(--gold-light) 30%, transparent);
+  font-weight: 600;
+}
+[data-theme="light"] .muro-btn-warm {
+  background: #0f3a5a;
+  color: var(--gold-light);
+}
+.muro-btn-warm:hover {
+  background: var(--color-text);
+  color: var(--gold-light);
+  border-color: var(--gold-light);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold-light) 20%, transparent);
+  transform: translateY(-1px);
+}
+
+/* Tooltip al hover · estilo v38 exacto (top negativo, slide upward, sin caret) */
+.lab-social-tooltip {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff;
+  padding: 5px 10px;
+  border-radius: 5px;
+  opacity: 0;
+  visibility: hidden;
+  font-size: 12px;
+  transition: all 0.3s var(--easing, cubic-bezier(0.4, 0, 0.2, 1));
+  white-space: nowrap;
+  z-index: 10;
+  background: var(--hover-color, var(--color-primary));
+}
+.lab-social-item:hover .lab-social-tooltip,
+.lab-social-link:focus + .lab-social-tooltip {
+  opacity: 1;
+  visibility: visible;
+  top: -42px;
+}
+/* Instagram special — gradient tooltip background (v38) */
+.lab-social-link[data-net="instagram"] ~ .lab-social-tooltip {
+  background: linear-gradient(45deg, #405de6, #5b51db, #b33ab4, #c135b4, #e1306c, #fd1f1f);
+}
+/* Snapchat — texto oscuro (bg amarillo) */
+.lab-social-link[data-net="snapchat"] ~ .lab-social-tooltip { color: #000; }
+
+/* ============== TAGS DE SERVICIOS EN SUCURSALES (v06) ============== */
+.muro-suc-tags {
+  display: flex; gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.muro-suc-tag {
+  display: inline-flex; align-items: center;
+  padding: 3px 9px;
+  font-size: 10px; font-weight: 500;
+  letter-spacing: 0.02em;
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  color: var(--color-accent);
+  border: 0.5px solid color-mix(in srgb, var(--color-accent) 25%, var(--color-border));
+  border-radius: 999px;
+  white-space: nowrap;
+}
+[data-theme="light"] .muro-suc-tag {
+  background: color-mix(in srgb, var(--color-accent) 8%, #fff);
+}
+/* Ajuste location-body para acomodar tags */
+.muro-location-body { padding-bottom: 2px; }
+
+/* ============== FAQ SEARCH (v06) ============== */
+.muro-faq-search {
+  position: relative;
+  margin-bottom: 14px;
+}
+.muro-faq-search-input {
+  width: 100%;
+  padding: 11px 16px 11px 40px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--color-text);
+  background: var(--color-bg-elevated);
+  border: 0.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+  letter-spacing: 0.005em;
+}
+[data-theme="light"] .muro-faq-search-input { background: #fff; }
+.muro-faq-search-input::placeholder {
+  color: var(--color-text-tertiary);
+}
+.muro-faq-search-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+.muro-faq-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-tertiary);
+  pointer-events: none;
+}
+.muro-faq-search-icon svg { width: 14px; height: 14px; }
+.muro-faq-search-clear {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px; height: 22px;
+  border-radius: 999px;
+  border: none;
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+.muro-faq-search-clear.is-visible { display: inline-flex; }
+.muro-faq-search-clear:hover {
+  background: color-mix(in srgb, var(--color-text) 12%, transparent);
+  color: var(--color-text);
+}
+.muro-faq-search-clear svg { width: 11px; height: 11px; }
+
+.muro-faq[hidden] { display: none; }
+.muro-faq-empty {
+  text-align: center;
+  padding: 32px 20px;
+  color: var(--color-text-tertiary);
+  font-size: 13px;
+  background: color-mix(in srgb, var(--color-text) 2%, transparent);
+  border: 0.5px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  display: none;
+}
+.muro-faq-empty.is-visible { display: block; }
+.muro-faq-empty-icon {
+  width: 36px; height: 36px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
+  color: var(--color-text-tertiary);
+  display: flex; align-items: center; justify-content: center;
+}
+.muro-faq-empty-icon svg { width: 16px; height: 16px; }
+
+/* ============== TAGLINE FOLLOWERS (v07 fix) ============== */
+.muro-tagline-followers {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1;
+}
+.muro-tagline-followers svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 1.8;
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+}
+
+/* ============== BOTÓN SEGUIR (v08) — estética premium v38-style ============== */
+.muro-btn-follow {
+  background: transparent;
+  color: var(--color-accent);
+  border: 1px solid var(--color-accent);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition:
+    background 200ms var(--easing, cubic-bezier(0.4, 0, 0.2, 1)),
+    color 200ms var(--easing, cubic-bezier(0.4, 0, 0.2, 1)),
+    border-color 200ms var(--easing, cubic-bezier(0.4, 0, 0.2, 1)),
+    box-shadow 260ms var(--easing, cubic-bezier(0.4, 0, 0.2, 1)),
+    transform 200ms var(--easing, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.muro-btn-follow svg {
+  color: currentColor;
+  transition: color 200ms var(--easing, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.muro-btn-follow:hover {
+  background: var(--color-accent);
+  color: #fff;
+  border-color: var(--color-accent);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(2, 132, 199, 0.18),
+    0 2px 4px rgba(2, 132, 199, 0.18),
+    0 8px 22px rgba(14, 165, 233, 0.40),
+    0 0 0 3px rgba(14, 165, 233, 0.10);
+}
+.muro-btn-follow:hover svg { color: #fff; }
+.muro-btn-follow:active {
+  transform: translateY(0);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.18),
+    0 1px 2px rgba(2, 132, 199, 0.10);
+}
+/* Variant: ya siguiendo */
+.muro-btn-follow.is-following {
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  border-style: dashed;
+}
+.muro-btn-follow.is-following:hover {
+  background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+  color: var(--color-warning-fg);
+  border-color: var(--color-warning-fg);
+  border-style: solid;
+}
+.muro-btn-follow.is-following:hover svg { color: var(--color-warning-fg); }
+
+
+/* ============== POSTS FEED · estética del feed v48 (cf-*) · v10 ============== */
+/* ============== CLIENT FEED PAGE · /client/feed · v48 ============== */
+.cf-page {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 20px;
+}
+.cf-head {
+  margin-bottom: 22px;
+}
+.cf-title {
+  font-size: 26px; font-weight: 700;
+  color: var(--color-text);
+  margin: 0 0 4px;
+  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+}
+.cf-sub {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+/* Empty state card */
+.cf-empty {
+  padding: 40px 28px;
+  background: var(--color-bg-elevated);
+  border: 0.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+.cf-empty-title {
+  font-size: 15px; font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 6px;
+}
+.cf-empty-text {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin: 0 0 18px;
+  line-height: 1.55;
+}
+.cf-empty-actions { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.cf-empty-btn {
+  padding: 10px 18px;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.04em;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: all var(--transition-fast);
+}
+.cf-empty-btn-primary {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  color: #fff;
+  border: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.cf-empty-btn-primary:hover { transform: translateY(-1px); }
+.cf-empty-btn-secondary {
+  background: transparent;
+  color: var(--color-text);
+  border: 0.5px solid var(--color-border-strong);
+}
+.cf-empty-btn-secondary:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.cf-empty-btn svg { width: 13px; height: 13px; }
+
+/* Feed posts */
+.cf-feed {
+  display: flex; flex-direction: column;
+  gap: 14px;
+}
+.cf-post {
+  background: var(--color-bg-elevated);
+  border: 0.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: all var(--transition-fast);
+}
+.cf-post:hover {
+  border-color: var(--color-border-strong);
+}
+.cf-post-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px;
+}
+.cf-post-avatar {
+  width: 40px; height: 40px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #0ea5e9 0%, #0f3a5a 100%);
+  color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 700;
+  font-family: var(--font-display);
+  flex-shrink: 0;
+}
+.cf-post-info { flex: 1; min-width: 0; }
+.cf-post-empresa {
+  font-size: 13px; font-weight: 600;
+  color: var(--color-text);
+  display: inline-flex; align-items: center; gap: 5px;
+  letter-spacing: -0.005em;
+}
+.cf-post-verified {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: #fff;
+}
+.cf-post-verified svg { width: 9px; height: 9px; stroke-width: 3; }
+.cf-post-time {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  margin-top: 2px;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.cf-post-time svg { width: 10px; height: 10px; }
+.cf-post-menu {
+  width: 30px; height: 30px;
+  background: transparent;
+  border: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+.cf-post-menu:hover { background: color-mix(in srgb, var(--color-text) 6%, transparent); color: var(--color-text); }
+.cf-post-menu svg { width: 14px; height: 14px; }
+
+.cf-post-body {
+  padding: 0 18px 14px;
+}
+.cf-post-text {
+  font-size: 14px;
+  color: var(--color-text);
+  line-height: 1.55;
+  margin: 0;
+  letter-spacing: -0.005em;
+}
+.cf-post-text strong { font-weight: 600; }
+
+.cf-post-image {
+  display: block;
+  width: 100%;
+  height: 280px;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--color-accent) 10%, var(--color-bg)) 0%,
+    var(--color-bg) 50%,
+    color-mix(in srgb, var(--gold-light) 8%, var(--color-bg)) 100%);
+  position: relative;
+  overflow: hidden;
+}
+.cf-post-image-icon {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--color-text-tertiary);
+  opacity: 0.30;
+}
+.cf-post-image-icon svg { width: 64px; height: 64px; }
+.cf-post-image-caption {
+  position: absolute;
+  bottom: 12px; left: 12px;
+  font-size: 10px;
+  color: var(--color-text-tertiary);
+  font-style: italic;
+  background: rgba(0, 0, 0, 0.50);
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+}
+
+/* Post promocional con gold */
+.cf-post-promo {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 18px;
+  margin: 0 14px 14px;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--gold-light) 8%, var(--color-bg)) 0%,
+    color-mix(in srgb, var(--gold-light) 14%, var(--color-bg)) 100%);
+  border: 1px solid color-mix(in srgb, var(--gold-light) 40%, var(--color-border));
+  border-radius: var(--radius-md);
+}
+.cf-post-promo-icon {
+  width: 36px; height: 36px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+  color: #1a0f00;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.cf-post-promo-icon svg { width: 18px; height: 18px; }
+.cf-post-promo-info { flex: 1; min-width: 0; }
+.cf-post-promo-title {
+  font-size: 13px; font-weight: 600;
+  color: var(--color-text);
+}
+.cf-post-promo-text {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+}
+.cf-post-promo-btn {
+  padding: 6px 14px;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+  color: #1a0f00;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30);
+  transition: all var(--transition-fast);
+}
+.cf-post-promo-btn:hover { transform: translateY(-1px); }
+
+/* Reactions row */
+.cf-post-foot {
+  display: flex; align-items: center; gap: 4px;
+  padding: 6px 10px 10px;
+  border-top: 0.5px solid var(--color-border);
+}
+.cf-post-react {
+  padding: 6px 10px;
+  background: transparent;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: 11px; font-weight: 500;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  display: inline-flex; align-items: center; gap: 5px;
+  transition: all var(--transition-fast);
+}
+.cf-post-react:hover {
+  background: color-mix(in srgb, var(--color-text) 5%, transparent);
+  color: var(--color-text);
+}
+.cf-post-react.is-active { color: var(--color-accent); }
+.cf-post-react svg { width: 13px; height: 13px; }
+.cf-post-react-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+
+</style>
+</head>
+<body>
+
+<!-- ============== TOPBAR · idéntico al v34 ============== -->
+<header class="topbar">
+  <div class="brand">
+    <div>
+      <svg width="28" height="28" viewBox="-134 -134 1268 1268" aria-hidden="true">
+        <ellipse cx="500" cy="530" rx="452" ry="116" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.85"/>
+        <path d="M 206.8 180 L 500 720 L 793.2 180" fill="none" stroke="currentColor" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>
+        <defs><clipPath id="clipFront"><rect x="-1000" y="530" width="3000" height="2000"/></clipPath></defs>
+        <ellipse cx="500" cy="530" rx="452" ry="116" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFront)"/>
+      </svg>
+    </div>
+    <span class="brand-name">vinda</span>
+  </div>
+
+  <!-- Navbar interno del dueño (Agenda / Clientes / Servicios / Stats / Facturación) eliminado
+       per CEO Q1=A (2026-05-29): este muro es PÚBLICO — lo ven pacientes externos sin login.
+       La navegación interna de la empresa solo aparece en panel-dueno.html. -->
+
+  <div class="topbar-actions">
+    <button class="btn btn-primary btn-sm"><i data-lucide="calendar-plus"></i> Reservar turno</button>
+  </div>
+</header>
+
+<!-- ============== MURO ============== -->
+<main class="muro">
+
+  <!-- HERO BANNER -->
+  <div class="muro-hero">
+    <svg class="muro-hero-svg" viewBox="0 0 1440 240" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="muroHeroGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#0a2d47"/>
+          <stop offset="0.45" stop-color="#0f3a5a"/>
+          <stop offset="1" stop-color="#0ea5e9"/>
+        </linearGradient>
+        <radialGradient id="muroHeroGlow" cx="15%" cy="100%" r="60%">
+          <stop offset="0" stop-color="#dfba65" stop-opacity="0.40"/>
+          <stop offset="1" stop-color="#dfba65" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="muroHeroGlow2" cx="85%" cy="0%" r="40%">
+          <stop offset="0" stop-color="#7dd3fc" stop-opacity="0.30"/>
+          <stop offset="1" stop-color="#7dd3fc" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="1440" height="240" fill="url(#muroHeroGrad)"/>
+      <rect width="1440" height="240" fill="url(#muroHeroGlow)"/>
+      <rect width="1440" height="240" fill="url(#muroHeroGlow2)"/>
+      <!-- Diagonales sky -->
+      <g stroke="#7dd3fc" stroke-width="0.5" opacity="0.18" fill="none">
+        <line x1="-50"  y1="280" x2="700"  y2="-40"/>
+        <line x1="100"  y1="280" x2="900"  y2="-40"/>
+        <line x1="300"  y1="280" x2="1100" y2="-40"/>
+        <line x1="500"  y1="280" x2="1300" y2="-40"/>
+        <line x1="700"  y1="280" x2="1500" y2="-40"/>
+      </g>
+      <!-- Elipses orbit Vinda -->
+      <g fill="none" stroke="#bae6fd" stroke-width="0.5" opacity="0.20">
+        <ellipse cx="1200" cy="120" rx="280" ry="60"/>
+        <ellipse cx="1200" cy="120" rx="220" ry="48"/>
+        <ellipse cx="1200" cy="120" rx="160" ry="34"/>
+      </g>
+      <!-- Partículas decorativas -->
+      <g fill="#bae6fd" opacity="0.6">
+        <circle cx="180" cy="60" r="1.5"/>
+        <circle cx="380" cy="120" r="1"/>
+        <circle cx="620" cy="40" r="1.5"/>
+        <circle cx="820" cy="100" r="1"/>
+        <circle cx="1080" cy="180" r="1.2"/>
+        <circle cx="1280" cy="60" r="1"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- HEADER · Laura García Psicología -->
+  <header class="muro-header">
+    <div class="muro-avatar">LG</div>
+    <div class="muro-header-text">
+      <h1 class="muro-name">Laura García Psicología</h1>
+      <p class="muro-tagline">
+        <span>Psicología · Salud Mental · Sesiones Virtuales</span>
+        <span class="muro-tagline-dot">·</span>
+        <span class="muro-tagline-rating">★ 4.9</span>
+        <span class="muro-tagline-dot">·</span>
+        <span>47 reseñas</span>
+        <span class="muro-tagline-dot">·</span>
+        <span>CABA · Atención virtual internacional</span>
+        <span class="muro-tagline-dot">·</span>
+        <span class="muro-tagline-followers"><i data-lucide="user-plus"></i> 50.000 seguidores</span>
+      </p>
+
+      <!-- Redes sociales · v38 lab-social-link con brand colors -->
+      <ul class="lab-social" aria-label="Redes sociales">
+        <li class="lab-social-item">
+          <a class="lab-social-link" data-net="instagram" aria-label="Instagram" href="#">
+            <span class="lab-social-fill"></span>
+            <svg viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.9 3.9 0 0 0-1.417.923A3.9 3.9 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.9 3.9 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.9 3.9 0 0 0-.923-1.417A3.9 3.9 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599s.453.546.598.92c.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.5 2.5 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.5 2.5 0 0 1-.92-.598 2.5 2.5 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.231c.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92s.546-.453.92-.598c.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92m-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217m0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334"/></svg>
+          </a>
+          <span class="lab-social-tooltip">Instagram</span>
+        </li>
+        <li class="lab-social-item">
+          <a class="lab-social-link" data-net="facebook" aria-label="Facebook" href="#">
+            <span class="lab-social-fill"></span>
+            <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M23.9981 11.9991C23.9981 5.37216 18.626 0 11.9991 0C5.37216 0 0 5.37216 0 11.9991C0 17.9882 4.38789 22.9522 10.1242 23.8524V15.4676H7.07758V11.9991H10.1242V9.35553C10.1242 6.34826 11.9156 4.68714 14.6564 4.68714C15.9692 4.68714 17.3424 4.92149 17.3424 4.92149V7.87439H15.8294C14.3388 7.87439 13.8739 8.79933 13.8739 9.74824V11.9991H17.2018L16.6698 15.4676H13.8739V23.8524C19.6103 22.9522 23.9981 17.9882 23.9981 11.9991Z"/></svg>
+          </a>
+          <span class="lab-social-tooltip">Facebook</span>
+        </li>
+        <li class="lab-social-item">
+          <a class="lab-social-link" data-net="tiktok" aria-label="TikTok" href="#">
+            <span class="lab-social-fill"></span>
+            <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5.8 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.84-.1z"/></svg>
+          </a>
+          <span class="lab-social-tooltip">TikTok</span>
+        </li>
+        <li class="lab-social-item">
+          <a class="lab-social-link" data-net="youtube" aria-label="YouTube" href="#">
+            <span class="lab-social-fill"></span>
+            <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          </a>
+          <span class="lab-social-tooltip">YouTube</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="muro-header-actions">
+      <button class="muro-btn">
+        <i data-lucide="message-circle"></i> Contactar
+      </button>
+      <button class="muro-btn">
+        <i data-lucide="share-2"></i> Compartir
+      </button>
+      <button class="muro-btn muro-btn-follow">
+        <i data-lucide="user-plus"></i> Seguir
+      </button>
+      <button class="muro-btn muro-btn-primary">
+        <i data-lucide="calendar-plus"></i> Reservar
+      </button>
+    </div>
+  </header>
+
+  <!-- TABS · 6 (Novedades · Equipo · Servicios · Planes·highlight · Ubicaciones · FAQ) -->
+  <div class="muro-tabs-wrap">
+    <div class="muro-tabs" role="tablist">
+      <button class="muro-tab" role="tab" aria-selected="true" data-target="tab-novedades">
+        Novedades <span class="muro-tab-count">8</span>
+      </button>
+      <button class="muro-tab" role="tab" aria-selected="false" data-target="tab-equipo">
+        Equipo <span class="muro-tab-count">1</span>
+      </button>
+      <button class="muro-tab" role="tab" aria-selected="false" data-target="tab-servicios">
+        Servicios <span class="muro-tab-count">3</span>
+      </button>
+      <button class="muro-tab muro-tab-highlight" role="tab" aria-selected="false" data-target="tab-planes">
+        Planes <span class="muro-tab-count">3</span>
+      </button>
+      <button class="muro-tab" role="tab" aria-selected="false" data-target="tab-ubicaciones">
+        Modalidades <span class="muro-tab-count">2</span>
+      </button>
+      <button class="muro-tab" role="tab" aria-selected="false" data-target="tab-faq">
+        FAQ <span class="muro-tab-count">11</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- CONTENT GRID -->
+  <div class="muro-content">
+
+    <!-- ===== MAIN ===== -->
+    <div class="muro-main">
+
+      <!-- ============ TAB NOVEDADES ============ -->
+      <div class="muro-panel is-active" id="tab-novedades" role="tabpanel">
+
+        <!-- Composer (solo si owner/team) — simple: input + foto.
+             Drawer/modal completo (CTA, promo tipificada, evento) se mantiene para casos ricos. -->
+        <div class="muro-composer">
+          <div class="muro-composer-avatar">L</div>
+          <input class="muro-composer-input" type="text" placeholder="Compartí una novedad con tus clientes...">
+          <div class="muro-composer-actions">
+            <button class="muro-composer-action" aria-label="Adjuntar imagen"><i data-lucide="image"></i></button>
+            <button class="muro-composer-action" aria-label="Más opciones"><i data-lucide="more-horizontal"></i></button>
+          </div>
+        </div>
+
+        <!-- Feed · novedades · v10 · estilo cf-post del feed v48 sec 29 -->
+        <div class="cf-feed">
+
+          <!-- Post 1 · Nuevo horario virtual disponible (con imagen) -->
+          <article class="cf-post">
+            <header class="cf-post-head">
+              <div class="cf-post-avatar">LG</div>
+              <div class="cf-post-info">
+                <div class="cf-post-empresa">Laura García Psicología <span class="cf-post-verified"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><polyline points="3 8.5 6.5 12 13 5"/></svg></span></div>
+                <div class="cf-post-time"><i data-lucide="clock"></i> hace 2 horas</div>
+              </div>
+              <button class="cf-post-menu" aria-label="Más"><i data-lucide="more-horizontal"></i></button>
+            </header>
+            <div class="cf-post-body">
+              <p class="cf-post-text">¡Nuevos turnos disponibles! Sumamos sesiones de <strong>Consulta Inicial</strong> los martes y jueves a las 19:00 (hora Argentina). Atención virtual vía Zoom — reservá tu lugar desde cualquier país.</p>
+            </div>
+            <div class="cf-post-image">
+              <span class="cf-post-image-icon"><i data-lucide="video"></i></span>
+              <span class="cf-post-image-caption">sesión virtual · Zoom</span>
+            </div>
+            <footer class="cf-post-foot">
+              <button class="cf-post-react is-active"><i data-lucide="heart" style="fill: currentColor;"></i> <span class="cf-post-react-num">38</span></button>
+              <button class="cf-post-react"><i data-lucide="message-circle"></i> <span class="cf-post-react-num">7</span></button>
+              <button class="cf-post-react"><i data-lucide="share-2"></i> Compartir</button>
+              <button class="cf-post-react" style="margin-left: auto;"><i data-lucide="bookmark"></i> Guardar</button>
+            </footer>
+          </article>
+
+          <!-- Post 2 · Paquete de sesiones con promo gold -->
+          <article class="cf-post">
+            <header class="cf-post-head">
+              <div class="cf-post-avatar">LG</div>
+              <div class="cf-post-info">
+                <div class="cf-post-empresa">Laura García Psicología <span class="cf-post-verified"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><polyline points="3 8.5 6.5 12 13 5"/></svg></span></div>
+                <div class="cf-post-time"><i data-lucide="clock"></i> hace 6 horas</div>
+              </div>
+              <button class="cf-post-menu" aria-label="Más"><i data-lucide="more-horizontal"></i></button>
+            </header>
+            <div class="cf-post-body">
+              <p class="cf-post-text">Lanzamos el <strong>Paquete Anual</strong> con 15% off hasta el 31 de mayo. 12 sesiones para todo el año, pagás en USD o ARS — elegís vos.</p>
+            </div>
+            <div class="cf-post-promo">
+              <div class="cf-post-promo-icon"><i data-lucide="tag"></i></div>
+              <div class="cf-post-promo-info">
+                <div class="cf-post-promo-title">Paquete Anual · 15% off</div>
+                <div class="cf-post-promo-text">Vencimiento: 31 de mayo · Pagos en USD vía PayPal o ARS vía MercadoPago</div>
+              </div>
+              <button class="cf-post-promo-btn">Ver paquete</button>
+            </div>
+            <footer class="cf-post-foot">
+              <button class="cf-post-react"><i data-lucide="heart"></i> <span class="cf-post-react-num">56</span></button>
+              <button class="cf-post-react"><i data-lucide="message-circle"></i> <span class="cf-post-react-num">11</span></button>
+              <button class="cf-post-react"><i data-lucide="share-2"></i> Compartir</button>
+              <button class="cf-post-react is-active" style="margin-left: auto;"><i data-lucide="bookmark" style="fill: currentColor;"></i> Guardado</button>
+            </footer>
+          </article>
+
+          <!-- Post 3 · Recurso de salud mental (solo texto) -->
+          <article class="cf-post">
+            <header class="cf-post-head">
+              <div class="cf-post-avatar">LG</div>
+              <div class="cf-post-info">
+                <div class="cf-post-empresa">Laura García Psicología <span class="cf-post-verified"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><polyline points="3 8.5 6.5 12 13 5"/></svg></span></div>
+                <div class="cf-post-time"><i data-lucide="clock"></i> hace 1 día</div>
+              </div>
+              <button class="cf-post-menu" aria-label="Más"><i data-lucide="more-horizontal"></i></button>
+            </header>
+            <div class="cf-post-body">
+              <p class="cf-post-text">Recordatorio: durante julio y agosto mis horarios tienen <strong>disponibilidad reducida</strong> por vacaciones. Si querés asegurar tu lugar en ese período, reservá con anticipación. ¡Gracias por acompañarme!</p>
+            </div>
+            <footer class="cf-post-foot">
+              <button class="cf-post-react"><i data-lucide="heart"></i> <span class="cf-post-react-num">29</span></button>
+              <button class="cf-post-react"><i data-lucide="message-circle"></i> <span class="cf-post-react-num">4</span></button>
+              <button class="cf-post-react"><i data-lucide="share-2"></i> Compartir</button>
+              <button class="cf-post-react" style="margin-left: auto;"><i data-lucide="bookmark"></i> Guardar</button>
+            </footer>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- ============ TAB EQUIPO · Laura García Psicología ============ -->
+      <div class="muro-panel" id="tab-equipo" role="tabpanel">
+        <div class="muro-team">
+          <article class="muro-team-card">
+            <div class="muro-team-avatar muro-team-avatar-sky">LG</div>
+            <div class="muro-team-info">
+              <h4 class="muro-team-name">Laura García</h4>
+              <p class="muro-team-spec">Psicología Clínica · Terapia Individual · Atención Virtual</p>
+            </div>
+            <button class="muro-team-cta">Reservar</button>
+          </article>
+        </div>
+      </div>
+
+      <!-- ============ TAB SERVICIOS · Laura García Psicología ============ -->
+      <div class="muro-panel" id="tab-servicios" role="tabpanel">
+        <div class="muro-services-list">
+          <article class="muro-service-item">
+            <div class="muro-service-icon"><i data-lucide="user"></i></div>
+            <div class="muro-service-body">
+              <h4 class="muro-service-name">Consulta Inicial</h4>
+              <p class="muro-service-desc">Primera sesión de evaluación y diagnóstico. Identificamos objetivos, historia clínica y diseñamos un plan terapéutico personalizado. Sesión virtual vía Zoom.</p>
+              <div class="muro-service-meta">
+                <span>60 min</span>
+                <span style="color: var(--color-border-strong);">·</span>
+                <span>Individual · Virtual</span>
+              </div>
+            </div>
+            <div class="muro-service-price">USD 60 / $ 60.000</div>
+            <div class="muro-service-actions">
+              <button class="muro-service-cta">Reservar</button>
+            </div>
+          </article>
+
+          <article class="muro-service-item">
+            <div class="muro-service-icon"><i data-lucide="repeat"></i></div>
+            <div class="muro-service-body">
+              <h4 class="muro-service-name">Sesión de Seguimiento</h4>
+              <p class="muro-service-desc">Sesión terapéutica de continuidad. Trabajamos en profundidad los ejes del proceso. Recomendada semanal o quincenal según el plan acordado.</p>
+              <div class="muro-service-meta">
+                <span>45 min</span>
+                <span style="color: var(--color-border-strong);">·</span>
+                <span>Individual · Virtual</span>
+              </div>
+            </div>
+            <div class="muro-service-price">USD 45 / $ 45.000</div>
+            <div class="muro-service-actions">
+              <button class="muro-service-cta">Reservar</button>
+            </div>
+          </article>
+
+          <article class="muro-service-item">
+            <div class="muro-service-icon"><i data-lucide="users"></i></div>
+            <div class="muro-service-body">
+              <h4 class="muro-service-name">Taller Grupal de Bienestar</h4>
+              <p class="muro-service-desc">Taller vivencial en grupo reducido (hasta 8 personas). Herramientas de regulación emocional, mindfulness y técnicas cognitivo-conductuales. Todos los niveles.</p>
+              <div class="muro-service-meta">
+                <span>90 min</span>
+                <span style="color: var(--color-border-strong);">·</span>
+                <span>Grupal · Virtual · máx. 8</span>
+              </div>
+            </div>
+            <div class="muro-service-price">USD 25 / $ 25.000</div>
+            <div class="muro-service-actions">
+              <button class="muro-service-cta">Reservar</button>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- ============ TAB PLANES · Laura García Psicología · multi-currency ARS+USD ============ -->
+      <div class="muro-panel" id="tab-planes" role="tabpanel">
+        <div class="muro-plans">
+          <article class="muro-plan">
+            <h4 class="muro-plan-name">Paquete Inicial</h4>
+            <div class="muro-plan-credits">4 <span class="muro-plan-credits-unit">sesiones</span></div>
+            <div class="muro-plan-validity">Válido por 60 días</div>
+            <p class="muro-plan-services">4 sesiones a elegir entre: Consulta Inicial · Sesión de Seguimiento</p>
+            <div class="muro-plan-price">USD 200 / $ 200.000</div>
+            <button class="muro-plan-cta">Solicitar paquete</button>
+          </article>
+
+          <article class="muro-plan muro-plan-featured">
+            <span class="muro-plan-badge">Más elegido</span>
+            <h4 class="muro-plan-name">Paquete Mensual</h4>
+            <div class="muro-plan-credits">8 <span class="muro-plan-credits-unit">sesiones</span></div>
+            <div class="muro-plan-validity">Válido por 30 días</div>
+            <p class="muro-plan-services">8 sesiones de seguimiento. Incluye 1 Consulta Inicial si es primer paquete. Pagás en USD o ARS.</p>
+            <div class="muro-plan-price">USD 340 / $ 340.000</div>
+            <button class="muro-plan-cta">Solicitar paquete</button>
+          </article>
+
+          <article class="muro-plan">
+            <h4 class="muro-plan-name">Paquete Anual</h4>
+            <div class="muro-plan-credits">12 <span class="muro-plan-credits-unit">sesiones</span></div>
+            <div class="muro-plan-validity">Válido por 12 meses</div>
+            <p class="muro-plan-services">12 sesiones con cualquier servicio. Incluye 1 Taller Grupal de regalo. Precio anual con 15% off.</p>
+            <div class="muro-plan-price">USD 459 / $ 459.000</div>
+            <button class="muro-plan-cta">Solicitar paquete</button>
+          </article>
+        </div>
+      </div>
+
+      <!-- ============ TAB UBICACIONES · virtual + opcional física CABA ============ -->
+      <div class="muro-panel" id="tab-ubicaciones" role="tabpanel">
+        <p style="font-size: 12px; color: var(--color-text-tertiary); margin: 0 0 14px; font-style: italic;">La modalidad principal es virtual — podés conectarte desde cualquier país. La modalidad presencial está disponible bajo consulta en CABA.</p>
+        <div class="muro-locations">
+          <article class="muro-location">
+            <div class="muro-location-icon"><i data-lucide="video"></i></div>
+            <div class="muro-location-body">
+              <h4 class="muro-location-name">Atención Virtual <span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--color-accent);background:color-mix(in srgb,var(--color-accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--color-accent) 30%,transparent);border-radius:var(--radius-full);padding:1px 8px;margin-left:6px;vertical-align:middle;"><i data-lucide="wifi" style="width:10px;height:10px;"></i> Online</span></h4>
+              <p class="muro-location-addr">Zoom · Atención internacional · Cualquier zona horaria</p>
+              <div class="muro-suc-tags">
+                <span class="muro-suc-tag">Consulta Inicial</span>
+                <span class="muro-suc-tag">Sesión de Seguimiento</span>
+                <span class="muro-suc-tag">Taller Grupal</span>
+                <span class="muro-suc-tag">USD · ARS</span>
+              </div>
+            </div>
+            <button class="muro-location-cta">Reservar</button>
+          </article>
+
+          <article class="muro-location">
+            <div class="muro-location-icon"><i data-lucide="map-pin"></i></div>
+            <div class="muro-location-body">
+              <h4 class="muro-location-name">Consultorio CABA <span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;color:var(--color-text-secondary);background:color-mix(in srgb,var(--color-border) 40%,transparent);border:1px solid var(--color-border);border-radius:var(--radius-full);padding:1px 8px;margin-left:6px;vertical-align:middle;">Bajo consulta</span></h4>
+              <p class="muro-location-addr">Palermo, CABA · Dirección confirmada al reservar</p>
+              <div class="muro-suc-tags">
+                <span class="muro-suc-tag">Consulta Inicial</span>
+                <span class="muro-suc-tag">Sesión de Seguimiento</span>
+              </div>
+            </div>
+            <button class="muro-location-cta">Consultar</button>
+          </article>
+        </div>
+      </div>
+
+      <!-- ============ TAB FAQ · 11 preguntas reales + buscador (v06) ============ -->
+      <div class="muro-panel" id="tab-faq" role="tabpanel">
+        <div class="muro-faq-search">
+          <span class="muro-faq-search-icon"><i data-lucide="search"></i></span>
+          <input type="search" class="muro-faq-search-input" placeholder="Buscar pregunta..." id="faq-search" autocomplete="off">
+          <button class="muro-faq-search-clear" id="faq-search-clear" aria-label="Limpiar búsqueda">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="muro-faqs" id="faq-list">
+          <details class="muro-faq">
+            <summary class="muro-faq-q">¿Con cuánta anticipación puedo cancelar mi turno?</summary>
+            <div class="muro-faq-a">Debés cancelar con al menos 24 horas de anticipación para evitar penalizaciones.</div>
+          </details>
+          <details class="muro-faq">
+            <summary class="muro-faq-q">¿Con cuánta anticipación puedo reservar un turno?</summary>
+            <div class="muro-faq-a">Podés reservar con hasta 30 días de anticipación.</div>
+          </details>
+          <details class="muro-faq">
+            <summary class="muro-faq-q">¿Puedo sacar un turno de última hora?</summary>
+            <div class="muro-faq-a">Sí, aceptamos turnos de última hora. Pueden tener un cargo adicional. Requieren confirmación del profesional.</div>
+          </details>
+          <details class="muro-faq">
+            <summary class="muro-faq-q">¿Qué pasa si no asisto a mi turno?</summary>
+            <div class="muro-faq-a">Si no asistís, se te registra una inasistencia. Después de 3 inasistencias podrías ser bloqueado temporalmente. Las inasistencias se reinician después de 90 días.</div>
+          </details>
+          <details class="muro-faq">
+            <summary class="muro-faq-q">¿Cómo funcionan los paquetes de créditos?</summary>
+            <div class="muro-faq-a">Ofrecemos paquetes prepagos con créditos que podés usar para reservar turnos. Consultá la pestaña «Planes» en nuestro perfil para ver las opciones disponibles.</div>
+          </details>
+          <details class="muro-faq">
+            <summary class="muro-faq-q">¿Cómo me inscribo a una clase fija?</summary>
+            <div class="muro-faq-a">Podés inscribirte a clases con horario fijo semanal desde la pestaña «Servicios». La inscripción es mensual y tu lugar queda reservado automáticamente cada semana.</div>
+          </details>
+          <details class="muro-faq">
+            <summary class="muro-faq-q">¿Dónde se realizan las sesiones?</summary>
+            <div class="muro-faq-a">La modalidad principal es virtual vía Zoom — podés conectarte desde cualquier país. También hay disponibilidad presencial en CABA bajo consulta. Podés ver los detalles en la pestaña «Ubicaciones».</div>
+          </details>
+          <details class="muro-faq">
+            <summary class="muro-faq-q">¿Qué hago si no hay horarios disponibles?</summary>
+            <div class="muro-faq-a">Podés anotarte en nuestra lista de espera. Cuando se libere un turno, te avisamos para que lo reserves.</div>
+          </details>
+          <details class="muro-faq">
+            <summary class="muro-faq-q">¿Puedo tener más de un turno reservado a la vez?</summary>
+            <div class="muro-faq-a">Sí, podés tener múltiples turnos activos simultáneamente.</div>
+          </details>
+          <details class="muro-faq">
+            <summary class="muro-faq-q">¿Puedo reservar un turno para un familiar?</summary>
+            <div class="muro-faq-a">Sí, podés reservar turnos para familiares registrados en tu perfil. Al confirmar el turno, elegí para quién es la reserva.</div>
+          </details>
+          <details class="muro-faq">
+            <summary class="muro-faq-q">¿Qué métodos de pago aceptan?</summary>
+            <div class="muro-faq-a">Aceptamos pagos en USD vía PayPal y en ARS vía MercadoPago (transferencia o tarjeta). Elegís la moneda y el método que te resulte más cómodo según tu país.</div>
+          </details>
+        </div>
+        <div class="muro-faq-empty" id="faq-empty">
+          <div class="muro-faq-empty-icon"><i data-lucide="search-x"></i></div>
+          <div>No encontramos preguntas para tu búsqueda.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="muro-side">
+
+      <!-- CALIFICACIONES -->
+      <div class="muro-card">
+        <h3 class="muro-card-title">
+          <span><i data-lucide="star" style="vertical-align: -2px; color: var(--gold-light);"></i> Calificaciones</span>
+        </h3>
+
+        <div class="muro-rating-overall">
+          <div class="muro-rating-score">4,9</div>
+          <div class="muro-rating-meta">
+            <div class="muro-rating-stars">
+              <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+            </div>
+            <!-- Conteo unificado a 47 reseñas CEO 2026-05-28 (Q4=B) — antes 87 inconsistente con tagline -->
+            <div class="muro-rating-count">47 reseñas verificadas</div>
+          </div>
+        </div>
+
+        <div class="muro-rating-breakdown">
+          <div class="muro-rating-row">
+            <span class="muro-rating-row-star">5 <svg viewBox="0 0 16 16"><polygon points="8 2 9.9 5.5 14 6.2 11 9.1 11.7 13 8 11.1 4.3 13 5 9.1 2 6.2 6.1 5.5"/></svg></span>
+            <div class="muro-rating-row-bar"><div class="muro-rating-row-bar-fill" style="width: 83%;"></div></div>
+            <span class="muro-rating-row-num">72</span>
+          </div>
+          <div class="muro-rating-row">
+            <span class="muro-rating-row-star">4 <svg viewBox="0 0 16 16"><polygon points="8 2 9.9 5.5 14 6.2 11 9.1 11.7 13 8 11.1 4.3 13 5 9.1 2 6.2 6.1 5.5"/></svg></span>
+            <div class="muro-rating-row-bar"><div class="muro-rating-row-bar-fill" style="width: 14%;"></div></div>
+            <span class="muro-rating-row-num">12</span>
+          </div>
+          <div class="muro-rating-row">
+            <span class="muro-rating-row-star">3 <svg viewBox="0 0 16 16"><polygon points="8 2 9.9 5.5 14 6.2 11 9.1 11.7 13 8 11.1 4.3 13 5 9.1 2 6.2 6.1 5.5"/></svg></span>
+            <div class="muro-rating-row-bar"><div class="muro-rating-row-bar-fill" style="width: 3%;"></div></div>
+            <span class="muro-rating-row-num">2</span>
+          </div>
+          <div class="muro-rating-row">
+            <span class="muro-rating-row-star">2 <svg viewBox="0 0 16 16"><polygon points="8 2 9.9 5.5 14 6.2 11 9.1 11.7 13 8 11.1 4.3 13 5 9.1 2 6.2 6.1 5.5"/></svg></span>
+            <div class="muro-rating-row-bar"><div class="muro-rating-row-bar-fill" style="width: 1%;"></div></div>
+            <span class="muro-rating-row-num">1</span>
+          </div>
+          <div class="muro-rating-row">
+            <span class="muro-rating-row-star">1 <svg viewBox="0 0 16 16"><polygon points="8 2 9.9 5.5 14 6.2 11 9.1 11.7 13 8 11.1 4.3 13 5 9.1 2 6.2 6.1 5.5"/></svg></span>
+            <div class="muro-rating-row-bar"><div class="muro-rating-row-bar-fill" style="width: 0%;"></div></div>
+            <span class="muro-rating-row-num">0</span>
+          </div>
+        </div>
+
+        <a href="#" class="muro-rating-link">Ver todas las reseñas →</a>
+      </div>
+
+      <!-- TOP REVIEWS verificadas (S1-21) — reemplaza la Card Horarios eliminada (S2-02) -->
+      <div class="muro-sidebar-reviews">
+        <h3 class="muro-sidebar-title">
+          <i data-lucide="star"></i> Reseñas destacadas
+        </h3>
+        <div class="muro-review-item">
+          <div>
+            <span class="muro-review-stars">★ ★ ★ ★ ★</span>
+            <span class="muro-review-badge"><i data-lucide="check" style="width: 10px; height: 10px;"></i> Sesión verificada</span>
+          </div>
+          <p class="muro-review-text">La primera consulta me dio claridad inmediata. Laura escucha sin juzgar y tiene una capacidad enorme para conectar. Sigo en seguimiento y noto el avance cada semana.</p>
+          <div class="muro-review-author">V. Morales (México) · hace 2 semanas</div>
+        </div>
+        <div class="muro-review-item">
+          <div>
+            <span class="muro-review-stars">★ ★ ★ ★ ★</span>
+            <span class="muro-review-badge"><i data-lucide="check" style="width: 10px; height: 10px;"></i> Sesión verificada</span>
+          </div>
+          <p class="muro-review-text">I had sessions in English and the communication was seamless. Professional, empathetic, and really results-oriented. Highly recommend for anyone looking for online therapy.</p>
+          <div class="muro-review-author">J. Thompson (USA) · hace 1 mes</div>
+        </div>
+        <div class="muro-review-item">
+          <div>
+            <span class="muro-review-stars">★ ★ ★ ★ ★</span>
+            <span class="muro-review-badge"><i data-lucide="check" style="width: 10px; height: 10px;"></i> Sesión verificada</span>
+          </div>
+          <p class="muro-review-text">El proceso con Laura cambió mi manera de ver las cosas. Muy profesional y con excelente formación. La modalidad virtual es comodísima, la conecto desde España sin problema.</p>
+          <div class="muro-review-author">C. Fernández (España) · hace 3 semanas</div>
+        </div>
+      </div>
+
+      <!-- SESIONES RECURRENTES (S1-05) -->
+      <div class="muro-sidebar-fixed">
+        <div class="muro-sidebar-fixed-icon"><i data-lucide="repeat"></i></div>
+        <h4 class="muro-sidebar-fixed-title">Sesiones con frecuencia fija</h4>
+        <p class="muro-sidebar-fixed-text">Reservá sesiones semanales o quincenales y tu lugar queda asegurado automáticamente cada período.</p>
+        <button class="muro-sidebar-fixed-link">Ver disponibilidad →</button>
+      </div>
+
+    </aside>
+  </div>
+</main>
+
+<!-- BACK LINK · "← Volver a Empresas" (S1-24) -->
+<a href="#" class="muro-back-link">
+  <i data-lucide="arrow-left"></i> Volver a Empresas
+</a>
+
+<!-- ============== FOOTER INSTITUCIONAL · idéntico al v37 ============== -->
+<footer class="footer-institutional">
+  <div class="footer-main">
+    <div class="footer-brand">
+      <div class="footer-brand-row">
+        <div class="footer-logo">
+          <svg viewBox="-134 -134 1268 1268" aria-hidden="true">
+            <ellipse cx="500" cy="530" rx="452" ry="116" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.85"/>
+            <path d="M 206.8 180 L 500 720 L 793.2 180" fill="none" stroke="currentColor" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs><clipPath id="clipFrontFooterMuro"><rect x="-1000" y="530" width="3000" height="2000"/></clipPath></defs>
+            <ellipse cx="500" cy="530" rx="452" ry="116" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" clip-path="url(#clipFrontFooterMuro)"/>
+          </svg>
+        </div>
+        <span class="footer-brand-name">vinda</span>
+      </div>
+      <p class="footer-tagline">La plataforma que facilita la gestión de tu agenda. Hecha en Mar del Plata, Argentina.</p>
+    </div>
+
+    <div class="footer-col">
+      <div class="footer-col-title">Producto</div>
+      <ul>
+        <li><a href="#">Funcionalidades</a></li>
+        <li><a href="#">Precios</a></li>
+        <li><a href="#">Integraciones</a></li>
+        <li><a href="#">Para tu rubro</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <div class="footer-col-title">Empresa</div>
+      <ul>
+        <li><a href="#">Nosotros</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Contacto</a></li>
+        <li><a href="#">Sumate al equipo</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <div class="footer-col-title">Recursos</div>
+      <ul>
+        <li><a href="#">Centro de ayuda</a></li>
+        <li><a href="#">Documentación</a></li>
+        <li><a href="#">Estado del servicio</a></li>
+        <li><a href="#">Comunidad</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <div class="footer-col-title">Legal</div>
+      <ul>
+        <li><a href="#">Términos y condiciones</a></li>
+        <li><a href="#">Política de privacidad</a></li>
+        <li><a href="#">Política de cookies</a></li>
+        <li><a href="#">Defensa al consumidor</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="footer-bottom-left">
+      <span>© 2026 Vinda</span>
+      <span>Juan Francisco Páez · CUIT 20-45500278-9</span>
+      <span>Monotributo Cat. A</span>
+      <span>Entre Ríos 2551, Mar del Plata</span>
+    </div>
+    <div class="footer-bottom-right">
+      <a href="#" class="footer-trust-badge"><i data-lucide="shield-check"></i> AFIP DataFiscal</a>
+      <a href="#" class="footer-trust-badge"><i data-lucide="credit-card"></i> Pagos por MercadoPago</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ============== FOOTER NOTE (designer meta) ============== -->
+<footer class="footer-mini">
+  v09 muro · base 2026-05-09 · adaptado 2026-05-18 a <strong>Laura García Psicología</strong>. Mock data: Studio Palermo → Laura García, pilates/yoga → psicología clínica virtual, multi-currency ARS+USD, PayPal+MercadoPago. <strong>Tab Novedades</strong>: 3 posts adapatados (nuevo horario Zoom, Paquete Anual 15% off, aviso disponibilidad reducida). <strong>Tab Equipo</strong>: 1 profesional (Laura García). <strong>Tab Servicios</strong>: Consulta Inicial 60min · Sesión Seguimiento 45min · Taller Grupal 90min. <strong>Tab Planes</strong>: Inicial/Mensual/Anual con precios USD+ARS. <strong>Tab Modalidades</strong>: Virtual Zoom (principal) + Consultorio CABA (bajo consulta). Reseñas sidebar: 3 testimonios internacionales (México/USA/España). Todas las 9 dimensiones del original preservadas. · <a href="#">DESIGN.md</a>
+</footer>
+
+<script>
+(function() {
+  // Theme toggle — pattern v34 con data-theme-toggle-input
+  const root = document.documentElement;
+  root.setAttribute('data-theme', 'dark');
+
+  function setTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    document.querySelectorAll('[data-theme-toggle-input]').forEach(input => {
+      input.checked = (theme === 'dark');
+    });
+  }
+  function toggleTheme() {
+    const current = root.getAttribute('data-theme');
+    setTheme(current === 'dark' ? 'light' : 'dark');
+  }
+  document.querySelectorAll('[data-theme-toggle-input]').forEach(input => {
+    input.checked = (root.getAttribute('data-theme') === 'dark');
+    input.addEventListener('change', toggleTheme);
+  });
+
+  // Tabs (muro)
+  const tabs = document.querySelectorAll('.muro-tab');
+  const panels = document.querySelectorAll('.muro-panel');
+  function activateTab(targetId) {
+    tabs.forEach(t => t.setAttribute('aria-selected', String(t.getAttribute('data-target') === targetId)));
+    panels.forEach(p => p.classList.toggle('is-active', p.id === targetId));
+  }
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => activateTab(tab.getAttribute('data-target')));
+  });
+
+  // Stat pills navigation — pills con data-target navegan a su tab
+  document.querySelectorAll('.muro-stat[data-target]').forEach(pill => {
+    pill.addEventListener('click', () => {
+      const target = pill.getAttribute('data-target');
+      activateTab(target);
+      // Scroll suave a la sección de tabs
+      document.querySelector('.muro-tabs-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // Lucide icons
+  // ============================================================
+  // v06 · FAQ SEARCH · filtra preguntas matching en summary o body
+  // ============================================================
+  (function initFaqSearch() {
+    const input = document.getElementById('faq-search');
+    const clear = document.getElementById('faq-search-clear');
+    const list  = document.getElementById('faq-list');
+    const empty = document.getElementById('faq-empty');
+    if (!input || !list) return;
+    const items = list.querySelectorAll('.muro-faq');
+    const normalize = (s) => (s || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+    const filter = (q) => {
+      const norm = normalize(q.trim());
+      let visible = 0;
+      items.forEach(it => {
+        const text = normalize(it.textContent);
+        const match = !norm || text.includes(norm);
+        it.hidden = !match;
+        if (match) visible++;
+      });
+      if (empty) empty.classList.toggle('is-visible', visible === 0 && norm.length > 0);
+      if (clear) clear.classList.toggle('is-visible', norm.length > 0);
+    };
+    input.addEventListener('input', (e) => filter(e.target.value));
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { input.value = ''; filter(''); input.blur(); }
+    });
+    if (clear) {
+      clear.addEventListener('click', () => {
+        input.value = '';
+        filter('');
+        input.focus();
+      });
+    }
+  })();
+
+  if (window.lucide) lucide.createIcons({ attrs: { 'stroke-width': 1.5 } });
+})();
+</script>
+</body>
+</html>

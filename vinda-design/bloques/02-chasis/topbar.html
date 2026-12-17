@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA — Topbar fija (Bloque 02)</title>
+  <!-- Inter Variable -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <!-- Lucide CDN -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <!-- VINDA Tokens -->
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    /* ══════════════════════════════════════════════════
+       BASE RESET
+       ══════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: var(--leading-normal);
+      transition: background var(--transition-slow), color var(--transition-slow);
+      overflow-x: hidden;
+    }
+
+    /* ══════════════════════════════════════════════════
+       TOPBAR FIJA (.vinda-topbar)
+       Fuente: PLAN_MAESTRO_DESIGN §4 "Topbar"
+       - Siempre fija debajo del header (top: 56px cuando está dentro del layout completo)
+       - Toggle PERSONAL/MI NEGOCIO siempre presente y siempre en la topbar (no se mueve)
+       - Breadcrumb del flujo actual a la derecha del toggle
+       R-46: top=56px porque el header mide 56px exactos (hello-world.html referencia)
+       ══════════════════════════════════════════════════ */
+    .vinda-topbar {
+      /* En el layout completo: position:sticky; top:56px; z-index: calc(var(--z-sticky) - 1) */
+      height: 44px;
+      background: var(--color-bg);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-6);
+      gap: var(--space-4);
+      transition: background var(--transition-slow), border-color var(--transition-slow);
+    }
+
+    /* Toggle PERSONAL / MI NEGOCIO — fijo siempre en topbar (PLAN_MAESTRO_DESIGN §4) */
+    .vinda-mode-toggle {
+      display: flex;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .vinda-mode-toggle__btn {
+      padding: 4px var(--space-3);
+      border-radius: var(--radius-full);
+      border: none;
+      font-size: var(--text-xs);
+      font-weight: var(--font-medium);
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: background var(--transition-fast), color var(--transition-fast);
+      background: transparent;
+      color: var(--color-text-secondary);
+      white-space: nowrap;
+    }
+    .vinda-mode-toggle__btn--active {
+      background: var(--color-accent);
+      color: #fff;
+    }
+    .vinda-mode-toggle__btn:focus-visible {
+      outline: 2px solid var(--color-border-focus);
+      outline-offset: 1px;
+    }
+
+    /* Breadcrumb del flujo actual */
+    .vinda-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .vinda-breadcrumb__sep {
+      flex-shrink: 0;
+      color: var(--color-text-tertiary);
+    }
+    .vinda-breadcrumb__item {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      /* Ítem clickeable (todos excepto el actual) */
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--color-text-tertiary);
+      transition: color var(--transition-fast);
+    }
+    .vinda-breadcrumb__item:hover { color: var(--color-text); }
+    .vinda-breadcrumb__item--current {
+      font-weight: var(--font-medium);
+      color: var(--color-text);
+      cursor: default;
+    }
+    .vinda-breadcrumb__item--current:hover { color: var(--color-text); }
+
+    /* ══════════════════════════════════════════════════
+       DEMO WRAPPER — para mostrar variantes aisladas
+       ══════════════════════════════════════════════════ */
+    .demo-section {
+      padding: var(--space-8) var(--space-6) var(--space-6);
+      border-bottom: 2px dashed var(--color-border);
+    }
+    .demo-label {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: var(--color-text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: var(--tracking-wider);
+      margin-bottom: var(--space-4);
+    }
+    .demo-note {
+      font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      margin-top: var(--space-3);
+      padding-left: var(--space-2);
+      border-left: 2px solid var(--color-border-strong);
+    }
+
+    /* Dummy header para contextualizar la topbar en el showcase */
+    .demo-header-stub {
+      height: 56px;
+      background: var(--color-bg-elevated);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      padding: 0 var(--space-6);
+      gap: var(--space-3);
+      font-size: var(--text-sm);
+      color: var(--color-text-tertiary);
+      margin-bottom: 0;
+    }
+    .demo-header-stub__logo {
+      width: 40px; height: 40px;
+      background: var(--color-surface-raised);
+      border: 2px dashed var(--color-border-strong);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 7px; font-family: var(--font-mono); color: var(--color-text-tertiary);
+    }
+    .demo-header-stub__wordmark {
+      font-size: var(--text-xl);
+      font-weight: var(--font-bold);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--gradient-text-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     VARIANTE 1 — Dashboard dueño
+     Toggle en MI NEGOCIO, breadcrumb: "Espacio Mente Plena > Dashboard"
+     Fuente: hello-world.html (referencia Bloque 01)
+     ════════════════════════════════════════════════════════════ -->
+<div class="demo-section">
+  <div class="demo-label">Variante 1 — Dashboard (modo MI NEGOCIO · dueño)</div>
+
+  <!-- Stub del header para dar contexto visual -->
+  <div class="demo-header-stub" aria-hidden="true">
+    <div class="demo-header-stub__logo">V3</div>
+    <span class="demo-header-stub__wordmark">VINDA</span>
+    <span style="flex:1;text-align:center;font-size:var(--text-xs);">[header global]</span>
+  </div>
+
+  <div class="vinda-topbar" role="navigation" aria-label="Navegación de modo y flujo">
+    <div class="vinda-mode-toggle" role="group" aria-label="Modo de usuario">
+      <button class="vinda-mode-toggle__btn" aria-pressed="false">Personal</button>
+      <button class="vinda-mode-toggle__btn vinda-mode-toggle__btn--active" aria-pressed="true">Mi Negocio</button>
+    </div>
+
+    <nav class="vinda-breadcrumb" aria-label="Ruta de navegación">
+      <span class="vinda-breadcrumb__item">Espacio Mente Plena</span>
+      <i data-lucide="chevron-right" width="12" height="12" class="vinda-breadcrumb__sep" aria-hidden="true"></i>
+      <span class="vinda-breadcrumb__item vinda-breadcrumb__item--current" aria-current="page">Dashboard</span>
+    </nav>
+  </div>
+  <div class="demo-note">
+    Breadcrumb simple: empresa → sección actual. Flujo: usuario en el panel resumen del dueño.
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     VARIANTE 2 — Mi equipo
+     ════════════════════════════════════════════════════════════ -->
+<div class="demo-section">
+  <div class="demo-label">Variante 2 — Mi equipo (modo MI NEGOCIO · dueño)</div>
+
+  <div class="demo-header-stub" aria-hidden="true">
+    <div class="demo-header-stub__logo">V3</div>
+    <span class="demo-header-stub__wordmark">VINDA</span>
+    <span style="flex:1;text-align:center;font-size:var(--text-xs);">[header global]</span>
+  </div>
+
+  <div class="vinda-topbar" role="navigation" aria-label="Navegación de modo y flujo">
+    <div class="vinda-mode-toggle" role="group" aria-label="Modo de usuario">
+      <button class="vinda-mode-toggle__btn" aria-pressed="false">Personal</button>
+      <button class="vinda-mode-toggle__btn vinda-mode-toggle__btn--active" aria-pressed="true">Mi Negocio</button>
+    </div>
+
+    <nav class="vinda-breadcrumb" aria-label="Ruta de navegación">
+      <span class="vinda-breadcrumb__item">Espacio Mente Plena</span>
+      <i data-lucide="chevron-right" width="12" height="12" class="vinda-breadcrumb__sep" aria-hidden="true"></i>
+      <span class="vinda-breadcrumb__item vinda-breadcrumb__item--current" aria-current="page">Mi equipo</span>
+    </nav>
+  </div>
+  <div class="demo-note">
+    Flujo: usuario en la sección "Mi equipo" del panel dueño.
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     VARIANTE 3 — Servicios > Editar servicio (breadcrumb 3 niveles)
+     Fuente: flujos-criticos §1 (gestión empresa)
+     ════════════════════════════════════════════════════════════ -->
+<div class="demo-section">
+  <div class="demo-label">Variante 3 — Servicios › Editar (breadcrumb 3 niveles · dueño)</div>
+
+  <div class="demo-header-stub" aria-hidden="true">
+    <div class="demo-header-stub__logo">V3</div>
+    <span class="demo-header-stub__wordmark">VINDA</span>
+    <span style="flex:1;text-align:center;font-size:var(--text-xs);">[header global]</span>
+  </div>
+
+  <div class="vinda-topbar" role="navigation" aria-label="Navegación de modo y flujo">
+    <div class="vinda-mode-toggle" role="group" aria-label="Modo de usuario">
+      <button class="vinda-mode-toggle__btn" aria-pressed="false">Personal</button>
+      <button class="vinda-mode-toggle__btn vinda-mode-toggle__btn--active" aria-pressed="true">Mi Negocio</button>
+    </div>
+
+    <nav class="vinda-breadcrumb" aria-label="Ruta de navegación">
+      <span class="vinda-breadcrumb__item">Espacio Mente Plena</span>
+      <i data-lucide="chevron-right" width="12" height="12" class="vinda-breadcrumb__sep" aria-hidden="true"></i>
+      <a class="vinda-breadcrumb__item" href="#">Mis servicios</a>
+      <i data-lucide="chevron-right" width="12" height="12" class="vinda-breadcrumb__sep" aria-hidden="true"></i>
+      <span class="vinda-breadcrumb__item vinda-breadcrumb__item--current" aria-current="page">Editar: Sesión individual</span>
+    </nav>
+  </div>
+  <div class="demo-note">
+    Breadcrumb de 3 niveles: empresa → sección padre (clicable) → acción actual. El ítem "Mis servicios" es un link de regreso.
+    El nombre del servicio proviene del guion-ficticio §1 ("Sesión individual").
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     VARIANTE 4 — Modo PERSONAL (cliente)
+     Toggle en PERSONAL, breadcrumb diferente
+     Fuente: flujos-criticos §1.1 (cliente consumer)
+     ════════════════════════════════════════════════════════════ -->
+<div class="demo-section">
+  <div class="demo-label">Variante 4 — Mis turnos (modo PERSONAL · cliente consumer)</div>
+
+  <div class="demo-header-stub" aria-hidden="true">
+    <div class="demo-header-stub__logo">V3</div>
+    <span class="demo-header-stub__wordmark">VINDA</span>
+    <span style="flex:1;text-align:center;font-size:var(--text-xs);">[header global]</span>
+  </div>
+
+  <div class="vinda-topbar" role="navigation" aria-label="Navegación de modo y flujo">
+    <!-- R-46: toggle siempre presente en topbar, siempre en PERSONAL en modo cliente.
+         Un usuario sin UserRoleAssignment solo ve modo PERSONAL (no tiene "Mi Negocio").
+         Un usuario con rol ve ambos. Acá mostramos el caso "usuario con rol, viendo PERSONAL". -->
+    <div class="vinda-mode-toggle" role="group" aria-label="Modo de usuario">
+      <button class="vinda-mode-toggle__btn vinda-mode-toggle__btn--active" aria-pressed="true">Personal</button>
+      <button class="vinda-mode-toggle__btn" aria-pressed="false">Mi Negocio</button>
+    </div>
+
+    <nav class="vinda-breadcrumb" aria-label="Ruta de navegación">
+      <!-- En modo personal, no hay empresa en el breadcrumb — es el perfil personal del usuario -->
+      <span class="vinda-breadcrumb__item vinda-breadcrumb__item--current" aria-current="page">Mis turnos</span>
+    </nav>
+  </div>
+  <div class="demo-note">
+    En modo PERSONAL no hay empresa en el breadcrumb — es el espacio propio del usuario como cliente.
+    Toggle muestra "Personal" activo. Si el usuario tiene empresa, el botón "Mi Negocio" está disponible.
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     VARIANTE 5 — Sucursales > Nueva sucursal (flujo creación)
+     ════════════════════════════════════════════════════════════ -->
+<div class="demo-section">
+  <div class="demo-label">Variante 5 — Sucursales › Nueva sucursal (flujo creación · dueño)</div>
+
+  <div class="demo-header-stub" aria-hidden="true">
+    <div class="demo-header-stub__logo">V3</div>
+    <span class="demo-header-stub__wordmark">VINDA</span>
+    <span style="flex:1;text-align:center;font-size:var(--text-xs);">[header global]</span>
+  </div>
+
+  <div class="vinda-topbar" role="navigation" aria-label="Navegación de modo y flujo">
+    <div class="vinda-mode-toggle" role="group" aria-label="Modo de usuario">
+      <button class="vinda-mode-toggle__btn" aria-pressed="false">Personal</button>
+      <button class="vinda-mode-toggle__btn vinda-mode-toggle__btn--active" aria-pressed="true">Mi Negocio</button>
+    </div>
+
+    <nav class="vinda-breadcrumb" aria-label="Ruta de navegación">
+      <span class="vinda-breadcrumb__item">Espacio Mente Plena</span>
+      <i data-lucide="chevron-right" width="12" height="12" class="vinda-breadcrumb__sep" aria-hidden="true"></i>
+      <a class="vinda-breadcrumb__item" href="#">Mis sucursales</a>
+      <i data-lucide="chevron-right" width="12" height="12" class="vinda-breadcrumb__sep" aria-hidden="true"></i>
+      <span class="vinda-breadcrumb__item vinda-breadcrumb__item--current" aria-current="page">Nueva sucursal</span>
+    </nav>
+  </div>
+  <div class="demo-note">
+    Flujo de creación: empresa → Mis sucursales (link) → Nueva sucursal (acción actual). Fuente: flujos-criticos §4.1.
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     VARIANTE 6 — Panel profesional (modo MI NEGOCIO)
+     El profesional ve su panel desde MI NEGOCIO pero el breadcrumb refleja "Mis turnos asignados"
+     ════════════════════════════════════════════════════════════ -->
+<div class="demo-section">
+  <div class="demo-label">Variante 6 — Mis turnos asignados (modo MI NEGOCIO · profesional)</div>
+
+  <div class="demo-header-stub" aria-hidden="true">
+    <div class="demo-header-stub__logo">V3</div>
+    <span class="demo-header-stub__wordmark">VINDA</span>
+    <span style="flex:1;text-align:center;font-size:var(--text-xs);">[header global]</span>
+  </div>
+
+  <div class="vinda-topbar" role="navigation" aria-label="Navegación de modo y flujo">
+    <div class="vinda-mode-toggle" role="group" aria-label="Modo de usuario">
+      <button class="vinda-mode-toggle__btn" aria-pressed="false">Personal</button>
+      <button class="vinda-mode-toggle__btn vinda-mode-toggle__btn--active" aria-pressed="true">Mi Negocio</button>
+    </div>
+
+    <nav class="vinda-breadcrumb" aria-label="Ruta de navegación">
+      <!-- Profesional sin empresa propia ve solo su nombre en el breadcrumb si es independiente;
+           en empresa ve el nombre de la empresa. Sofía Robles es Dueño+Profesional en Espacio Mente Plena. -->
+      <span class="vinda-breadcrumb__item">Espacio Mente Plena</span>
+      <i data-lucide="chevron-right" width="12" height="12" class="vinda-breadcrumb__sep" aria-hidden="true"></i>
+      <span class="vinda-breadcrumb__item vinda-breadcrumb__item--current" aria-current="page">Mis turnos asignados</span>
+    </nav>
+  </div>
+  <div class="demo-note">
+    Panel profesional dentro de una empresa. La topbar es idéntica visualmente — solo cambia el sidebar y el breadcrumb.
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     VARIANTE 7 — Configuración empresa (ruta profunda)
+     ════════════════════════════════════════════════════════════ -->
+<div class="demo-section">
+  <div class="demo-label">Variante 7 — Configuración › Cómo cobro (breadcrumb 3 niveles · dueño)</div>
+
+  <div class="demo-header-stub" aria-hidden="true">
+    <div class="demo-header-stub__logo">V3</div>
+    <span class="demo-header-stub__wordmark">VINDA</span>
+    <span style="flex:1;text-align:center;font-size:var(--text-xs);">[header global]</span>
+  </div>
+
+  <div class="vinda-topbar" role="navigation" aria-label="Navegación de modo y flujo">
+    <div class="vinda-mode-toggle" role="group" aria-label="Modo de usuario">
+      <button class="vinda-mode-toggle__btn" aria-pressed="false">Personal</button>
+      <button class="vinda-mode-toggle__btn vinda-mode-toggle__btn--active" aria-pressed="true">Mi Negocio</button>
+    </div>
+
+    <nav class="vinda-breadcrumb" aria-label="Ruta de navegación">
+      <span class="vinda-breadcrumb__item">Espacio Mente Plena</span>
+      <i data-lucide="chevron-right" width="12" height="12" class="vinda-breadcrumb__sep" aria-hidden="true"></i>
+      <a class="vinda-breadcrumb__item" href="#">Configuración</a>
+      <i data-lucide="chevron-right" width="12" height="12" class="vinda-breadcrumb__sep" aria-hidden="true"></i>
+      <span class="vinda-breadcrumb__item vinda-breadcrumb__item--current" aria-current="page">Cómo cobro</span>
+    </nav>
+  </div>
+  <div class="demo-note">
+    Tab "Cómo cobro" en Configuración empresa. Fuente: flujos-criticos §2.1 — la tab se llama "Cómo cobro",
+    id interno "integrations" para que el callback OAuth de Mercado Pago funcione.
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     SCRIPTS
+     ════════════════════════════════════════════════════════════ -->
+<script>
+  lucide.createIcons();
+
+  /* No hay lógica interactiva específica en el showcase de topbar.
+     En el chasis-completo.html el toggle PERSONAL/MI NEGOCIO cambia el sidebar mostrado. */
+</script>
+
+<!-- ENTREGA
+[DECISIONES ESTÉTICAS FUERA DE TOKENS VINDA]
+- Ninguna. Todos los estilos usan tokens de tokens-vinda.css.
+- El separador del breadcrumb usa el ícono lucide chevron-right en lugar de "/" o ">" literal —
+  decisión visual que se alinea con el estilo Ramp/Linear del design system VINDA.
+
+[DATOS FICTICIOS USADOS]
+- Empresa: Espacio Mente Plena (guion §1)
+- Servicio editado (Variante 3): "Sesión individual" (guion §1)
+- Profesional (Variante 6): Sofía Robles — Dueño+Profesional de Espacio Mente Plena (guion §1)
+
+[ASUNCIONES QUE TOMÉ]
+- El breadcrumb de modo PERSONAL no lleva empresa como prefijo — el usuario está en su espacio personal,
+  no dentro del contexto de una empresa. Decisión de UX coherente con la arquitectura de roles.
+- El toggle PERSONAL/MI NEGOCIO se muestra en todas las variantes, incluso cuando el breadcrumb
+  no tiene empresa. Esta es la definición de "fijo siempre" del PLAN_MAESTRO_DESIGN §4.
+- En variante 4 (usuario con empresa viendo modo PERSONAL): ambos botones del toggle son visibles
+  y el usuario puede cambiar. Si el usuario no tiene empresa (consumer puro), solo "Personal" estaría
+  habilitado y "Mi Negocio" podría estar deshabilitado o dirigir al wizard — esa variante no se muestra
+  acá para no agregar complejidad; el brief pide el showcase del componente, no todos los edge cases.
+
+[COMPONENTES NUEVOS CREADOS]
+- .vinda-breadcrumb__sep — separador visual del breadcrumb (chevron-right Lucide).
+- .vinda-breadcrumb__item (con y sin --current) — ítems de ruta clicables y el ítem actual.
+  Estos son sub-elementos de .vinda-breadcrumb (que existe desde hello-world.html).
+  No son componentes React independientes — son sub-elementos del TopbarFlow (componentes-core §7).
+-->
+
+</body>
+</html>

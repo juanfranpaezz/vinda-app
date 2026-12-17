@@ -1,0 +1,69 @@
+---
+description: Coherence audit — cross-check docs vs code/git reality at session start and post-batch
+globs: ["**/*"]
+alwaysApply: false
+---
+
+# Coherence Audit Protocol (2026-05-09)
+
+**Status:** lazy-loaded. Run at session start (CLAUDE.md §9 step 8) OR post-batch large (≥5 IMPL agents).
+
+**Why:** STATE.md can drift from git. TAREAS_CEO.md can mark DONE what was never built. AGENT_TRACKER can list Active agents whose output files are 0 bytes. This audit surfaces silent mismatches before they reach the CEO.
+
+---
+
+## When to run
+
+1. **Session start** — mandatory per CLAUDE.md §9 step 8 before presenting CEO state summary.
+2. **Post-batch large** — after any batch of ≥5 IMPL agents.
+
+---
+
+## 3 cross-checks
+
+### 1. STATE.md DONE vs git log
+```bash
+git log --oneline -20
+```
+Feature marked DONE in STATE.md but no matching commit in last 20 → **STALE**. Report to CEO.
+
+### 2. TAREAS_CEO.md DONE vs code existence
+```bash
+rg "<feature-keyword>" backend/src/ frontend/src/
+```
+Task marked DONE but grep finds nothing → **INCONSISTENT**. Do NOT re-mark pending without verifying name difference.
+
+### 3. AGENT_TRACKER Active vs filesystem output
+```bash
+ls -la .planning/<output-file>
+```
+Active entry but file missing or 0 bytes → **INCONSISTENT STATE** (not failed — verify first).
+
+---
+
+## Execution
+
+Dispatch Haiku 4.5 lookup (~5 min, ~10K tokens):
+
+```
+task:   Coherence audit
+in:     STATE.md + TAREAS_CEO.md + AGENT_TRACKER.md
+out:    inline to orchestrator chat (criollo) — NOT a .planning/ doc
+verify: git log + rg + ls
+iapi:   I->A
+budget: ~10K / 5min
+```
+
+**Reality wins:** update docs to match code, never the reverse.
+
+---
+
+## Cross-references
+
+- `.claude/rules-lazy/coherence-audit.md` — full version (moved to lazy 2026-05-17)
+- `.claude/rules-lazy/meta-invariants-FULL.md` MI-4 (State Verification)
+- `memory/feedback_handoff_verify_first.md`
+- `.claude/rules/orchestrator.md` §9 step 8
+
+*Created: 2026-05-09 by @protocoler. Mirror of coherence-audit.md for Cursor.*
+*Sentinel: D08_COHERENCE_AUDIT_DONE*

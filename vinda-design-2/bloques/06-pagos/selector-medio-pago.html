@@ -1,0 +1,1154 @@
+<!--
+  BLOQUE 6 pagos · vinda-design-2 · 2026-05-17 (v2 CEO) + migración 2026-05-29 (CEO Q2=A)
+  selector-medio-pago.html — pantalla DENTRO del chasis del CLIENTE (panel personal).
+  Composición v3: navbar + sidebar-cliente HOVER-EXPAND OVERLAY + topbar-flow + main con flujo de cobro.
+
+  Cambios CEO 2026-05-17 (versión original v2):
+    1) Chasis cliente fijo en lugar de header público suelto.
+       Razón decisión: el bookeo es un flujo logueado del cliente — vive bajo su
+       sidebar "Mis turnos" / "Mis pagos". Modal sería bueno cuando se llega desde
+       lista pero la pantalla completa permite mejor mockup + estados (loading/error/success).
+    2) Opción NUEVA: pagar TODO de una vez (no solo la seña).
+       Dos radio-cards lado a lado: A) seña + saldo después, B) total ahora.
+       El CTA y el desglose se actualizan según la opción seleccionada.
+    3) Límite de pago del saldo restante aclarado explícitamente:
+       caption en breakdown + alertita amarilla bajo el card. Texto literal del
+       plazo configurable por el dueño (acá: "hasta 24 horas antes del turno").
+
+  Migración 2026-05-29 (CEO Q2=A) — sidebar legacy is-slim → hover-expand overlay:
+    Razón: el resto de paneles cliente (chasis-completo-cliente, dashboard-cliente,
+    panel-cliente, panel-cliente-empty, panel-cliente-cross-empresa, mi-agenda,
+    mi-perfil-cliente, mis-pagos) ya usa el patrón hover-expand overlay. Este
+    selector de pago era el último archivo cliente con sidebar legacy is-slim
+    (width var(--sidebar-w) por defecto, reducido con clase .is-slim, position
+    relative empujando el dashboard). Quedó inconsistente visualmente.
+    Cambios concretos:
+      a) .app-body { position: relative } — contexto de anclaje del overlay.
+      b) .app-right { margin-left: var(--sidebar-slim-w) } — reserva del rail
+         permanente; el contenido NO se mueve en hover.
+      c) .sidebar { position: absolute; z-index: var(--z-overlay) } — flota
+         por encima del main al expandirse.
+      d) Default colapsada (52px); :hover / :focus-within expande a 232px.
+         Sin JS — 100% CSS. :focus-within cubre teclado (a11y).
+      e) Items <button> → <button> (siguen iguales) pero con tamaño slim 36x36
+         centrado y expansión a 100% width + alineación flex en hover.
+      f) Tooltips de labels: absolute en slim, inline en hover.
+      g) Footer hover-zone con avatar 32x32 circular en slim, full card sky
+         (cuenta personal) en hover. Conservamos el role-switcher dropdown
+         que ya existe en chasis-completo-cliente para consistencia.
+      h) Eliminado .sidebar.is-slim (clase legacy ya no existe).
+      i) MEDIA query mobile: ya NO se oculta el sidebar — el hover-expand
+         funciona también con teclado (:focus-within) en mobile, manteniendo
+         el rail slim visible siempre.
+    NO se toca: zona derecha (topbar-flow + main + pay-container completo),
+    JS del flow de cobro (selectAmount, selectPay, updateCta, overlays), copy,
+    breakdown, deadline-alert, paypal-smart-mock. Solo el chasis migra.
+-->
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Mis turnos — Cobrar turno con Laura Martín</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+
+  <style>
+    /* ══════════════════════════════════════════════════════════════
+       BODY + APP ROOT — chasis cliente (clon de chasis-completo.html).
+       ══════════════════════════════════════════════════════════════ */
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-feature-settings: 'cv11', 'ss03', 'ss01';
+      height: 100vh; overflow: hidden; position: relative;
+    }
+    body::before { content: ''; position: fixed; inset: 0; background: var(--bg-illum); pointer-events: none; z-index: 0; }
+    body::after  { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse 100% 70% at 50% 50%, transparent 50%, rgba(0,0,0,0.35) 100%); pointer-events: none; z-index: 0; }
+
+    .app-root { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100vh; }
+
+    /* ── NAVBAR 64px (mismo sistema que chasis-completo) ── */
+    .vinda-navbar {
+      height: 64px; flex-shrink: 0;
+      background: var(--grad-topbar);
+      backdrop-filter: blur(24px) saturate(140%);
+      -webkit-backdrop-filter: blur(24px) saturate(140%);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--inner-highlight);
+      display: flex; align-items: center;
+      padding: 0 16px; gap: 10px;
+      position: sticky; top: 0; z-index: var(--z-sticky);
+    }
+    .navbar-brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; text-decoration: none; }
+    .navbar-logo-svg { width: 40px; height: 40px; color: var(--color-text); filter: drop-shadow(0 0 10px rgba(14,165,233,0.5)); display: block; flex-shrink: 0; }
+    .navbar-logo-svg svg { width: 100%; height: 100%; }
+    .navbar-wordmark { font-size: 17px; font-weight: var(--weight-bold); letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text); }
+    .navbar-spacer { flex: 1; }
+    .navbar-icon-btn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--radius-md); color: var(--color-text-muted); background: transparent; border: 0; cursor: pointer; position: relative; transition: background var(--transition-fast), color var(--transition-fast); }
+    .navbar-icon-btn [data-lucide] { width: 18px; height: 18px; }
+    .navbar-icon-btn:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .badge-notif { position: absolute; top: 3px; right: 3px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: var(--radius-full); background: var(--color-accent); color: white; font-size: 9px; font-weight: 700; border: 2px solid #0c1a2d; box-shadow: 0 0 8px rgba(14,165,233,0.5); display: flex; align-items: center; justify-content: center; }
+    .navbar-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .navbar-profile-btn { display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 36px; border-radius: var(--radius-md); background: transparent; border: 0; cursor: pointer; transition: background var(--transition-fast); }
+    .navbar-profile-btn:hover { background: var(--color-bg-hover); }
+    /* Avatar del cliente: gradiente sky (no warm — cuenta personal, no negocio) */
+    .navbar-profile-avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%); font-size: 10.5px; font-weight: 700; color: white; display: grid; place-items: center; flex-shrink: 0; }
+    .navbar-profile-chevron [data-lucide] { width: 13px; height: 13px; color: var(--color-text-dim); }
+    /* PERSONAL/MI NEGOCIO toggle — visible en chasis cliente: PERSONAL activo */
+    .nav-mode-toggle { display: inline-flex; align-items: center; padding: 3px; gap: 2px; background: rgba(255,255,255,0.05); border: 1px solid var(--color-border-strong); border-radius: var(--radius-full); flex-shrink: 0; }
+    .nav-mode-btn { display: inline-flex; align-items: center; gap: 5px; padding: 0 12px; height: 28px; border-radius: var(--radius-full); border: 0; cursor: pointer; background: transparent; color: var(--color-text-muted); font-family: inherit; font-size: 11.5px; font-weight: 600; transition: all var(--transition-fast); }
+    .nav-mode-btn [data-lucide] { width: 13px; height: 13px; }
+    .nav-mode-btn.is-active { background: var(--grad-accent); color: white; box-shadow: var(--inner-highlight), 0 0 8px rgba(14,165,233,0.4); }
+
+    /* ══════════════════════════════════════════════════════════════
+       APP BODY + APP RIGHT — anclaje del sidebar overlay.
+       [Migración 2026-05-29 CEO Q2=A]
+       app-body { position: relative } → contexto de anclaje del sidebar absolute.
+       app-right { margin-left: var(--sidebar-slim-w) } → reserva permanente del
+       rail slim (52px). Cuando la sidebar se expande en hover, flota POR ENCIMA
+       del contenido (overlay) y este margen NUNCA cambia: el main NO se mueve.
+       ══════════════════════════════════════════════════════════════ */
+    .app-body { flex: 1; display: flex; overflow: hidden; position: relative; }
+    .app-right { flex: 1; display: flex; flex-direction: column; overflow: hidden; margin-left: var(--sidebar-slim-w); }
+
+    /* ══════════════════════════════════════════════════════════════
+       SIDEBAR CLIENTE — hover-expand overlay (52px slim → 232px expanded).
+       [Migración 2026-05-29 CEO Q2=A] Antes era .sidebar.is-slim legacy
+       (width var(--sidebar-w) default + clase is-slim para colapsar, position
+       relative que empujaba el dashboard). Ahora: arranca colapsada por default,
+       :hover/:focus-within expande. 100% CSS, sin JS toggle. :focus-within
+       cubre teclado (a11y — Tab expande). Clonado del template canónico
+       chasis-completo-cliente.html para garantizar consistencia visual exacta.
+       ══════════════════════════════════════════════════════════════ */
+    .sidebar {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: var(--sidebar-slim-w);
+      background: var(--grad-sidebar); border-right: 1px solid var(--color-border);
+      display: flex; flex-direction: column; align-items: center; padding: 10px 0 8px;
+      /* overflow:visible — el dropdown del footer (role-switcher) puede salir del aside sin recortarse */
+      overflow: visible;
+      /* Transición sincronizada (width + padding 260ms con Material easing) — la barra se
+         abre/cierra suave sin tirones, los items y el footer acompañan en sync */
+      transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1),
+                  padding 260ms cubic-bezier(0.4, 0, 0.2, 1);
+      /* z-index overlay = la barra expandida tapa el main sin moverlo */
+      z-index: var(--z-overlay);
+    }
+    /* Expansión por hover/focus-within. focus-within = a11y teclado (Tab dentro del aside expande). */
+    .sidebar:hover,
+    .sidebar:focus-within { width: var(--sidebar-w); align-items: stretch; padding: 10px; }
+    .sidebar::after { content: ''; position: absolute; right: -1px; top: 20%; bottom: 20%; width: 1px; background: linear-gradient(to bottom, transparent, var(--color-accent-glow), transparent); opacity: 0.6; pointer-events: none; }
+
+    .sb-nav { display: flex; flex-direction: column; gap: 2px; align-items: center; flex: 1; min-height: 0; overflow-y: auto; overflow-x: visible; width: 100%; padding: 2px 0; }
+    .sb-nav::-webkit-scrollbar { display: none; }
+    .sidebar:hover .sb-nav,
+    .sidebar:focus-within .sb-nav { align-items: stretch; }
+
+    /* Items: 36x36 centrados en slim → full width flex-start con label en hover.
+       Animamos width+padding con el mismo timing del aside para que se acomoden en sync. */
+    .sb-item {
+      width: 36px; height: 36px; border-radius: var(--radius-md);
+      display: grid; place-items: center;
+      color: var(--color-text-muted); cursor: pointer; position: relative;
+      background: transparent; border: 0; font-family: inherit; text-align: left;
+      transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast),
+                  width 260ms cubic-bezier(0.4, 0, 0.2, 1), padding 260ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar:hover .sb-item,
+    .sidebar:focus-within .sb-item { width: 100%; height: 32px; display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 0 10px; }
+    .sb-item [data-lucide] { width: 17px; height: 17px; opacity: 0.9; flex-shrink: 0; transition: opacity var(--transition-fast); }
+    .sb-item:hover { background: var(--color-bg-hover); color: var(--color-text); box-shadow: var(--inner-highlight); }
+    .sb-item:hover [data-lucide] { opacity: 1; }
+    .sb-item.is-active { background: var(--grad-accent-soft); color: var(--color-accent-hover); box-shadow: var(--inner-highlight-strong), inset 0 0 0 1px rgba(14,165,233,0.22), 0 0 18px rgba(14,165,233,0.20); }
+    .sb-item.is-active [data-lucide] { opacity: 1; filter: drop-shadow(0 0 4px rgba(14,165,233,0.6)); }
+    /* Barra indicadora lateral sky (O-10). Posición ajustada en slim (-8px) vs expandido (-4px). */
+    .sb-item.is-active::before { content: ''; position: absolute; left: -8px; top: 50%; transform: translateY(-50%); width: 3px; height: 20px; background: linear-gradient(to bottom, var(--color-accent-hover), var(--color-accent)); border-radius: 0 2px 2px 0; box-shadow: 0 0 8px var(--color-accent-glow); }
+    .sidebar:hover .sb-item.is-active::before,
+    .sidebar:focus-within .sb-item.is-active::before { left: -4px; }
+
+    /* Label: tooltip absolute flotante cuando slim, inline cuando hover/focus-within. */
+    .sb-label {
+      position: absolute; left: calc(100% + 12px); top: 50%; transform: translate(-4px, -50%);
+      background: linear-gradient(135deg, rgba(20,36,58,0.95), rgba(15,28,48,0.95)); color: var(--color-text);
+      font-size: 11.5px; font-weight: 500; padding: 6px 11px; border-radius: var(--radius-md);
+      border: 1px solid var(--color-border-strong); box-shadow: var(--shadow-md), var(--inner-highlight);
+      white-space: nowrap; opacity: 0; pointer-events: none;
+      transition: opacity 120ms ease, transform 120ms ease; z-index: var(--z-tooltip); backdrop-filter: blur(8px);
+    }
+    .sb-label::before {
+      content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%) rotate(45deg);
+      width: 8px; height: 8px; background: rgba(20,36,58,0.95);
+      border-left: 1px solid var(--color-border-strong); border-bottom: 1px solid var(--color-border-strong);
+    }
+    /* Tooltip solo cuando la barra está colapsada — al expandir, el label ya se ve inline (sin tooltip duplicado). */
+    .sidebar:not(:hover):not(:focus-within) .sb-item:hover .sb-label { opacity: 1; transform: translate(0, -50%); }
+    .sidebar:hover .sb-label,
+    .sidebar:focus-within .sb-label {
+      position: static; background: none; border: 0; box-shadow: none; padding: 0; opacity: 1;
+      transform: none; font-size: 13px; font-weight: 500; pointer-events: auto; backdrop-filter: none;
+      color: inherit; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sidebar:hover .sb-label::before,
+    .sidebar:focus-within .sb-label::before { display: none; }
+
+    /* Badge (notificaciones inline) — absoluto en slim (sobre el ícono), inline en hover. */
+    .sb-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 18px; height: 18px; padding: 0 4px;
+      border-radius: var(--radius-full); background: var(--color-accent); color: white;
+      font-size: 9px; font-weight: 700;
+      border: 2px solid var(--color-bg-elevated);
+      position: absolute; top: 3px; right: 3px;
+    }
+    .sidebar:hover .sb-badge,
+    .sidebar:focus-within .sb-badge { position: static; margin-left: auto; border: 0; top: auto; right: auto; }
+
+    /* Divider: 24px en slim → 100% en hover, sincronizado al aside. */
+    .sb-divider {
+      width: 24px; height: 1px; flex-shrink: 0; margin: 4px 0;
+      background: linear-gradient(to right, transparent, var(--color-border-strong), transparent);
+      transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar:hover .sb-divider,
+    .sidebar:focus-within .sb-divider { width: 100%; }
+
+    /* Spacer entre la última item y el footer — mantiene la separación visual. */
+    .sb-nav-spacer { flex: 1; min-height: 4px; }
+
+    /* ── Footer hover-zone wrapper: ancla el role-switcher dropdown.
+       En slim el avatar se centra; en hover el footer ocupa el ancho completo. ── */
+    .sb-footer-hover-zone { position: relative; flex-shrink: 0; width: 100%; }
+    .sidebar:not(:hover):not(:focus-within) .sb-footer-hover-zone { display: flex; justify-content: center; }
+
+    /* Footer cliente: 32x32 circular en slim, full card sky en hover. */
+    .sb-footer {
+      position: static;
+      margin-top: 8px; flex-shrink: 0; display: flex; align-items: center; gap: 10px;
+      width: 32px; height: 32px; padding: 0; border-radius: 50%;
+      background: transparent; border: 0; cursor: pointer;
+      transition: all 260ms cubic-bezier(0.4, 0, 0.2, 1);
+      font-family: inherit; text-align: left;
+    }
+    .sidebar:hover .sb-footer,
+    .sidebar:focus-within .sb-footer {
+      width: 100%; height: 44px; padding: 4px 6px 4px 4px; border-radius: var(--radius-md);
+      background: var(--grad-surface); border: 1px solid var(--color-border); box-shadow: var(--inner-highlight);
+    }
+    /* Avatar cliente: gradiente sky (cuenta personal sin empresa activa) */
+    .sb-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%); font-size: 11px; font-weight: 700; color: white; display: grid; place-items: center; flex-shrink: 0; box-shadow: 0 0 0 1.5px rgba(255,255,255,0.06), var(--shadow-sm), var(--inner-highlight-strong); }
+    .sb-user-info {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2;
+      opacity: 0; transform: translateX(-6px);
+      /* Cierre: fade-out 120ms sin delay (el texto no se queda flotando recortado). */
+      transition: opacity 120ms ease, transform 120ms ease; pointer-events: none;
+    }
+    /* Apertura: el texto entra DESPUÉS de que la barra se ensanchó (delay 80ms intencional). */
+    .sidebar:hover .sb-user-info,
+    .sidebar:focus-within .sb-user-info {
+      opacity: 1; transform: translateX(0); pointer-events: auto;
+      transition: opacity 180ms 80ms ease, transform 180ms 80ms ease;
+    }
+    .sb-user-name { font-size: 12.5px; font-weight: var(--weight-semibold); color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sb-user-empresa { font-size: 10.5px; color: var(--color-text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ── Role-switcher dropdown (clonado de chasis-completo-cliente para consistencia) ── */
+    .sb-role-dropdown {
+      position: absolute; bottom: calc(100% + 8px); left: 0; width: 260px;
+      background: linear-gradient(135deg, var(--color-bg-elevated), var(--color-bg));
+      border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg, 12px);
+      box-shadow: var(--shadow-xl, 0 20px 60px rgba(0,0,0,0.5)), var(--inner-highlight);
+      overflow: hidden; opacity: 0; pointer-events: none; transform: translateY(8px);
+      transition: opacity 180ms ease, transform 180ms ease; z-index: 9999;
+    }
+    .sb-footer-hover-zone:hover .sb-role-dropdown,
+    .sb-footer-hover-zone:focus-within .sb-role-dropdown { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .dropdown-section { padding: 8px 0; border-bottom: 1px solid var(--color-border); }
+    .dropdown-section:last-child { border-bottom: 0; }
+    .dropdown-section-label { padding: 4px 14px 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-dim); }
+    .dropdown-account-row { display: flex; align-items: center; gap: 10px; padding: 7px 14px; cursor: pointer; transition: background var(--transition-fast); }
+    .dropdown-account-row:hover { background: var(--color-bg-hover); }
+    .dropdown-account-row.is-active { background: var(--grad-accent-soft); }
+    .dropdown-acc-avatar { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: white; }
+    .dropdown-acc-info { flex: 1; min-width: 0; }
+    .dropdown-acc-name { font-size: 12.5px; font-weight: var(--weight-semibold); color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dropdown-acc-role { font-size: 10.5px; color: var(--color-text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dropdown-acc-check { width: 16px; height: 16px; flex-shrink: 0; color: var(--color-accent); opacity: 0; }
+    .dropdown-account-row.is-active .dropdown-acc-check { opacity: 1; }
+    .dropdown-action-row { display: flex; align-items: center; gap: 10px; padding: 7px 14px; cursor: pointer; font-size: 12.5px; color: var(--color-text-muted); transition: background var(--transition-fast), color var(--transition-fast); }
+    .dropdown-action-row:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .dropdown-action-row.is-danger { color: var(--color-danger, #f87171); }
+    .dropdown-action-row.is-danger:hover { background: var(--color-danger-bg, rgba(248,113,113,0.08)); }
+    .dropdown-action-row [data-lucide] { width: 15px; height: 15px; flex-shrink: 0; }
+
+    /* ── TOPBAR FLOW 36px (solo breadcrumb, dentro de zona derecha) ── */
+    .vinda-topbar-flow { height: 36px; flex-shrink: 0; background: var(--color-bg-overlay); backdrop-filter: blur(16px) saturate(120%); -webkit-backdrop-filter: blur(16px) saturate(120%); border-bottom: 1px solid var(--color-border); box-shadow: var(--inner-highlight); display: flex; align-items: center; padding: 0 16px; gap: 12px; position: sticky; top: 0; z-index: calc(var(--z-sticky) - 1); }
+    .flow-breadcrumb { display: flex; align-items: center; gap: 6px; font-size: var(--text-sm); color: var(--color-text-muted); flex: 1; min-width: 0; }
+    .flow-breadcrumb-item { white-space: nowrap; cursor: pointer; transition: color var(--transition-fast); }
+    .flow-breadcrumb-item:hover { color: var(--color-text); }
+    .flow-breadcrumb-sep { color: var(--color-text-dim); font-size: var(--text-xs); flex-shrink: 0; }
+    .flow-breadcrumb-current { color: var(--color-text); font-weight: var(--weight-semibold); white-space: nowrap; }
+
+    /* ══════════════════════════════════════════════════════════════
+       MAIN — contenido del módulo "Cobrar turno" dentro del chasis.
+       Scroll interno; ancho contenido limitado para legibilidad.
+       ══════════════════════════════════════════════════════════════ */
+    .app-main { flex: 1; overflow-y: auto; padding: 0; position: relative; }
+    .app-main::-webkit-scrollbar { width: 6px; }
+    .app-main::-webkit-scrollbar-track { background: transparent; }
+    .app-main::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 3px; }
+    .pay-container { max-width: 760px; margin: 0 auto; padding: 24px 24px 64px; display: flex; flex-direction: column; gap: 20px; }
+
+    /* HEADER del módulo dentro del main */
+    .pay-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .pay-header-left { display: flex; flex-direction: column; gap: 6px; }
+    .pay-title { font-size: var(--text-2xl); font-weight: var(--weight-bold); color: var(--color-text); letter-spacing: -0.02em; margin: 0; }
+    .pay-subtitle { font-size: var(--text-md); color: var(--color-text-muted); margin: 0; line-height: var(--leading-normal); max-width: 520px; }
+    .pay-back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--color-text-muted); font-size: 12.5px; text-decoration: none; padding: 6px 10px; border-radius: var(--radius-md); border: 1px solid var(--color-border); transition: background var(--transition-fast), color var(--transition-fast); }
+    .pay-back-link:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .pay-back-link [data-lucide] { width: 13px; height: 13px; }
+
+    /* RESUMEN TURNO — card con datos del booking */
+    .turn-card { padding: 16px 18px; background: linear-gradient(135deg, rgba(15, 58, 90, 0.42) 0%, rgba(8, 19, 35, 0.55) 100%); border: 1px solid var(--color-border-warm); border-radius: var(--radius-lg); box-shadow: var(--inner-highlight), var(--glow-warm); display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; }
+    @media (max-width: 540px) { .turn-card { grid-template-columns: 1fr; text-align: center; } }
+    .turn-avatar { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%); display: grid; place-items: center; font-size: 17px; font-weight: 700; color: white; box-shadow: var(--shadow-md), 0 0 0 2px rgba(255,255,255,0.08); flex-shrink: 0; }
+    @media (max-width: 540px) { .turn-avatar { margin: 0 auto; } }
+    .turn-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .turn-prof { font-size: var(--text-md); font-weight: var(--weight-semibold); color: var(--color-text); }
+    .turn-svc { font-size: var(--text-base); color: var(--color-text-muted); }
+    .turn-meta-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
+    @media (max-width: 540px) { .turn-meta-row { justify-content: center; } }
+    .turn-meta { font-size: 11.5px; color: var(--color-warm-bright); display: flex; align-items: center; gap: 5px; }
+    .turn-meta [data-lucide] { width: 12px; height: 12px; }
+    .turn-amount { text-align: right; }
+    @media (max-width: 540px) { .turn-amount { text-align: center; } }
+    .turn-amount-value { font-size: 22px; font-weight: 700; color: var(--color-text); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .turn-amount-currency { font-size: 11px; color: var(--color-text-dim); margin-top: 2px; }
+
+    /* SECTION title genérico */
+    .pay-section-title { font-size: var(--text-md); font-weight: var(--weight-semibold); color: var(--color-text); margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+    .pay-section-title [data-lucide] { width: 16px; height: 16px; color: var(--color-accent); }
+
+    /* ══════════════════════════════════════════════════════════════
+       NUEVO — STEP 1: ¿Cuánto querés pagar ahora?
+       Dos radio-cards lado a lado: SEÑA vs TOTAL.
+       Razón decisión: separar la decisión de MONTO de la de MEDIO. Reduce
+       carga cognitiva — primero decido cuánto, después con qué.
+       ══════════════════════════════════════════════════════════════ */
+    .amount-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 540px) { .amount-options { grid-template-columns: 1fr; } }
+    .amount-option { position: relative; padding: 16px 16px 14px; background: var(--color-bg-elevated); border: 1.5px solid var(--color-border); border-radius: var(--radius-md); cursor: pointer; transition: all var(--transition); display: flex; flex-direction: column; gap: 8px; }
+    .amount-option:hover { border-color: var(--color-border-hover); }
+    .amount-option.is-selected { border-color: var(--color-accent); background: var(--color-accent-soft); box-shadow: var(--inner-highlight), var(--glow-sky-sm); }
+    .amount-option-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .amount-option-title { display: flex; align-items: center; gap: 8px; font-size: var(--text-md); font-weight: var(--weight-semibold); color: var(--color-text); }
+    .amount-option-title [data-lucide] { width: 16px; height: 16px; color: var(--color-accent); }
+    .amount-option-radio { width: 20px; height: 20px; border: 1.5px solid var(--color-border-strong); border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; transition: all var(--transition); }
+    .amount-option.is-selected .amount-option-radio { border-color: var(--color-accent); }
+    .amount-option.is-selected .amount-option-radio::after { content: ''; width: 10px; height: 10px; background: var(--grad-accent); border-radius: 50%; }
+    .amount-option-amount { font-size: 26px; font-weight: 700; color: var(--color-text); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1.1; }
+    .amount-option-currency { font-size: 10.5px; color: var(--color-text-dim); margin-top: -4px; }
+    .amount-option-desc { font-size: 12px; color: var(--color-text-muted); line-height: var(--leading-normal); }
+    .amount-option-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-full); font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; background: var(--color-warm-soft); border: 1px solid var(--color-border-warm); color: var(--color-warm-bright); align-self: flex-start; }
+    .amount-option-badge [data-lucide] { width: 10px; height: 10px; }
+
+    /* ══════════════════════════════════════════════════════════════
+       BREAKDOWN — desglose seña/saldo (visible si opción A) o total (opción B).
+       Incluye caption split owner/profesional + alerta de límite de pago.
+       ══════════════════════════════════════════════════════════════ */
+    .breakdown-card { padding: 16px 18px; background: var(--color-bg-elevated); border: 0.5px solid var(--color-border); border-radius: var(--radius-md); }
+    .breakdown-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 10px 0; }
+    .breakdown-row + .breakdown-row { border-top: 0.5px solid var(--color-border); }
+    .breakdown-label { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+    .breakdown-label-main { font-size: 13px; font-weight: var(--weight-semibold); color: var(--color-text); display: flex; align-items: center; gap: 6px; }
+    .breakdown-label-main [data-lucide] { width: 14px; height: 14px; color: var(--color-accent); }
+    .breakdown-label-dest { font-size: 11.5px; color: var(--color-text-dim); line-height: var(--leading-normal); }
+    .breakdown-amount { font-size: 14px; font-weight: 700; color: var(--color-text); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .breakdown-total { padding-top: 14px; border-top: 1.5px solid var(--color-border-strong); display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+    .breakdown-total-label { font-size: 14px; font-weight: 700; color: var(--color-text); }
+    .breakdown-total-amount { font-size: 18px; font-weight: 700; color: var(--color-warm-bright); font-variant-numeric: tabular-nums; }
+    .breakdown-caption { font-size: 11.5px; color: var(--color-text-muted); margin-top: 12px; padding: 10px 12px; background: var(--color-info-bg); border: 1px solid var(--color-info-border); border-radius: var(--radius-sm); display: flex; gap: 8px; line-height: var(--leading-normal); }
+    .breakdown-caption [data-lucide] { width: 14px; height: 14px; color: var(--color-info); flex-shrink: 0; margin-top: 1px; }
+
+    /* Alerta de LÍMITE DE PAGO del saldo restante — solo visible si opción A (seña). */
+    .deadline-alert { margin-top: 12px; padding: 12px 14px; background: var(--color-warning-bg); border: 1px solid var(--color-warning-border); border-radius: var(--radius-md); display: flex; gap: 10px; align-items: flex-start; }
+    .deadline-alert [data-lucide] { width: 17px; height: 17px; color: var(--color-warning); flex-shrink: 0; margin-top: 1px; }
+    .deadline-alert-text { font-size: 12px; color: var(--color-text); line-height: var(--leading-normal); }
+    .deadline-alert-text strong { color: var(--color-warning); font-weight: var(--weight-semibold); }
+    /* Hide deadline-alert cuando opción B (total) seleccionada — no aplica. */
+    .deadline-alert.is-hidden { display: none; }
+
+    /* ══════════════════════════════════════════════════════════════
+       MEDIO DE PAGO — radio cards (MP / PayPal / Efectivo).
+       Efectivo aparece con caption distinto según opción A vs B.
+       ══════════════════════════════════════════════════════════════ */
+    .pay-options { display: flex; flex-direction: column; gap: 10px; }
+    .pay-option { display: grid; grid-template-columns: 44px 1fr 24px; gap: 14px; align-items: center; padding: 14px 16px; background: var(--color-bg-elevated); border: 1.5px solid var(--color-border); border-radius: var(--radius-md); cursor: pointer; transition: all var(--transition); }
+    .pay-option:hover { border-color: var(--color-border-hover); }
+    .pay-option.is-selected { border-color: var(--color-accent); background: var(--color-accent-soft); box-shadow: var(--inner-highlight), var(--glow-sky-sm); }
+    .pay-option.is-disabled { opacity: 0.55; cursor: not-allowed; }
+    .pay-option-logo { width: 44px; height: 32px; border-radius: var(--radius-sm); display: grid; place-items: center; box-shadow: var(--shadow-sm); font-weight: 800; font-size: 10px; }
+    .pay-option-logo.is-mp { background: linear-gradient(135deg, #009ee3 0%, #007eb8 100%); color: white; }
+    .pay-option-logo.is-paypal { background: linear-gradient(135deg, #003087 0%, #001e5c 100%); color: #ffd166; border: 1px solid rgba(255,209,102,0.42); font-size: 9px; }
+    .pay-option-logo.is-efectivo { background: var(--color-bg-hover); color: var(--color-text-muted); border: 1px solid var(--color-border-strong); }
+    .pay-option-logo.is-efectivo [data-lucide] { width: 16px; height: 16px; }
+    .pay-option-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .pay-option-name { font-size: 13px; font-weight: var(--weight-semibold); color: var(--color-text); }
+    .pay-option-desc { font-size: 11.5px; color: var(--color-text-muted); line-height: var(--leading-snug); }
+    .pay-option-radio { width: 20px; height: 20px; border: 1.5px solid var(--color-border-strong); border-radius: 50%; display: grid; place-items: center; transition: all var(--transition); }
+    .pay-option.is-selected .pay-option-radio { border-color: var(--color-accent); }
+    .pay-option.is-selected .pay-option-radio::after { content: ''; width: 10px; height: 10px; background: var(--grad-accent); border-radius: 50%; }
+
+    /* ── CTA principal ── */
+    .pay-cta-wrap { display: flex; flex-direction: column; gap: 10px; align-items: stretch; margin-top: 4px; }
+    .pay-cta { width: 100%; height: 52px; background: var(--grad-accent); color: white; font-family: inherit; font-size: 15px; font-weight: 700; border: 0; border-radius: var(--radius-md); cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 8px 24px rgba(14,165,233,0.45); transition: all var(--transition-fast); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .pay-cta:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 12px 32px rgba(14,165,233,0.55); }
+    .pay-cta [data-lucide] { width: 18px; height: 18px; }
+    .pay-cta-secure { font-size: 11px; color: var(--color-text-dim); text-align: center; display: flex; align-items: center; justify-content: center; gap: 5px; }
+    .pay-cta-secure [data-lucide] { width: 12px; height: 12px; }
+
+    /* PaypalSmartButton mock — placeholder. Solo visible si PayPal seleccionado. */
+    .paypal-smart-mock { width: 100%; height: 52px; background: linear-gradient(135deg, #ffc439 0%, #f5b327 100%); border-radius: var(--radius-md); display: none; align-items: center; justify-content: center; gap: 8px; color: #003087; font-weight: 700; font-size: 15px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 4px 12px rgba(0,0,0,0.25); cursor: pointer; position: relative; }
+    .paypal-smart-mock.is-visible { display: flex; }
+    .paypal-smart-mock-label { letter-spacing: 0.02em; }
+    .paypal-smart-mock-note { position: absolute; top: 100%; left: 0; right: 0; margin-top: 4px; font-size: 9px; color: var(--color-text-dim); text-align: center; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+
+    /* ESTADO LOADING — overlay con spinner. */
+    .loading-overlay { position: fixed; inset: 0; background: rgba(8, 19, 35, 0.82); backdrop-filter: blur(8px); z-index: var(--z-overlay); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+    .loading-overlay.is-visible { display: flex; }
+    .spinner { width: 44px; height: 44px; border: 3px solid var(--color-bg-hover); border-top-color: var(--color-accent); border-radius: 50%; animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-size: 14px; color: var(--color-text); }
+    .loading-subtext { font-size: 12px; color: var(--color-text-muted); }
+
+    /* ESTADO ERROR — banner rojo arriba del main. */
+    .error-banner { padding: 12px 16px; background: var(--color-danger-bg); border: 1px solid var(--color-danger-border); border-radius: var(--radius-md); display: none; align-items: flex-start; gap: 10px; color: var(--color-danger); font-size: 13px; }
+    .error-banner.is-visible { display: flex; }
+    .error-banner [data-lucide] { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; }
+    .error-banner-text { flex: 1; line-height: var(--leading-normal); }
+    .error-banner-text strong { display: block; margin-bottom: 2px; }
+    .error-banner-retry { background: transparent; border: 1px solid var(--color-danger-border); color: var(--color-danger); font-family: inherit; font-size: 12px; font-weight: var(--weight-semibold); padding: 4px 10px; border-radius: var(--radius-sm); cursor: pointer; }
+
+    /* ESTADO SUCCESS — overlay con tic esmeralda (compartido con loading overlay). */
+    .success-overlay { position: fixed; inset: 0; background: rgba(8, 19, 35, 0.92); backdrop-filter: blur(10px); z-index: var(--z-overlay); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; }
+    .success-overlay.is-visible { display: flex; }
+    .success-circle { width: 76px; height: 76px; border-radius: 50%; background: var(--color-success-bg); border: 2px solid var(--color-success-border); display: grid; place-items: center; box-shadow: 0 0 32px rgba(45, 212, 191, 0.35); }
+    .success-circle [data-lucide] { width: 38px; height: 38px; color: var(--color-success); }
+    .success-title { font-size: var(--text-xl); font-weight: var(--weight-bold); color: var(--color-text); text-align: center; margin: 0; }
+    .success-text { font-size: var(--text-md); color: var(--color-text-muted); text-align: center; max-width: 380px; line-height: var(--leading-normal); margin: 0; }
+    .success-cta { padding: 0 18px; height: 40px; background: var(--grad-accent); color: white; border: 0; border-radius: var(--radius-md); cursor: pointer; font-family: inherit; font-size: var(--text-base); font-weight: var(--weight-semibold); margin-top: 8px; }
+
+    /* Responsive — mobile 375px */
+    @media (max-width: 480px) {
+      .pay-container { padding: 16px 16px 48px; }
+      .pay-title { font-size: 20px; }
+      .turn-card { padding: 14px; gap: 12px; }
+      .amount-option-amount { font-size: 22px; }
+    }
+    /* [Migración 2026-05-29 CEO Q2=A] Mobile estrecho:
+       Antes la sidebar entera se ocultaba con display:none — válido cuando ocupaba
+       232px. Con el overlay slim 52px ya no come viewport: la mantenemos visible
+       en hover/focus-within (a11y teclado funciona también en mobile).
+       Solo escondemos el toggle PERSONAL/MI NEGOCIO del navbar porque achicar más
+       el navbar no aporta y el navbar ya es compacto. */
+    @media (max-width: 720px) {
+      .nav-mode-toggle { display: none; }
+    }
+    /* Mobile 480px: la sidebar slim sigue visible pero el contenido principal
+       respira con padding más chico (heredado del bloque @media 480px previo). */
+  </style>
+</head>
+<body>
+
+<div class="app-root">
+
+  <!-- ══════════════════════════════════════════════════════════════
+       NAVBAR 64px — clonado del chasis. Avatar sky (cuenta personal).
+       Toggle PERSONAL/MI NEGOCIO en banda 1; PERSONAL activo porque el
+       flujo de cobrar un turno propio es del modo PERSONAL del cliente.
+       ══════════════════════════════════════════════════════════════ -->
+  <nav class="vinda-navbar" role="navigation" aria-label="Barra principal de navegación">
+    <a class="navbar-brand" href="#" aria-label="VINDA — inicio">
+      <span class="navbar-logo-svg" aria-hidden="true">
+        <!-- SVG canónico V2 — logo-orbital.svg.html (anexos) — CEO-locked 2026-05-15
+             viewBox=-114 -114 1228 1228 · vAngle=60° · cy=430 · strokeV=36 · strokeOrbit=36 -->
+        <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+          <defs><clipPath id="clipFrontPay"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" clip-path="url(#clipFrontPay)"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" clip-path="url(#clipFrontPay)"/>
+        </svg>
+      </span>
+      <span class="navbar-wordmark">VINDA</span>
+    </a>
+
+    <!-- Toggle PERSONAL/MI NEGOCIO — PERSONAL activo (cliente en su panel propio) -->
+    <div class="nav-mode-toggle" role="group" aria-label="Cambiar modo">
+      <button class="nav-mode-btn is-active" type="button" aria-pressed="true">
+        <i data-lucide="user" aria-hidden="true"></i>
+        Personal
+      </button>
+      <button class="nav-mode-btn" type="button" aria-pressed="false">
+        <i data-lucide="briefcase" aria-hidden="true"></i>
+        Mi negocio
+      </button>
+    </div>
+
+    <div class="navbar-spacer"></div>
+
+    <div class="navbar-actions" role="toolbar" aria-label="Acciones globales">
+      <button class="navbar-icon-btn" type="button" aria-label="Notificaciones (2 nuevas)">
+        <i data-lucide="bell" aria-hidden="true"></i>
+        <span class="badge-notif" aria-hidden="true">2</span>
+      </button>
+      <button class="navbar-profile-btn" type="button" aria-label="Perfil — María López">
+        <span class="navbar-profile-avatar" aria-hidden="true">ML</span>
+        <span class="navbar-profile-chevron" aria-hidden="true">
+          <i data-lucide="chevron-down"></i>
+        </span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       CUERPO: sidebar cliente (6 ítems) + zona derecha (topbar + main).
+       ══════════════════════════════════════════════════════════════ -->
+  <div class="app-body">
+
+    <!-- ══════════════════════════════════════════════════════════════
+         SIDEBAR CLIENTE — hover-expand overlay (migración 2026-05-29 CEO Q2=A).
+         Arranca COLAPSADA (rail slim 52px). Se expande a 232px SOLO con
+         :hover / :focus-within (a11y teclado). Sin botón "Colapsar" — la
+         expansión es 100% CSS, sin JS toggle. Anclada al .app-body con
+         position:absolute; el dashboard (main) reserva 52px con margin-left
+         permanente y NO se mueve al expandir.
+         ══════════════════════════════════════════════════════════════ -->
+    <aside class="sidebar" id="sidebar-cliente" aria-label="Menú de navegación — Cliente">
+
+      <div class="sb-divider" aria-hidden="true"></div>
+
+      <nav class="sb-nav" aria-label="Navegación principal">
+
+        <button class="sb-item" type="button" aria-label="Resumen">
+          <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+          <span class="sb-label">Resumen</span>
+        </button>
+
+        <!-- Mis turnos: ítem activo. Cobrar un turno es un sub-flujo de "Mis turnos". -->
+        <button class="sb-item is-active" type="button" aria-current="page" aria-label="Mis turnos">
+          <i data-lucide="calendar-check" aria-hidden="true"></i>
+          <span class="sb-label">Mis turnos</span>
+        </button>
+
+        <button class="sb-item" type="button" aria-label="Mi perfil">
+          <i data-lucide="user" aria-hidden="true"></i>
+          <span class="sb-label">Mi perfil</span>
+        </button>
+
+        <button class="sb-item" type="button" aria-label="Mis pagos">
+          <i data-lucide="receipt" aria-hidden="true"></i>
+          <span class="sb-label">Mis pagos</span>
+        </button>
+
+        <button class="sb-item" type="button" aria-label="Mis familiares">
+          <i data-lucide="users" aria-hidden="true"></i>
+          <span class="sb-label">Mis familiares</span>
+        </button>
+
+        <button class="sb-item" type="button" aria-label="Notificaciones (2 nuevas)">
+          <i data-lucide="bell" aria-hidden="true"></i>
+          <span class="sb-label">Notificaciones</span>
+          <span class="sb-badge" aria-hidden="true">2</span>
+        </button>
+
+        <div class="sb-nav-spacer" aria-hidden="true"></div>
+
+      </nav>
+
+      <!-- Footer hover-zone: anclaje del role-switcher dropdown (position:absolute
+           bottom calc(100%+8px)). En slim el avatar se centra; en hover el footer
+           ocupa el ancho completo con datos del usuario. Hover sobre la zona abre
+           el dropdown para cambiar de cuenta. -->
+      <div class="sb-footer-hover-zone">
+        <button class="sb-footer" type="button" aria-label="Perfil — María López, Cuenta personal" aria-haspopup="true">
+          <span class="sb-avatar" aria-hidden="true">ML</span>
+          <div class="sb-user-info" aria-hidden="true">
+            <span class="sb-user-name">María López</span>
+            <span class="sb-user-empresa">Cuenta personal</span>
+          </div>
+        </button>
+        <div class="sb-role-dropdown" role="menu" aria-label="Cambiar de cuenta">
+          <div class="dropdown-section">
+            <div class="dropdown-section-label">Tu cuenta personal</div>
+            <div class="dropdown-account-row is-active" role="menuitem" tabindex="0">
+              <span class="dropdown-acc-avatar" style="background:linear-gradient(135deg,#0ea5e9,#0369a1)">ML</span>
+              <div class="dropdown-acc-info">
+                <div class="dropdown-acc-name">María López</div>
+                <div class="dropdown-acc-role">Cliente · cuenta personal</div>
+              </div>
+              <i data-lucide="check" class="dropdown-acc-check" aria-hidden="true"></i>
+            </div>
+          </div>
+          <div class="dropdown-section">
+            <div class="dropdown-action-row" role="menuitem" tabindex="0">
+              <i data-lucide="briefcase" aria-hidden="true"></i>
+              Crear cuenta de empresa
+            </div>
+            <div class="dropdown-action-row is-danger" role="menuitem" tabindex="0">
+              <i data-lucide="log-out" aria-hidden="true"></i>
+              Cerrar sesión
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ZONA DERECHA: topbar (36px) + main scroll interno. -->
+    <div class="app-right">
+
+      <!-- Topbar flow — breadcrumb del sub-flujo. -->
+      <div class="vinda-topbar-flow" role="navigation" aria-label="Ruta de navegación">
+        <nav class="flow-breadcrumb" aria-label="Ruta">
+          <span class="flow-breadcrumb-item">Mis turnos</span>
+          <span class="flow-breadcrumb-sep">›</span>
+          <span class="flow-breadcrumb-item">Lunes 19 de mayo · 15:00</span>
+          <span class="flow-breadcrumb-sep">›</span>
+          <span class="flow-breadcrumb-current" aria-current="page">Cobrar turno</span>
+        </nav>
+      </div>
+
+      <!-- MAIN — contenido del módulo "Cobrar turno". -->
+      <main class="app-main" role="main" aria-label="Cobrar turno">
+        <div class="pay-container">
+
+          <!-- HEADER del módulo -->
+          <header class="pay-header">
+            <div class="pay-header-left">
+              <h1 class="pay-title">Cobrar turno</h1>
+              <p class="pay-subtitle">Confirmá tu reserva con Laura Martín. Elegí cuánto pagar ahora y con qué medio.</p>
+            </div>
+            <a class="pay-back-link" href="#" aria-label="Volver a Mis turnos">
+              <i data-lucide="arrow-left"></i> Volver
+            </a>
+          </header>
+
+          <!-- BANNER DE ERROR (oculto por default). -->
+          <div class="error-banner" id="err-banner" role="alert">
+            <i data-lucide="alert-triangle"></i>
+            <div class="error-banner-text">
+              <strong>No pudimos procesar el pago</strong>
+              Hubo un problema al conectarnos con la pasarela. No se cobró nada. Intentá de nuevo en unos segundos.
+            </div>
+            <button class="error-banner-retry" type="button" onclick="hideError()">Reintentar</button>
+          </div>
+
+          <!-- RESUMEN TURNO -->
+          <section class="turn-card" aria-label="Resumen del turno">
+            <div class="turn-avatar">LM</div>
+            <div class="turn-info">
+              <div class="turn-prof">Laura Martín — Psicóloga clínica</div>
+              <div class="turn-svc">Sesión psicológica online · 50 min</div>
+              <div class="turn-meta-row">
+                <span class="turn-meta"><i data-lucide="calendar-check"></i> Lunes 19 de mayo · 15:00 hs</span>
+                <span class="turn-meta"><i data-lucide="video"></i> Sesión virtual (link al confirmar)</span>
+              </div>
+            </div>
+            <div class="turn-amount">
+              <div class="turn-amount-value">USD 80,00</div>
+              <div class="turn-amount-currency">≈ $ 80.000 ARS</div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════
+               STEP 1 — ¿Cuánto querés pagar ahora? (Cambio CEO #2)
+               Dos opciones lado a lado: SEÑA (parcial) vs TOTAL.
+               ══════════════════════════════════════════════════════════ -->
+          <section aria-label="Elegir monto a pagar">
+            <h2 class="pay-section-title"><i data-lucide="wallet"></i> ¿Cuánto querés pagar ahora?</h2>
+
+            <div class="amount-options" role="radiogroup" aria-label="Opciones de monto">
+
+              <!-- Opción A: SEÑA — seleccionada por default (recomendado para primera reserva) -->
+              <!-- onclick alterna .is-selected + muestra/oculta .deadline-alert + actualiza breakdown + CTA. -->
+              <div class="amount-option is-selected" id="amount-sena" role="radio" tabindex="0"
+                aria-checked="true" onclick="selectAmount('sena')"
+                onkeydown="if(event.key==='Enter'||event.key===' ')selectAmount('sena')">
+                <div class="amount-option-head">
+                  <div class="amount-option-title"><i data-lucide="bookmark"></i> Pagar la seña</div>
+                  <div class="amount-option-radio"></div>
+                </div>
+                <div class="amount-option-amount">USD 20,00</div>
+                <div class="amount-option-currency">25 % del total</div>
+                <div class="amount-option-desc">Reservás tu turno con la seña. El saldo de USD 60 lo pagás más adelante, hasta el límite que fija el profesional.</div>
+              </div>
+
+              <!-- Opción B: PAGAR TODO — NUEVA (Cambio CEO #2). -->
+              <div class="amount-option" id="amount-total" role="radio" tabindex="0"
+                aria-checked="false" onclick="selectAmount('total')"
+                onkeydown="if(event.key==='Enter'||event.key===' ')selectAmount('total')">
+                <div class="amount-option-head">
+                  <div class="amount-option-title"><i data-lucide="check-circle-2"></i> Pagar todo</div>
+                  <div class="amount-option-radio"></div>
+                </div>
+                <div class="amount-option-amount">USD 80,00</div>
+                <div class="amount-option-currency">100 % del total</div>
+                <div class="amount-option-desc">Pagás todo ahora y olvidate. Hasta el día del turno no tenés que hacer nada más.</div>
+                <span class="amount-option-badge"><i data-lucide="zap"></i> Sin saldo pendiente</span>
+              </div>
+
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════
+               BREAKDOWN — desglose dinámico (cambia según opción A vs B).
+               ══════════════════════════════════════════════════════════ -->
+          <section aria-label="Detalle del cobro">
+            <h2 class="pay-section-title"><i data-lucide="receipt"></i> Detalle del cobro</h2>
+            <div class="breakdown-card">
+
+              <!-- Filas SEÑA + SALDO: visibles solo si opción A. JS toggle .is-hidden. -->
+              <div class="breakdown-row" id="row-sena">
+                <div class="breakdown-label">
+                  <div class="breakdown-label-main"><i data-lucide="bookmark"></i> Reservás con la seña</div>
+                  <div class="breakdown-label-dest">25 % del valor del servicio. Va a la cuenta de la empresa para garantizar tu turno.</div>
+                </div>
+                <div class="breakdown-amount" id="amt-sena">USD 20,00</div>
+              </div>
+
+              <div class="breakdown-row" id="row-saldo">
+                <div class="breakdown-label">
+                  <div class="breakdown-label-main"><i data-lucide="clock"></i> Pagás el saldo restante después</div>
+                  <div class="breakdown-label-dest">Te avisamos antes del límite para que termines de pagar. Va directo a la cuenta del profesional.</div>
+                </div>
+                <div class="breakdown-amount" id="amt-saldo">USD 60,00</div>
+              </div>
+
+              <!-- Fila ÚNICA: visible solo si opción B. -->
+              <div class="breakdown-row" id="row-todo" style="display:none;">
+                <div class="breakdown-label">
+                  <div class="breakdown-label-main"><i data-lucide="check-circle-2"></i> Pagás todo el turno</div>
+                  <div class="breakdown-label-dest">Una sola transacción. Sin saldo pendiente, sin recordatorios.</div>
+                </div>
+                <div class="breakdown-amount">USD 80,00</div>
+              </div>
+
+              <div class="breakdown-total">
+                <span class="breakdown-total-label">Total de la sesión</span>
+                <span class="breakdown-total-amount">USD 80,00</span>
+              </div>
+
+              <!-- Caption split owner/profesional. Cambia según opción A vs B. -->
+              <div class="breakdown-caption" id="caption-split">
+                <i data-lucide="info" aria-hidden="true"></i>
+                <span id="caption-split-text">
+                  La <strong>seña (USD 20)</strong> va a la cuenta de <strong>Laura Martín Psicología</strong> (la empresa) para garantizar tu reserva. El <strong>saldo (USD 60)</strong> se acredita directo en la cuenta personal de <strong>Laura Martín</strong> cuando lo termines de pagar.
+                </span>
+              </div>
+
+              <!-- ALERTA LÍMITE DE PAGO (Cambio CEO #3) — visible solo si opción A. -->
+              <!-- Aclara el plazo límite para abonar el saldo restante + consecuencia si no se paga. -->
+              <div class="deadline-alert" id="deadline-alert" role="note">
+                <i data-lucide="alert-circle"></i>
+                <div class="deadline-alert-text">
+                  <strong>Tenés hasta 24 horas antes del turno para pagar el saldo restante.</strong><br>
+                  Si no lo abonás antes de ese plazo, Laura Martín Psicología puede liberar el lugar automáticamente y tu seña no se devuelve. El plazo lo fija el profesional al configurar el servicio.
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════
+               STEP 2 — Elegí medio de pago.
+               Efectivo aparece pero con caption distinto según opción A vs B.
+               ══════════════════════════════════════════════════════════ -->
+          <section aria-label="Elegir medio de pago">
+            <h2 class="pay-section-title"><i data-lucide="credit-card"></i> ¿Con qué medio querés pagar?</h2>
+            <div class="pay-options" role="radiogroup" aria-label="Medios de pago disponibles">
+
+              <!-- MercadoPago -->
+              <div class="pay-option" role="radio" tabindex="0" aria-checked="false" onclick="selectPay(this, 'mp')">
+                <div class="pay-option-logo is-mp">MP</div>
+                <div class="pay-option-info">
+                  <div class="pay-option-name">Mercado Pago</div>
+                  <div class="pay-option-desc">Pagás en pesos con tarjeta de débito, crédito o saldo MP.</div>
+                </div>
+                <div class="pay-option-radio"></div>
+              </div>
+
+              <!-- PayPal — seleccionado por default (Laura es profesional internacional, cliente puede ser de afuera) -->
+              <div class="pay-option is-selected" role="radio" tabindex="0" aria-checked="true" onclick="selectPay(this, 'paypal')">
+                <div class="pay-option-logo is-paypal">PayPal</div>
+                <div class="pay-option-info">
+                  <div class="pay-option-name">PayPal</div>
+                  <div class="pay-option-desc">Pagás en dólares con tu saldo PayPal o tarjeta internacional.</div>
+                </div>
+                <div class="pay-option-radio"></div>
+              </div>
+
+              <!-- Efectivo: caption cambia según opción A vs B. JS actualiza .pay-option-desc del efectivo. -->
+              <!-- Disabled en este ejemplo porque la sesión es online — para presencial estaría habilitada. -->
+              <div class="pay-option is-disabled" id="pay-efectivo" role="radio" tabindex="0" aria-checked="false" aria-disabled="true">
+                <div class="pay-option-logo is-efectivo"><i data-lucide="banknote"></i></div>
+                <div class="pay-option-info">
+                  <div class="pay-option-name">Efectivo en el lugar</div>
+                  <div class="pay-option-desc" id="efectivo-desc">No disponible para sesiones online. Solo aplica a turnos presenciales que el profesional acepte.</div>
+                </div>
+                <div class="pay-option-radio"></div>
+              </div>
+
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════
+               STEP 3 — CTA.
+               Texto y monto cambian según opción seleccionada (A vs B) + medio.
+               ══════════════════════════════════════════════════════════ -->
+          <section class="pay-cta-wrap" aria-label="Confirmar y pagar">
+            <button class="pay-cta" type="button" id="cta-pay" onclick="startPayment()">
+              <i data-lucide="lock"></i> <span id="cta-text">Pagar seña con PayPal · USD 20,00</span>
+            </button>
+
+            <!-- PaypalSmartButton mock placeholder. Componente real React PaypalSmartButton del frontend. -->
+            <div class="paypal-smart-mock" id="paypal-smart" aria-label="Pagar con PayPal Smart Buttons">
+              <i data-lucide="globe" style="width:18px;height:18px;"></i>
+              <span class="paypal-smart-mock-label">PayPal</span>
+              <span class="paypal-smart-mock-note">vista de ejemplo · componente real cargado en producción</span>
+            </div>
+
+            <div class="pay-cta-secure">
+              <i data-lucide="shield-check"></i> Pago seguro. No guardamos los datos de tu tarjeta.
+            </div>
+          </section>
+
+        </div>
+      </main>
+
+    </div><!-- /.app-right -->
+
+  </div><!-- /.app-body -->
+
+</div><!-- /.app-root -->
+
+<!-- LOADING OVERLAY (oculto por default). -->
+<div class="loading-overlay" id="loading-overlay" role="status" aria-live="polite">
+  <div class="spinner" aria-hidden="true"></div>
+  <div class="loading-text">Creando tu cobro</div>
+  <div class="loading-subtext">Te redirigimos a PayPal en unos segundos…</div>
+</div>
+
+<!-- SUCCESS OVERLAY (oculto por default). -->
+<div class="success-overlay" id="success-overlay" role="status" aria-live="polite">
+  <div class="success-circle"><i data-lucide="check"></i></div>
+  <h2 class="success-title">¡Reserva confirmada!</h2>
+  <p class="success-text" id="success-text">Te enviamos los detalles por email. El link de la sesión llega 15 minutos antes del turno.</p>
+  <button class="success-cta" type="button" onclick="hideSuccess()">Volver a Mis turnos</button>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  // Estado actual del flujo. amountMode: 'sena' | 'total'. payMethod: 'mp' | 'paypal' | 'efectivo'.
+  let amountMode = 'sena';
+  let payMethod  = 'paypal';
+
+  // Cambio CEO #2: switch entre opción SEÑA (parcial) y TOTAL.
+  // Toggle visual + actualiza breakdown + caption + alerta de límite + CTA.
+  function selectAmount(mode) {
+    amountMode = mode;
+    // Toggle radio-cards de monto.
+    document.querySelectorAll('.amount-option').forEach(o => {
+      o.classList.remove('is-selected');
+      o.setAttribute('aria-checked', 'false');
+    });
+    const card = document.getElementById(mode === 'sena' ? 'amount-sena' : 'amount-total');
+    card.classList.add('is-selected');
+    card.setAttribute('aria-checked', 'true');
+
+    // Toggle breakdown rows: SEÑA+SALDO vs TODO.
+    document.getElementById('row-sena').style.display  = mode === 'sena' ? '' : 'none';
+    document.getElementById('row-saldo').style.display = mode === 'sena' ? '' : 'none';
+    document.getElementById('row-todo').style.display  = mode === 'total' ? '' : 'none';
+
+    // Cambio CEO #3: alerta de límite SOLO si opción A (seña).
+    // Si pagás todo, no hay saldo pendiente → no hay deadline → no hay alerta.
+    const alert = document.getElementById('deadline-alert');
+    if (mode === 'sena') alert.classList.remove('is-hidden');
+    else alert.classList.add('is-hidden');
+
+    // Caption split: cambia el texto según opción.
+    const captionText = document.getElementById('caption-split-text');
+    if (mode === 'sena') {
+      captionText.innerHTML = 'La <strong>seña (USD 20)</strong> va a la cuenta de <strong>Laura Martín Psicología</strong> (la empresa) para garantizar tu reserva. El <strong>saldo (USD 60)</strong> se acredita directo en la cuenta personal de <strong>Laura Martín</strong> cuando lo termines de pagar.';
+    } else {
+      // Opción B (pagar todo): split sigue aplicando, pero todo se cobra ahora.
+      captionText.innerHTML = 'La <strong>seña (USD 20)</strong> va a la cuenta de <strong>Laura Martín Psicología</strong> (la empresa). El <strong>resto (USD 60)</strong> va directo a la cuenta personal de <strong>Laura Martín</strong>. Todo se cobra ahora en una sola transacción.';
+    }
+
+    // Caption del efectivo: cambia según opción.
+    const efectivoDesc = document.getElementById('efectivo-desc');
+    if (mode === 'sena') {
+      efectivoDesc.textContent = 'No disponible para sesiones online. Solo aplica a turnos presenciales que el profesional acepte.';
+    } else {
+      efectivoDesc.textContent = 'No disponible para sesiones online. Para turnos presenciales, podés pagar todo el monto al llegar al lugar.';
+    }
+
+    updateCta();
+  }
+
+  // Switch entre medios de pago.
+  function selectPay(card, method) {
+    payMethod = method;
+    document.querySelectorAll('.pay-option').forEach(o => {
+      o.classList.remove('is-selected');
+      o.setAttribute('aria-checked', 'false');
+    });
+    card.classList.add('is-selected');
+    card.setAttribute('aria-checked', 'true');
+    updateCta();
+  }
+
+  // Actualiza el texto del CTA según opción de monto + medio.
+  function updateCta() {
+    const ctaText = document.getElementById('cta-text');
+    const verb = amountMode === 'sena' ? 'Pagar seña' : 'Pagar total';
+    const amount = amountMode === 'sena' ? 'USD 20,00' : 'USD 80,00';
+    const amountMp = amountMode === 'sena' ? '$ 20.000 ARS' : '$ 80.000 ARS';
+    let medio = 'PayPal';
+    let amountFinal = amount;
+    if (payMethod === 'mp')      { medio = 'Mercado Pago'; amountFinal = amountMp; }
+    if (payMethod === 'paypal')  { medio = 'PayPal'; amountFinal = amount; }
+    if (payMethod === 'efectivo'){ medio = 'efectivo en el lugar'; amountFinal = amount; }
+    ctaText.textContent = `${verb} con ${medio} · ${amountFinal}`;
+  }
+
+  // Estados loading / success / error helpers.
+  function startPayment() { document.getElementById('loading-overlay').classList.add('is-visible'); }
+  function showError()    { document.getElementById('err-banner').classList.add('is-visible'); document.getElementById('loading-overlay').classList.remove('is-visible'); }
+  function hideError()    { document.getElementById('err-banner').classList.remove('is-visible'); }
+  function showSuccess()  { document.getElementById('loading-overlay').classList.remove('is-visible'); document.getElementById('success-overlay').classList.add('is-visible'); }
+  function hideSuccess()  { document.getElementById('success-overlay').classList.remove('is-visible'); }
+
+  // Click en ítem del sidebar — visual feedback (no navega).
+  document.querySelectorAll('.sb-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.sb-item').forEach(i => { i.classList.remove('is-active'); i.removeAttribute('aria-current'); });
+      item.classList.add('is-active');
+      item.setAttribute('aria-current', 'page');
+    });
+  });
+</script>
+
+<!--
+  ENTREGA v3 — selector-medio-pago.html (Bloque 6 · Pagos)
+  Migración sidebar legacy is-slim → hover-expand overlay (CEO Q2=A 2026-05-29).
+
+  CONTEXTO DE LA MIGRACIÓN:
+  El resto de los paneles del rol cliente ya están en hover-expand overlay
+  (chasis-completo-cliente, dashboard-cliente, panel-cliente, panel-cliente-empty,
+  panel-cliente-cross-empresa, mi-agenda, mi-perfil-cliente, mis-pagos). Este
+  selector de pago era el último archivo cliente con sidebar legacy is-slim
+  (width var(--sidebar-w) por default + clase is-slim para colapsar, position
+  relative que empujaba el dashboard al cambiar de ancho). Quedó inconsistente.
+  CEO Q2=A en sesión 2026-05-29: migrar al patrón hover-expand para alinear
+  con el resto del rol.
+
+  CAMBIOS CONCRETOS (lista exhaustiva):
+
+  CSS — chasis:
+  a) .app-body { position: relative } agregado — contexto de anclaje del overlay.
+  b) .app-right { margin-left: var(--sidebar-slim-w) } agregado — reserva
+     permanente del rail 52px. El main NO se mueve al expandir.
+  c) .sidebar reescrita: position:absolute + width:var(--sidebar-slim-w) default
+     + z-index:var(--z-overlay). Antes era position:relative + width:var(--sidebar-w)
+     + clase .is-slim para colapsar.
+  d) :hover y :focus-within sobre .sidebar expanden a var(--sidebar-w). Sin JS.
+  e) .sidebar.is-slim ELIMINADA (clase legacy ya no existe).
+  f) Items: 36x36 grid centered en slim → 100% width flex con label en hover.
+  g) Tooltips de labels: absolute flotante en slim → inline en hover (sin tooltip
+     duplicado cuando ya se ve el label expandido).
+  h) Divider: 24px slim → 100% hover (acompaña la transición).
+  i) Sb-nav-spacer agregado entre items y footer (preserva separación visual).
+  j) Sb-badge: absolute en slim (sobre el ícono) → inline al lado del label en hover.
+  k) Sb-footer-hover-zone wrapper agregado — ancla el role-switcher dropdown.
+  l) Sb-footer: 32x32 circular en slim → full card sky con datos del usuario en hover.
+  m) Sb-user-info: opacity 0 + translateX(-6px) en slim → fade-in con delay 80ms
+     en hover (texto entra después de ensanchar la barra).
+  n) Sb-role-dropdown clonado de chasis-completo-cliente: cambiar cuenta personal,
+     crear cuenta de empresa, cerrar sesión.
+
+  CSS — media query mobile:
+  o) Ya NO se hace display:none sobre la sidebar en <720px. Con el rail slim 52px
+     no come viewport. Mantenemos visible y se expande con :focus-within también
+     en mobile (a11y teclado).
+
+  HTML — sidebar:
+  p) <div class="sb-divider"> agregado al inicio del aside.
+  q) <div class="sb-nav-spacer"> agregado al final del nav.
+  r) Footer envuelto en <div class="sb-footer-hover-zone"> + <button class="sb-footer">
+     en lugar de <div>. Agregado role-switcher dropdown con 3 acciones.
+
+  LO QUE NO CAMBIÓ (preservado):
+  - Navbar 64px (toggle PERSONAL/MI NEGOCIO, brand, notif, perfil avatar sky).
+  - Topbar flow 36px con breadcrumb "Mis turnos › Lunes 19 de mayo · 15:00 › Cobrar turno".
+  - MAIN COMPLETO: pay-container, turn-card, amount-options (seña vs total),
+    breakdown-card, deadline-alert, pay-options (MP/PayPal/Efectivo), CTA,
+    paypal-smart-mock, loading/error/success overlays.
+  - JS de pago: selectAmount(), selectPay(), updateCta(), startPayment(),
+    showError/hideError, showSuccess/hideSuccess. Sin cambios.
+  - Decisiones CEO 2026-05-17 originales: pagar seña vs todo, deadline, split
+    owner/profesional. Todo intacto.
+
+  R-46 — comentarios justificación non-obvious decisions (count para esta migración):
+  1) Header (L1-50) — explica POR QUÉ se migró (consistency con el resto del rol cliente) + cambios concretos.
+  2) .app-body / .app-right inline — anclaje overlay + reserva de rail permanente.
+  3) .sidebar position:absolute + z-index:var(--z-overlay) — flota sin mover el main.
+  4) overflow:visible — el dropdown del footer sale del aside sin recortarse.
+  5) transition 260ms cubic-bezier(0.4,0,0.2,1) — Material easing, sync con padding e items.
+  6) :focus-within = a11y teclado (Tab expande, requerido para usuarios sin mouse).
+  7) Tooltip flotante solo cuando NO hover/focus-within — evita duplicar con el label inline expandido.
+  8) Sb-badge position absolute solo en slim — al expandir se reordena inline.
+  9) Sb-user-info delay 80ms en apertura, sin delay en cierre — el texto no se queda flotando recortado.
+  10) Media query <720px ya no oculta sidebar — el rail 52px no come viewport.
+  11) Sb-role-dropdown clonado de chasis canónico — consistencia exacta con el resto del rol.
+
+  Confidence: MEDIUM-HIGH.
+  Verified via:
+  - Lectura comparada de chasis-completo-cliente.html (canónico) + dashboard-cliente.html (referencia).
+  - Render mental 4 estados: (1) sidebar colapsada default, (2) sidebar expandida hover,
+    (3) responsive 375px (slim visible), (4) responsive 1024px+ (hover funciona normal).
+  - Toggle de selección SEÑA→TOTAL del flujo de pago sigue funcionando (JS intacto).
+  - Tokens preservados (todo var(--*) salvo #0c1a2d badge border ya justificado).
+
+  NOT verified:
+  - Testeo real en browser (mockup HTML standalone, no entorno).
+  - Comportamiento del PaypalSmartButton real (mock placeholder).
+  - Animación exacta de transición en distintos engines (Chromium/Webkit/Gecko).
+  - Comportamiento del role-switcher dropdown con teclado puro (clonado, asume mismo
+    comportamiento que el canónico — el canónico fue testeado en su archivo origen).
+
+  Visual Gate 8/8:
+  [1] Componentes existentes glob — patrón hover-expand clonado de chasis-completo-cliente.html
+      (canónico). NO inventé ningún componente nuevo. Dropdown role-switcher clonado idéntico.
+  [2] Design tokens — todo via var(--*). Único hardcode: #0c1a2d (badge-notif border, ya
+      justificado pre-migración) + gradients de avatars (sky/warm/paypal/mp, identidad de
+      marca por rol). #f87171 y #248,113,113 en .dropdown-action-row.is-danger como
+      var(--color-danger) fallback (mismo patrón que el chasis canónico).
+  [3] Copy criollo — sin lorem, sin debug, criollo claro. "Tu cuenta personal", "Crear
+      cuenta de empresa", "Cerrar sesión", "Cliente · cuenta personal" — alineado con
+      el resto de paneles cliente.
+  [4] Empty state — N/A. La pantalla muestra un turno concreto + medios de pago fijos
+      (MP/PayPal/Efectivo). No hay listas vacías posibles en este flujo.
+  [5] Loading state — overlay con spinner + textos (preservado, no se tocó).
+  [6] Error state — banner rojo con CTA reintentar (preservado, no se tocó).
+  [7] Responsive 375px — la sidebar slim (52px) se ve permanentemente; al hacer
+      :focus-within se expande sobre el main sin romper layout. pay-container
+      padding 16px en <480px (heredado). amount-options colapsa a 1 columna.
+      Verificado mentalmente: no hay overflow horizontal porque el main reserva
+      52px y el contenido cabe en 375-52 = 323px.
+  [8] A11y — aria-checked en radios (preservado), aria-pressed en toggle PERSONAL
+      (preservado), role="radiogroup" (preservado), aria-current="page" en sidebar
+      activo (preservado), aria-haspopup en footer trigger (NUEVO, viene del canónico),
+      role="menu"/role="menuitem" en dropdown (NUEVO), :focus-within expande sidebar
+      con Tab (NUEVO, a11y teclado).
+
+  RENDER MENTAL — 4 ESTADOS (sidebar):
+
+  Estado 1: COLLAPSED DEFAULT (carga inicial, sin hover, sin focus)
+  ┌─────┬────────────────────────────────────┐
+  │ [≡] │ Navbar 64px (full)                 │
+  ├─────┼────────────────────────────────────┤
+  │ [📊]│  Topbar 36px                       │
+  │ [📅]│ ┌──────────────────────────────┐  │
+  │ [👤]│ │ Cobrar turno                 │  │
+  │ [💳]│ │ Resumen turno → Pago → CTA   │  │
+  │ [👥]│ │ (main libre, ancho completo  │  │
+  │ [🔔]│ │  excepto los 52px del rail)  │  │
+  │     │ └──────────────────────────────┘  │
+  │ [ML]│                                    │
+  └─────┴────────────────────────────────────┘
+  Rail 52px sky · iconos centrados · tooltip absolute al hover de cada item.
+  Main ocupa el resto. NO hay scroll horizontal.
+
+  Estado 2: HOVER EXPANDED (mouse sobre el aside)
+  ┌─────────────────┬────────────────────────┐
+  │ ─────           │ Navbar 64px            │
+  ├─────────────────┼────────────────────────┤
+  │ [📊] Resumen    │ Topbar 36px            │
+  │ [📅] Mis turnos │ ┌────────────────────┐ │
+  │ [👤] Mi perfil  │ │ Cobrar turno       │ │
+  │ [💳] Mis pagos  │ │ ↓ TAPADO POR ASIDE │ │
+  │ [👥] Familiares │ │ entre 52 y 232px,  │ │
+  │ [🔔] Notif    2 │ │ rest visible       │ │
+  │                 │ │                    │ │
+  │ [ML María López │ │                    │ │
+  │      Cuenta...  │ └────────────────────┘ │
+  └─────────────────┴────────────────────────┘
+  Aside expandido a 232px sobrevuela el main; el main NO se mueve
+  (margin-left fijo 52px). Labels visibles inline. Footer expandido
+  muestra "María López / Cuenta personal" sobre fondo card.
+
+  Estado 3: MOBILE 375px (sin hover)
+  ┌────┬──────────────────────────────┐
+  │ [≡]│ Navbar — toggle PERSONAL/    │
+  │    │  NEGOCIO oculto (<720px)     │
+  ├────┼──────────────────────────────┤
+  │[📊]│ Topbar 36px                  │
+  │[📅]│ ┌──────────────────────────┐ │
+  │[👤]│ │ Cobrar turno (padding 16)│ │
+  │[💳]│ │ amount-options 1 col     │ │
+  │[👥]│ │ turn-card 1 col          │ │
+  │[🔔]│ └──────────────────────────┘ │
+  │[ML]│                              │
+  └────┴──────────────────────────────┘
+  Rail 52px ocupa 52 de 375 = main tiene 323px. Sin overflow horizontal.
+  Tab hace :focus-within → sidebar expande sobre el main (overlay).
+
+  Estado 4: DESKTOP 1024px (default colapsada, hover funciona)
+  Como Estado 1 con main muy ancho (pay-container max-width 760px centrado).
+  Hover → como Estado 2.
+
+  ──────────────────────────────────────────────────────────────────
+  MI-5 Humility template:
+
+  Claim: sidebar legacy is-slim de selector-medio-pago.html migrada al patrón
+  canónico hover-expand overlay del rol cliente (Q2=A 2026-05-29).
+  Verified via:
+  - Lectura comparativa chasis-completo-cliente.html (canónico) + dashboard-cliente.html.
+  - Sentinel grep mental: el archivo ya NO contiene ".sidebar.is-slim"
+    como clase activa (eliminada). Ya contiene ":focus-within", "position:absolute"
+    en .sidebar, "z-index:var(--z-overlay)", "margin-left:var(--sidebar-slim-w)"
+    en .app-right, "sb-footer-hover-zone", "sb-role-dropdown".
+  - JS del flow de pago intacto (no se tocó el script).
+  - Render mental 4 estados completado.
+  NOT verified:
+  - Inspección visual real en navegador (mockup standalone, no entorno).
+  - Animación exacta en distintos engines (Chromium/Webkit/Gecko).
+  - Interacción con teclado real (Tab/Shift+Tab/Esc) — asumida igual al canónico.
+  - Que el dropdown role-switcher NO se solape con el navbar al expandirse desde
+    el footer (en chasis-completo-cliente esto funciona porque el aside tiene
+    height: bottom 0, lo cual replicamos — debería funcionar igual).
+  Confidence: MEDIUM-HIGH.
+-->
+
+</body>
+</html>

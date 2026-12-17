@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA — Configuración Empresa (Panel Dueño)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens-vinda.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans); font-size: var(--text-sm);
+      color: var(--color-text); background: var(--color-bg);
+      line-height: var(--leading-normal);
+      transition: background var(--transition-slow), color var(--transition-slow);
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--scrollbar-track, #1e2a38); }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb, #3d5166); border-radius: var(--radius-full); }
+
+    /* ── NAVBAR ── */
+    .vinda-layout { display: flex; flex-direction: column; min-height: 100vh; }
+    .vinda-navbar {
+      position: sticky; top: 0; z-index: var(--z-sticky);
+      height: 56px; background: var(--color-bg-elevated);
+      border-bottom: 1px solid var(--color-border);
+      display: flex; align-items: center; padding: 0 var(--space-6); gap: var(--space-4);
+    }
+    .vinda-navbar__brand { display: flex; align-items: center; gap: var(--space-3); flex-shrink: 0; }
+    .vinda-navbar__logo-placeholder {
+      width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+      background: var(--color-surface-raised); border: 2px dashed var(--color-border-strong);
+      border-radius: var(--radius-md); font-size: 8px; color: var(--color-text-tertiary);
+      font-family: var(--font-mono); text-align: center; flex-shrink: 0; line-height: 1.2;
+    }
+    .vinda-navbar__wordmark {
+      font-size: var(--text-xl); font-weight: var(--font-bold);
+      letter-spacing: 0.06em; text-transform: uppercase;
+      background: var(--gradient-text-brand);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .vinda-navbar__center { flex: 1; display: flex; justify-content: center; }
+    .vinda-btn--nuevo-turno {
+      display: flex; align-items: center; gap: var(--space-2);
+      padding: 7px 18px; background: var(--gradient-primary);
+      color: #fff; border: none; border-radius: var(--radius-full);
+      font-size: var(--text-sm); font-weight: var(--font-semibold);
+      cursor: pointer; transition: opacity var(--transition-fast);
+    }
+    .vinda-btn--nuevo-turno:hover { opacity: 0.88; }
+    .vinda-navbar__actions { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
+    .vinda-navbar__icon-btn {
+      position: relative; width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent; border: none; border-radius: var(--radius-md);
+      color: var(--color-text-secondary); cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .vinda-navbar__icon-btn:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-navbar__divider { width: 1px; height: 24px; background: var(--color-border); margin: 0 var(--space-1); }
+    .vinda-theme-toggle {
+      width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+      background: transparent; border: 1px solid var(--color-border); border-radius: var(--radius-md);
+      color: var(--color-text-secondary); cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .vinda-theme-toggle:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-navbar__avatar {
+      width: 32px; height: 32px; border-radius: var(--radius-full);
+      background: #059669; color: #fff; font-size: var(--text-xs);
+      font-weight: var(--font-bold); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+    }
+
+    /* ── TOPBAR ── */
+    .vinda-topbar {
+      position: sticky; top: 56px; z-index: calc(var(--z-sticky) - 1);
+      height: 44px; background: var(--color-bg-elevated);
+      border-bottom: 1px solid var(--color-border);
+      display: flex; align-items: center; padding: 0 var(--space-6); gap: var(--space-4);
+    }
+    .vinda-topbar__mode-toggle { display: flex; gap: 2px; }
+    .vinda-topbar__mode-btn {
+      padding: 5px 14px; border: none; border-radius: var(--radius-full);
+      font-size: var(--text-xs); font-weight: var(--font-semibold);
+      cursor: pointer; transition: all var(--transition-fast); background: transparent;
+      color: var(--color-text-secondary);
+    }
+    .vinda-topbar__mode-btn--active { background: var(--color-primary); color: #fff; }
+    .vinda-topbar__breadcrumb { display: flex; align-items: center; gap: var(--space-2); }
+    .vinda-topbar__crumb { font-size: var(--text-xs); color: var(--color-text-tertiary); }
+    .vinda-topbar__crumb-sep { color: var(--color-text-tertiary); }
+    .vinda-topbar__crumb--active { color: var(--color-text); font-weight: var(--font-medium); }
+
+    /* ── BODY LAYOUT ── */
+    .vinda-body { display: flex; flex: 1; }
+
+    /* ── SIDEBAR ── */
+    .vinda-sidebar {
+      position: sticky; top: 100px; height: calc(100vh - 100px);
+      width: 220px; flex-shrink: 0; overflow-y: auto;
+      background: var(--color-bg-elevated); border-right: 1px solid var(--color-border);
+      padding: var(--space-4) 0;
+    }
+    .sidebar-section-label {
+      padding: var(--space-2) var(--space-4) var(--space-1);
+      font-size: 10px; font-weight: var(--font-semibold);
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--color-text-tertiary); margin-top: var(--space-2);
+    }
+    .sidebar-section-label:first-child { margin-top: 0; }
+    .sidebar-item {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: 8px var(--space-4); cursor: pointer;
+      color: var(--color-text-secondary); font-size: var(--text-sm);
+      transition: background var(--transition-fast), color var(--transition-fast);
+      text-decoration: none; border-left: 2px solid transparent;
+    }
+    .sidebar-item:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .sidebar-item--active {
+      background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+      color: var(--color-primary); font-weight: var(--font-medium);
+      border-left-color: var(--color-primary);
+    }
+    .sidebar-item__icon { width: 16px; height: 16px; flex-shrink: 0; }
+    .sidebar-item__badge {
+      margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px;
+      background: var(--color-error); color: #fff;
+      font-size: 10px; font-weight: var(--font-bold);
+      border-radius: var(--radius-full);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── MAIN CONTENT ── */
+    .vinda-main { flex: 1; overflow-y: auto; }
+    .page-content { padding: var(--space-6); max-width: 900px; }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      margin-bottom: var(--space-6); flex-wrap: wrap; gap: var(--space-4);
+    }
+    .page-header__title { font-size: var(--text-2xl); font-weight: var(--font-bold); color: var(--color-text); }
+    .page-header__subtitle { font-size: var(--text-sm); color: var(--color-text-secondary); margin-top: var(--space-1); }
+
+    /* ── TABS ── */
+    .config-tabs {
+      display: flex; gap: 0;
+      border-bottom: 1px solid var(--color-border);
+      margin-bottom: var(--space-6);
+    }
+    .config-tab {
+      display: flex; align-items: center; gap: var(--space-2);
+      padding: var(--space-3) var(--space-5);
+      font-size: var(--text-sm); font-weight: var(--font-medium);
+      color: var(--color-text-secondary); cursor: pointer;
+      background: transparent; border: none;
+      border-bottom: 2px solid transparent;
+      transition: color var(--transition-fast), border-color var(--transition-fast);
+      margin-bottom: -1px; white-space: nowrap;
+    }
+    .config-tab:hover { color: var(--color-text); }
+    .config-tab--active {
+      color: var(--color-primary); border-bottom-color: var(--color-primary);
+    }
+
+    /* ── TAB PANELS ── */
+    .tab-panel { display: none; }
+    .tab-panel--active { display: block; }
+
+    /* ── SECTION CARD ── */
+    .section-card {
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl); padding: var(--space-6);
+      margin-bottom: var(--space-5);
+    }
+    .section-card__title {
+      font-size: var(--text-base); font-weight: var(--font-semibold);
+      color: var(--color-text); margin-bottom: var(--space-1);
+    }
+    .section-card__subtitle { font-size: var(--text-xs); color: var(--color-text-tertiary); margin-bottom: var(--space-5); }
+
+    /* ── FORM FIELDS ── */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+    .form-grid--full { grid-column: 1 / -1; }
+    .form-field { display: flex; flex-direction: column; gap: var(--space-2); }
+    .field-label { font-size: var(--text-sm); font-weight: var(--font-medium); color: var(--color-text); }
+    .field-label--required::after { content: ' *'; color: var(--color-error); }
+    .field-helper { font-size: var(--text-xs); color: var(--color-text-tertiary); }
+    .vinda-input {
+      width: 100%; padding: 10px var(--space-4);
+      background: var(--color-bg); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); color: var(--color-text);
+      font-family: var(--font-sans); font-size: var(--text-sm); outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .vinda-input::placeholder { color: var(--color-text-tertiary); }
+    .vinda-input:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent);
+    }
+    .vinda-textarea { resize: vertical; min-height: 80px; }
+    .vinda-select {
+      appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7a8f' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right var(--space-3) center;
+      padding-right: var(--space-8);
+    }
+
+    /* ── SAVE BAR ── */
+    .save-bar {
+      display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3);
+      padding: var(--space-4) 0; border-top: 1px solid var(--color-border); margin-top: var(--space-2);
+    }
+
+    /* ── BUTTONS ── */
+    .vinda-btn {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      padding: 10px var(--space-5); border-radius: var(--radius-md); border: none;
+      font-family: var(--font-sans); font-size: var(--text-sm); font-weight: var(--font-semibold);
+      cursor: pointer; transition: opacity var(--transition-fast), background var(--transition-fast);
+      white-space: nowrap;
+    }
+    .vinda-btn--primary { background: var(--gradient-primary); color: #fff; }
+    .vinda-btn--primary:hover { opacity: 0.88; }
+    .vinda-btn--secondary {
+      background: transparent; border: 1px solid var(--color-border-strong); color: var(--color-text-secondary);
+    }
+    .vinda-btn--secondary:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-btn--danger {
+      background: transparent; border: 1px solid color-mix(in srgb, var(--color-error) 40%, transparent);
+      color: var(--color-error);
+    }
+    .vinda-btn--danger:hover { background: color-mix(in srgb, var(--color-error) 10%, transparent); }
+    .vinda-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* ════════════════════════════════════════════════════
+       TAB: CÓMO COBRO — Payment method cards
+       ════════════════════════════════════════════════════ */
+    .payment-cards-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: var(--space-5);
+    }
+    .payment-card {
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl); padding: var(--space-5);
+      display: flex; flex-direction: column; gap: var(--space-4);
+    }
+    .payment-card__header { display: flex; align-items: center; gap: var(--space-3); }
+    .payment-card__logo {
+      width: 44px; height: 44px; border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: var(--text-xs); font-weight: var(--font-bold);
+      flex-shrink: 0; letter-spacing: 0.04em;
+    }
+    .payment-card__logo--mp { background: color-mix(in srgb, #00b1ea 15%, transparent); color: #00b1ea; }
+    .payment-card__logo--paypal { background: color-mix(in srgb, #0070ba 15%, transparent); color: #0070ba; }
+    .payment-card__name { font-size: var(--text-base); font-weight: var(--font-semibold); color: var(--color-text); }
+    .payment-card__desc { font-size: var(--text-xs); color: var(--color-text-tertiary); }
+
+    /* Status badge */
+    .payment-status {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      font-size: var(--text-xs); font-weight: var(--font-medium);
+      padding: 4px 10px; border-radius: var(--radius-full);
+    }
+    .payment-status--connected {
+      background: color-mix(in srgb, var(--color-success) 12%, transparent);
+      color: var(--color-success);
+      border: 1px solid color-mix(in srgb, var(--color-success) 30%, transparent);
+    }
+    .payment-status--disconnected {
+      background: var(--color-surface-raised);
+      color: var(--color-text-tertiary);
+      border: 1px solid var(--color-border);
+    }
+    .payment-status__dot {
+      width: 6px; height: 6px; border-radius: var(--radius-full);
+    }
+    .payment-status--connected .payment-status__dot { background: var(--color-success); }
+    .payment-status--disconnected .payment-status__dot { background: var(--color-text-tertiary); }
+
+    .payment-card__body { flex: 1; }
+
+    /* Connected info */
+    .payment-connected-info {
+      display: flex; flex-direction: column; gap: var(--space-2);
+      padding: var(--space-3) var(--space-4);
+      background: var(--color-surface-raised); border-radius: var(--radius-md);
+      font-size: var(--text-xs); color: var(--color-text-secondary);
+    }
+    .payment-connected-info__row { display: flex; justify-content: space-between; }
+    .payment-connected-info__label { color: var(--color-text-tertiary); }
+    .payment-connected-info__val { font-weight: var(--font-medium); color: var(--color-text); }
+
+    /* Benefits list */
+    .payment-benefits {
+      list-style: none; display: flex; flex-direction: column; gap: var(--space-2);
+    }
+    .payment-benefits li {
+      display: flex; align-items: flex-start; gap: var(--space-2);
+      font-size: var(--text-xs); color: var(--color-text-secondary);
+    }
+    .payment-benefits__icon { color: var(--color-success); flex-shrink: 0; margin-top: 1px; }
+
+    .payment-card__footer {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: var(--space-2);
+    }
+
+    /* ── PAYPAL MODAL ── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6); z-index: var(--z-modal);
+      align-items: center; justify-content: center; padding: var(--space-4);
+    }
+    .modal-overlay--visible { display: flex; }
+    .vinda-modal {
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl); box-shadow: var(--shadow-xl);
+      width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto;
+    }
+    .vinda-modal__header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-5) var(--space-6) var(--space-4);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .vinda-modal__title-group { display: flex; align-items: center; gap: var(--space-3); }
+    .modal-icon {
+      width: 36px; height: 36px; border-radius: var(--radius-md);
+      background: color-mix(in srgb, #0070ba 15%, transparent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: var(--text-xs); font-weight: var(--font-bold);
+      color: #0070ba; flex-shrink: 0;
+    }
+    .vinda-modal__title { font-size: var(--text-base); font-weight: var(--font-semibold); color: var(--color-text); }
+    .vinda-modal__close {
+      width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+      background: transparent; border: none; border-radius: var(--radius-md);
+      color: var(--color-text-secondary); cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .vinda-modal__close:hover { background: var(--color-surface-hover); color: var(--color-text); }
+    .vinda-modal__body { padding: var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+    .vinda-modal__footer {
+      padding: var(--space-4) var(--space-6) var(--space-5);
+      border-top: 1px solid var(--color-border);
+      display: flex; justify-content: flex-end; gap: var(--space-3);
+    }
+
+    /* ── LIVE / SANDBOX SELECTOR
+       R-46: UX-LOCK CEO 2026-05-10 — selector visible permanente, SANDBOX default.
+       NO ocultar ni poner en "advanced settings". ── */
+    .env-selector {
+      display: flex; gap: var(--space-1); padding: var(--space-1);
+      background: var(--color-bg); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); width: fit-content;
+    }
+    .env-btn {
+      padding: 6px 18px; border-radius: calc(var(--radius-md) - 2px);
+      font-size: var(--text-xs); font-weight: var(--font-semibold);
+      cursor: pointer; border: none; background: transparent;
+      color: var(--color-text-secondary);
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .env-btn--active { background: var(--color-surface-raised); color: var(--color-text); }
+    .env-btn--sandbox.env-btn--active { color: #f59e0b; }
+    .env-btn--live.env-btn--active { color: var(--color-success); }
+
+    .env-warning {
+      display: flex; align-items: flex-start; gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      font-size: var(--text-xs); line-height: var(--leading-relaxed);
+    }
+    .env-warning--sandbox {
+      background: color-mix(in srgb, #f59e0b 8%, transparent);
+      border: 1px solid color-mix(in srgb, #f59e0b 25%, transparent);
+      color: var(--color-text-secondary);
+    }
+    .env-warning--live {
+      background: color-mix(in srgb, var(--color-success) 8%, transparent);
+      border: 1px solid color-mix(in srgb, var(--color-success) 25%, transparent);
+      color: var(--color-text-secondary);
+    }
+    .env-warning__icon { flex-shrink: 0; margin-top: 1px; }
+    .env-warning--sandbox .env-warning__icon { color: #f59e0b; }
+    .env-warning--live .env-warning__icon { color: var(--color-success); }
+    .env-warning strong { color: var(--color-text); }
+
+    /* ── INPUT WITH COPY BUTTON (credential fields) ── */
+    .input-with-action { display: flex; gap: var(--space-2); }
+    .input-with-action .vinda-input { flex: 1; }
+    .input-with-action .btn-copy {
+      flex-shrink: 0; width: 38px; height: 38px; /* matches vinda-input padding */
+      display: flex; align-items: center; justify-content: center;
+      background: transparent; border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); color: var(--color-text-secondary);
+      cursor: pointer; transition: background var(--transition-fast);
+      align-self: flex-start; margin-top: 0;
+    }
+    .input-with-action .btn-copy:hover { background: var(--color-surface-hover); color: var(--color-text); }
+
+    .field-count { display: flex; align-items: center; gap: var(--space-2); }
+    .field-count__filled {
+      display: flex; gap: 4px;
+    }
+    .field-count__dot {
+      width: 7px; height: 7px; border-radius: var(--radius-full);
+      background: var(--color-border-strong);
+      transition: background var(--transition-fast);
+    }
+    .field-count__dot--filled { background: var(--color-primary); }
+    .field-count__label { font-size: var(--text-xs); color: var(--color-text-tertiary); }
+
+    /* ── NOTIFICATION TOGGLES (Tab Notificaciones) ── */
+    .notif-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-4) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .notif-row:last-child { border-bottom: none; }
+    .notif-row__info { flex: 1; padding-right: var(--space-6); }
+    .notif-row__title { font-size: var(--text-sm); font-weight: var(--font-medium); color: var(--color-text); }
+    .notif-row__desc { font-size: var(--text-xs); color: var(--color-text-tertiary); margin-top: 2px; }
+
+    /* toggle switch (CSS puro) */
+    .vinda-toggle { position: relative; flex-shrink: 0; width: 44px; height: 24px; }
+    .vinda-toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .vinda-toggle__track {
+      position: absolute; inset: 0; cursor: pointer;
+      background: var(--color-border-strong); border-radius: var(--radius-full);
+      transition: background var(--transition-fast);
+    }
+    .vinda-toggle input:checked + .vinda-toggle__track { background: var(--color-primary); }
+    .vinda-toggle__track::after {
+      content: ''; position: absolute; top: 3px; left: 3px;
+      width: 18px; height: 18px; border-radius: var(--radius-full);
+      background: #fff; transition: transform var(--transition-fast);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .vinda-toggle input:checked + .vinda-toggle__track::after { transform: translateX(20px); }
+
+    /* ── PERSONALIZACIÓN — color picker preview ── */
+    .color-preview {
+      display: flex; gap: var(--space-2); align-items: center;
+    }
+    .color-swatch {
+      width: 32px; height: 32px; border-radius: var(--radius-md);
+      border: 2px solid transparent; cursor: pointer;
+      transition: transform var(--transition-fast), border-color var(--transition-fast);
+    }
+    .color-swatch:hover { transform: scale(1.1); }
+    .color-swatch--selected { border-color: var(--color-text); }
+
+    .brand-preview {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: var(--space-4); background: var(--color-bg);
+      border: 1px solid var(--color-border); border-radius: var(--radius-md);
+      margin-top: var(--space-3);
+    }
+    .brand-preview__logo-box {
+      width: 48px; height: 48px; border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: var(--text-sm); font-weight: var(--font-bold);
+      color: #fff; flex-shrink: 0;
+    }
+    .brand-preview__name { font-size: var(--text-sm); font-weight: var(--font-semibold); color: var(--color-text); }
+    .brand-preview__tag { font-size: var(--text-xs); color: var(--color-text-secondary); }
+
+    /* ── PLAN BADGE ── */
+    .plan-badge {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      padding: 4px 12px; border-radius: var(--radius-full);
+      font-size: var(--text-xs); font-weight: var(--font-semibold);
+      background: color-mix(in srgb, var(--color-primary) 15%, transparent);
+      border: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
+      color: var(--color-primary);
+    }
+
+    /* ── DANGER ZONE ── */
+    .danger-zone {
+      border: 1px solid color-mix(in srgb, var(--color-error) 30%, transparent);
+      border-radius: var(--radius-xl); padding: var(--space-5); margin-top: var(--space-5);
+    }
+    .danger-zone__title {
+      font-size: var(--text-sm); font-weight: var(--font-semibold);
+      color: var(--color-error); margin-bottom: var(--space-4);
+      display: flex; align-items: center; gap: var(--space-2);
+    }
+    .danger-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border);
+      gap: var(--space-4);
+    }
+    .danger-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .danger-row__info {}
+    .danger-row__title { font-size: var(--text-sm); font-weight: var(--font-medium); color: var(--color-text); }
+    .danger-row__desc { font-size: var(--text-xs); color: var(--color-text-tertiary); margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+<div class="vinda-layout">
+
+  <!-- ══ NAVBAR ══ -->
+  <nav class="vinda-navbar">
+    <div class="vinda-navbar__brand">
+      <!-- R-46: VindaOrbitLoaderV3 es identidad de marca — placeholder reservado, no dibujar -->
+      <div class="vinda-navbar__logo-placeholder" aria-hidden="true">VindaOrbit<br>V3</div>
+      <span class="vinda-navbar__wordmark">VINDA</span>
+    </div>
+    <div class="vinda-navbar__center">
+      <button class="vinda-btn--nuevo-turno" aria-label="Nuevo turno">
+        <i data-lucide="plus" style="width:14px;height:14px;"></i>
+        Nuevo turno
+      </button>
+    </div>
+    <div class="vinda-navbar__actions">
+      <button class="vinda-navbar__icon-btn" aria-label="Notificaciones">
+        <i data-lucide="bell" style="width:18px;height:18px;"></i>
+        <span class="vinda-navbar__badge">2</span>
+      </button>
+      <div class="vinda-navbar__divider" aria-hidden="true"></div>
+      <button class="vinda-theme-toggle" aria-label="Cambiar tema" onclick="toggleTheme()">
+        <i data-lucide="sun" style="width:16px;height:16px;"></i>
+      </button>
+      <div class="vinda-navbar__avatar" aria-label="Perfil: Sofía Robles">SR</div>
+    </div>
+  </nav>
+
+  <!-- ══ TOPBAR ══ -->
+  <div class="vinda-topbar">
+    <div class="vinda-topbar__mode-toggle">
+      <button class="vinda-topbar__mode-btn">Personal</button>
+      <button class="vinda-topbar__mode-btn vinda-topbar__mode-btn--active">Mi negocio</button>
+    </div>
+    <div class="vinda-topbar__breadcrumb">
+      <span class="vinda-topbar__crumb">Espacio Mente Plena</span>
+      <span class="vinda-topbar__crumb-sep">›</span>
+      <span class="vinda-topbar__crumb--active">Configuración</span>
+    </div>
+  </div>
+
+  <!-- ══ BODY ══ -->
+  <div class="vinda-body">
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="vinda-sidebar" aria-label="Navegación panel dueño">
+      <div class="sidebar-section-label">Panel de gestión</div>
+      <a href="dashboard-resumen.html" class="sidebar-item">
+        <i data-lucide="layout-dashboard" class="sidebar-item__icon"></i>
+        Resumen
+      </a>
+      <a href="mi-equipo.html" class="sidebar-item">
+        <i data-lucide="users" class="sidebar-item__icon"></i>
+        Mi equipo
+      </a>
+      <a href="mis-servicios.html" class="sidebar-item">
+        <i data-lucide="briefcase" class="sidebar-item__icon"></i>
+        Mis servicios
+      </a>
+      <a href="mis-sucursales.html" class="sidebar-item">
+        <i data-lucide="map-pin" class="sidebar-item__icon"></i>
+        Sucursales
+      </a>
+      <a href="mis-clientes.html" class="sidebar-item">
+        <i data-lucide="user-check" class="sidebar-item__icon"></i>
+        Mis clientes
+      </a>
+      <div class="sidebar-section-label">Agenda</div>
+      <a href="#" class="sidebar-item">
+        <i data-lucide="calendar" class="sidebar-item__icon"></i>
+        Agenda
+      </a>
+      <a href="#" class="sidebar-item">
+        <i data-lucide="clock" class="sidebar-item__icon"></i>
+        Disponibilidad
+      </a>
+      <div class="sidebar-section-label">Cuenta</div>
+      <!-- R-46: "Configuración empresa" activo — sidebar-item--active marca la pantalla actual -->
+      <a href="#" class="sidebar-item sidebar-item--active">
+        <i data-lucide="settings" class="sidebar-item__icon"></i>
+        Configuración empresa
+      </a>
+    </aside>
+
+    <!-- ── MAIN ── -->
+    <main class="vinda-main" role="main">
+      <div class="page-content">
+
+        <div class="page-header">
+          <div>
+            <h1 class="page-header__title">Configuración de la empresa</h1>
+            <p class="page-header__subtitle">Espacio Mente Plena DEMO S.A.S. · Administrador</p>
+          </div>
+          <span class="plan-badge">
+            <i data-lucide="zap" style="width:12px;height:12px;"></i>
+            Plan Pro
+          </span>
+        </div>
+
+        <!-- ── TABS ── -->
+        <div class="config-tabs" role="tablist" aria-label="Secciones de configuración">
+          <button class="config-tab config-tab--active" role="tab" aria-selected="true"
+                  onclick="switchTab('general')" id="tab-general">
+            <i data-lucide="info" style="width:14px;height:14px;"></i>
+            General
+          </button>
+          <button class="config-tab" role="tab" aria-selected="false"
+                  onclick="switchTab('cobro')" id="tab-cobro">
+            <i data-lucide="credit-card" style="width:14px;height:14px;"></i>
+            Cómo cobro
+          </button>
+          <button class="config-tab" role="tab" aria-selected="false"
+                  onclick="switchTab('notificaciones')" id="tab-notif">
+            <i data-lucide="bell" style="width:14px;height:14px;"></i>
+            Notificaciones
+          </button>
+          <button class="config-tab" role="tab" aria-selected="false"
+                  onclick="switchTab('personalizacion')" id="tab-pers">
+            <i data-lucide="palette" style="width:14px;height:14px;"></i>
+            Personalización
+          </button>
+        </div>
+
+        <!-- ══════════════════════════════
+             TAB: GENERAL
+        ══════════════════════════════ -->
+        <div id="panel-general" class="tab-panel tab-panel--active" role="tabpanel">
+
+          <div class="section-card">
+            <h2 class="section-card__title">Datos de la empresa</h2>
+            <p class="section-card__subtitle">Información pública que los clientes ven en tu muro.</p>
+
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="field-label field-label--required" for="g-nombre">Nombre de la empresa</label>
+                <input type="text" id="g-nombre" class="vinda-input" value="Espacio Mente Plena">
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="g-rubro">Rubro</label>
+                <input type="text" id="g-rubro" class="vinda-input" value="Salud Mental / Psicología">
+              </div>
+              <div class="form-field form-grid--full">
+                <label class="field-label" for="g-tagline">Tagline público</label>
+                <input type="text" id="g-tagline" class="vinda-input"
+                       value="Psicología consciente · Online & Presencial">
+                <span class="field-helper">Aparece debajo del nombre en tu muro público.</span>
+              </div>
+              <div class="form-field form-grid--full">
+                <label class="field-label" for="g-desc">Descripción</label>
+                <textarea id="g-desc" class="vinda-input vinda-textarea" rows="3">Espacio de psicoterapia individual, de pareja y familiar. Atención online y presencial en Recoleta y Belgrano. Sesiones en español, inglés y portugués.</textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <h2 class="section-card__title">Datos fiscales</h2>
+            <p class="section-card__subtitle">Solo visibles para la empresa, no para los clientes.</p>
+
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="field-label" for="g-razon">Razón social</label>
+                <input type="text" id="g-razon" class="vinda-input" value="Espacio Mente Plena DEMO S.A.S.">
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="g-cuit">CUIT</label>
+                <!-- R-46: CUIT ficticio con checksum intencionalmente erróneo — per guion ficticio -->
+                <input type="text" id="g-cuit" class="vinda-input" value="30-71456789-3">
+              </div>
+              <div class="form-field form-grid--full">
+                <label class="field-label" for="g-domicilio">Domicilio fiscal</label>
+                <input type="text" id="g-domicilio" class="vinda-input" value="Av. Santa Fe 9999, 5° Piso, CABA, Argentina">
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="g-regimen">Régimen fiscal</label>
+                <select id="g-regimen" class="vinda-input vinda-select">
+                  <option selected>Responsable Inscripto</option>
+                  <option>Monotributista</option>
+                  <option>Exento</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="save-bar">
+            <button class="vinda-btn vinda-btn--secondary">Descartar cambios</button>
+            <button class="vinda-btn vinda-btn--primary">
+              <i data-lucide="save" style="width:14px;height:14px;"></i>
+              Guardar cambios
+            </button>
+          </div>
+
+          <!-- Danger Zone -->
+          <div class="danger-zone">
+            <div class="danger-zone__title">
+              <i data-lucide="alert-triangle" style="width:14px;height:14px;"></i>
+              Zona peligrosa
+            </div>
+            <div class="danger-row">
+              <div class="danger-row__info">
+                <div class="danger-row__title">Eliminar empresa</div>
+                <div class="danger-row__desc">Elimina permanentemente la empresa, todos sus datos, servicios, historial de turnos y accesos del equipo. Esta acción no se puede deshacer.</div>
+              </div>
+              <button class="vinda-btn vinda-btn--danger" style="flex-shrink:0;">
+                <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                Eliminar empresa
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════
+             TAB: CÓMO COBRO
+        ══════════════════════════════ -->
+        <div id="panel-cobro" class="tab-panel" role="tabpanel">
+
+          <div class="section-card">
+            <h2 class="section-card__title">Medios de cobro</h2>
+            <p class="section-card__subtitle">Conectá tus cuentas de pago para cobrar automáticamente al confirmar turnos.</p>
+
+            <div class="payment-cards-grid">
+
+              <!-- ── MP CARD — estado: CONECTADO ── -->
+              <div class="payment-card" id="mp-card">
+                <div class="payment-card__header">
+                  <div class="payment-card__logo payment-card__logo--mp" aria-label="Mercado Pago">MP</div>
+                  <div>
+                    <div class="payment-card__name">Mercado Pago</div>
+                    <div class="payment-card__desc">Pagos en ARS · Tarjeta, efectivo, transferencia</div>
+                  </div>
+                </div>
+
+                <!-- Estado: conectado -->
+                <div id="mp-connected" class="payment-card__body">
+                  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: var(--space-3);">
+                    <span class="payment-status payment-status--connected">
+                      <span class="payment-status__dot"></span>
+                      Conectado
+                    </span>
+                  </div>
+                  <div class="payment-connected-info">
+                    <div class="payment-connected-info__row">
+                      <span class="payment-connected-info__label">Cuenta</span>
+                      <span class="payment-connected-info__val">sofia.robles@gmail.com</span>
+                    </div>
+                    <div class="payment-connected-info__row">
+                      <span class="payment-connected-info__label">Conectado</span>
+                      <span class="payment-connected-info__val">Mar 2024</span>
+                    </div>
+                    <div class="payment-connected-info__row">
+                      <span class="payment-connected-info__label">Comisión</span>
+                      <span class="payment-connected-info__val">0% para VINDA Pro</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Estado: desconectado (oculto por defecto) -->
+                <div id="mp-disconnected" class="payment-card__body" style="display:none;">
+                  <div style="margin-bottom:var(--space-3);">
+                    <span class="payment-status payment-status--disconnected">
+                      <span class="payment-status__dot"></span>
+                      No conectado
+                    </span>
+                  </div>
+                  <ul class="payment-benefits">
+                    <li>
+                      <i data-lucide="check-circle" class="payment-benefits__icon" style="width:14px;height:14px;"></i>
+                      Pagos en ARS — tarjeta, efectivo y transferencia
+                    </li>
+                    <li>
+                      <i data-lucide="check-circle" class="payment-benefits__icon" style="width:14px;height:14px;"></i>
+                      Confirmación automática al pagar
+                    </li>
+                    <li>
+                      <i data-lucide="check-circle" class="payment-benefits__icon" style="width:14px;height:14px;"></i>
+                      Sin comisión adicional de VINDA (Plan Pro)
+                    </li>
+                  </ul>
+                </div>
+
+                <div class="payment-card__footer">
+                  <!-- R-46: MP usa OAuth redirect, NO modal — botón directo al endpoint de callback -->
+                  <button class="vinda-btn vinda-btn--danger" id="mp-disconnect-btn"
+                          onclick="toggleMpState()">
+                    <i data-lucide="unlink" style="width:14px;height:14px;"></i>
+                    Desconectar
+                  </button>
+                  <button class="vinda-btn vinda-btn--secondary" id="mp-connect-btn"
+                          style="display:none;" onclick="toggleMpState()">
+                    <i data-lucide="link" style="width:14px;height:14px;"></i>
+                    Conectar con Mercado Pago
+                  </button>
+                </div>
+              </div>
+
+              <!-- ── PAYPAL CARD — estado: DESCONECTADO ── -->
+              <div class="payment-card" id="paypal-card">
+                <div class="payment-card__header">
+                  <div class="payment-card__logo payment-card__logo--paypal" aria-label="PayPal">PP</div>
+                  <div>
+                    <div class="payment-card__name">PayPal</div>
+                    <!-- R-46: PayPal obligatorio V1.0-Laura — sesiones internacionales en USD -->
+                    <div class="payment-card__desc">Pagos en USD · Internacional · Recomendado para Laura</div>
+                  </div>
+                </div>
+
+                <!-- Estado: desconectado -->
+                <div id="paypal-disconnected" class="payment-card__body">
+                  <div style="margin-bottom:var(--space-3);">
+                    <span class="payment-status payment-status--disconnected">
+                      <span class="payment-status__dot"></span>
+                      No conectado
+                    </span>
+                  </div>
+                  <ul class="payment-benefits">
+                    <li>
+                      <i data-lucide="check-circle" class="payment-benefits__icon" style="width:14px;height:14px;"></i>
+                      Cobros en USD — clientes internacionales
+                    </li>
+                    <li>
+                      <i data-lucide="check-circle" class="payment-benefits__icon" style="width:14px;height:14px;"></i>
+                      Checkout en inglés automático para clientes del exterior
+                    </li>
+                    <li>
+                      <i data-lucide="check-circle" class="payment-benefits__icon" style="width:14px;height:14px;"></i>
+                      Confirmación automática de turno al pagar
+                    </li>
+                  </ul>
+                </div>
+
+                <!-- Estado: conectado (oculto por defecto) -->
+                <div id="paypal-connected" class="payment-card__body" style="display:none;">
+                  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: var(--space-3);">
+                    <span class="payment-status payment-status--connected">
+                      <span class="payment-status__dot"></span>
+                      Conectado
+                    </span>
+                    <!-- R-46: env label visible permanente — UX-LOCK CEO 2026-05-10 (LIVE/SANDBOX) -->
+                    <span id="paypal-env-label"
+                          style="font-size:11px; font-weight:600; color:#f59e0b;">
+                      SANDBOX
+                    </span>
+                  </div>
+                  <div class="payment-connected-info">
+                    <div class="payment-connected-info__row">
+                      <span class="payment-connected-info__label">Client ID</span>
+                      <span class="payment-connected-info__val" style="font-family:var(--font-mono); font-size:11px;">AXd7…k3Qp</span>
+                    </div>
+                    <div class="payment-connected-info__row">
+                      <span class="payment-connected-info__label">Entorno</span>
+                      <span id="paypal-env-connected-label" class="payment-connected-info__val" style="color:#f59e0b;">Sandbox (pruebas)</span>
+                    </div>
+                    <div class="payment-connected-info__row">
+                      <span class="payment-connected-info__label">Webhook</span>
+                      <span class="payment-connected-info__val">✓ Configurado</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="payment-card__footer">
+                  <button class="vinda-btn vinda-btn--secondary" id="paypal-connect-btn"
+                          onclick="openPaypalModal()">
+                    <i data-lucide="link" style="width:14px;height:14px;"></i>
+                    Conectar PayPal
+                  </button>
+                  <button class="vinda-btn vinda-btn--danger" id="paypal-disconnect-btn"
+                          style="display:none;" onclick="disconnectPaypal()">
+                    <i data-lucide="unlink" style="width:14px;height:14px;"></i>
+                    Desconectar
+                  </button>
+                  <button class="vinda-btn vinda-btn--secondary" id="paypal-edit-btn"
+                          style="display:none;" onclick="openPaypalModal(true)">
+                    <i data-lucide="settings" style="width:14px;height:14px;"></i>
+                    Editar credenciales
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════
+             TAB: NOTIFICACIONES
+        ══════════════════════════════ -->
+        <div id="panel-notificaciones" class="tab-panel" role="tabpanel">
+
+          <div class="section-card">
+            <h2 class="section-card__title">Notificaciones al cliente</h2>
+            <p class="section-card__subtitle">Elegí qué mensajes automáticos recibe el cliente.</p>
+
+            <div class="notif-row">
+              <div class="notif-row__info">
+                <div class="notif-row__title">Confirmación de turno por email</div>
+                <div class="notif-row__desc">Se envía al cliente al confirmar un turno. Incluye fecha, hora y link (si es virtual).</div>
+              </div>
+              <label class="vinda-toggle" aria-label="Confirmación de turno por email">
+                <input type="checkbox" checked>
+                <span class="vinda-toggle__track"></span>
+              </label>
+            </div>
+            <div class="notif-row">
+              <div class="notif-row__info">
+                <div class="notif-row__title">Recordatorio 24 horas antes</div>
+                <div class="notif-row__desc">Email automático un día antes del turno.</div>
+              </div>
+              <label class="vinda-toggle" aria-label="Recordatorio 24 horas antes">
+                <input type="checkbox" checked>
+                <span class="vinda-toggle__track"></span>
+              </label>
+            </div>
+            <div class="notif-row">
+              <div class="notif-row__info">
+                <div class="notif-row__title">Recordatorio 1 hora antes</div>
+                <div class="notif-row__desc">Email automático una hora antes del turno.</div>
+              </div>
+              <label class="vinda-toggle" aria-label="Recordatorio 1 hora antes">
+                <input type="checkbox">
+                <span class="vinda-toggle__track"></span>
+              </label>
+            </div>
+            <div class="notif-row">
+              <div class="notif-row__info">
+                <div class="notif-row__title">Cancelación de turno</div>
+                <div class="notif-row__desc">Avisa al cliente si cancelás un turno desde el panel.</div>
+              </div>
+              <label class="vinda-toggle" aria-label="Cancelación de turno">
+                <input type="checkbox" checked>
+                <span class="vinda-toggle__track"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <h2 class="section-card__title">Notificaciones al equipo</h2>
+            <p class="section-card__subtitle">Avisos que reciben los profesionales y supervisores.</p>
+
+            <div class="notif-row">
+              <div class="notif-row__info">
+                <div class="notif-row__title">Nuevo turno asignado</div>
+                <div class="notif-row__desc">El profesional recibe email cuando le asignan un turno.</div>
+              </div>
+              <label class="vinda-toggle" aria-label="Nuevo turno asignado">
+                <input type="checkbox" checked>
+                <span class="vinda-toggle__track"></span>
+              </label>
+            </div>
+            <div class="notif-row">
+              <div class="notif-row__info">
+                <div class="notif-row__title">Cancelación por parte del cliente</div>
+                <div class="notif-row__desc">El profesional recibe aviso si el cliente cancela.</div>
+              </div>
+              <label class="vinda-toggle" aria-label="Cancelación por parte del cliente">
+                <input type="checkbox" checked>
+                <span class="vinda-toggle__track"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="save-bar">
+            <button class="vinda-btn vinda-btn--secondary">Descartar</button>
+            <button class="vinda-btn vinda-btn--primary">
+              <i data-lucide="save" style="width:14px;height:14px;"></i>
+              Guardar preferencias
+            </button>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════
+             TAB: PERSONALIZACIÓN
+        ══════════════════════════════ -->
+        <div id="panel-personalizacion" class="tab-panel" role="tabpanel">
+
+          <div class="section-card">
+            <h2 class="section-card__title">Color de la empresa</h2>
+            <p class="section-card__subtitle">Color que aparece en tu muro público, emails y recordatorios.</p>
+
+            <div class="form-field">
+              <label class="field-label">Paleta</label>
+              <div class="color-preview" role="radiogroup" aria-label="Color de la empresa">
+                <!-- R-46: colores hardcoded aquí son los de la paleta del selector — no son tokens de diseño del sistema -->
+                <div class="color-swatch color-swatch--selected" style="background:#0f3a5a;"
+                     title="Navy (actual)" role="radio" aria-checked="true" tabindex="0"
+                     onclick="selectColor(this, '#0f3a5a')"></div>
+                <div class="color-swatch" style="background:#0ea5e9;"
+                     title="Sky" role="radio" aria-checked="false" tabindex="0"
+                     onclick="selectColor(this, '#0ea5e9')"></div>
+                <div class="color-swatch" style="background:#059669;"
+                     title="Esmeralda" role="radio" aria-checked="false" tabindex="0"
+                     onclick="selectColor(this, '#059669')"></div>
+                <div class="color-swatch" style="background:#7c3aed;"
+                     title="Violeta" role="radio" aria-checked="false" tabindex="0"
+                     onclick="selectColor(this, '#7c3aed')"></div>
+                <div class="color-swatch" style="background:#db2777;"
+                     title="Rosa" role="radio" aria-checked="false" tabindex="0"
+                     onclick="selectColor(this, '#db2777')"></div>
+              </div>
+              <span class="field-helper">Podés elegir de la paleta o ingresar un valor hex personalizado.</span>
+              <div style="display:flex; gap:var(--space-2); margin-top: var(--space-2); align-items:center;">
+                <input type="text" class="vinda-input" id="color-hex" value="#0f3a5a"
+                       style="width:140px;" placeholder="#0f3a5a">
+                <span id="color-preview-dot" style="display:inline-block; width:28px; height:28px;
+                      border-radius:var(--radius-md); background:#0f3a5a; border:1px solid var(--color-border); flex-shrink:0;"></span>
+              </div>
+            </div>
+
+            <div class="brand-preview">
+              <div class="brand-preview__logo-box" id="brand-preview-logo" style="background:#0f3a5a;">
+                <i data-lucide="brain-circuit" style="width:20px;height:20px;color:#fff;"></i>
+              </div>
+              <div>
+                <div class="brand-preview__name">Espacio Mente Plena</div>
+                <div class="brand-preview__tag">Psicología consciente · Online & Presencial</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <h2 class="section-card__title">Idioma y zona horaria</h2>
+            <p class="section-card__subtitle">Configuración para los emails automáticos y el calendario.</p>
+
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="field-label" for="p-idioma">Idioma principal</label>
+                <select id="p-idioma" class="vinda-input vinda-select">
+                  <option selected>Español</option>
+                  <option>English</option>
+                  <option>Português</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="p-tz">Zona horaria</label>
+                <select id="p-tz" class="vinda-input vinda-select">
+                  <option selected>America/Argentina/Buenos_Aires (UTC-3)</option>
+                  <option>America/New_York (UTC-5)</option>
+                  <option>Europe/Madrid (UTC+2)</option>
+                  <option>America/Sao_Paulo (UTC-3)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="save-bar">
+            <button class="vinda-btn vinda-btn--secondary">Descartar</button>
+            <button class="vinda-btn vinda-btn--primary">
+              <i data-lucide="save" style="width:14px;height:14px;"></i>
+              Guardar personalización
+            </button>
+          </div>
+        </div>
+
+      </div><!-- /page-content -->
+    </main>
+  </div><!-- /vinda-body -->
+</div><!-- /vinda-layout -->
+
+<!-- ════════════════════════════════════════════════════
+     MODAL: CONECTAR PAYPAL
+     R-46: campos = Client ID + Client Secret + Webhook ID (3 requeridos).
+     Botón deshabilitado hasta que los 3 estén completos.
+     UX-LOCK CEO 2026-05-10: selector LIVE/SANDBOX visible permanente, SANDBOX default.
+════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="paypal-modal" role="dialog" aria-modal="true" aria-labelledby="paypal-modal-title">
+  <div class="vinda-modal">
+
+    <div class="vinda-modal__header">
+      <div class="vinda-modal__title-group">
+        <div class="modal-icon" aria-hidden="true">PP</div>
+        <h2 class="vinda-modal__title" id="paypal-modal-title">Conectar PayPal</h2>
+      </div>
+      <button class="vinda-modal__close" aria-label="Cerrar" onclick="closePaypalModal()">
+        <i data-lucide="x" style="width:16px;height:16px;"></i>
+      </button>
+    </div>
+
+    <div class="vinda-modal__body">
+
+      <!-- LIVE / SANDBOX selector — UX-LOCK: siempre visible, default SANDBOX -->
+      <div class="form-field">
+        <label class="field-label">Entorno</label>
+        <div class="env-selector" role="radiogroup" aria-label="Entorno de PayPal">
+          <button class="env-btn env-btn--sandbox env-btn--active"
+                  id="env-sandbox-btn" role="radio" aria-checked="true"
+                  onclick="setPaypalEnv('sandbox')">
+            Sandbox
+          </button>
+          <button class="env-btn env-btn--live"
+                  id="env-live-btn" role="radio" aria-checked="false"
+                  onclick="setPaypalEnv('live')">
+            Live
+          </button>
+        </div>
+        <!-- Aviso contextual cambia según el entorno seleccionado -->
+        <div class="env-warning env-warning--sandbox" id="env-warning-sandbox">
+          <span class="env-warning__icon"><i data-lucide="alert-triangle" style="width:14px;height:14px;"></i></span>
+          <span><strong>Modo sandbox (pruebas)</strong> — Los pagos no son reales. Ideal para probar el flujo antes de lanzar. Podés cambiar a Live cuando estés lista.</span>
+        </div>
+        <div class="env-warning env-warning--live" id="env-warning-live" style="display:none;">
+          <span class="env-warning__icon"><i data-lucide="check-circle" style="width:14px;height:14px;"></i></span>
+          <span><strong>Modo live (producción)</strong> — Los pagos son reales. Asegurate de usar las credenciales de tu cuenta PayPal de negocio, no las de sandbox.</span>
+        </div>
+      </div>
+
+      <!-- Client ID -->
+      <div class="form-field">
+        <label class="field-label field-label--required" for="pp-client-id">Client ID</label>
+        <div class="input-with-action">
+          <input type="text" id="pp-client-id" class="vinda-input"
+                 placeholder="AXd7…"
+                 oninput="updatePaypalBtn()">
+          <button class="btn-copy" aria-label="Copiar" title="Copiar">
+            <i data-lucide="copy" style="width:14px;height:14px;"></i>
+          </button>
+        </div>
+        <span class="field-helper">Obtené este valor en tu cuenta PayPal Developer → Mis aplicaciones.</span>
+      </div>
+
+      <!-- Client Secret -->
+      <div class="form-field">
+        <label class="field-label field-label--required" for="pp-secret">Client Secret</label>
+        <div class="input-with-action">
+          <input type="password" id="pp-secret" class="vinda-input"
+                 placeholder="••••••••••••••"
+                 oninput="updatePaypalBtn()">
+          <button class="btn-copy" aria-label="Mostrar/ocultar" title="Ver"
+                  onclick="togglePasswordVisibility('pp-secret', this)">
+            <i data-lucide="eye" style="width:14px;height:14px;"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Webhook ID -->
+      <div class="form-field">
+        <label class="field-label field-label--required" for="pp-webhook">Webhook ID</label>
+        <div class="input-with-action">
+          <input type="text" id="pp-webhook" class="vinda-input"
+                 placeholder="5XY…"
+                 oninput="updatePaypalBtn()">
+          <button class="btn-copy" aria-label="Copiar" title="Copiar">
+            <i data-lucide="copy" style="width:14px;height:14px;"></i>
+          </button>
+        </div>
+        <span class="field-helper">Creá el webhook en PayPal Developer → Webhooks, apuntando a <code style="font-family:var(--font-mono); font-size:11px; color:var(--color-text-secondary);">https://vinda.app/api/webhooks/paypal</code></span>
+      </div>
+
+      <!-- Indicador de campos completados -->
+      <div class="field-count">
+        <div class="field-count__filled">
+          <div class="field-count__dot" id="dot-clientid"></div>
+          <div class="field-count__dot" id="dot-secret"></div>
+          <div class="field-count__dot" id="dot-webhook"></div>
+        </div>
+        <span class="field-count__label" id="field-count-label">Completá los 3 campos para conectar</span>
+      </div>
+
+    </div>
+
+    <div class="vinda-modal__footer">
+      <button class="vinda-btn vinda-btn--secondary" onclick="closePaypalModal()">Cancelar</button>
+      <!-- R-46: botón deshabilitado hasta que Client ID + Secret + Webhook estén completos (3/3) -->
+      <button class="vinda-btn vinda-btn--primary" id="paypal-submit-btn"
+              disabled onclick="connectPaypal()">
+        <i data-lucide="link" style="width:14px;height:14px;"></i>
+        Conectar PayPal
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  /* ── THEME TOGGLE ── */
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    lucide.createIcons();
+  }
+
+  /* ── TAB SWITCHING ── */
+  function switchTab(tabId) {
+    // Desactivar todos
+    document.querySelectorAll('.config-tab').forEach(t => {
+      t.classList.remove('config-tab--active');
+      t.setAttribute('aria-selected', 'false');
+    });
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('tab-panel--active'));
+
+    // Activar el seleccionado
+    const tabMap = { general: 'tab-general', cobro: 'tab-cobro', notificaciones: 'tab-notif', personalizacion: 'tab-pers' };
+    const panelMap = { general: 'panel-general', cobro: 'panel-cobro', notificaciones: 'panel-notificaciones', personalizacion: 'panel-personalizacion' };
+    document.getElementById(tabMap[tabId]).classList.add('config-tab--active');
+    document.getElementById(tabMap[tabId]).setAttribute('aria-selected', 'true');
+    document.getElementById(panelMap[tabId]).classList.add('tab-panel--active');
+  }
+
+  /* ── MP DEMO TOGGLE ── */
+  function toggleMpState() {
+    const connectedDiv = document.getElementById('mp-connected');
+    const disconnectedDiv = document.getElementById('mp-disconnected');
+    const disconnectBtn = document.getElementById('mp-disconnect-btn');
+    const connectBtn = document.getElementById('mp-connect-btn');
+    const isConnected = connectedDiv.style.display !== 'none';
+
+    if (isConnected) {
+      connectedDiv.style.display = 'none';
+      disconnectedDiv.style.display = 'block';
+      disconnectBtn.style.display = 'none';
+      connectBtn.style.display = 'flex';
+    } else {
+      connectedDiv.style.display = 'block';
+      disconnectedDiv.style.display = 'none';
+      connectBtn.style.display = 'none';
+      disconnectBtn.style.display = 'flex';
+    }
+  }
+
+  /* ── PAYPAL MODAL ── */
+  let paypalEnv = 'sandbox';
+
+  function openPaypalModal(editMode = false) {
+    document.getElementById('paypal-modal').classList.add('modal-overlay--visible');
+    if (editMode) {
+      document.getElementById('paypal-modal-title').textContent = 'Editar credenciales PayPal';
+      // Pre-cargar datos ficticios en modo edición
+      document.getElementById('pp-client-id').value = 'AXd7k3Qp_sandbox_demo_id';
+      document.getElementById('pp-webhook').value = '5XY-sandbox-webhook-demo';
+      updatePaypalBtn();
+    }
+  }
+
+  function closePaypalModal() {
+    document.getElementById('paypal-modal').classList.remove('modal-overlay--visible');
+  }
+
+  /* Cerrar modal al clickear el overlay */
+  document.getElementById('paypal-modal').addEventListener('click', function(e) {
+    if (e.target === this) closePaypalModal();
+  });
+
+  /* ── LIVE / SANDBOX ENV SELECTOR ── */
+  function setPaypalEnv(env) {
+    paypalEnv = env;
+    const sandboxBtn = document.getElementById('env-sandbox-btn');
+    const liveBtn = document.getElementById('env-live-btn');
+    const sandboxWarn = document.getElementById('env-warning-sandbox');
+    const liveWarn = document.getElementById('env-warning-live');
+
+    if (env === 'sandbox') {
+      sandboxBtn.classList.add('env-btn--active');
+      liveBtn.classList.remove('env-btn--active');
+      sandboxBtn.setAttribute('aria-checked', 'true');
+      liveBtn.setAttribute('aria-checked', 'false');
+      sandboxWarn.style.display = 'flex';
+      liveWarn.style.display = 'none';
+    } else {
+      liveBtn.classList.add('env-btn--active');
+      sandboxBtn.classList.remove('env-btn--active');
+      liveBtn.setAttribute('aria-checked', 'true');
+      sandboxBtn.setAttribute('aria-checked', 'false');
+      liveWarn.style.display = 'flex';
+      sandboxWarn.style.display = 'none';
+    }
+  }
+
+  /* ── PAYPAL FIELDS — habilitar botón cuando los 3 campos están completos ── */
+  function updatePaypalBtn() {
+    const clientId = document.getElementById('pp-client-id').value.trim();
+    const secret = document.getElementById('pp-secret').value.trim();
+    const webhook = document.getElementById('pp-webhook').value.trim();
+    const btn = document.getElementById('paypal-submit-btn');
+
+    // Actualizar dots de progreso
+    document.getElementById('dot-clientid').classList.toggle('field-count__dot--filled', clientId.length > 0);
+    document.getElementById('dot-secret').classList.toggle('field-count__dot--filled', secret.length > 0);
+    document.getElementById('dot-webhook').classList.toggle('field-count__dot--filled', webhook.length > 0);
+
+    const filled = [clientId, secret, webhook].filter(v => v.length > 0).length;
+    const allFilled = filled === 3;
+    btn.disabled = !allFilled;
+
+    const label = document.getElementById('field-count-label');
+    label.textContent = allFilled ? 'Todo listo para conectar' : `Completá los 3 campos para conectar (${filled}/3)`;
+  }
+
+  /* ── CONNECT PAYPAL (demo) ── */
+  function connectPaypal() {
+    closePaypalModal();
+    // Simular estado conectado
+    document.getElementById('paypal-disconnected').style.display = 'none';
+    document.getElementById('paypal-connected').style.display = 'block';
+    document.getElementById('paypal-connect-btn').style.display = 'none';
+    document.getElementById('paypal-disconnect-btn').style.display = 'flex';
+    document.getElementById('paypal-edit-btn').style.display = 'flex';
+
+    // Actualizar labels de env
+    const envLabel = document.getElementById('paypal-env-label');
+    const envConnectedLabel = document.getElementById('paypal-env-connected-label');
+    if (paypalEnv === 'live') {
+      envLabel.textContent = 'LIVE';
+      envLabel.style.color = 'var(--color-success)';
+      envConnectedLabel.textContent = 'Live (producción)';
+      envConnectedLabel.style.color = 'var(--color-success)';
+    } else {
+      envLabel.textContent = 'SANDBOX';
+      envLabel.style.color = '#f59e0b';
+      envConnectedLabel.textContent = 'Sandbox (pruebas)';
+      envConnectedLabel.style.color = '#f59e0b';
+    }
+    lucide.createIcons();
+  }
+
+  /* ── DISCONNECT PAYPAL (demo) ── */
+  function disconnectPaypal() {
+    document.getElementById('paypal-connected').style.display = 'none';
+    document.getElementById('paypal-disconnected').style.display = 'block';
+    document.getElementById('paypal-disconnect-btn').style.display = 'none';
+    document.getElementById('paypal-edit-btn').style.display = 'none';
+    document.getElementById('paypal-connect-btn').style.display = 'flex';
+    // Reset modal fields
+    document.getElementById('pp-client-id').value = '';
+    document.getElementById('pp-secret').value = '';
+    document.getElementById('pp-webhook').value = '';
+    updatePaypalBtn();
+  }
+
+  /* ── PASSWORD VISIBILITY TOGGLE ── */
+  function togglePasswordVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const isPassword = input.type === 'password';
+    input.type = isPassword ? 'text' : 'password';
+    btn.querySelector('i').setAttribute('data-lucide', isPassword ? 'eye-off' : 'eye');
+    lucide.createIcons();
+  }
+
+  /* ── COLOR PICKER ── */
+  function selectColor(swatch, hex) {
+    document.querySelectorAll('.color-swatch').forEach(s => {
+      s.classList.remove('color-swatch--selected');
+      s.setAttribute('aria-checked', 'false');
+    });
+    swatch.classList.add('color-swatch--selected');
+    swatch.setAttribute('aria-checked', 'true');
+    document.getElementById('color-hex').value = hex;
+    document.getElementById('color-preview-dot').style.background = hex;
+    document.getElementById('brand-preview-logo').style.background = hex;
+  }
+
+  document.getElementById('color-hex')?.addEventListener('input', function() {
+    const val = this.value.trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+      document.getElementById('color-preview-dot').style.background = val;
+      document.getElementById('brand-preview-logo').style.background = val;
+    }
+  });
+</script>
+
+<!-- ENTREGA
+  Archivo: configuracion-empresa.html
+  Bloque: 05-panel-dueno
+  Fecha: 2026-05-15
+
+  DECISIONES ESTÉTICAS:
+  - 4 tabs: General / Cómo cobro / Notificaciones / Personalización
+  - Tab "General": 2 section-cards (datos empresa + datos fiscales) + danger zone "Eliminar empresa"
+  - Tab "Cómo cobro": 2 cards en grid — MP (estado conectado demo-activo) + PayPal (desconectado demo-activo)
+    * MP usa OAuth redirect: botón "Conectar con Mercado Pago" redirige a /api/integrations/mercadopago/callback
+    * PayPal usa modal con 3 campos (Client ID + Client Secret + Webhook ID)
+  - Modal PayPal:
+    * Selector LIVE/SANDBOX visible permanente (UX-LOCK CEO 2026-05-10) — default SANDBOX
+    * Aviso contextual cambia al seleccionar entorno (naranja para sandbox, verde para live)
+    * Botón "Conectar PayPal" deshabilitado hasta completar los 3 campos (indicador 3 dots)
+    * Indicador de progreso con 3 puntos que se llenan al tipear cada campo
+  - Tab "Notificaciones": toggles para confirmación, recordatorio 24h, 1h, cancelación + avisos al equipo
+  - Tab "Personalización": color picker con 5 swatches + input hex libre + preview de marca en vivo
+    + idioma y zona horaria
+  - Plan badge "Pro" en el header (guion — empresa tiene plan Pro)
+
+  DECISIONES FUNCIONALES (JS demo):
+  - switchTab(): intercambia tab-panel activo y aria-selected
+  - toggleMpState(): demo entre estado conectado/desconectado MP (demo interactivo)
+  - openPaypalModal() / closePaypalModal(): modal con backdrop dismiss
+  - setPaypalEnv(): cambia LIVE/SANDBOX con actualizacón de avisos y aria-checked
+  - updatePaypalBtn(): habilita el botón al completar los 3 campos, actualiza dots
+  - connectPaypal(): simula conexión exitosa (actualiza estado card + etiqueta env)
+  - disconnectPaypal(): resetea estado a desconectado
+  - togglePasswordVisibility(): muestra/oculta Client Secret
+  - selectColor(): actualiza preview de color en vivo
+  - Color hex input: validación en tiempo real (regexp #RRGGBB)
+
+  DATOS FICTICIOS USADOS:
+  - Empresa: Espacio Mente Plena DEMO S.A.S., CUIT 30-71456789-3 (checksum erróneo intencional), Av. Santa Fe 9999
+  - MP conectado como: sofia.robles@gmail.com (Mar 2024)
+  - PayPal Client ID demo: AXd7…k3Qp (obfuscado en pantalla conectada)
+  - Plan: Pro
+
+  COMPONENTES NUEVOS CREADOS:
+  - .env-selector + .env-btn--sandbox/live: selector segmentado LIVE/SANDBOX con estados visuales distintos.
+    Nuevo — proponer para DS.
+  - .payment-card: card de medio de pago con estado conectado/desconectado intercambiable.
+    Nuevo — proponer para DS.
+  - .field-count + .field-count__dot: indicador de progreso con N puntos (N = campos requeridos).
+    Nuevo — proponer para DS.
+  - .danger-zone: contenedor de acciones destructivas con borde en error. Nuevo — proponer para DS.
+
+  ASUNCIONES:
+  - CUIT ficticio: checksum intencionalmente erróneo per guion ficticio (no corregir)
+  - El "Eliminar empresa" abre un ConfirmDialog antes de ejecutar (no implementado aquí — acción destructiva)
+  - El modal PayPal cierra con click en backdrop (implementado)
+  - El toggle de color en la tab Personalización es solo demo estético — en producción afecta el muro público
+  - La tab "Personalización" está dentro de config empresa, no del perfil personal del dueño (diferencia intencional)
+  - Los 3 campos PayPal son todos obligatorios (sin Webhook el backend no puede validar eventos de pago)
+-->
+</body>
+</html>

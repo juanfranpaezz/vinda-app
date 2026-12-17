@@ -1,0 +1,835 @@
+<!--
+  BLOQUE 6 pagos · vinda-design-2 · 2026-05-17
+  billing-plan-vinda.html — suscripción del dueño al SaaS VINDA.
+  Composición: chasis Bloque 2 + cards estilo Bloque 5 + grid 4 planes + modal cambio tarjeta.
+  Plan VINDA = enum (FREE, PRO, BUSINESS, PREMIUM). Caps por tier.
+  Método pago: tarjeta tokenizada Stripe (mock visual — Stripe no es proveedor real V1.0).
+-->
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VINDA · Bloque 06 · Plan y facturación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="../../anexos/tokens.css">
+
+  <style>
+    body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-feature-settings: 'cv11', 'ss03', 'ss01'; height: 100vh; overflow: hidden; position: relative; }
+    body::before { content: ''; position: fixed; inset: 0; background: var(--bg-illum); pointer-events: none; z-index: 0; }
+    body::after { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse 100% 70% at 50% 50%, transparent 50%, rgba(0,0,0,0.35) 100%); pointer-events: none; z-index: 0; }
+    .app-root { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100vh; }
+
+    .vinda-navbar { height: 64px; flex-shrink: 0; background: var(--grad-topbar); backdrop-filter: blur(24px) saturate(140%); border-bottom: 1px solid var(--color-border); box-shadow: var(--inner-highlight); display: flex; align-items: center; padding: 0 16px; gap: 10px; position: sticky; top: 0; z-index: var(--z-sticky); }
+    .navbar-brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; text-decoration: none; }
+    .navbar-logo-svg { width: 40px; height: 40px; color: var(--color-text); filter: drop-shadow(0 0 10px rgba(14,165,233,0.5)); display: block; }
+    .navbar-logo-svg svg { width: 100%; height: 100%; }
+    .navbar-wordmark { font-size: 17px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text); }
+    .navbar-spacer { flex: 1; }
+    .btn-nuevo-turno { display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; height: 36px; background: var(--grad-accent); color: white; font-family: inherit; font-size: 13px; font-weight: 600; border: 0; border-radius: var(--radius-md); cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(14,165,233,0.35); }
+    .btn-nuevo-turno [data-lucide] { width: 15px; height: 15px; }
+    .navbar-sep { width: 1px; height: 20px; background: var(--color-border-strong); margin: 0 4px; }
+    .navbar-actions { display: flex; align-items: center; gap: 2px; }
+    .navbar-icon-btn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--radius-md); color: var(--color-text-muted); background: transparent; border: 0; cursor: pointer; position: relative; }
+    .navbar-icon-btn [data-lucide] { width: 18px; height: 18px; }
+    .navbar-icon-btn:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .badge-notif { position: absolute; top: 3px; right: 3px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 9999px; background: var(--color-accent); color: white; font-size: 9px; font-weight: 700; border: 2px solid #0c1a2d; display: flex; align-items: center; justify-content: center; }
+    .theme-slider { display: flex; align-items: center; background: rgba(255,255,255,0.05); border: 1px solid var(--color-border-strong); border-radius: 9999px; padding: 3px; gap: 1px; margin-left: 4px; }
+    .theme-btn { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9999px; border: 0; cursor: pointer; color: var(--color-text-muted); background: transparent; }
+    .theme-btn [data-lucide] { width: 14px; height: 14px; }
+    .theme-btn.is-active { background: var(--grad-accent); color: white; }
+    .navbar-profile-btn { display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 36px; border-radius: var(--radius-md); background: transparent; border: 0; cursor: pointer; }
+    .navbar-profile-btn:hover { background: var(--color-bg-hover); }
+    .navbar-profile-avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%); font-size: 10.5px; font-weight: 700; color: white; display: grid; place-items: center; }
+    .navbar-profile-chevron [data-lucide] { width: 13px; height: 13px; color: var(--color-text-dim); }
+
+    .vinda-topbar-flow { height: 36px; background: var(--color-bg-overlay); backdrop-filter: blur(16px); border-bottom: 1px solid var(--color-border); display: flex; align-items: center; padding: 0 16px; gap: 12px; position: sticky; top: 0; z-index: calc(var(--z-sticky) - 1); }
+    .flow-breadcrumb { display: flex; align-items: center; gap: 6px; font-size: var(--text-sm); color: var(--color-text-muted); flex: 1; }
+    .flow-breadcrumb-item { white-space: nowrap; cursor: pointer; text-decoration: none; color: inherit; }
+    .flow-breadcrumb-item:hover { color: var(--color-text); }
+    .flow-breadcrumb-sep { color: var(--color-text-dim); font-size: 11px; }
+    .flow-breadcrumb-current { color: var(--color-text); font-weight: 600; }
+
+    .app-body { flex: 1; display: flex; overflow: hidden; }
+    .app-right { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Transición suavizada CEO 2026-05-28: width+padding 260ms cubic-bezier sync */
+    .sidebar { width: var(--sidebar-w); flex-shrink: 0; background: var(--grad-sidebar); border-right: 1px solid var(--color-border); display: flex; flex-direction: column; padding: 10px; position: relative; transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1), padding 260ms cubic-bezier(0.4, 0, 0.2, 1); }
+    .sidebar.is-collapsed { width: var(--sidebar-slim-w); align-items: center; padding: 10px 0 8px; }
+    .sidebar::after { content: ''; position: absolute; right: -1px; top: 20%; bottom: 20%; width: 1px; background: linear-gradient(to bottom, transparent, var(--color-accent-glow), transparent); opacity: 0.6; }
+    .sb-divider { width: 100%; height: 1px; margin: 4px 0; background: linear-gradient(to right, transparent, var(--color-border-strong), transparent); }
+    .sb-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; width: 100%; padding: 2px 0; }
+    .sb-nav::-webkit-scrollbar { display: none; }
+    .sb-item { width: 100%; height: 32px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 10px; padding: 0 10px; color: var(--color-text-muted); cursor: pointer; position: relative; background: transparent; border: 0; font-family: inherit; text-decoration: none; transition: background var(--transition-fast); }
+    .sidebar.is-collapsed .sb-item { width: 36px; height: 36px; justify-content: center; padding: 0; gap: 0; }
+    .sb-item [data-lucide] { width: 17px; height: 17px; opacity: 0.9; }
+    .sb-item:hover { background: var(--color-bg-hover); color: var(--color-text); }
+    .sb-item.is-active { background: var(--grad-accent-soft); color: var(--color-accent-hover); box-shadow: var(--inner-highlight-strong), inset 0 0 0 1px rgba(14,165,233,0.22), 0 0 18px rgba(14,165,233,0.20); }
+    .sb-item.is-active [data-lucide] { opacity: 1; filter: drop-shadow(0 0 4px rgba(14,165,233,0.6)); }
+    .sb-item.is-active::before { content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%); width: 3px; height: 20px; background: linear-gradient(to bottom, var(--color-accent-hover), var(--color-accent)); border-radius: 0 2px 2px 0; box-shadow: 0 0 8px var(--color-accent-glow); }
+    .sb-label { font-size: 13px; font-weight: 500; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar.is-collapsed .sb-label { display: none; }
+    .sb-nav-spacer { flex: 1; min-height: 4px; }
+    .sb-toggle { width: 100%; height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 10px; color: var(--color-text-dim); cursor: pointer; background: transparent; border: 0; border-radius: var(--radius-md); font-family: inherit; }
+    .sb-toggle [data-lucide] { width: 15px; height: 15px; }
+    .sb-toggle-label { font-size: 12px; font-weight: 500; color: var(--color-text-dim); flex: 1; }
+    .sidebar.is-collapsed .sb-toggle-label { display: none; }
+    .sb-footer { margin-top: 8px; display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 4px 6px 4px 4px; border-radius: var(--radius-md); background: var(--grad-surface); border: 1px solid var(--color-border); box-shadow: var(--inner-highlight); cursor: pointer; }
+    .sb-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #4f7fd4 0%, #2d5aa0 100%); font-size: 11px; font-weight: 700; color: white; display: grid; place-items: center; }
+    .sb-user-info { flex: 1; display: flex; flex-direction: column; line-height: 1.2; }
+    .sb-user-name { font-size: 12.5px; font-weight: 600; color: var(--color-text); }
+    .sb-user-role { font-size: 10.5px; color: var(--color-text-dim); display: flex; align-items: center; gap: 4px; }
+    .sb-role-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--color-warm); }
+
+    .app-main { flex: 1; overflow-y: auto; }
+    .app-main::-webkit-scrollbar { width: 6px; }
+    .app-main::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 3px; }
+
+    /* ══ BILLING/PLAN — contenido específico ══ */
+    .os-body { padding: 24px 24px 32px; display: flex; flex-direction: column; gap: 18px; max-width: 1100px; }
+
+    .panel-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .panel-title { font-size: var(--text-2xl); font-weight: 700; color: var(--color-text); letter-spacing: -0.02em; margin: 0; }
+    .panel-subtitle { font-size: 12px; color: var(--color-text-muted); display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+    .demo-caption { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-dim); padding: 2px 7px; border-radius: var(--radius-sm); background: var(--color-bg-hover); border: 1px solid var(--color-border); }
+
+    .btn-primary { display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; height: 36px; background: var(--grad-accent); color: white; font-family: inherit; font-size: 13px; font-weight: 600; border: 0; border-radius: var(--radius-md); cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(14,165,233,0.35); }
+    .btn-primary [data-lucide] { width: 14px; height: 14px; }
+    .btn-ghost { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; height: 36px; background: transparent; border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); color: var(--color-text-muted); font-family: inherit; font-size: 13px; cursor: pointer; }
+    .btn-ghost:hover { border-color: var(--color-accent); color: var(--color-accent-hover); }
+    .btn-ghost [data-lucide] { width: 13px; height: 13px; }
+    .btn-danger { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; height: 32px; background: transparent; border: 1px solid var(--color-danger-border); border-radius: var(--radius-md); color: var(--color-danger); font-family: inherit; font-size: 12px; cursor: pointer; }
+    .btn-danger:hover { background: var(--color-danger-bg); }
+    .btn-danger [data-lucide] { width: 13px; height: 13px; }
+
+    /* Card "Tu plan actual" — destacada con warm border premium. */
+    .card-current-plan {
+      background: linear-gradient(135deg, rgba(15, 58, 90, 0.42) 0%, rgba(8, 19, 35, 0.55) 100%);
+      border: 1px solid var(--color-border-warm);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--inner-highlight), var(--glow-warm);
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: center;
+    }
+    @media (max-width: 720px) { .card-current-plan { grid-template-columns: 1fr; } }
+    .plan-name-block { display: flex; flex-direction: column; gap: 6px; }
+    .plan-tier-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; background: var(--grad-warm); color: var(--color-text-inverse); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border-radius: 9999px; width: max-content; }
+    .plan-tier-pill [data-lucide] { width: 12px; height: 12px; }
+    .plan-name { font-size: 24px; font-weight: 700; color: var(--color-text); letter-spacing: -0.02em; }
+    .plan-price { font-size: 32px; font-weight: 700; color: var(--color-warm-bright); font-variant-numeric: tabular-nums; }
+    .plan-price-period { font-size: 13px; color: var(--color-text-muted); margin-left: 4px; }
+    .plan-meta { font-size: 12px; color: var(--color-text-muted); display: flex; flex-direction: column; gap: 6px; }
+    .plan-meta-row { display: flex; align-items: center; gap: 6px; }
+    .plan-meta-row [data-lucide] { width: 14px; height: 14px; color: var(--color-accent); }
+
+    /* Card "Uso del mes" — progress bars con 10 métricas: 4 caps de plan + tokens IA + emails + WhatsApp + almacenamiento + recordatorios automáticos + reportes generados. */
+    .card-usage { background: var(--color-bg-elevated); border: 0.5px solid var(--color-border); border-radius: var(--radius-md); padding: 18px 20px; }
+    .card-title { font-size: 14px; font-weight: 600; color: var(--color-text); margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+    .card-title [data-lucide] { width: 16px; height: 16px; color: var(--color-accent); }
+    /* Header con título + caption + leyenda de colores — refuerza datos de ejemplo + significado de thresholds. */
+    .usage-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .usage-card-head h3 { margin: 0; }
+    .usage-card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .usage-legend { display: inline-flex; align-items: center; gap: 10px; font-size: 10.5px; color: var(--color-text-dim); }
+    .usage-legend-item { display: inline-flex; align-items: center; gap: 4px; }
+    .usage-legend-dot { width: 7px; height: 7px; border-radius: 9999px; }
+    .usage-legend-dot.is-ok { background: var(--color-accent); }
+    .usage-legend-dot.is-warn { background: var(--color-warning); }
+    .usage-legend-dot.is-danger { background: var(--color-danger); }
+    /* Grid 3 columnas en desktop — más denso para mostrar 10 métricas sin scroll infinito; colapsa a 2 en tablet y 1 en mobile. */
+    .usage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 18px; }
+    @media (max-width: 900px) { .usage-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .usage-grid { grid-template-columns: 1fr; } }
+    .usage-item { display: flex; flex-direction: column; gap: 6px; position: relative; }
+    /* Estado "danger" agrega border-left warm + padding sutil para destacar críticos sin romper grid. */
+    .usage-item.is-danger { padding-left: 10px; border-left: 2px solid var(--color-danger); margin-left: -10px; }
+    .usage-item.is-warn { padding-left: 10px; border-left: 2px solid var(--color-warning); margin-left: -10px; }
+    .usage-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; gap: 8px; }
+    .usage-label { color: var(--color-text-muted); display: inline-flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+    .usage-label [data-lucide] { width: 13px; height: 13px; color: var(--color-text-dim); flex-shrink: 0; }
+    .usage-label-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .usage-value { color: var(--color-text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; }
+    .usage-value.is-unlimited { color: var(--color-text-dim); font-weight: 500; }
+    .usage-bar-track { height: 6px; background: var(--color-bg-hover); border-radius: 9999px; overflow: hidden; }
+    .usage-bar-fill { height: 100%; border-radius: 9999px; transition: width var(--transition-slow); }
+    .usage-bar-fill.is-ok { background: var(--grad-accent); }
+    .usage-bar-fill.is-warn { background: linear-gradient(90deg, var(--color-warning), #f59e0b); }
+    .usage-bar-fill.is-danger { background: linear-gradient(90deg, var(--color-danger), #ef4444); }
+    .usage-bar-fill.is-unlimited { background: repeating-linear-gradient(90deg, var(--color-border-strong) 0 6px, transparent 6px 10px); }
+    .usage-hint { font-size: 10.5px; color: var(--color-text-dim); }
+    .usage-hint.is-warn { color: var(--color-warning); }
+    .usage-hint.is-danger { color: var(--color-danger); }
+    /* Badge "Addon" para métricas que no vienen incluidas en el tier — diferencia caps del plan vs servicios opcionales. */
+    .usage-addon-badge { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 9999px; background: var(--color-bg-hover); border: 1px solid var(--color-border-strong); color: var(--color-text-dim); font-size: 9px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+    .usage-addon-cta { background: transparent; border: 0; color: var(--color-accent); font-family: inherit; font-size: 10.5px; font-weight: 600; cursor: pointer; padding: 0; text-decoration: underline; text-decoration-style: dotted; }
+    .usage-addon-cta:hover { color: var(--color-accent-hover); }
+    /* Tooltip nativo (title attr) reforzado con cursor help para hints de qué significa la métrica. */
+    .usage-label.has-tooltip { cursor: help; }
+
+    /* Grid 4 tier cards. */
+    .plans-section { margin-top: 4px; }
+    .plans-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
+    @media (max-width: 1024px) { .plans-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .plans-grid { grid-template-columns: 1fr; } }
+    .tier-card { background: var(--color-bg-elevated); border: 0.5px solid var(--color-border); border-radius: var(--radius-md); padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; position: relative; transition: all var(--transition-fast); }
+    .tier-card:hover { border-color: var(--color-border-hover); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .tier-card.is-current { border-color: var(--color-warm); box-shadow: var(--inner-highlight), var(--glow-warm); }
+    .tier-card.is-recommended { border-color: var(--color-accent); box-shadow: var(--inner-highlight), var(--glow-sky-sm); }
+    .tier-card-badge { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 3px 10px; border-radius: 9999px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .tier-card-badge.is-current { background: var(--grad-warm); color: var(--color-text-inverse); }
+    .tier-card-badge.is-recommended { background: var(--grad-accent); color: white; }
+    .tier-name { font-size: 16px; font-weight: 700; color: var(--color-text); }
+    .tier-price-line { display: flex; align-items: baseline; gap: 4px; }
+    .tier-price { font-size: 26px; font-weight: 700; color: var(--color-text); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .tier-period { font-size: 12px; color: var(--color-text-muted); }
+    .tier-features { display: flex; flex-direction: column; gap: 6px; flex: 1; margin: 4px 0 6px; padding: 0; list-style: none; }
+    .tier-features li { font-size: 12px; color: var(--color-text-muted); display: flex; align-items: flex-start; gap: 6px; line-height: 1.45; }
+    .tier-features li [data-lucide] { width: 12px; height: 12px; color: var(--color-success); flex-shrink: 0; margin-top: 2px; }
+    .tier-cta { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; height: 36px; border-radius: var(--radius-md); font-size: 13px; font-weight: 600; cursor: pointer; border: 0; font-family: inherit; }
+    .tier-cta.is-current { background: var(--color-bg-hover); color: var(--color-text-muted); cursor: not-allowed; }
+    .tier-cta.is-upgrade { background: var(--grad-accent); color: white; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(14,165,233,0.35); }
+    .tier-cta.is-downgrade { background: transparent; border: 1px solid var(--color-border-strong); color: var(--color-text-muted); }
+    .tier-cta [data-lucide] { width: 13px; height: 13px; }
+
+    /* Tabla de facturas. */
+    .invoices-card { background: var(--color-bg-elevated); border: 0.5px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
+    .invoices-head { padding: 14px 16px; border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center; }
+    .invoices-head h3 { font-size: 14px; font-weight: 600; color: var(--color-text); margin: 0; }
+    .invoice-table-head { display: grid; grid-template-columns: 140px 1fr 110px 110px 110px; gap: 12px; padding: 10px 16px; background: var(--color-bg-hover); border-bottom: 1px solid var(--color-border); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-dim); }
+    .invoice-row { display: grid; grid-template-columns: 140px 1fr 110px 110px 110px; gap: 12px; padding: 12px 16px; align-items: center; border-bottom: 0.5px solid var(--color-border); }
+    .invoice-row:last-child { border-bottom: 0; }
+    .invoice-row:hover { background: var(--color-bg-hover); }
+    .inv-date { font-size: 12px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+    .inv-desc { font-size: 13px; color: var(--color-text); }
+    .inv-amount { font-size: 13px; color: var(--color-text); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+    .inv-state { font-size: 11px; padding: 3px 8px; border-radius: 9999px; }
+    .inv-state.is-paid { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+    .inv-state.is-pending { background: var(--color-warning-bg); color: var(--color-warning); border: 1px solid var(--color-warning-border); }
+    .inv-action { font-size: 12px; color: var(--color-accent); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; background: transparent; border: 0; font-family: inherit; }
+    .inv-action [data-lucide] { width: 13px; height: 13px; }
+    .inv-action:hover { color: var(--color-accent-hover); }
+
+    /* Método de pago — card con la tarjeta tokenizada. */
+    .card-method { background: var(--color-bg-elevated); border: 0.5px solid var(--color-border); border-radius: var(--radius-md); padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .method-visual { display: flex; align-items: center; gap: 12px; }
+    .method-card-icon { width: 48px; height: 30px; border-radius: var(--radius-sm); background: linear-gradient(135deg, #1a1f36 0%, #2d3454 100%); display: grid; place-items: center; color: white; font-size: 9px; font-weight: 700; box-shadow: var(--inner-highlight), var(--shadow-sm); }
+    .method-card-info { display: flex; flex-direction: column; line-height: 1.3; }
+    .method-card-brand { font-size: 13px; font-weight: 600; color: var(--color-text); }
+    .method-card-last4 { font-size: 12px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+    .method-card-expiry { font-size: 11px; color: var(--color-text-dim); margin-top: 2px; }
+
+    /* Sección cancelar — discreta. */
+    .cancel-section { padding: 16px 20px; border: 0.5px dashed var(--color-border-strong); border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .cancel-info { flex: 1; min-width: 200px; }
+    .cancel-title { font-size: 13px; font-weight: 600; color: var(--color-text); }
+    .cancel-text { font-size: 12px; color: var(--color-text-muted); margin-top: 2px; }
+
+    /* Modal cambio tarjeta. */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(8, 19, 35, 0.72); backdrop-filter: blur(8px); z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; padding: 16px; opacity: 0; pointer-events: none; transition: opacity 220ms ease; }
+    .modal-overlay.is-open { opacity: 1; pointer-events: auto; }
+    .modal-panel { width: 100%; max-width: 480px; background: linear-gradient(180deg, var(--color-bg-elevated), var(--color-bg)); border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg), var(--inner-highlight); transform: translateY(8px); transition: transform 220ms ease; }
+    .modal-overlay.is-open .modal-panel { transform: translateY(0); }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 18px 20px 14px; border-bottom: 1px solid var(--color-border); }
+    .modal-title { font-size: 16px; font-weight: 600; color: var(--color-text); margin: 0; }
+    .modal-subtitle { font-size: 12px; color: var(--color-text-muted); margin: 4px 0 0; }
+    .modal-close { background: transparent; border: 0; color: var(--color-text-muted); cursor: pointer; padding: 4px; }
+    .modal-close [data-lucide] { width: 18px; height: 18px; }
+    .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field-label { font-size: 11.5px; font-weight: 600; color: var(--color-text); }
+    .field-hint { font-size: 11px; color: var(--color-text-dim); }
+    .input { width: 100%; padding: 0 12px; height: 36px; background: var(--color-bg-input); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); color: var(--color-text); font-family: inherit; font-size: 13px; }
+    .input:focus { outline: none; border-color: var(--color-border-focus); box-shadow: var(--shadow-focus); }
+    .input::placeholder { color: var(--color-text-dim); }
+    /* Note placeholder Stripe mock — Stripe NO es proveedor real V1.0, esto es solo visual. */
+    .stripe-mock-note { padding: 10px 12px; background: var(--color-info-bg); border: 1px solid var(--color-info-border); border-radius: var(--radius-sm); font-size: 11px; color: var(--color-info); display: flex; gap: 8px; }
+    .stripe-mock-note [data-lucide] { width: 13px; height: 13px; flex-shrink: 0; margin-top: 1px; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 18px; border-top: 1px solid var(--color-border); }
+
+    @media (max-width: 720px) {
+      .invoice-table-head, .invoice-row { grid-template-columns: 100px 1fr 90px; }
+      .invoice-row > *:nth-child(4), .invoice-row > *:nth-child(5), .invoice-table-head > *:nth-child(4), .invoice-table-head > *:nth-child(5) { display: none; }
+    }
+    @media (max-width: 480px) {
+      .os-body { padding: 16px 12px 24px; gap: 14px; }
+      .sidebar { width: var(--sidebar-slim-w); }
+      .sidebar .sb-label, .sidebar .sb-user-info, .sidebar .sb-toggle-label { display: none; }
+      .sb-item { width: 36px; justify-content: center; padding: 0; }
+      .field-row { grid-template-columns: 1fr; }
+      .card-current-plan { padding: 18px 16px; }
+      .plan-price { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-root">
+
+  <nav class="vinda-navbar" role="navigation" aria-label="Barra principal">
+    <a class="navbar-brand" href="#" aria-label="VINDA — inicio">
+      <span class="navbar-logo-svg" aria-hidden="true">
+        <!-- SVG canónico V2 — logo-orbital.svg.html (anexos) — CEO-locked 2026-05-15
+             viewBox=-114 -114 1228 1228 · vAngle=60° · cy=430 · strokeV=36 · strokeOrbit=36 -->
+        <svg viewBox="-114 -114 1228 1228" aria-hidden="true">
+          <defs><clipPath id="clipFront02"><rect x="-1000" y="430" width="3000" height="2000"/></clipPath></defs>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62" stroke-linecap="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" opacity="0.5"/>
+          <path d="M 188.2 180 L 500 720 L 811.8 180"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="var(--color-bg, #081323)" stroke-width="62"
+            stroke-linecap="round" clip-path="url(#clipFront02)"/>
+          <ellipse cx="500" cy="430" rx="434" ry="111"
+            fill="none" stroke="currentColor" stroke-width="36"
+            stroke-linecap="round" clip-path="url(#clipFront02)"/>
+        </svg>
+      </span>
+      <span class="navbar-wordmark">VINDA</span>
+    </a>
+    <div class="navbar-spacer"></div>
+    <button class="btn-nuevo-turno" type="button"><i data-lucide="plus"></i> Nuevo turno</button>
+    <div class="navbar-sep"></div>
+    <div class="navbar-actions">
+      <button class="navbar-icon-btn" type="button" aria-label="Mensajes"><i data-lucide="message-circle"></i></button>
+      <button class="navbar-icon-btn" type="button" aria-label="Avisos"><i data-lucide="bell"></i><span class="badge-notif">2</span></button>
+      <div class="theme-slider" role="group" aria-label="Tema visual">
+        <button class="theme-btn is-active" type="button" aria-label="Tema oscuro" onclick="setTheme('dark')"><i data-lucide="moon"></i></button>
+        <button class="theme-btn" type="button" aria-label="Tema claro" onclick="setTheme('light')"><i data-lucide="sun"></i></button>
+      </div>
+      <button class="navbar-profile-btn" type="button" aria-label="Mi cuenta">
+        <span class="navbar-profile-avatar">JP</span>
+        <span class="navbar-profile-chevron"><i data-lucide="chevron-down"></i></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="app-body">
+
+    <aside class="sidebar" id="sidebar" aria-label="Navegación del panel del dueño">
+      <div class="sb-divider"></div>
+      <nav class="sb-nav">
+        <a class="sb-item" href="../05-panel-dueno/dashboard-dueno.html"><i data-lucide="layout-dashboard"></i><span class="sb-label">Panel principal</span></a>
+        <!-- Item "Agenda" eliminado CEO 2026-05-28 (Q2/Q3) -->
+        <a class="sb-item" href="../05-panel-dueno/mi-equipo.html"><i data-lucide="users"></i><span class="sb-label">Mi equipo</span></a>
+        <a class="sb-item" href="../05-panel-dueno/servicios.html"><i data-lucide="scissors"></i><span class="sb-label">Servicios</span></a>
+        <a class="sb-item" href="../05-panel-dueno/sucursales.html"><i data-lucide="map-pin"></i><span class="sb-label">Sucursales</span></a>
+        <a class="sb-item" href="../05-panel-dueno/clientes.html"><i data-lucide="user-check"></i><span class="sb-label">Clientes</span></a>
+        <div class="sb-divider"></div>
+        <a class="sb-item" href="cobros-caja.html"><i data-lucide="banknote"></i><span class="sb-label">Cobros y caja</span></a>
+        <a class="sb-item" href="conexion-mercadopago.html"><i data-lucide="link"></i><span class="sb-label">Conexiones de pago</span></a>
+        <a class="sb-item" href="multi-currency-config.html"><i data-lucide="globe"></i><span class="sb-label">Monedas</span></a>
+        <!-- ITEM ACTIVO — Plan y facturación. -->
+        <a class="sb-item is-active" href="billing-plan-vinda.html" aria-current="page"><i data-lucide="credit-card"></i><span class="sb-label">Plan y facturación</span></a>
+        <div class="sb-divider"></div>
+        <a class="sb-item" href="../05-panel-dueno/configuracion-empresa.html"><i data-lucide="settings"></i><span class="sb-label">Configuración</span></a>
+        <div class="sb-nav-spacer"></div>
+        <button class="sb-toggle" id="toggle-btn" type="button" aria-label="Colapsar menú" onclick="toggleSidebar()"><i data-lucide="chevrons-left"></i><span class="sb-toggle-label">Colapsar</span></button>
+      </nav>
+      <button class="sb-footer" type="button">
+        <span class="sb-avatar">JP</span>
+        <div class="sb-user-info"><span class="sb-user-name">Juan Páez</span><span class="sb-user-role"><span class="sb-role-dot"></span>Dueño · Salón VINDA</span></div>
+      </button>
+    </aside>
+
+    <div class="app-right">
+
+      <div class="vinda-topbar-flow">
+        <nav class="flow-breadcrumb">
+          <a class="flow-breadcrumb-item" href="../05-panel-dueno/dashboard-dueno.html">Salón VINDA</a>
+          <span class="flow-breadcrumb-sep">›</span>
+          <span class="flow-breadcrumb-current" aria-current="page">Plan y facturación</span>
+        </nav>
+      </div>
+
+      <main class="app-main" role="main" aria-label="Plan y facturación de VINDA">
+        <div class="os-body">
+
+          <div class="panel-header">
+            <div>
+              <h1 class="panel-title">Plan y facturación</h1>
+              <div class="panel-subtitle">
+                <span>Tu suscripción al servicio VINDA</span>
+                <span class="demo-caption">datos de ejemplo</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD PLAN ACTUAL — warm/gold premium, info de tier + próximo cobro. -->
+          <section class="card-current-plan" aria-label="Plan actual">
+            <div class="plan-name-block">
+              <span class="plan-tier-pill"><i data-lucide="sparkles"></i> Plan actual</span>
+              <div class="plan-name">VINDA Pro</div>
+              <div>
+                <span class="plan-price">$ 12.900</span>
+                <span class="plan-price-period">/ mes ARS</span>
+              </div>
+            </div>
+            <div class="plan-meta">
+              <div class="plan-meta-row"><i data-lucide="calendar"></i> Próximo cobro: <strong>15 Jun 2026</strong></div>
+              <div class="plan-meta-row"><i data-lucide="credit-card"></i> Visa terminada en <strong>4242</strong></div>
+              <div class="plan-meta-row"><i data-lucide="check-check"></i> Activo desde Marzo 2026</div>
+            </div>
+          </section>
+
+          <!-- CARD USO DEL MES — 10 métricas con thresholds verde<80 / amarillo 80-99 / rojo 100. Tokens IA + emails + WhatsApp + almacenamiento + recordatorios + reportes destacan que VINDA no es solo agenda sino plataforma SaaS con varios servicios consumibles. Tooltip nativo (title attr) por accesibilidad y por evitar JS para algo informativo. -->
+          <section class="card-usage" aria-label="Uso del mes">
+            <div class="usage-card-head">
+              <h3 class="card-title"><i data-lucide="activity"></i> Uso del mes</h3>
+              <div class="usage-card-meta">
+                <span class="demo-caption">datos de ejemplo</span>
+                <span class="usage-legend" aria-label="Significado de los colores">
+                  <span class="usage-legend-item"><span class="usage-legend-dot is-ok"></span>OK</span>
+                  <span class="usage-legend-item"><span class="usage-legend-dot is-warn"></span>≥ 80 %</span>
+                  <span class="usage-legend-item"><span class="usage-legend-dot is-danger"></span>Tope</span>
+                </span>
+              </div>
+            </div>
+            <div class="usage-grid">
+
+              <!-- 1. Turnos del mes — 47/100 = 47 % → OK. Métrica core de la agenda. -->
+              <div class="usage-item">
+                <div class="usage-head">
+                  <span class="usage-label has-tooltip" title="Turnos confirmados o completados desde el 1 del mes corriente.">
+                    <i data-lucide="calendar-check"></i>
+                    <span class="usage-label-text">Turnos del mes</span>
+                  </span>
+                  <span class="usage-value">47 / 100</span>
+                </div>
+                <div class="usage-bar-track"><div class="usage-bar-fill is-ok" style="width: 47%;"></div></div>
+                <span class="usage-hint">53 turnos disponibles</span>
+              </div>
+
+              <!-- 2. Servicios activos — 5/10 = 50 % → OK. Cap del plan. -->
+              <div class="usage-item">
+                <div class="usage-head">
+                  <span class="usage-label has-tooltip" title="Servicios visibles para reservar. Los pausados no cuentan.">
+                    <i data-lucide="scissors"></i>
+                    <span class="usage-label-text">Servicios activos</span>
+                  </span>
+                  <span class="usage-value">5 / 10</span>
+                </div>
+                <div class="usage-bar-track"><div class="usage-bar-fill is-ok" style="width: 50%;"></div></div>
+                <span class="usage-hint">5 servicios disponibles</span>
+              </div>
+
+              <!-- 3. Empleados — 4/5 = 80 % → warning. Threshold superior del rango "is-warn" (>=80 %). -->
+              <div class="usage-item is-warn">
+                <div class="usage-head">
+                  <span class="usage-label has-tooltip" title="Empleados activos con agenda propia. Los desactivados no cuentan.">
+                    <i data-lucide="users"></i>
+                    <span class="usage-label-text">Empleados</span>
+                  </span>
+                  <span class="usage-value">4 / 5</span>
+                </div>
+                <div class="usage-bar-track"><div class="usage-bar-fill is-warn" style="width: 80%;"></div></div>
+                <span class="usage-hint is-warn">Estás cerca del límite — considerá pasar a Business</span>
+              </div>
+
+              <!-- 4. Sucursales — 2/2 = 100 % → danger. Threshold tope (=100 % es is-danger). -->
+              <div class="usage-item is-danger">
+                <div class="usage-head">
+                  <span class="usage-label has-tooltip" title="Sucursales físicas activas. Cada una con su propia agenda y equipo.">
+                    <i data-lucide="map-pin"></i>
+                    <span class="usage-label-text">Sucursales</span>
+                  </span>
+                  <span class="usage-value">2 / 2</span>
+                </div>
+                <div class="usage-bar-track"><div class="usage-bar-fill is-danger" style="width: 100%;"></div></div>
+                <span class="usage-hint is-danger">Llegaste al máximo — no podés sumar otra sin cambiar de plan</span>
+              </div>
+
+              <!-- 5. Tokens IA — 38.4K/100K = 38 % → OK. Métrica core SaaS moderna: Vinda AI (chatbot recepción + onboarding wizard + análisis demanda). Caps por tier: FREE 10K / PRO 100K / BUSINESS 500K / PREMIUM ilimitado. Se separa de emails porque cubre consumo de modelo (costo Anthropic) y no de envío. -->
+              <div class="usage-item">
+                <div class="usage-head">
+                  <span class="usage-label has-tooltip" title="Tokens consumidos por el asistente Vinda AI (chatbot de recepción, onboarding inteligente, análisis de demanda y reportes generados con IA).">
+                    <i data-lucide="sparkles"></i>
+                    <span class="usage-label-text">Tokens de IA</span>
+                  </span>
+                  <span class="usage-value">38,4K / 100K</span>
+                </div>
+                <div class="usage-bar-track"><div class="usage-bar-fill is-ok" style="width: 38%;"></div></div>
+                <span class="usage-hint">61,6K tokens disponibles · Chatbot Vinda AI</span>
+              </div>
+
+              <!-- 6. Emails enviados — 612/2000 = 31 % → OK. Notificaciones, recordatorios, verify-email, invitaciones equipo, recuperación contraseña. Separados de SMS/WhatsApp porque tienen costos y cuotas distintas (proveedor SMTP vs Twilio/Meta). -->
+              <div class="usage-item">
+                <div class="usage-head">
+                  <span class="usage-label has-tooltip" title="Emails transaccionales enviados a clientes y equipo: confirmaciones, recordatorios, verificación, invitaciones, recuperación de contraseña.">
+                    <i data-lucide="mail"></i>
+                    <span class="usage-label-text">Emails enviados</span>
+                  </span>
+                  <span class="usage-value">612 / 2.000</span>
+                </div>
+                <div class="usage-bar-track"><div class="usage-bar-fill is-ok" style="width: 31%;"></div></div>
+                <span class="usage-hint">1.388 emails disponibles</span>
+              </div>
+
+              <!-- 7. WhatsApp — 147/200 = 73 % → OK pero cerca de warn. Refleja que la integración WhatsApp Cloud API tiene cuotas reales (Meta cobra por conversation). Útil para que el dueño anticipe el límite. -->
+              <div class="usage-item">
+                <div class="usage-head">
+                  <span class="usage-label has-tooltip" title="Mensajes y conversaciones iniciadas vía WhatsApp Business (recordatorios, reservas, soporte).">
+                    <i data-lucide="message-square"></i>
+                    <span class="usage-label-text">WhatsApp</span>
+                  </span>
+                  <span class="usage-value">147 / 200</span>
+                </div>
+                <div class="usage-bar-track"><div class="usage-bar-fill is-ok" style="width: 73%;"></div></div>
+                <span class="usage-hint">53 mensajes disponibles</span>
+              </div>
+
+              <!-- 8. SMS — Addon. No incluido en Pro, mostrar CTA de upgrade. Patrón diferente: badge "Addon" en lugar de progress real. Diferencia visualmente caps del plan vs servicios opcionales. -->
+              <div class="usage-item">
+                <div class="usage-head">
+                  <span class="usage-label has-tooltip" title="SMS no está incluido en el plan Pro. Se contrata como complemento por paquetes de 500 envíos.">
+                    <i data-lucide="smartphone"></i>
+                    <span class="usage-label-text">SMS</span>
+                    <span class="usage-addon-badge">Addon</span>
+                  </span>
+                  <span class="usage-value is-unlimited">No contratado</span>
+                </div>
+                <div class="usage-bar-track"><div class="usage-bar-fill is-unlimited" style="width: 100%;"></div></div>
+                <button class="usage-addon-cta" type="button">Agregar paquete SMS →</button>
+              </div>
+
+              <!-- 9. Almacenamiento — 2,3GB/5GB = 46 % → OK. Fotos perfil, adjuntos clientes, comprobantes. Cap en GB tangible para el dueño. -->
+              <div class="usage-item">
+                <div class="usage-head">
+                  <span class="usage-label has-tooltip" title="Espacio usado por fotos de perfil, adjuntos de fichas de clientes, comprobantes de pago y archivos del negocio.">
+                    <i data-lucide="hard-drive"></i>
+                    <span class="usage-label-text">Almacenamiento</span>
+                  </span>
+                  <span class="usage-value">2,3 / 5 GB</span>
+                </div>
+                <div class="usage-bar-track"><div class="usage-bar-fill is-ok" style="width: 46%;"></div></div>
+                <span class="usage-hint">2,7 GB disponibles</span>
+              </div>
+
+              <!-- 10. Recordatorios automáticos — 423/1000 = 42 % → OK. Avisos 24h antes del turno (SMS/email/WhatsApp combinados). Métrica distinta a "emails enviados" porque cuenta el ENVÍO PROGRAMADO automático, no el manual. -->
+              <div class="usage-item">
+                <div class="usage-head">
+                  <span class="usage-label has-tooltip" title="Recordatorios automáticos enviados 24 hs antes del turno por el canal que cada cliente prefiere (email, SMS o WhatsApp).">
+                    <i data-lucide="bell-ring"></i>
+                    <span class="usage-label-text">Recordatorios auto</span>
+                  </span>
+                  <span class="usage-value">423 / 1.000</span>
+                </div>
+                <div class="usage-bar-track"><div class="usage-bar-fill is-ok" style="width: 42%;"></div></div>
+                <span class="usage-hint">577 recordatorios disponibles</span>
+              </div>
+
+              <!-- 11. Reservas online — 89/250 = 35 % → OK. Reservas hechas por el cliente final desde el widget público (no carga manual del dueño). Métrica clave para medir adopción del booking online. -->
+              <div class="usage-item">
+                <div class="usage-head">
+                  <span class="usage-label has-tooltip" title="Reservas tomadas automáticamente por tu página pública o widget, sin intervención manual del equipo.">
+                    <i data-lucide="globe"></i>
+                    <span class="usage-label-text">Reservas online</span>
+                  </span>
+                  <span class="usage-value">89 / 250</span>
+                </div>
+                <div class="usage-bar-track"><div class="usage-bar-fill is-ok" style="width: 35%;"></div></div>
+                <span class="usage-hint">161 reservas web disponibles</span>
+              </div>
+
+              <!-- 12. Reportes generados — 7/20 = 35 % → OK. Export CSV/PDF de turnos, caja, clientes, comisiones. Cap mensual disuade abuso de IA en generación de reportes. -->
+              <div class="usage-item">
+                <div class="usage-head">
+                  <span class="usage-label has-tooltip" title="Reportes exportados en PDF o CSV (caja, turnos, clientes, comisiones, demanda por servicio).">
+                    <i data-lucide="file-bar-chart"></i>
+                    <span class="usage-label-text">Reportes generados</span>
+                  </span>
+                  <span class="usage-value">7 / 20</span>
+                </div>
+                <div class="usage-bar-track"><div class="usage-bar-fill is-ok" style="width: 35%;"></div></div>
+                <span class="usage-hint">13 reportes disponibles</span>
+              </div>
+
+            </div>
+          </section>
+
+          <!-- GRID 4 TIERS — cambio de plan. -->
+          <section class="plans-section" aria-label="Cambiar plan">
+            <h3 class="card-title"><i data-lucide="layers"></i> Cambiar plan</h3>
+            <div class="plans-grid">
+
+              <!-- FREE — siempre disponible, downgrade desde Pro. -->
+              <div class="tier-card">
+                <div class="tier-name">Free</div>
+                <div class="tier-price-line"><span class="tier-price">$ 0</span><span class="tier-period">/ mes</span></div>
+                <ul class="tier-features">
+                  <li><i data-lucide="check"></i> 15 turnos / mes</li>
+                  <li><i data-lucide="check"></i> 2 servicios</li>
+                  <li><i data-lucide="check"></i> 1 empleado</li>
+                  <li><i data-lucide="check"></i> 1 sucursal</li>
+                  <li><i data-lucide="check"></i> Sin medios de pago integrados</li>
+                </ul>
+                <button class="tier-cta is-downgrade" type="button">Bajar a Free</button>
+              </div>
+
+              <!-- PRO — current (warm). -->
+              <div class="tier-card is-current">
+                <span class="tier-card-badge is-current">Tu plan</span>
+                <div class="tier-name">Pro</div>
+                <div class="tier-price-line"><span class="tier-price">$ 12.900</span><span class="tier-period">/ mes</span></div>
+                <ul class="tier-features">
+                  <li><i data-lucide="check"></i> 100 turnos / mes</li>
+                  <li><i data-lucide="check"></i> 10 servicios</li>
+                  <li><i data-lucide="check"></i> 5 empleados</li>
+                  <li><i data-lucide="check"></i> 2 sucursales</li>
+                  <li><i data-lucide="check"></i> Mercado Pago + PayPal</li>
+                </ul>
+                <button class="tier-cta is-current" type="button" disabled>Plan actual</button>
+              </div>
+
+              <!-- BUSINESS — recommended (accent). Click → modal confirmación. -->
+              <div class="tier-card is-recommended">
+                <span class="tier-card-badge is-recommended">Recomendado</span>
+                <div class="tier-name">Business</div>
+                <div class="tier-price-line"><span class="tier-price">$ 24.900</span><span class="tier-period">/ mes</span></div>
+                <ul class="tier-features">
+                  <li><i data-lucide="check"></i> 500 turnos / mes</li>
+                  <li><i data-lucide="check"></i> Servicios ilimitados</li>
+                  <li><i data-lucide="check"></i> 15 empleados</li>
+                  <li><i data-lucide="check"></i> 5 sucursales</li>
+                  <li><i data-lucide="check"></i> Reportes avanzados + multi-currency</li>
+                </ul>
+                <button class="tier-cta is-upgrade" type="button" onclick="openChangeModal('Business', '24.900')"><i data-lucide="arrow-up-right"></i> Pasar a Business</button>
+              </div>
+
+              <!-- PREMIUM — todo ilimitado. -->
+              <div class="tier-card">
+                <div class="tier-name">Premium</div>
+                <div class="tier-price-line"><span class="tier-price">$ 49.900</span><span class="tier-period">/ mes</span></div>
+                <ul class="tier-features">
+                  <li><i data-lucide="check"></i> Turnos ilimitados</li>
+                  <li><i data-lucide="check"></i> Servicios ilimitados</li>
+                  <li><i data-lucide="check"></i> Empleados ilimitados</li>
+                  <li><i data-lucide="check"></i> Sucursales ilimitadas</li>
+                  <li><i data-lucide="check"></i> Soporte prioritario 24/7</li>
+                </ul>
+                <button class="tier-cta is-upgrade" type="button" onclick="openChangeModal('Premium', '49.900')"><i data-lucide="arrow-up-right"></i> Pasar a Premium</button>
+              </div>
+
+            </div>
+          </section>
+
+          <!-- HISTORIAL DE FACTURAS. -->
+          <section class="invoices-card" aria-label="Historial de facturas">
+            <div class="invoices-head">
+              <h3>Historial de facturas</h3>
+              <button class="btn-ghost" type="button"><i data-lucide="download"></i> Descargar todas</button>
+            </div>
+            <div class="invoice-table-head">
+              <span>Fecha</span>
+              <span>Descripción</span>
+              <span>Monto</span>
+              <span>Estado</span>
+              <span>Acción</span>
+            </div>
+
+            <div class="invoice-row">
+              <div class="inv-date">15 May 2026</div>
+              <div class="inv-desc">VINDA Pro · Mayo 2026</div>
+              <div class="inv-amount">$ 12.900</div>
+              <div><span class="inv-state is-paid">Pagada</span></div>
+              <div><button class="inv-action" type="button"><i data-lucide="download"></i> Descargar PDF</button></div>
+            </div>
+
+            <div class="invoice-row">
+              <div class="inv-date">15 Abr 2026</div>
+              <div class="inv-desc">VINDA Pro · Abril 2026</div>
+              <div class="inv-amount">$ 12.900</div>
+              <div><span class="inv-state is-paid">Pagada</span></div>
+              <div><button class="inv-action" type="button"><i data-lucide="download"></i> Descargar PDF</button></div>
+            </div>
+
+            <div class="invoice-row">
+              <div class="inv-date">15 Mar 2026</div>
+              <div class="inv-desc">VINDA Pro · Marzo 2026 (alta)</div>
+              <div class="inv-amount">$ 12.900</div>
+              <div><span class="inv-state is-paid">Pagada</span></div>
+              <div><button class="inv-action" type="button"><i data-lucide="download"></i> Descargar PDF</button></div>
+            </div>
+
+            <div class="invoice-row">
+              <div class="inv-date">15 Feb 2026</div>
+              <div class="inv-desc">VINDA Pro · Trial gratuito · prorrateado</div>
+              <div class="inv-amount">$ 0</div>
+              <div><span class="inv-state is-paid">Sin cargo</span></div>
+              <div><button class="inv-action" type="button"><i data-lucide="download"></i> Descargar PDF</button></div>
+            </div>
+
+          </section>
+
+          <!-- MÉTODO DE PAGO. -->
+          <section aria-label="Método de pago">
+            <h3 class="card-title"><i data-lucide="credit-card"></i> Método de pago</h3>
+            <div class="card-method">
+              <div class="method-visual">
+                <div class="method-card-icon">VISA</div>
+                <div class="method-card-info">
+                  <span class="method-card-brand">Visa terminada en 4242</span>
+                  <span class="method-card-last4">•••• •••• •••• 4242</span>
+                  <span class="method-card-expiry">Vence 12 / 2028 · Juan Páez</span>
+                </div>
+              </div>
+              <button class="btn-ghost" type="button" onclick="openCardModal()"><i data-lucide="edit-3"></i> Cambiar tarjeta</button>
+            </div>
+          </section>
+
+          <!-- CANCELAR SUSCRIPCIÓN — discreta. -->
+          <section class="cancel-section" aria-label="Cancelar suscripción">
+            <div class="cancel-info">
+              <div class="cancel-title">¿Querés dar de baja tu suscripción?</div>
+              <div class="cancel-text">Vas a perder acceso al final del período facturado. Tus datos quedan disponibles 90 días por si volvés.</div>
+            </div>
+            <button class="btn-danger" type="button" onclick="openCancelModal()"><i data-lucide="x-circle"></i> Cancelar suscripción</button>
+          </section>
+
+        </div>
+      </main>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL CAMBIAR TARJETA ══ Stripe-like mock visual. -->
+<div class="modal-overlay" id="modal-card" role="dialog" aria-modal="true" aria-labelledby="card-title">
+  <div class="modal-panel">
+    <header class="modal-head">
+      <div>
+        <h2 class="modal-title" id="card-title">Cambiar tarjeta</h2>
+        <p class="modal-subtitle">Los datos de tu tarjeta se procesan de forma segura. No los guardamos en nuestros servidores.</p>
+      </div>
+      <button class="modal-close" type="button" aria-label="Cerrar" onclick="closeCardModal()"><i data-lucide="x"></i></button>
+    </header>
+    <div class="modal-body">
+
+      <!-- Nota visual: aclara que es mock — Stripe no es proveedor real V1.0. -->
+      <div class="stripe-mock-note">
+        <i data-lucide="info"></i>
+        <span>Vista de ejemplo. El formulario real usa el componente seguro de tu pasarela.</span>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="card-number">Número de tarjeta</label>
+        <input class="input" type="text" id="card-number" placeholder="1234 1234 1234 1234" autocomplete="cc-number">
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label" for="card-exp">Vencimiento</label>
+          <input class="input" type="text" id="card-exp" placeholder="MM / AA" autocomplete="cc-exp">
+        </div>
+        <div class="field">
+          <label class="field-label" for="card-cvc">Código de seguridad</label>
+          <input class="input" type="text" id="card-cvc" placeholder="CVC" autocomplete="cc-csc">
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="card-name">Nombre del titular</label>
+        <input class="input" type="text" id="card-name" placeholder="Como figura en la tarjeta" autocomplete="cc-name">
+      </div>
+
+    </div>
+    <footer class="modal-foot">
+      <button class="btn-ghost" type="button" onclick="closeCardModal()">Cancelar</button>
+      <button class="btn-primary" type="button"><i data-lucide="check"></i> Guardar tarjeta</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ══ MODAL CONFIRMAR CAMBIO DE PLAN ══ -->
+<div class="modal-overlay" id="modal-change" role="dialog" aria-modal="true" aria-labelledby="change-title">
+  <div class="modal-panel">
+    <header class="modal-head">
+      <div>
+        <h2 class="modal-title" id="change-title">Cambiar a <span id="change-tier-name">Business</span></h2>
+        <p class="modal-subtitle">Tu próximo cobro será de <strong>$ <span id="change-tier-price">24.900</span></strong> el 15 Jun 2026.</p>
+      </div>
+      <button class="modal-close" type="button" aria-label="Cerrar" onclick="closeChangeModal()"><i data-lucide="x"></i></button>
+    </header>
+    <div class="modal-body">
+      <p style="font-size: 13px; color: var(--color-text-muted); margin: 0; line-height: 1.6;">
+        El cambio se aplica al cierre del período actual. Conservás tu plan Pro hasta el 14 Jun 2026 y empezás con los beneficios nuevos el día 15.
+      </p>
+      <p style="font-size: 12px; color: var(--color-text-dim); margin: 0; line-height: 1.6;">
+        Podés volver a cambiar de plan cuando quieras desde esta misma pantalla.
+      </p>
+    </div>
+    <footer class="modal-foot">
+      <button class="btn-ghost" type="button" onclick="closeChangeModal()">No, dejá como está</button>
+      <button class="btn-primary" type="button"><i data-lucide="arrow-up-right"></i> Confirmar cambio</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ══ MODAL CANCELAR SUSCRIPCIÓN ══ -->
+<div class="modal-overlay" id="modal-cancel" role="dialog" aria-modal="true" aria-labelledby="cancel-title">
+  <div class="modal-panel">
+    <header class="modal-head" style="border-bottom-color: var(--color-danger-border);">
+      <div>
+        <h2 class="modal-title" id="cancel-title" style="color: var(--color-danger);">Cancelar tu suscripción</h2>
+        <p class="modal-subtitle">Te queremos cerca. Confirmá los puntos antes de seguir.</p>
+      </div>
+      <button class="modal-close" type="button" aria-label="Cerrar" onclick="closeCancelModal()"><i data-lucide="x"></i></button>
+    </header>
+    <div class="modal-body">
+      <ul style="margin: 0; padding-left: 18px; color: var(--color-text-muted); font-size: 13px; line-height: 1.7;">
+        <li>Vas a tener acceso completo hasta el <strong style="color: var(--color-text);">14 Jun 2026</strong>.</li>
+        <li>Después de esa fecha, tu cuenta pasa al plan Free (15 turnos/mes, 1 empleado).</li>
+        <li>Tus turnos pasados, clientes y servicios quedan guardados 90 días por si volvés.</li>
+        <li>No te vamos a cobrar más. La última factura ya quedó pagada.</li>
+      </ul>
+    </div>
+    <footer class="modal-foot">
+      <button class="btn-ghost" type="button" onclick="closeCancelModal()">Mejor sigo con VINDA Pro</button>
+      <button class="btn-danger" type="button" style="height: 36px;"><i data-lucide="x-circle"></i> Sí, cancelar</button>
+    </footer>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+  function toggleSidebar() {
+    const s = document.getElementById('sidebar');
+    const b = document.getElementById('toggle-btn');
+    const isCollapsed = s.classList.toggle('is-collapsed');
+    b.setAttribute('aria-expanded', !isCollapsed);
+    const ic = b.querySelector('[data-lucide]');
+    if (ic) { ic.setAttribute('data-lucide', isCollapsed ? 'chevrons-right' : 'chevrons-left'); lucide.createIcons({ nodes: [ic] }); }
+    const lbl = b.querySelector('.sb-toggle-label');
+    if (lbl) lbl.textContent = isCollapsed ? 'Expandir' : 'Colapsar';
+  }
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('is-active'));
+    document.querySelector(`.theme-btn[aria-label="Tema ${t === 'dark' ? 'oscuro' : 'claro'}"]`).classList.add('is-active');
+  }
+  function openCardModal() { document.getElementById('modal-card').classList.add('is-open'); }
+  function closeCardModal() { document.getElementById('modal-card').classList.remove('is-open'); }
+  function openChangeModal(name, price) {
+    document.getElementById('change-tier-name').textContent = name;
+    document.getElementById('change-tier-price').textContent = price;
+    document.getElementById('modal-change').classList.add('is-open');
+  }
+  function closeChangeModal() { document.getElementById('modal-change').classList.remove('is-open'); }
+  function openCancelModal() { document.getElementById('modal-cancel').classList.add('is-open'); }
+  function closeCancelModal() { document.getElementById('modal-cancel').classList.remove('is-open'); }
+  // Click fuera cierra. Escape cierra todos.
+  document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('is-open'); }));
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay').forEach(o => o.classList.remove('is-open')); });
+</script>
+
+</body>
+</html>
