@@ -35,7 +35,7 @@ All components verified end-to-end:
 ### Manual Single Cycle (recommended for testing)
 
 ```bash
-cd C:\Users\pezfr\OneDrive\Escritorio\VINDA\trader2
+cd trader2   # from the repository root
 
 # Step 1: See today's signals (downloads fresh data)
 py run_signals.py --refresh --csv
@@ -51,7 +51,7 @@ py run_live.py --alpaca --status
 
 ```bash
 # Run the daily batch file
-C:\Users\pezfr\OneDrive\Escritorio\VINDA\trader2\run_daily.bat
+trader2\run_daily.bat
 ```
 
 This runs all 3 steps above and logs output to `results/daily_log.txt`.
@@ -78,7 +78,7 @@ py run_paper.py --schedule 4h
    - Recur every 1 days
 5. **Action tab:**
    - Action: Start a program
-   - Program: `C:\Users\pezfr\OneDrive\Escritorio\VINDA\trader2\run_daily.bat`
+   - Program: `trader2\run_daily.bat`
 6. **Conditions tab:**
    - Uncheck "Start only if the computer is on AC power"
 7. **Settings tab:**

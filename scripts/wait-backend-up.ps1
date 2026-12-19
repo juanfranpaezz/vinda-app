@@ -1,6 +1,6 @@
 # Espera hasta que el backend reporte startup completo o falle
-$logFile = "C:\Users\pezfr\OneDrive\Escritorio\VINDA\logs\backend.log"
-$errFile = "C:\Users\pezfr\OneDrive\Escritorio\VINDA\logs\backend-err.log"
+$logFile = Join-Path (Split-Path -Parent $PSScriptRoot) "logs\backend.log"
+$errFile = Join-Path (Split-Path -Parent $PSScriptRoot) "logs\backend-err.log"
 $maxWaitSec = 360  # 6 min cap (vs 3-4 min esperado)
 $start = Get-Date
 $found = $false

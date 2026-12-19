@@ -18,7 +18,7 @@ if ($busy) {
 Write-Host "Puerto 8080: libre"
 
 # Confirmar logs dir
-$logDir = "C:\Users\pezfr\OneDrive\Escritorio\VINDA\logs"
+$logDir = Join-Path (Split-Path -Parent $PSScriptRoot) "logs"
 if (-not (Test-Path $logDir)) {
   New-Item -ItemType Directory -Path $logDir | Out-Null
 }
@@ -32,7 +32,7 @@ if (Test-Path $logFile) {
 }
 
 # Lanzar mvn spring-boot:run en backend dir, con la clave inyectada como -D
-$backendDir = "C:\Users\pezfr\OneDrive\Escritorio\VINDA\backend"
+$backendDir = Join-Path (Split-Path -Parent $PSScriptRoot) "backend"
 $jvmArgs = "-Xms256m -Xmx512m -Danthropic.api.key=$key"
 $mvnCmd = "mvn spring-boot:run -Dspring-boot.run.profiles=dev `"-Dspring-boot.run.jvmArguments=$jvmArgs`""
 

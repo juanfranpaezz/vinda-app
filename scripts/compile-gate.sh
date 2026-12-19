@@ -5,7 +5,7 @@
 # Usage: bash scripts/compile-gate.sh
 # Returns: 0 if ALL pass, 1 if any fail
 
-PROJECT_ROOT="C:/Users/pezfr/OneDrive/Escritorio/VINDA"
+PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 BACKEND_STATUS="SKIP"
 FRONTEND_STATUS="SKIP"

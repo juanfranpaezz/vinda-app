@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
-$projectRoot = "c:\Users\pezfr\OneDrive\Escritorio\VINDA"
+$projectRoot = Split-Path -Parent $PSScriptRoot
 $backendDir  = Join-Path $projectRoot "backend"
 $logsDir     = Join-Path $projectRoot "logs"
 $backendLog  = Join-Path $logsDir "backend.log"

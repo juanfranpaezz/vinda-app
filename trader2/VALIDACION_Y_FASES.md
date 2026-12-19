@@ -96,7 +96,7 @@ py run_signals.py --refresh --csv     # signals only (no trading)
 ### Automated daily run
 ```text
 # Option A: batch file (set up in Task Scheduler)
-C:\Users\pezfr\OneDrive\Escritorio\VINDA\trader2\run_daily.bat
+trader2\run_daily.bat
 
 # Option B: Python scheduler (blocks terminal)
 py run_paper.py --schedule daily

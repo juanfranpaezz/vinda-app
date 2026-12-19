@@ -2,17 +2,13 @@
 
 ## Dónde está esta carpeta
 
-En tu PC el proyecto suele ser:
+La carpeta `e2e/` está en la raíz del repositorio clonado:
 
-`C:\Users\pezfr\OneDrive\Escritorio\VINDA`
+```
+<VINDA>/e2e
+```
 
-Los E2E están **siempre** en la subcarpeta:
-
-**`...\VINDA\e2e`**
-
-Ejemplo absoluto:
-
-`C:\Users\pezfr\OneDrive\Escritorio\VINDA\e2e`
+donde `<VINDA>` es la carpeta donde clonaste este repositorio.
 
 ---
 
@@ -68,10 +64,10 @@ Comprobar API listo: en el navegador o con curl, debe responder **200**
 
 ### Opción A — Desde la carpeta `e2e` (recomendado)
 
-Abrí **PowerShell** y pegá (ajustá la ruta si tu disco o carpeta distinta):
+Abrí **PowerShell** en la raíz del repositorio y pegá:
 
 ```powershell
-cd C:\Users\pezfr\OneDrive\Escritorio\VINDA\e2e
+cd e2e
 npm install
 npx playwright install
 .\run-company-faq.ps1
@@ -87,7 +83,7 @@ El script:
 ### Opción B — Desde la raíz del repo VINDA
 
 ```powershell
-cd C:\Users\pezfr\OneDrive\Escritorio\VINDA
+cd .
 .\e2e\run-company-faq.ps1
 ```
 
@@ -96,7 +92,7 @@ cd C:\Users\pezfr\OneDrive\Escritorio\VINDA
 ### Opción C — Con npm (misma lógica que el script)
 
 ```powershell
-cd C:\Users\pezfr\OneDrive\Escritorio\VINDA\e2e
+cd e2e
 npm run test:company-faq:local
 ```
 
@@ -105,7 +101,7 @@ npm run test:company-faq:local
 Usá **`localhost`** en la URL del **navegador** (Playwright) para que coincida con CORS del backend:
 
 ```powershell
-cd C:\Users\pezfr\OneDrive\Escritorio\VINDA\e2e
+cd e2e
 $env:E2E_BASE_URL = "http://localhost:5174"
 npm run test:company-faq
 ```
@@ -134,7 +130,7 @@ $env:E2E_API_URL = "http://127.0.0.1:8080/api"
 ## Toda la suite E2E
 
 ```powershell
-cd C:\Users\pezfr\OneDrive\Escritorio\VINDA\e2e
+cd e2e
 npx playwright test
 ```
 
